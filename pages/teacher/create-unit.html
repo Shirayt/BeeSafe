@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BeeSafe · יצירת יחידה</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+    <script src="../../js/shared/utils.js"></script>
+    <script src="../../js/content/units.js"></script>
+    <script src="../../js/shared/json-schema.js"></script>
+    <script src="../../js/shared/unit-template.js"></script>
+    <script src="../../js/shared/units.js"></script>
+    <link rel="stylesheet" href="../../css/shared/base.css" />
+    <link rel="stylesheet" href="../../css/shared/teacher.css" />
+    <link rel="stylesheet" href="../../css/shared/effects.css" />
+    <link rel="stylesheet" href="../../css/shared/theme.css" />
+    <link rel="stylesheet" href="../../css/pages/create-unit.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="logo">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <clipPath id="bslogo">
+              <path
+                d="M60 18C89 18 103 42 103 68C103 94 85 107 60 107C35 107 17 94 17 68C17 42 31 18 60 18Z"
+              />
+            </clipPath>
+          </defs>
+          <g fill="#FFF8DC" fill-opacity=".9" stroke="#9CC9E8" stroke-width="1.6">
+            <ellipse cx="24" cy="36" rx="19" ry="12" transform="rotate(-32 24 36)" />
+            <ellipse cx="21" cy="54" rx="12" ry="7.5" transform="rotate(-12 21 54)" />
+            <ellipse cx="96" cy="36" rx="19" ry="12" transform="rotate(32 96 36)" />
+            <ellipse cx="99" cy="54" rx="12" ry="7.5" transform="rotate(12 99 54)" />
+          </g>
+          <path
+            d="M50 23Q45 12 38 8M70 23Q75 12 82 8"
+            stroke="#2D2545"
+            style="stroke: light-dark(#2d2545, #bfadfb)"
+            stroke-width="2.8"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <g fill="#C98F00" stroke="#2D2545" stroke-width="1.6">
+            <circle cx="38" cy="8" r="5" />
+            <circle cx="82" cy="8" r="5" />
+          </g>
+          <g fill="#FFD23F">
+            <ellipse cx="20" cy="76" rx="7" ry="11" transform="rotate(20 20 76)" />
+            <ellipse cx="100" cy="76" rx="7" ry="11" transform="rotate(-20 100 76)" />
+          </g>
+          <g fill="#2D2545" style="fill: light-dark(#2d2545, #bfadfb)" opacity=".7">
+            <ellipse cx="46" cy="106" rx="9" ry="5" />
+            <ellipse cx="74" cy="106" rx="9" ry="5" />
+          </g>
+          <path
+            d="M60 18C89 18 103 42 103 68C103 94 85 107 60 107C35 107 17 94 17 68C17 42 31 18 60 18Z"
+            fill="#FFD23F"
+          />
+          <g clip-path="url(#bslogo)" fill="#2D2545" opacity=".88">
+            <rect y="84" width="120" height="8" rx="2" />
+            <rect y="98" width="120" height="8" rx="2" />
+          </g>
+          <path
+            d="M60 18C89 18 103 42 103 68C103 94 85 107 60 107C35 107 17 94 17 68C17 42 31 18 60 18Z"
+            fill="none"
+            stroke="#C98F00"
+            stroke-width="1.5"
+            opacity=".5"
+          />
+          <path
+            d="M38 30C44 24 52 22 58 22"
+            stroke="#fff"
+            stroke-width="4"
+            stroke-linecap="round"
+            opacity=".5"
+            fill="none"
+          />
+          <g fill="#FF8FAB" opacity=".55">
+            <ellipse cx="35" cy="67" rx="6" ry="3.6" />
+            <ellipse cx="85" cy="67" rx="6" ry="3.6" />
+          </g>
+          <g fill="#2D2545">
+            <ellipse cx="46" cy="55" rx="5.2" ry="6.5" />
+            <ellipse cx="74" cy="55" rx="5.2" ry="6.5" />
+          </g>
+          <g fill="#fff">
+            <circle cx="47.6" cy="52.8" r="1.8" />
+            <circle cx="75.6" cy="52.8" r="1.8" />
+          </g>
+          <path
+            d="M54 70Q60 75.5 66 70"
+            stroke="#2D2545"
+            stroke-width="3"
+            stroke-linecap="round"
+            fill="none"
+          /></svg
+        >BeeSafe <small>צוות חינוכי</small>
+      </div>
+      <nav class="tabs" aria-label="ניווט">
+        <a class="tab" href="dashboard.html">הכיתות שלי</a
+        ><a class="tab" href="create-unit.html" aria-current="page">יצירת יחידה</a
+        ><a class="tab" href="educator-feed.html">פיד אנשי חינוך</a>
+      </nav>
+      <div class="me">
+        <a class="tab switch" href="../../index.html">תצוגת תלמידה</a><span class="av">ח2</span
+        ><b>המחנכת של ח'2</b>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="steps" id="steps"></div>
+
+      <section class="view on" id="v1">
+        <div class="two">
+          <form class="card form" id="f" novalidate>
+            <h1>יחידה חדשה</h1>
+            <p class="lead">
+              ממלאים שלושה שדות, והמערכת בונה יחידה שלמה: חמישה שלבים, כל אחד משחק אחר. לפני שזה מגיע
+              לתלמידים, את עוברת על הכול ומאשרת.
+            </p>
+            <div class="fld">
+              <label for="topic">על מה היחידה?</label
+              ><input
+                type="text"
+                id="topic"
+                maxlength="60"
+                placeholder="למשל: בריונות ברשת"
+                autocomplete="off"
+              />
+              <div class="sugg" id="sugg"></div>
+              <div class="err" id="eTopic" aria-live="polite"></div>
+            </div>
+            <div class="fld">
+              <div class="fld-title" id="ageTitle">לאיזו שכבה?</div>
+              <div class="seg" id="age" role="group" aria-labelledby="ageTitle"></div>
+            </div>
+            <div class="fld">
+              <label for="keys">מה הכי חשוב לך שיזכרו? <small>(לא חובה, עד שלושה משפטים)</small></label
+              ><textarea
+                id="keys"
+                maxlength="300"
+                placeholder="למשל: שגם מי שרק צוחק משתתף בפגיעה. שמותר ורצוי לספר למבוגר."
+              ></textarea>
+            </div>
+            <div class="safe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#2D2545" stroke-width="2.2">
+                <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+                <path d="M9 12l2 2 4-4" /></svg
+              ><span
+                >התוכן נכתב לפי הנחיות בטיחות לגיל שבחרת. בכל מקרה, שום דבר לא מגיע לתלמידים לפני שאת מאשרת כל
+                שלב.</span
+              >
+            </div>
+            <button class="btn" type="submit" id="gen">
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="#FFD95A"
+                stroke="#2D2545"
+                stroke-width="1.8"
+              >
+                <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" /></svg
+              >יצירת היחידה
+            </button>
+          </form>
+
+          <aside class="card tpls" id="tpls">
+            <h2>חמש תבניות המשחק</h2>
+            <p>המבנה קבוע בכל יחידה. רק התוכן מתחלף לפי הנושא.</p>
+            <div id="tlist"></div>
+            <p class="genmsg" id="genmsg" aria-live="polite"></p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="v2">
+        <div class="rhead">
+          <div>
+            <div class="lbl" id="srcLbl"></div>
+            <h1 class="ed" contenteditable="true" data-p="title" id="rTitle">יחידה חדשה</h1>
+            <p class="sum ed" contenteditable="true" data-p="summary" id="rSum"></p>
+          </div>
+          <div class="appr">
+            <svg class="ring" viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="23" fill="none" stroke="var(--rule)" stroke-width="7" />
+              <circle
+                id="ringC"
+                cx="28"
+                cy="28"
+                r="23"
+                fill="none"
+                stroke="#3FC0B2"
+                stroke-width="7"
+                stroke-linecap="round"
+                stroke-dasharray="144.5"
+                stroke-dashoffset="144.5"
+                transform="rotate(-90 28 28)"
+              /></svg
+            ><span id="apprT">0/5 שלבים אושרו</span>
+          </div>
+        </div>
+        <div class="note">
+          כל טקסט מסומן בקו מקווקו ניתן לעריכה: לוחצים וכותבים. בשלב 2 אפשר ללחוץ על התגית כדי להפוך "סבבה"
+          ל"דגל אדום". אחרי שעברת על שלב, לחצי "אישרתי".
+        </div>
+        <div id="review"></div>
+        <div class="err" id="eReview" aria-live="polite"></div>
+        <div class="bar2">
+          <button type="button" class="btn alt" id="back">חזרה לעריכת הפרטים</button><span id="barT"></span
+          ><button type="button" class="btn" id="toAssign" disabled>המשך להקצאה</button>
+        </div>
+      </section>
+
+      <section class="view" id="v3">
+        <form class="card assign" id="af" novalidate>
+          <h1>למי להקצות?</h1>
+          <div class="fld">
+            <div class="fld-title" id="clsTitle">כיתות</div>
+            <div class="cls" role="group" aria-labelledby="clsTitle">
+              <label><input type="checkbox" value="29" checked />ח'2<small>29 תלמידים</small></label
+              ><label><input type="checkbox" value="31" />ח'3<small>31 תלמידים</small></label
+              ><label><input type="checkbox" value="27" />ח'4<small>27 תלמידים</small></label>
+            </div>
+            <div class="err" id="eCls" aria-live="polite"></div>
+          </div>
+          <div class="fld"><label for="due">תאריך יעד</label><input type="date" id="due" /></div>
+          <div class="fld">
+            <label class="tog"
+              ><input type="checkbox" id="share" checked /><span
+                ><b>לשתף בפיד אנשי החינוך</b
+                ><small>מורים אחרים יוכלו להוסיף את היחידה לכיתות שלהם. השם שלך יופיע כיוצרת.</small></span
+              ></label
+            >
+          </div>
+          <div class="row">
+            <button class="btn alt" type="button" id="back2">חזרה לבדיקה</button
+            ><button class="btn" type="submit">הקצאת היחידה</button>
+          </div>
+        </form>
+      </section>
+      <section class="view" id="v4">
+        <div class="card done">
+          <div class="big">
+            <svg
+              viewBox="0 0 24 24"
+              width="52"
+              height="52"
+              fill="none"
+              stroke="#2D2545"
+              stroke-width="3.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 12l5 5L20 6" />
+            </svg>
+          </div>
+          <h1 id="dT">היחידה הוקצתה</h1>
+          <p id="dP"></p>
+          <div class="row">
+            <a class="btn" href="dashboard.html">לדשבורד הכיתה</a
+            ><button type="button" class="btn alt" id="play">לשחק ביחידה בתור תלמידה</button
+            ><a class="btn alt" href="create-unit.html">יחידה חדשה</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="../../js/pages/create-unit.js"></script>
+  </body>
+</html>

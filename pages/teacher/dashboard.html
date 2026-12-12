@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BeeSafe · ממשק מורים</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+    <link rel="stylesheet" href="../../css/shared/base.css" />
+    <link rel="stylesheet" href="../../css/shared/teacher.css" />
+    <link rel="stylesheet" href="../../css/shared/theme.css" />
+    <link rel="stylesheet" href="../../css/pages/dashboard.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="logo">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <clipPath id="bslogo">
+              <path
+                d="M60 18C89 18 103 42 103 68C103 94 85 107 60 107C35 107 17 94 17 68C17 42 31 18 60 18Z"
+              />
+            </clipPath>
+          </defs>
+          <g fill="#FFF8DC" fill-opacity=".9" stroke="#9CC9E8" stroke-width="1.6">
+            <ellipse cx="24" cy="36" rx="19" ry="12" transform="rotate(-32 24 36)" />
+            <ellipse cx="21" cy="54" rx="12" ry="7.5" transform="rotate(-12 21 54)" />
+            <ellipse cx="96" cy="36" rx="19" ry="12" transform="rotate(32 96 36)" />
+            <ellipse cx="99" cy="54" rx="12" ry="7.5" transform="rotate(12 99 54)" />
+          </g>
+          <path
+            d="M50 23Q45 12 38 8M70 23Q75 12 82 8"
+            stroke="#2D2545"
+            style="stroke: light-dark(#2d2545, #bfadfb)"
+            stroke-width="2.8"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <g fill="#C98F00" stroke="#2D2545" stroke-width="1.6">
+            <circle cx="38" cy="8" r="5" />
+            <circle cx="82" cy="8" r="5" />
+          </g>
+          <g fill="#FFD23F">
+            <ellipse cx="20" cy="76" rx="7" ry="11" transform="rotate(20 20 76)" />
+            <ellipse cx="100" cy="76" rx="7" ry="11" transform="rotate(-20 100 76)" />
+          </g>
+          <g fill="#2D2545" style="fill: light-dark(#2d2545, #bfadfb)" opacity=".7">
+            <ellipse cx="46" cy="106" rx="9" ry="5" />
+            <ellipse cx="74" cy="106" rx="9" ry="5" />
+          </g>
+          <path
+            d="M60 18C89 18 103 42 103 68C103 94 85 107 60 107C35 107 17 94 17 68C17 42 31 18 60 18Z"
+            fill="#FFD23F"
+          />
+          <g clip-path="url(#bslogo)" fill="#2D2545" opacity=".88">
+            <rect y="84" width="120" height="8" rx="2" />
+            <rect y="98" width="120" height="8" rx="2" />
+          </g>
+          <path
+            d="M60 18C89 18 103 42 103 68C103 94 85 107 60 107C35 107 17 94 17 68C17 42 31 18 60 18Z"
+            fill="none"
+            stroke="#C98F00"
+            stroke-width="1.5"
+            opacity=".5"
+          />
+          <path
+            d="M38 30C44 24 52 22 58 22"
+            stroke="#fff"
+            stroke-width="4"
+            stroke-linecap="round"
+            opacity=".5"
+            fill="none"
+          />
+          <g fill="#FF8FAB" opacity=".55">
+            <ellipse cx="35" cy="67" rx="6" ry="3.6" />
+            <ellipse cx="85" cy="67" rx="6" ry="3.6" />
+          </g>
+          <g fill="#2D2545">
+            <ellipse cx="46" cy="55" rx="5.2" ry="6.5" />
+            <ellipse cx="74" cy="55" rx="5.2" ry="6.5" />
+          </g>
+          <g fill="#fff">
+            <circle cx="47.6" cy="52.8" r="1.8" />
+            <circle cx="75.6" cy="52.8" r="1.8" />
+          </g>
+          <path
+            d="M54 70Q60 75.5 66 70"
+            stroke="#2D2545"
+            stroke-width="3"
+            stroke-linecap="round"
+            fill="none"
+          /></svg
+        >BeeSafe <small>צוות חינוכי</small>
+      </div>
+      <nav class="tabs" aria-label="ניווט">
+        <button type="button" class="tab" aria-current="page">הכיתות שלי</button>
+        <a class="tab" href="create-unit.html">יצירת יחידה</a>
+        <a class="tab" href="educator-feed.html">פיד אנשי חינוך</a>
+      </nav>
+      <div class="me">
+        <a class="switch" href="../../index.html">תצוגת תלמידה</a><span class="av">ח2</span
+        ><span><b>המחנכת של ח'2</b><br /><span class="sub">חטיבת ביניים</span></span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="head">
+        <div>
+          <div class="meta">משימה פעילה · הוקצתה ב־24.11 <span class="demo">נתוני דמו</span></div>
+          <h1>הזר הנחמד מדי · ח'2</h1>
+        </div>
+        <select aria-label="בחירת כיתה">
+          <option>ח'2 · 29 תלמידים</option>
+          <option disabled>ח'3 · בקרוב</option>
+        </select>
+        <div class="due">נשארו <b id="daysLeft">15</b> ימים עד 20.12</div>
+      </div>
+      <div class="strip" id="strip" role="group" aria-label="תמונת מצב"></div>
+      <h2 class="sec">מה דורש אותך היום</h2>
+      <section class="today" id="today" aria-label="מה דורש אותך היום"></section>
+      <section class="card umap" id="umap" aria-labelledby="umapT">
+        <div class="uh">
+          <div>
+            <h2 id="umapT">מה הכיתה יודעת לזהות</h2>
+            <p>אחוז ההחלטות הנכונות בכל סוג של סימן אזהרה, בכל המשחקים. הסימן החלש ביותר מופיע ראשון.</p>
+          </div>
+          <span class="lock"
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg
+            >נתון של הכיתה כולה, בלי שמות. סימן מוצג רק אחרי 5 תלמידים לפחות.</span
+          >
+        </div>
+        <div id="signs" class="signs"></div>
+      </section>
+
+      <div class="grid">
+        <section class="card tbl" aria-label="התלמידים">
+          <div class="tbar">
+            <h2>התלמידים</h2>
+            <div class="chips" id="filters" role="group" aria-label="סינון"></div>
+            <input class="search" id="q" type="search" placeholder="חיפוש שם" aria-label="חיפוש שם" />
+          </div>
+          <div class="bulk" id="bulk">
+            <span id="bulkN"></span
+            ><button type="button" class="btn" id="bulkSend">שליחת עידוד לנבחרים</button
+            ><button type="button" class="btn alt" id="bulkClear">ביטול</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th class="c-ck">
+                  <input type="checkbox" class="ck" id="all" aria-label="בחירת כל המוצגים" />
+                </th>
+                <th><button type="button" data-sort="name">שם</button></th>
+                <th><button type="button" data-sort="prog">התקדמות</button></th>
+                <th>מצב</th>
+                <th class="num"><button type="button" data-sort="xp">XP</button></th>
+                <th><button type="button" data-sort="last">פעילות אחרונה</button></th>
+                <th><span class="visually-hidden">פעולות</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </section>
+
+        <aside class="side" aria-label="נתוני הכיתה">
+          <div class="card">
+            <h3>איפה התלמידים במסלול</h3>
+            <div class="funnel" id="funnel"></div>
+          </div>
+          <div class="card">
+            <h3>פעילות ב־14 הימים האחרונים</h3>
+            <div class="act" id="act" role="img" aria-label="מספר תלמידים פעילים בכל יום"></div>
+            <div class="axis"><span>היום</span><span>לפני שבוע</span><span>לפני שבועיים</span></div>
+          </div>
+          <div class="card priv">
+            <h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="#2D2545" stroke-width="2.2">
+                <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+                <path d="M9 12l2 2 4-4" /></svg
+              >מה את רואה, ומה לא
+            </h3>
+            <ul>
+              <li>איזה שלבים הושלמו ומתי</li>
+              <li>XP ופעילות אחרונה</li>
+              <li>אחוזי זיהוי של הכיתה כולה, בלי שמות</li>
+              <li class="no">מה כל תלמיד ענה במשחקים</li>
+              <li class="no">בחירות אישיות בתוך השיחות</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <div class="scrim" id="scrim"></div>
+    <aside class="drawer" id="drawer" aria-label="פרטי תלמיד" aria-hidden="true">
+      <button type="button" class="x" id="dx" aria-label="סגירה">×</button>
+      <div id="dbody"></div>
+    </aside>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+      <div class="card">
+        <h3 id="mt">הודעת עידוד</h3>
+        <div class="to" id="mto"></div>
+        <div class="tpl" id="tpl"></div>
+        <textarea id="msg" aria-label="נוסח ההודעה" maxlength="200"></textarea>
+        <div class="hint">
+          {שם} ו־{שלב} מתחלפים אוטומטית לכל תלמיד. ההודעה תופיע אצלו במפה, ליד הדמות המלווה.
+        </div>
+        <div class="mrow">
+          <button type="button" class="btn alt" id="mcancel">ביטול</button
+          ><button type="button" class="btn" id="msend">שליחה</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal lesson" id="lesson" role="dialog" aria-modal="true" aria-labelledby="lt">
+      <div class="card">
+        <h3 id="lt">שיעור של 10 דקות</h3>
+        <div class="src" id="lsrc"></div>
+        <div class="lp" id="lbody"></div>
+        <div class="mrow">
+          <button type="button" class="btn alt" id="lclose">סגירה</button
+          ><button type="button" class="btn alt" id="lagain">ניסוח אחר</button
+          ><button type="button" class="btn alt" id="lprint">הדפסה</button
+          ><button type="button" class="btn" id="lcopy">העתקה</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="../../js/shared/utils.js"></script>
+    <script src="../../js/content/units.js"></script>
+    <script src="../../js/content/dashboard.js"></script>
+    <script src="../../js/shared/json-schema.js"></script>
+    <script src="../../js/shared/unit-template.js"></script>
+    <script src="../../js/shared/units.js"></script>
+    <script src="../../js/pages/dashboard.js"></script>
+  </body>
+</html>

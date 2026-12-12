@@ -1,0 +1,7 @@
+# Store and check out text files with LF on every operating system
+* text=auto eol=lf
+
+*.woff2 binary
+
+# Third-party code: leave out of GitHub's language statistics
+assets/vendor/** linguist-vendored

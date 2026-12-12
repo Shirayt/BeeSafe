@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>שלב 4 · נחיל העזרה</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+    <script src="../../js/shared/utils.js"></script>
+    <script src="../../js/content/units.js"></script>
+    <script src="../../js/content/queenb-lines.js"></script>
+    <script src="../../js/content/stage-4.js"></script>
+    <script src="../../js/shared/json-schema.js"></script>
+    <script src="../../js/shared/unit-template.js"></script>
+    <script src="../../js/shared/units.js"></script>
+    <script src="../../js/shared/sound.js"></script>
+    <script src="../../js/shared/queenb.js" data-qb="1"></script>
+    <link rel="stylesheet" href="../../css/shared/base.css" />
+    <link rel="stylesheet" href="../../css/shared/student.css" />
+    <link rel="stylesheet" href="../../css/shared/effects.css" />
+    <link rel="stylesheet" href="../../css/shared/theme.css" />
+    <link rel="stylesheet" href="../../css/pages/stage-4.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <span class="brand">נחיל העזרה ✿</span>
+        <h1>יחידה: הזר הנחמד מדי</h1>
+        <div class="sub">
+          שלב 4 מתוך 5 · <span data-text="stages.3.goal"></span> <span class="demo">דמו · תוכן לדוגמה</span>
+        </div>
+      </div>
+      <div class="path" role="img" aria-label="התקדמות ביחידה: שלב 4 מתוך 5">
+        <i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i><i></i>
+      </div>
+      <div class="xp" id="xp" dir="ltr">0 XP</div>
+      <button class="theme-btn" id="themeBtn" type="button">☾ כהה</button>
+      <button type="button" class="icon-btn" id="snd" aria-label="השתקת צלילים" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M4 9h4l5-4v14l-5-4H4z" />
+          <path id="sndw" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="stage">
+      <div class="brief-scene" id="briefScene">
+        <section class="brief box" id="brief">
+          <span class="tag" data-text="stage4.brief.tag"></span>
+          <h2 data-text="stage4.brief.title"></h2>
+          <p id="scen"></p>
+          <p data-text="stage4.brief.text"></p>
+          <div class="parts">
+            <div class="a" id="partA"></div>
+            <div class="b" id="partB"></div>
+          </div>
+          <p class="keys">
+            עכבר או אצבע: מכוונים את QueenB ולוחצים על כפתור הדבש · מקלדת: חיצים או WASD לתנועה, רווח לדבש ו־P
+            להפסקה
+          </p>
+          <div class="diff" role="group" aria-label="רמת קושי">
+            <button type="button" data-mode="basic" aria-pressed="true">
+              רמה בסיסית<small>בועות איטיות · פחות בועות שלא עוזרות · 80 שניות</small>
+            </button>
+            <button type="button" data-mode="challenge" aria-pressed="false">
+              רמה מאתגרת<small>בועות מהירות · יותר בועות שלא עוזרות · הן נעלמות מהר</small>
+            </button>
+          </div>
+          <button type="button" class="btn" id="go">לעוף עם QueenB</button>
+        </section>
+      </div>
+
+      <section class="game" id="game">
+        <div class="screen" id="screen">
+          <div class="garden-sun" aria-hidden="true"></div>
+          <svg class="garden" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              class="cloud"
+              d="M66 184 Q61 169 79 168 Q86 146 110 155 Q126 145 138 165 Q160 164 160 180 Q160 189 146 189 H79 Q67 189 66 184ZM790 130 Q787 119 803 118 Q808 103 825 109 Q838 102 846 117 Q862 117 863 128 Q863 135 852 135 H802 Q791 135 790 130Z"
+            />
+            <g class="sparkle">
+              <circle cx="267" cy="157" r="3" />
+              <circle cx="723" cy="212" r="3" />
+              <circle cx="915" cy="285" r="4" />
+              <circle cx="78" cy="350" r="3" />
+              <path d="M820 331l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" />
+            </g>
+            <path
+              class="far"
+              d="M0 575 Q130 505 260 568 Q400 630 520 554 Q675 479 810 552 Q910 601 1000 542 V700 H0Z"
+            />
+            <path class="near" d="M0 627 Q155 570 295 646 Q460 690 600 626 Q790 555 1000 636 V700 H0Z" />
+            <path
+              class="leaf"
+              d="M0 700V611 Q38 626 54 682 Q44 634 75 610 Q80 666 62 700ZM1000 700V599 Q961 621 951 680 Q951 635 923 616 Q921 664 938 700Z"
+            />
+            <defs>
+              <g id="gardenFlower">
+                <path
+                  d="M0 0 Q4-25 0-48 M0-18 Q-16-29-20-20 Q-14-10 0-12 M0-28 Q15-38 19-28 Q14-20 1-22"
+                  fill="none"
+                  stroke="var(--leaf)"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+                <g fill="#F8AFBD">
+                  <circle cx="-10" cy="-49" r="9" />
+                  <circle cx="10" cy="-49" r="9" />
+                  <circle cy="-59" r="9" />
+                  <circle cy="-39" r="9" />
+                </g>
+                <circle cy="-49" r="7" fill="#FFD95A" />
+              </g>
+            </defs>
+          </svg>
+          <div class="blooms" aria-hidden="true">
+            <svg class="bloom" viewBox="-25 -70 50 72"><use href="#gardenFlower" /></svg>
+            <svg class="bloom" viewBox="-25 -70 50 72"><use href="#gardenFlower" /></svg>
+            <svg class="bloom" viewBox="-25 -70 50 72"><use href="#gardenFlower" /></svg>
+            <svg class="bloom" viewBox="-25 -70 50 72"><use href="#gardenFlower" /></svg>
+            <svg class="bloom" viewBox="-25 -70 50 72"><use href="#gardenFlower" /></svg>
+          </div>
+          <canvas id="arena" role="img" aria-label="זירת המשחק: QueenB, הנחיל ובועות הדיבור"></canvas>
+          <div class="hud">
+            <span class="pill" id="hTime">זמן 1:20</span><span class="pill" id="hSwarm">נחיל 0</span>
+            <button type="button" class="pause" id="pauseBtn" aria-label="הפסקה">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <rect x="5" y="4" width="5" height="16" rx="1.5" />
+                <rect x="14" y="4" width="5" height="16" rx="1.5" />
+              </svg>
+            </button>
+            <button type="button" class="shoot" id="honeyBtn" aria-label="לירות דבש לעבר הבועה הקרובה">
+              דבש ✦
+            </button>
+          </div>
+          <div id="fbBox" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="end box" id="end">
+        <span class="demo">שלב 4 הושלם</span>
+        <figure class="end-scene">
+          <canvas id="endScene" role="img" aria-label="איור של מאיה מוקפת בדבורים"></canvas>
+          <figcaption>האיור ממחיש תמיכה; מספר הדבורים שאספת מופיע למטה.</figcaption>
+        </figure>
+        <h2 id="endTitle">השלב הושלם!</h2>
+        <div class="jars" id="stars" role="img" aria-label="דירוג"></div>
+        <div class="stats" id="stats"></div>
+        <div class="learn" id="lGood">
+          <h3>מה עזר</h3>
+          <ul></ul>
+        </div>
+        <div class="learn more" id="lMore">
+          <h3>עוד דרכים לעזור</h3>
+          <ul></ul>
+        </div>
+        <div class="learn avoid" id="lAvoid">
+          <h3>כדאי להימנע</h3>
+          <ul></ul>
+        </div>
+        <div class="key" data-text="stage4.end.key"></div>
+        <div class="done">
+          <span class="xp" id="xpEnd" dir="ltr">0 XP</span>
+          <button type="button" class="btn alt" id="again">לשחק שוב</button>
+          <a class="btn" href="stage-5.html" data-next-stage>לשלב 5: סיכום ותעודה</a>
+          <span class="saved-note">ההתקדמות נשמרה במפה</span>
+        </div>
+      </section>
+    </main>
+
+    <script src="../../js/shared/page-text.js"></script>
+    <script src="../../js/pages/stage-4.js"></script>
+    <script src="../../js/shared/stage-progress.js" data-stage="4" data-end="#end"></script>
+  </body>
+</html>

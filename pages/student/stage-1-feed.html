@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>שלב 1 · תיק החקירה</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+    <script src="../../js/shared/utils.js"></script>
+    <script src="../../js/content/units.js"></script>
+    <script src="../../js/content/queenb-lines.js"></script>
+    <script src="../../js/content/stage-1-feed.js"></script>
+    <script src="../../js/shared/json-schema.js"></script>
+    <script src="../../js/shared/unit-template.js"></script>
+    <script src="../../js/shared/units.js"></script>
+    <script src="../../js/shared/sound.js"></script>
+    <script>
+      if (!window.UNIT || window.UNIT.id !== 'feed')
+        location.replace(window.UNIT ? 'stage-1-generic.html' : 'stage-1.html');
+    </script>
+    <link rel="stylesheet" href="../../css/shared/base.css" />
+    <link rel="stylesheet" href="../../css/shared/student.css" />
+    <link rel="stylesheet" href="../../css/shared/effects.css" />
+    <link rel="stylesheet" href="../../css/shared/theme.css" />
+    <link rel="stylesheet" href="../../css/pages/stage-1-feed.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>יחידה: הפיד ואני</h1>
+        <div class="sub">
+          שלב 1 מתוך 5 · <span data-text="stages.0.goal"></span> <span class="demo">דמו · תוכן לדוגמה</span>
+        </div>
+      </div>
+      <div class="path" role="img" aria-label="התקדמות ביחידה: שלב 1 מתוך 5">
+        <i class="on"></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="xp" id="xp" dir="ltr">0 XP</div>
+      <button type="button" class="icon-btn" id="snd" aria-label="השתקת צלילים" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M4 9h4l5-4v14l-5-4H4z" />
+          <path id="sndw" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+        </svg>
+      </button>
+    </header>
+
+    <main class="stage" id="stage">
+      <section class="brief box" id="brief">
+        <span class="tag" data-text="stage1Feed.brief.tag"></span>
+        <h2 data-text="stage1Feed.brief.title"></h2>
+        <p data-text="stage1Feed.brief.story.0"></p>
+        <p data-text="stage1Feed.brief.story.1"></p>
+        <div class="file">
+          <div>
+            <b data-text="stage1Feed.brief.file.0.label"></b
+            ><span data-text="stage1Feed.brief.file.0.text"></span>
+          </div>
+          <div>
+            <b data-text="stage1Feed.brief.file.1.label"></b
+            ><span data-text="stage1Feed.brief.file.1.text"></span>
+          </div>
+          <div>
+            <b data-text="stage1Feed.brief.file.2.label"></b
+            ><span data-text="stage1Feed.brief.file.2.text"></span>
+          </div>
+        </div>
+        <div class="mission"><b>10</b><span data-text="stage1Feed.brief.mission"></span></div>
+        <div class="diff" role="group" aria-label="רמת קושי">
+          <button type="button" data-mode="easy" aria-pressed="true">
+            רמה בסיסית<small>הטלפון פתוח · כפתור רמז · צריך 6 ראיות</small>
+          </button>
+          <button type="button" data-mode="hard" aria-pressed="false">
+            רמה מאתגרת<small>קודם מפצחים את קוד הנעילה · בלי רמזים · צריך 8</small>
+          </button>
+        </div>
+        <button type="button" class="btn" id="go">להדליק את הטלפון</button>
+      </section>
+
+      <section class="game" id="game">
+        <div class="hud">
+          <span class="count" id="count"
+            ><span id="cn" dir="ltr">0/11</span><span class="dots" id="dots"></span
+          ></span>
+          <button type="button" class="btn b2" id="hint">רמז</button>
+          <button type="button" class="btn b3" id="boardBtn">לוח ראיות</button>
+          <button type="button" class="btn" id="finish" disabled>סגירת התיק</button>
+        </div>
+        <div class="phone">
+          <div class="screen" id="screen">
+            <div class="sbar" id="sbar"><span>23:58</span><span>●●● 4G ▮▮▯ 23%</span></div>
+            <div class="view" id="view"></div>
+            <div class="homebar" id="homebar" title="מסך הבית"><i></i></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="scrim" id="scrim"></div>
+      <aside class="drawer" id="drawer" aria-label="לוח ראיות" aria-hidden="true">
+        <button type="button" class="x" id="dx" aria-label="סגירה">×</button>
+        <h2>לוח ראיות</h2>
+        <div class="dsub" id="dsub"></div>
+        <div class="ev" id="ev"></div>
+      </aside>
+
+      <section class="fix" id="tl">
+        <div class="head">
+          <h2>לתקן את הפיד של נוי</h2>
+          <p>
+            עכשיו ברור מה קורה. בחרי פעולות שיעזרו לנוי, ותראי איך הפיד משתנה. שימי לב: לא כל רעיון באמת עוזר.
+          </p>
+        </div>
+        <div class="fixgrid">
+          <div class="mbox box">
+            <div class="mtop"><b>הפיד של נוי</b><span id="mval" dir="ltr">25%</span></div>
+            <div class="meter"><i id="mfill"></i></div>
+            <div class="mlab" id="mlab"></div>
+            <div class="mini" id="mini"></div>
+          </div>
+          <div class="acts" id="acts"></div>
+        </div>
+        <div class="tlmsg" id="tlmsg" aria-live="polite"></div>
+        <div class="fix-next">
+          <button type="button" class="btn" id="fixDone" disabled>זה הפיד החדש של נוי</button>
+        </div>
+      </section>
+
+      <section class="reveal box" id="reveal">
+        <span class="demo">שלב 1 הושלם</span>
+        <h2 data-text="stage1Feed.end.title"></h2>
+        <div class="stars" id="stars" role="img" aria-label="דירוג"></div>
+        <p class="lead" id="lead"></p>
+        <div class="key" data-text="stage1Feed.end.key"></div>
+        <div class="done">
+          <span class="xp" id="xpEnd" dir="ltr">0 XP</span>
+          <button type="button" class="btn alt" id="again">לשחק שוב</button>
+          <a class="btn" href="stage-2.html" data-next-stage>לשלב 2: ממלכת הדבורה</a>
+          <span class="saved-note">ההתקדמות נשמרה במפה</span>
+        </div>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="../../js/shared/page-text.js"></script>
+    <script src="../../js/pages/stage-1-feed.js"></script>
+    <script src="../../js/shared/stage-progress.js" data-stage="1" data-end="#reveal"></script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+# Third-party code
+assets/vendor/
+
+# Kept as its author wrote it (see README, "Stage 3")
+pages/student/stage-3.html
