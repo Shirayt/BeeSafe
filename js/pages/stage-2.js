@@ -1,4 +1,6 @@
-{
+(() => {
+  'use strict';
+
   const { $, esc, readProgress, showXp, setUpModeButtons, shuffle } = Utils;
   const { tone, melody } = Sound;
   const { materials, color: col, material: mat, roundedBox: rbox, mesh, makeBee } = Models3D;
@@ -2253,4 +2255,4 @@
       },
     };
   requestAnimationFrame(loop);
-}
+})();

@@ -1,4 +1,6 @@
-{
+(() => {
+  'use strict';
+
   const { $, esc, readSaved, readProgress, saveProgress, showToast } = Utils;
   const { mapLines, unitFinished, onboarding: STEPS } = Content.queenb;
   const IC = {
@@ -139,7 +141,7 @@
     const b = e.target.closest('.node');
     if (!b) return;
     if (b.dataset.open === '1') {
-      location.href = 'pages/student/' + SQU.STAGES[b.dataset.n - 1].page;
+      location.href = 'pages/student/' + SQU.stagePage(+b.dataset.n);
       return;
     }
     b.classList.remove('shake');
@@ -279,4 +281,4 @@
     ob();
     setTimeout(() => $('#obNext').focus(), 100);
   }
-}
+})();

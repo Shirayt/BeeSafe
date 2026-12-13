@@ -1,6 +1,8 @@
 /* מאגר היחידות: היחידות המוכנות (js/content/he/units.js) והיחידות שהמורה יצרה, בדיקת התבנית ובחירת היחידה הפעילה.
    התבנית עצמה כתובה ב־js/shared/unit-template.js */
 (() => {
+  'use strict';
+
   const { units: READY_UNITS, demoTeacher } = Content;
 
   /* ===== השלבים: Content.stages, עם n = מספר השלב (מ־1) ===== */
@@ -228,6 +230,13 @@
   const chosen = Utils.readProgress().cur;
   const cur = (typeof chosen === 'string' && byId(chosen)) || byId(DEFAULT_UNIT);
   const curId = () => cur.id;
+  /* הדף ב־pages/student של שלב n ליחידה unit: יחידה בתבנית יכולה לקבל דף אחר (templatePages) */
+  function stagePage(n, unit = cur) {
+    const stage = STAGES[n - 1];
+    const forTemplate =
+      !unit.rich && stage.templatePages?.find((option) => !option.unit || option.unit === unit.id);
+    return forTemplate ? forTemplate.page : stage.page;
+  }
   /* שומר את הבחירה, שתוצג מהטעינה הבאה של הדף. מחזיר false ולא שומר כשאין יחידה כזו */
   function selectUnit(id) {
     if (!byId(id)) return false;
@@ -324,6 +333,7 @@
     byId,
     curId,
     cur,
+    stagePage,
     selectUnit,
     readForUnit,
     saveForUnit,

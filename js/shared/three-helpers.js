@@ -1,5 +1,7 @@
 /* חומרים, צורות והדגם של QueenB לשלבים התלת־ממדיים (2 ו-3). נטען אחרי three.min.js. */
 (() => {
+  'use strict';
+
   const SPHERE = new THREE.SphereGeometry(1, 24, 18);
   const CYLINDER = new THREE.CylinderGeometry(1, 1, 1, 16);
   const CONE = new THREE.ConeGeometry(1, 1, 12);

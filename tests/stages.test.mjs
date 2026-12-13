@@ -3,7 +3,7 @@
 // Adding a game half-done fails here, with a message that says what is missing.
 // Run: npm test
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { I18N_SCRIPTS, browserGlobals, loadBrowserScripts, plain } from '../scripts/load-browser-scripts.mjs';
 
@@ -28,10 +28,16 @@ test('every stage has a unique key and game id, a name, and a page that exists',
       assert.equal(typeof stage[name], 'string', `${where} has no ${name}`);
     assert.match(stage.key, /^s\d+$/, `${where}: the key is where its content sits in a unit, like s1`);
     assert.match(stage.gameId, /^[a-z]+(-[a-z]+)*$/, `${where}: the game id is lowercase-with-dashes`);
-    assert.ok(
-      existsSync(new URL(`../pages/student/${stage.page}`, import.meta.url)),
-      `${where}: pages/student/${stage.page} does not exist`,
-    );
+    for (const page of [stage.page, ...(stage.templatePages ?? []).map((option) => option.page)])
+      assert.ok(
+        existsSync(new URL(`../pages/student/${page}`, import.meta.url)),
+        `${where}: pages/student/${page} does not exist`,
+      );
+    if (stage.templatePages)
+      assert.ok(
+        stage.templatePages.at(-1).unit === undefined,
+        `${where}: the last of templatePages must fit every unit (no unit), so every template unit has a page`,
+      );
   }
   for (const name of ['key', 'gameId', 'page'])
     assert.equal(
@@ -79,6 +85,58 @@ test('the stage helpers follow the list', () => {
   assert.equal(SQU.nextStage(count), null);
   assert.deepEqual(plain(SQU.stageOfKey('s2')), { ...STAGES[1], n: 2 });
   assert.equal(SQU.stageOfKey('title'), null);
+});
+
+test('a template unit can play a stage on its own page (stagePage)', () => {
+  const rich = { id: 'stranger', rich: true };
+  const feed = { id: 'feed' };
+  const other = { id: 'u123' };
+  assert.equal(SQU.stagePage(1, rich), 'stage-1.html');
+  assert.equal(SQU.stagePage(1, feed), 'stage-1-feed.html');
+  assert.equal(SQU.stagePage(1, other), 'stage-1-generic.html');
+  for (const unit of [rich, feed, other]) assert.equal(SQU.stagePage(2, unit), 'stage-2.html');
+});
+
+test('every stage page states its number once, and takes its stage texts from the list', () => {
+  for (const stage of SQU.STAGES)
+    for (const page of [stage.page, ...(stage.templatePages ?? []).map((option) => option.page)]) {
+      const html = readFileSync(new URL(`../pages/student/${page}`, import.meta.url), 'utf8');
+      assert.match(
+        html,
+        new RegExp(`<html [^>]*data-stage="${stage.n}"`),
+        `${page}: no <html data-stage="${stage.n}">`,
+      );
+      assert.doesNotMatch(
+        html,
+        /<script[^>]*data-stage=/,
+        `${page}: the stage number goes on <html>, not on a script`,
+      );
+      assert.doesNotMatch(
+        html,
+        /data-text="stages\.|data-i18n(-aria-label)?="stage\.(of|progress|completed)"/,
+        `${page}: use data-stage-text and data-stage-path (js/shared/page-text.js), not the stage's number`,
+      );
+    }
+});
+
+test('every stage page has the shared top bar, <stage-header>, loaded before the texts are filled', () => {
+  for (const stage of SQU.STAGES)
+    for (const page of [stage.page, ...(stage.templatePages ?? []).map((option) => option.page)]) {
+      const html = readFileSync(new URL(`../pages/student/${page}`, import.meta.url), 'utf8');
+      const at = (text) => html.indexOf(text);
+      assert.equal(html.match(/<stage-header[\s>]/g)?.length, 1, `${page}: needs one <stage-header>`);
+      assert.doesNotMatch(html, /<header class="top"/, `${page}: use <stage-header>, not a copy of the bar`);
+      const own = `css/pages/${page.replace('.html', '.css')}`;
+      assert.ok(
+        at('css/shared/stage-header.css') !== -1 && at('css/shared/stage-header.css') < at(own),
+        `${page}: link css/shared/stage-header.css before ${own}`,
+      );
+      assert.ok(
+        at('<stage-header') < at('js/shared/stage-header.js') &&
+          at('js/shared/stage-header.js') < at('js/shared/page-text.js'),
+        `${page}: load js/shared/stage-header.js after <stage-header> and before page-text.js`,
+      );
+    }
 });
 
 test('QueenB has a line on the map for every stage', () => {

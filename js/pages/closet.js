@@ -1,4 +1,6 @@
-{
+(() => {
+  'use strict';
+
   const { $, esc, save, showToast } = Utils;
   const { closet: LINES } = Content.queenb;
   const TABS = QB.SLOTS;
@@ -105,4 +107,4 @@
   panel();
   bee(false);
   head();
-}
+})();

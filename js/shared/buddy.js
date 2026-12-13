@@ -1,13 +1,15 @@
 /* QueenB המלווה: דבורה צפה, צ'אט, רמזים ומצבי רוח. דורש queenb.js */
 (function () {
+  'use strict';
+
   if (window.Buddy || !window.QB) return;
   const { $, esc, connectClaude } = Utils;
   const LINES = Content.queenb;
   const { safety } = LINES;
   const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
   const page = (location.pathname.split('/').pop() || 'index.html').replace('.html', '');
-  /* מספר השלב, כמו ש־stage-progress.js מקבל אותו (data-stage). 0 מחוץ לשלבים */
-  const stage = +(document.querySelector('script[data-stage]')?.dataset.stage ?? 0);
+  /* מספר השלב: <html data-stage>. 0 מחוץ לשלבים */
+  const stage = Number(document.documentElement.dataset.stage ?? 0);
   const where = stage
     ? I18n.t('buddy.where.stage', { n: stage, name: SQU.STAGES[stage - 1].name })
     : page === 'closet'

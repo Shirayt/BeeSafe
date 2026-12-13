@@ -1,4 +1,6 @@
-{
+(() => {
+  'use strict';
+
   const { $, esc, showToast } = Utils;
   const { myClass: MY_CLASS, posts: POSTS } = Content.educatorFeed;
   const ICON = {
@@ -223,4 +225,4 @@
   });
   nextClass.textContent = I18n.t('teacher.classSoon', { className: I18n.t('teacher.demoClasses.c3') });
   all();
-}
+})();

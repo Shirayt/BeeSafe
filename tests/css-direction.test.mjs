@@ -2,7 +2,6 @@
 // properties (margin-inline-start, inset-inline-end, text-align: start...) wherever a side depends on the
 // reading direction. A rule that really is fixed to the left or the right (centering with left: 50%, a
 // decoration, a switch) says so with the comment  /* כיוון קבוע */  on the same line.
-// Stage 3 (pages/student/stage-3.html) keeps its own styles and is not checked here.
 // Run: npm test
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';

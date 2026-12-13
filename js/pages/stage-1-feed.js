@@ -1,4 +1,6 @@
-{
+(() => {
+  'use strict';
+
   const { $, esc, showTitledToast, showXp, setUpModeButtons, throwConfetti } = Utils;
   const { chirp: tone, melody } = Sound;
   /* ===== תוכן: הפיד ואני ===== */
@@ -620,4 +622,4 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') drawer(false);
   });
-}
+})();

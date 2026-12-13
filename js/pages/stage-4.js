@@ -1,4 +1,6 @@
-{
+(() => {
+  'use strict';
+
   const { $, esc, showXp, setUpModeButtons, shuffle, throwConfetti } = Utils;
   const { tone, melody } = Sound;
   /* ================================================================
@@ -1233,4 +1235,4 @@
     readColours();
     requestAnimationFrame(loop);
   })();
-}
+})();

@@ -61,3 +61,11 @@ body {
     transition: none !important;
   }
 }
+
+/* הלוגו של BeeSafe (בראש המפה, הארון ודפי המורים): הקווים הכהים מתבהרים במצב כהה */
+.logo-ink-stroke {
+  stroke: light-dark(#2d2545, #bfadfb);
+}
+.logo-ink-fill {
+  fill: light-dark(#2d2545, #bfadfb);
+}

@@ -41,7 +41,16 @@ export default defineConfig([
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       'no-var': 'error',
       'prefer-const': 'error',
+      // A classic script shares one global scope with every other script on the page. Only window.Name = ...
+      // adds to it, on purpose (see globals above)
+      'no-implicit-globals': 'error',
     },
+  },
+  {
+    // Each page script and shared script runs inside its own function, in strict mode:
+    // (() => { 'use strict'; ... })();  A function declared in a bare { } block would become a global
+    files: ['js/pages/**/*.js', 'js/shared/**/*.js'],
+    rules: { strict: ['error', 'function'] },
   },
   {
     // Text the user sees comes from locales/ (see js/shared/i18n.js); content files and locales are text

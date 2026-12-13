@@ -1,4 +1,6 @@
-{
+(() => {
+  'use strict';
+
   const { $, esc, showTitledToast, showXp, setUpModeButtons, throwConfetti } = Utils;
   const { melody } = Sound;
   const tone = (frequency, seconds, type) => Sound.chirp(frequency, seconds, type, 0.18);
@@ -292,4 +294,4 @@
       e.target.click();
     }
   });
-}
+})();

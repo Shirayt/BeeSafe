@@ -13,6 +13,8 @@
    Annotations, which do not check anything: title, description, examples, default, readOnly, $comment, $schema,
    and the template's own x-maxUsed, x-recommended and x-askClaude. */
 window.JsonSchema = (() => {
+  'use strict';
+
   const CHECKS = [
     'type',
     'properties',

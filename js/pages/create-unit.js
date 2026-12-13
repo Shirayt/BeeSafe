@@ -1,4 +1,6 @@
-{
+(() => {
+  'use strict';
+
   const { $, esc, connectClaude, throwConfetti } = Utils;
   const { unitTopics: TOPICS } = Content;
   const { schema: SCHEMA } = UnitTemplate;
@@ -474,4 +476,4 @@
     $('#steps').innerHTML = '';
     throwConfetti({ count: 60, maxDelay: 0.5 });
   });
-}
+})();

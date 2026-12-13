@@ -839,7 +839,7 @@
   setUpModeButtons(setMode);
   $('#startBtn').addEventListener('click', start);
   $('#againBtn').addEventListener('click', restart);
-  Sound.setUpMuteButton($('#soundBtn'));
+  Sound.setUpMuteButton($('#snd'));
   $('#hintBtn').addEventListener('click', askBee);
   $('#beeBtn').addEventListener('click', askBee);
   $('#boardBtn').addEventListener('click', () => $('#board').scrollIntoView({ block: 'nearest' }));

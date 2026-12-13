@@ -1,4 +1,6 @@
-{
+(() => {
+  'use strict';
+
   const { $, esc, connectClaude, showToast } = Utils;
   const {
     students: NAMES,
@@ -542,4 +544,4 @@
   side();
   all();
   umap();
-}
+})();

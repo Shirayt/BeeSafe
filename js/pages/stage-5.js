@@ -1,4 +1,6 @@
-{
+(() => {
+  'use strict';
+
   const { $, esc, connectClaude, showXp, setUpModeButtons, shuffle, throwConfetti } = Utils;
   const { chirp: tone, melody } = Sound;
   /* ===== תוכן השלב: מתחלף בין נושאים. המנוע למטה קבוע. ===== */
@@ -138,7 +140,7 @@
     cancelAnimationFrame(raf);
     const left = S.timeUp ? 0 : Math.max(0, Math.ceil((S.tEnd - performance.now()) / 1000));
     if (left) xp(left);
-    $('#last').className = 'done';
+    $('[data-stage-path] [data-current]').className = 'done';
     $('#game').classList.remove('on');
     $('#cert').classList.add('on');
     $('#certSub').textContent = left
@@ -347,7 +349,7 @@
       timeUp: false,
     };
     xp(0);
-    $('#last').className = 'on';
+    $('[data-stage-path] [data-current]').className = 'on';
     $('#brief').style.display = 'none';
     $('#cert').classList.remove('on');
     $('#cwrap').classList.remove('on');
@@ -408,4 +410,4 @@
   $('#nameform').addEventListener('submit', startCert);
   $('#dl').onclick = download;
   Sound.setUpMuteButton($('#snd'));
-}
+})();
