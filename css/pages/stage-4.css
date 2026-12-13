@@ -47,21 +47,12 @@ body {
   background: var(--bg);
   background-image: none;
 }
+/* הסרגל העליון: css/shared/stage-header.css. כאן רק מה ששונה בשלב הזה */
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 18px;
-  padding: 14px max(4vw, 14px);
-  border-bottom: 1.5px solid var(--line);
   background: var(--bg);
 }
 .top h1 {
   font-size: 18px;
-}
-.top .sub {
-  font-size: 14px;
-  color: var(--soft);
 }
 .top .brand {
   display: block;
@@ -71,19 +62,6 @@ body {
     sans-serif;
   margin-bottom: 4px;
 }
-.path {
-  display: flex;
-  gap: 6px;
-  margin-inline-start: auto;
-  align-items: center;
-}
-.path i {
-  width: 30px;
-  height: 10px;
-  border: 1.5px solid var(--line);
-  border-radius: 99px;
-  background: var(--card);
-}
 .path i.done {
   background: #87c4a0;
 }
@@ -91,31 +69,13 @@ body {
   background: #fbc63f;
 }
 .xp {
-  font-weight: 800;
   background: var(--card);
   color: var(--ink);
   border: 2px solid #e8b83d;
-  border-radius: 99px;
-  padding: 4px 14px;
-  box-shadow: 0 3px 0 var(--pop);
-  transition: transform 0.2s;
-}
-.xp.bump {
-  transform: scale(1.25) rotate(-4deg);
 }
 .icon-btn {
-  width: 46px;
-  height: 46px;
-  border: 2px solid var(--line);
+  border-width: 2px;
   border-radius: 16px;
-  background: var(--card);
-  box-shadow: 0 3px 0 var(--pop);
-  display: grid;
-  place-items: center;
-}
-.icon-btn svg {
-  width: 22px;
-  height: 22px;
 }
 .theme-btn {
   min-height: 44px;

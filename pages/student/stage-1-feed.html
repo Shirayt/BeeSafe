@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-stage="1">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,42 +17,16 @@
     <script src="../../js/shared/unit-template.js"></script>
     <script src="../../js/shared/units.js"></script>
     <script src="../../js/shared/sound.js"></script>
-    <script>
-      if (!window.UNIT || window.UNIT.id !== 'feed')
-        location.replace(window.UNIT ? 'stage-1-generic.html' : 'stage-1.html');
-    </script>
+    <script src="../../js/shared/stage-route.js"></script>
     <link rel="stylesheet" href="../../css/shared/base.css" />
     <link rel="stylesheet" href="../../css/shared/student.css" />
     <link rel="stylesheet" href="../../css/shared/effects.css" />
     <link rel="stylesheet" href="../../css/shared/theme.css" />
+    <link rel="stylesheet" href="../../css/shared/stage-header.css" />
     <link rel="stylesheet" href="../../css/pages/stage-1-feed.css" />
   </head>
   <body>
-    <header class="top">
-      <div>
-        <h1 data-unit-heading></h1>
-        <div class="sub">
-          <span data-i18n="stage.of" data-i18n-options='{"n":1,"total":5}'></span> ·
-          <span data-text="stages.0.goal"></span>
-          <span class="demo" data-i18n="stage.demoContent"></span>
-        </div>
-      </div>
-      <div
-        class="path"
-        role="img"
-        data-i18n-aria-label="stage.progress"
-        data-i18n-options='{"n":1,"total":5}'
-      >
-        <i class="on"></i><i></i><i></i><i></i><i></i>
-      </div>
-      <div class="xp" id="xp" dir="ltr" data-i18n="common.xp" data-i18n-options='{"xp":0}'></div>
-      <button type="button" class="icon-btn" id="snd" data-i18n-aria-label="stage.mute" aria-pressed="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <path d="M4 9h4l5-4v14l-5-4H4z" />
-          <path id="sndw" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
-        </svg>
-      </button>
-    </header>
+    <stage-header></stage-header>
 
     <main class="stage" id="stage">
       <section class="brief box" id="brief">
@@ -137,7 +111,7 @@
       </section>
 
       <section class="reveal box" id="reveal">
-        <span class="demo" data-i18n="stage.completed" data-i18n-options='{"n":1}'></span>
+        <span class="demo" data-stage-text="completed"></span>
         <h2 data-text="stage1Feed.end.title"></h2>
         <div class="stars" id="stars" role="img" data-i18n-aria-label="stage.ratingLabel"></div>
         <p class="lead" id="lead"></p>
@@ -152,8 +126,9 @@
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <script src="../../js/shared/stage-header.js"></script>
     <script src="../../js/shared/page-text.js"></script>
     <script src="../../js/pages/stage-1-feed.js"></script>
-    <script src="../../js/shared/stage-progress.js" data-stage="1" data-end="#reveal"></script>
+    <script src="../../js/shared/stage-progress.js" data-end="#reveal"></script>
   </body>
 </html>

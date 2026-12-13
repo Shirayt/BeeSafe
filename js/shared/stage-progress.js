@@ -1,27 +1,17 @@
 (() => {
+  'use strict';
+
   const { esc } = Utils;
   const { stageOpenings, stageEndings, otherUnits } = Content.queenb;
   const me = document.currentScript,
     ROOT = new URL('../../', me.src).href,
-    n = +me.dataset.stage,
+    n = Number(document.documentElement.dataset.stage),
     end = document.querySelector(me.dataset.end);
-  const top = document.querySelector('.top');
-  if (top) {
-    const a = document.createElement('a');
-    a.href = ROOT + 'index.html';
-    a.className = 'icon-btn';
-    a.setAttribute('aria-label', I18n.t('common.backToMap'));
-    a.title = I18n.t('common.backToMap');
-    a.style.color = 'inherit';
-    a.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>';
-    top.prepend(a);
-  }
   /* הכפתור לשלב הבא (data-next-stage): הקישור והטקסט מרשימת השלבים. הקישור שכתוב ב־HTML נשאר אם אין שלב הבא */
   const next = SQU.nextStage(n);
   if (next)
     document.querySelectorAll('a[data-next-stage]').forEach((a) => {
-      a.href = next.page;
+      a.href = SQU.stagePage(next.n);
       a.textContent = I18n.t('progress.toNextStage', { n: next.n, name: next.name });
     });
   function addMapLink() {

@@ -1,5 +1,7 @@
 /* QueenB · הדמות המלווה. רכיב אחד לכל העמודים */
 (function () {
+  'use strict';
+
   const NAVY = '#2D2545';
   /* req: xp = נקודות מצטברות, cert = תעודות, streak = ימים ברצף. פריט בלי req פתוח מההתחלה */
   const ITEMS = {

@@ -19,6 +19,8 @@
    הכותרות של contains מופיעות למורה בהודעות הבדיקה, ולכן הן מ־locales. */
 /* eslint-disable beesafe/no-hardcoded-text -- התיאורים הם תיעוד ולא טקסט שמוצג באתר (ראו למעלה) */
 window.UnitTemplate = (() => {
+  'use strict';
+
   const VERSION = 3;
 
   /* ===== אבני הבניין ===== */

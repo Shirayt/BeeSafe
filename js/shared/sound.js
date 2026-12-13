@@ -1,5 +1,7 @@
 /* הצלילים של השלבים וכפתור ההשתקה. */
 (() => {
+  'use strict';
+
   const SILENT = 0.001; /* ירידה מעריכית לא יכולה להגיע ל-0 */
   let muted = false;
   let audio;
@@ -37,12 +39,11 @@
   const melody = (frequencies, gapMs, playNote) =>
     frequencies.forEach((frequency, i) => setTimeout(() => playNote(frequency), i * gapMs));
 
+  /* aria-pressed אומר אם מושתק. ה־CSS מסתיר את הגלים בסמל לפיו (css/shared/stage-header.css) */
   function setUpMuteButton(button) {
-    const waves = button.querySelector('#sndw');
     button.addEventListener('click', () => {
       muted = !muted;
       button.setAttribute('aria-pressed', muted);
-      if (waves) waves.style.display = muted ? 'none' : '';
     });
   }
 

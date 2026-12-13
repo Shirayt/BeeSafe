@@ -3,12 +3,15 @@
    לוח המורה, יצירת יחידה והתבנית (js/shared/unit-template.js) נבנים מהרשימה הזאת.
    key = איפה התוכן של השלב נמצא ביחידה · gameId = איזה משחק זה, באנגלית (התבנית ויצירת יחידה מוצאות
    לפיו את החלקים של המשחק) · page = הדף ב־pages/student · name = שם השלב · game = סוג המשחק · goal = מה לומדים.
+   templatePages (לא חובה) = דפים אחרים ליחידות בתבנית (לא rich), לפי הסדר: הראשון שמתאים. unit = רק ליחידה הזאת.
+   מי שמחשב את הדף של שלב: SQU.stagePage.
    הוספת משחק: README, "Adding a game" */
 Content.add('he', 'stages', [
   {
     key: 's1',
     gameId: 'evidence',
     page: 'stage-1.html',
+    templatePages: [{ unit: 'feed', page: 'stage-1-feed.html' }, { page: 'stage-1-generic.html' }],
     name: 'תיק החקירה',
     game: 'חקירה בטלפון',
     goal: 'הבנת הבעיה',

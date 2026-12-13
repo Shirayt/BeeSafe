@@ -1,5 +1,7 @@
 /* כלי עזר קטנים שכל הדפים משתמשים בהם. נטען ראשון, לפני שאר הקבצים המשותפים. */
 (() => {
+  'use strict';
+
   const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const CONFETTI_COLORS = ['#8A6EE8', '#26A396', '#3FC0B2', '#FFD95A', '#fff'];
   const CONFETTI_LIFE_MS = 4500;

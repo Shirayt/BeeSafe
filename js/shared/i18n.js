@@ -11,6 +11,8 @@
    טקסט עם הדגשה באמצע משפט: מפתח שנגמר ב־Html (closet.nextHtml) ו־I18n.tHtml.
    כללים לטקסטים: README, "Languages". */
 (() => {
+  'use strict';
+
   const DEFAULT_LANG = 'he';
   const PSEUDO_LANG = 'en-XA';
   const STORAGE_KEY = 'sqLang';

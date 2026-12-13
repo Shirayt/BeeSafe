@@ -1,0 +1,4 @@
+# Commits that only reformat code. Use: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format stage 3 with Prettier
+a429d4dd4d74bb1c5729ad195f2bfdf151b6954d
