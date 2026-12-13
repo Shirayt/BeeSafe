@@ -5,6 +5,26 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
+/* לאיזה צד על ציר x נמצא סוף השורה: 1 כשקוראים משמאל לימין, 1- מימין לשמאל.
+   להזזות ולצללים שהולכים לפי כיוון הקריאה, שאין להם מאפיין לוגי (inline-start / inline-end) */
+:root {
+  --to-end: 1;
+}
+:root[dir='rtl'] {
+  --to-end: -1;
+}
+/* סמל שמצביע קדימה בכיוון הקריאה, מצויר כמו בעברית (לשמאל): מתהפך כשקוראים משמאל לימין */
+/* טקסט שמקלידים: הכיוון נקבע לפי מה שנכתב (שם באנגלית בדף עברי לא יהפוך ל־"!Noa"), ושדה ריק נשאר בכיוון הדף.
+   לא dir="auto": ב־Chrome שדה ריק איתו עובר לשמאל לימין */
+input:not([type]),
+input[type='text'],
+input[type='search'],
+textarea {
+  unicode-bidi: plaintext;
+}
+.icon-forward {
+  scale: calc(-1 * var(--to-end)) 1;
+}
 * {
   box-sizing: border-box;
   min-width: 0;

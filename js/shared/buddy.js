@@ -9,10 +9,10 @@
   /* מספר השלב, כמו ש־stage-progress.js מקבל אותו (data-stage). 0 מחוץ לשלבים */
   const stage = +(document.querySelector('script[data-stage]')?.dataset.stage ?? 0);
   const where = stage
-    ? `שלב ${stage} · ${SQU.STAGES[stage - 1].name}`
+    ? I18n.t('buddy.where.stage', { n: stage, name: SQU.STAGES[stage - 1].name })
     : page === 'closet'
-      ? 'הארון של QueenB'
-      : 'המסלול שלי';
+      ? I18n.t('buddy.where.closet')
+      : I18n.t('buddy.where.map');
   const ss = (k, v) => {
     try {
       if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || 'null');
@@ -58,7 +58,7 @@
 .bdp-f{display:flex;gap:8px;padding:8px 10px}
 .bdp-f input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;font:16px Rubik,Nunito,sans-serif;color:#2D2545;background:#fff}
 .bdp-f button{width:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--pink-strong);color:#fff;cursor:pointer;box-shadow:0 2px 0 var(--pop);display:grid;place-items:center}
-.bdp-f button svg{width:22px;height:22px;transform:scaleX(-1)}
+.bdp-f button svg{width:22px;height:22px;transform:scaleX(var(--to-end,-1))}
 .bdp-n{font-size:11px;color:#5F5A78;padding:0 12px 8px;text-align:center}
 @media(max-width:700px){.bd{width:62px;height:68px}.bd-say{bottom:84px}.bdp{inset-inline:8px;width:auto;bottom:8px;height:min(78vh,600px)}}
 @media(max-width:900px){html:not(.bd-docked) body{padding-bottom:104px}}
@@ -73,7 +73,7 @@
   const bd = document.createElement('button');
   bd.type = 'button';
   bd.className = 'bd';
-  bd.setAttribute('aria-label', 'לדבר עם QueenB');
+  bd.setAttribute('aria-label', I18n.t('buddy.open'));
   bd.innerHTML = '<span class="av"></span><span class="dot"></span>';
   /* בטלפון, בשלבים 2–4 המשחק ממלא את המסך: שם הדבורה יושבת בכותרת ולא צפה, כדי שלא תסתיר כפתורים.
    בשאר הדפים היא צפה, ויש רווח בתחתית הדף כדי שאפשר יהיה לגלול את התוכן מתחתיה החוצה. */
@@ -149,11 +149,11 @@
     lastHint = Date.now();
     say(L[hi++ % L.length], {
       hint: 1,
-      title: 'רמז מ־QueenB',
-      more: 'לחצי עליי לעוד עזרה',
+      title: I18n.t('buddy.hint.title'),
+      more: I18n.t('buddy.hint.more'),
       expr: 'think',
       ms: 7000,
-      ask: 'רמז לשלב הזה',
+      ask: I18n.t('buddy.hint.ask'),
     });
     miss = 0;
   }
@@ -212,11 +212,11 @@
   const panel = document.createElement('section');
   panel.className = 'bdp';
   panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', "צ'אט עם QueenB");
-  panel.innerHTML = `<div class="bdp-h"><span class="av">${QB.svg({}, { still: 1 })}</span><span><b>QueenB</b><small>${esc(where)}</small></span><button type="button" class="bdp-x" aria-label="סגירה">×</button></div>
+  panel.setAttribute('aria-label', I18n.t('buddy.chat.label'));
+  panel.innerHTML = `<div class="bdp-h"><span class="av">${QB.svg({}, { still: 1 })}</span><span><b>QueenB</b><small>${esc(where)}</small></span><button type="button" class="bdp-x" aria-label="${esc(I18n.t('common.close'))}">×</button></div>
 <div class="bdp-m" aria-live="polite"></div><div class="bdp-c"></div>
-<form class="bdp-f"><input type="text" maxlength="300" placeholder="מה תרצי לשאול?" aria-label="הודעה ל־QueenB"><button type="submit" aria-label="שליחה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
-<div class="bdp-n">QueenB היא דמות AI. השיחה לא נשמרת אצל אף אחד. אם משהו מטריד אותך, ספרי למבוגר שאת סומכת עליו.</div>`;
+<form class="bdp-f"><input type="text" maxlength="300" placeholder="${esc(I18n.t('buddy.chat.placeholder'))}" aria-label="${esc(I18n.t('buddy.chat.message'))}"><button type="submit" aria-label="${esc(I18n.t('buddy.chat.send'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
+<div class="bdp-n">${esc(I18n.t('buddy.chat.note'))}</div>`;
   document.body.append(panel);
   const M = panel.querySelector('.bdp-m'),
     IN = panel.querySelector('input');
@@ -281,15 +281,19 @@
     send(t);
   });
   /* בטיחות: נבדק לפני כל קריאה ל־AI */
-  const SAFE105 =
-    '<a class="hot" href="tel:105">מוקד 105</a><button type="button" data-ask="איך מספרים למבוגר?">איך מספרים למבוגר?</button>';
+  /* כפתורי עזרה מתחת לתשובת בטיחות: חיוג, ושאלה מוכנה ל־QueenB */
+  const helpButtons = (phone, label) => {
+    const ask = esc(I18n.t('buddy.safety.howToTell'));
+    return `<a class="hot" href="tel:${phone}">${esc(label)}</a><button type="button" data-ask="${ask}">${ask}</button>`;
+  };
+  const SAFE105 = helpButtons('105', I18n.t('buddy.safety.call105'));
   function guard(t) {
     const s = t.replace(/\s+/g, ' ');
     if (safety.selfHarm.words.some((w) => s.includes(w)))
       return {
         t: safety.selfHarm.reply,
         s: 1,
-        a: '<a class="hot" href="tel:1201">ער"ן 1201</a><button type="button" data-ask="איך מספרים למבוגר?">איך מספרים למבוגר?</button>',
+        a: helpButtons('1201', I18n.t('buddy.safety.callEran')),
         e: 'sad',
       };
     if (safety.danger.words.some((w) => s.includes(w)))
@@ -318,21 +322,18 @@
   function prompt(t) {
     const h = hist
       .slice(-8)
-      .map((x) => (x.r === 'u' ? 'ילדה: ' : 'QueenB: ') + x.t)
+      .map((x) =>
+        x.r === 'u'
+          ? I18n.t('buddy.prompt.childSaid', { text: x.t })
+          : I18n.t('buddy.prompt.queenbSaid', { text: x.t }),
+      )
       .join('\n');
-    return `את QueenB, דבורה מצוירת חמודה שמלווה ילדות בגילאי 10 עד 14 באפליקציה ללימוד בטיחות ברשת. הילדה נמצאת עכשיו ב: ${where}${unitTitle() ? ' (יחידה: ' + unitTitle() + ')' : ''}.
-כללים:
-- עני בעברית פשוטה וחמה, בלשון נקבה, ב־1 עד 3 משפטים קצרים. בלי אימוג'י.
-- דברי רק על בטיחות ברשת, על התנהגות טובה ברשת ועל המשחק. על נושא אחר, הסבירי בעדינות שזה לא התחום שלך והציעי לשאול מבוגר.
-- לעולם אל תבקשי פרטים אישיים (שם מלא, כתובת, בית ספר, טלפון, תמונה). אם הילדה משתפת, עצרי והסבירי למה לא כדאי.
-- בתוך שלב, תני רמז שמכוון לחשיבה, לעולם לא את התשובה עצמה.
-- אם הילדה מתארת סכנה, פגיעה, איום או מצוקה: אל תנסי לפתור לבד. עודדי לספר עכשיו למבוגר שהיא סומכת עליו, והזכירי את מוקד 105.
-- את לא תחליף לחברות או למבוגרים. כשמתאים, כווני לאנשים אמיתיים.
-- שפה נקייה ומכבדת, מתאימה לקהל דתי. בלי תרבות פופ, סרטים או ידוענים. בלי תוכן רומנטי.
-השיחה עד עכשיו:
-${h}
-ילדה: ${t}
-החזירי JSON בלבד: {"reply":"התשובה שלך","mood":"happy|joy|wink|think|sad","chips":["עד 3 שאלות המשך קצרות שהילדה אולי תרצה לשאול"]}`;
+    /* ההנחיות ל־Claude כתובות בשפת האתר, כדי שיענה בה */
+    return I18n.t('buddy.prompt.main', {
+      where: unitTitle() ? I18n.t('buddy.prompt.whereInUnit', { where, unit: unitTitle() }) : where,
+      history: h,
+      message: I18n.t('buddy.prompt.childSaid', { text: t }),
+    });
   }
   async function send(t) {
     hist.push({ r: 'u', t });

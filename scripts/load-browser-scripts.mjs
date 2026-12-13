@@ -14,3 +14,31 @@ export function loadBrowserScripts(files, globals = {}) {
 
 /* A value made inside the fake window has the window's own Object and Array, so it is copied into Node's */
 export const plain = (value) => JSON.parse(JSON.stringify(value));
+
+/* The scripts every page loads first: the language (js/shared/i18n.js) and the content per language (js/shared/content.js) */
+export const I18N_SCRIPTS = [
+  'assets/vendor/i18next.min.js',
+  'locales/he.js',
+  'js/shared/i18n.js',
+  'js/shared/content.js',
+];
+
+/**
+ * The parts of a browser that i18n.js reads, for the fake window.
+ * @param {{ search?: string, languages?: string[], saved?: Record<string, string> }} [options]
+ */
+export function browserGlobals({ search = '', languages = ['he-IL'], saved = {} } = {}) {
+  const store = { ...saved };
+  return {
+    URLSearchParams,
+    location: { search },
+    navigator: { languages },
+    document: { documentElement: {}, addEventListener() {} },
+    localStorage: {
+      getItem: (key) => store[key] ?? null,
+      setItem: (key, value) => (store[key] = String(value)),
+      removeItem: (key) => delete store[key],
+    },
+    store,
+  };
+}

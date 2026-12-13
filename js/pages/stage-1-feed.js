@@ -1,5 +1,5 @@
 {
-  const { $, showTitledToast, showXp, setUpModeButtons, throwConfetti } = Utils;
+  const { $, esc, showTitledToast, showXp, setUpModeButtons, throwConfetti } = Utils;
   const { chirp: tone, melody } = Sound;
   /* ===== תוכן: הפיד ואני ===== */
   const STORY = Content.stage1Feed;
@@ -159,14 +159,14 @@
   }
 
   function bar(t, sub, av, c, back) {
-    return `<div class="bar"><button type="button" class="back" data-go="${back || 'home'}" aria-label="חזרה">›</button>${av ? `<span class="ava" style="background:${c}">${av}</span>` : ''}<span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span></div>`;
+    return `<div class="bar"><button type="button" class="back" data-go="${back || 'home'}" aria-label="${esc(I18n.t('common.back'))}">›</button>${av ? `<span class="ava" style="background:${c}">${av}</span>` : ''}<span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span></div>`;
   }
   const T = (k) => ` tap" data-clue="${k}" tabindex="0" role="button`;
   const D = (m) => ` tap" data-dec="${encodeURIComponent(m)}" tabindex="0" role="button`;
   /* פריט בסיפור: ראיה, או פריט רגיל עם הסבר. general = ההסבר כשאין לפריט הסבר משלו */
   const TD = ({ clue, ordinary }, general) => (clue ? T(clue) : D(ordinary || general));
   function feed() {
-    const tabs = `<div class="ftabs"><button type="button" data-tab="feed" aria-current="${tab === 'feed'}">בית</button><button type="button" data-tab="me" aria-current="${tab === 'me'}">הפרופיל שלי</button><button type="button" data-tab="act" aria-current="${tab === 'act'}">פעילות</button></div>`;
+    const tabs = `<div class="ftabs"><button type="button" data-tab="feed" aria-current="${tab === 'feed'}">${esc(I18n.t('stage1Feed.tabs.home'))}</button><button type="button" data-tab="me" aria-current="${tab === 'me'}">${esc(I18n.t('stage1.phone.myProfile'))}</button><button type="button" data-tab="act" aria-current="${tab === 'act'}">${esc(I18n.t('stage1Feed.tabs.activity'))}</button></div>`;
     if (tab === 'feed')
       return (
         tabs +
@@ -174,20 +174,20 @@
           (
             p,
             i,
-          ) => `<div class="post"><div class="ph2"><span class="ava" style="background:${p.color}">${p.initial}</span><span><b>${p.account}</b><small>${p.detail}</small></span>${p.sponsored ? `<span class="adtag${T('ad')}" style="margin-inline-start:auto">ממומן</span>` : ''}</div>
+          ) => `<div class="post"><div class="ph2"><span class="ava" style="background:${p.color}">${p.initial}</span><span><b>${p.account}</b><small>${p.detail}</small></span>${p.sponsored ? `<span class="adtag${T('ad')}" style="margin-inline-start:auto">${esc(I18n.t('stage1Feed.post.sponsored'))}</span>` : ''}</div>
     <div class="pimg${flipped.has(i) ? ' flip' : ''}" id="pi${i}"><div class="pin2"><div class="face">${art(p.image)}</div><div class="face raw">${art(p.rawImage)}<div class="anno${TD(p.behindTheScenes, ORDINARY.post)}">${p.behindTheScenes.text}</div></div></div></div>
-    <div class="pact"><button type="button" class="bts" data-bts="${i}">${flipped.has(i) ? 'חזרה לפוסט' : 'מאחורי הקלעים'}</button><button type="button" class="whyb" data-why="${i}">למה אני רואה את זה?</button><span class="lk">♥ ${p.likes}</span></div>
+    <div class="pact"><button type="button" class="bts" data-bts="${i}">${esc(flipped.has(i) ? I18n.t('stage1Feed.post.backToPost') : I18n.t('stage1Feed.post.behind'))}</button><button type="button" class="whyb" data-why="${i}">${esc(I18n.t('stage1Feed.post.why'))}</button><span class="lk">♥ ${p.likes}</span></div>
     <div class="cap"><b>${p.account}</b> ${p.caption}</div>
-    <button type="button" class="whyp${TD(p.reason, ORDINARY.reason)}" ${whys.has(i) ? '' : 'hidden'}><b style="display:block;font-size:12px;color:#26A396">למה אני רואה את זה?</b>${p.reason.text}</button></div>`,
+    <button type="button" class="whyp${TD(p.reason, ORDINARY.reason)}" ${whys.has(i) ? '' : 'hidden'}><b style="display:block;font-size:12px;color:#26A396">${esc(I18n.t('stage1Feed.post.why'))}</b>${p.reason.text}</button></div>`,
         ).join('')}</div>`
       );
     if (tab === 'me') {
       const { name, initial, stats, photos, archive } = STORY.profile;
       return (
         tabs +
-        `<div class="pad"><div style="display:flex;gap:12px;align-items:center"><span class="ava" style="width:64px;height:64px;font-size:28px;background:#FFD95A">${initial}</span><div><b style="font-family:Fredoka;font-weight:600;font-size:22px">${name}</b><div class="stats" style="gap:14px"><span><b>${stats.posts}</b>פוסטים</span><span><b>${stats.followers}</b>עוקבים</span><span><b>${stats.following}</b>נעקבים</span></div></div></div>
+        `<div class="pad"><div style="display:flex;gap:12px;align-items:center"><span class="ava" style="width:64px;height:64px;font-size:28px;background:#FFD95A">${initial}</span><div><b style="font-family:Fredoka;font-weight:600;font-size:22px">${name}</b><div class="stats" style="gap:14px"><span><b>${stats.posts}</b>${esc(I18n.t('stage1.phone.posts'))}</span><span><b>${stats.followers}</b>${esc(I18n.t('stage1Feed.profile.followers'))}</span><span><b>${stats.following}</b>${esc(I18n.t('stage1Feed.profile.following'))}</span></div></div></div>
     <div class="gal" style="border-radius:12px;overflow:hidden">${photos.map((i) => `<button type="button" class="${D(ORDINARY.profilePhoto).slice(1)}" style="aspect-ratio:1;border:0;padding:0">${pic(i)}</button>`).join('')}</div>
-    <div class="cardx${T(archive.clue)}"><small>ארכיון</small><b>${archive.title}</b>${archive.detail}</div></div>`
+    <div class="cardx${T(archive.clue)}"><small>${esc(I18n.t('stage1Feed.profile.archive'))}</small><b>${archive.title}</b>${archive.detail}</div></div>`
       );
     }
     const { items, checks } = STORY.activity;
@@ -199,7 +199,7 @@
             `<div class="row${D(ORDINARY.activity)}"><span class="m"><b>${text}</b></span><time>${time}</time></div>`,
         )
         .join('')}
-    <div class="row${T(checks.clue)}"><span class="m"><b>${checks.title}</b><small>${checks.detail}</small></span><time>היום</time></div></div>`
+    <div class="row${T(checks.clue)}"><span class="m"><b>${checks.title}</b><small>${checks.detail}</small></span><time>${esc(I18n.t('stage1Generic.today'))}</time></div></div>`
     );
   }
   const findApp = (id) => APPS.find((app) => app.id === id);
@@ -222,7 +222,7 @@
       h = `<div class="lock"><div class="t">${STORY.clock}</div><div class="d">${date}</div>${notices.map(({ from, text }) => `<div class="nt"><b>${from}</b>${text}</div>`).join('')}
     <div class="pin" id="pin">${'<i></i>'.repeat(code.length)}</div><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map((k) => (k === '' ? '<span></span>' : `<button type="button" data-k="${k}">${k}</button>`)).join('')}</div><div class="hint">${hint}</div></div>`;
     } else if (app === 'home')
-      h = `<div class="home" style="background:linear-gradient(165deg,#8A6EE8 0%,#FB8C69 50%,#FFD95A 100%)"><div class="widget"><div><div class="t">${STORY.clock}</div><small>${STORY.homeScreen.date}</small></div><div style="text-align:end"><b>זמן מסך היום</b><br><small>${STORY.homeScreen.screenTime}</small></div></div>
+      h = `<div class="home" style="background:linear-gradient(165deg,#8A6EE8 0%,#FB8C69 50%,#FFD95A 100%)"><div class="widget"><div><div class="t">${STORY.clock}</div><small>${STORY.homeScreen.date}</small></div><div style="text-align:end"><b>${esc(I18n.t('stage1Feed.home.screenTimeToday'))}</b><br><small>${STORY.homeScreen.screenTime}</small></div></div>
     <div class="apps">${APPS.map(({ id, name, color, badge }) => `<button type="button" class="app" data-app="${id}"><span class="ic" style="background:${color}">${IC[id]}</span>${name}${badge ? `<span class="app-badge">${badge}</span>` : ''}${ORDER.some((x) => CLUES[x].app === id && found.includes(x)) ? '<span class="fd"></span>' : ''}</button>`).join('')}</div>
     <div class="dock">${STORY.dock
       .map(findApp)
@@ -231,10 +231,10 @@
           `<button type="button" class="app" data-app="${a.id}" aria-label="${a.name}"><span class="ic" style="background:${a.color}">${IC[a.id]}</span></button>`,
       )
       .join('')}</div></div>`;
-    else if (app === 'pixo') h = bar('פיקסו', '') + feed();
+    else if (app === 'pixo') h = bar(findApp('pixo').name, '') + feed();
     else if (app === 'msgs' && !arg)
       h =
-        bar('הודעות', `${STORY.threads.length} שיחות`) +
+        bar(findApp('msgs').name, esc(I18n.t('stage1.phone.threads', { count: STORY.threads.length }))) +
         `<div class="list">${STORY.threads.map((t) => `<button type="button" class="row" data-go="msgs" data-arg="${t.id}"><span class="ava" style="background:${t.color}">${t.initial}</span><span class="m"><b>${t.name}</b><small>${t.preview}</small></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><time>${t.time}</time>${t.unread ? `<span class="un">${t.unread}</span>` : ''}</span></button>`).join('')}</div>`;
     else if (app === 'msgs') {
       const t = STORY.threads.find((x) => x.id === arg);
@@ -243,21 +243,24 @@
         `<div class="chat">${t.days.map(({ date, messages }) => `<span class="day">${date}</span>${messages.map(messageHtml).join('')}`).join('')}</div>`;
     } else if (app === 'gallery' && arg == null)
       h =
-        bar('גלריה', `${STORY.photos.length + STORY.photoBurst.count} תמונות`) +
-        `<div class="gal"><button type="button" data-go="gallery" data-arg="burst" aria-label="פרץ צילומים" style="position:relative">${art('coffee')}<span style="position:absolute;top:6px;inset-inline-start:6px;background:var(--deep);color:#FFD95A;border-radius:8px;padding:0 6px;font-weight:800;font-size:12px">×${STORY.photoBurst.count}</span></button>${STORY.photos.map((p, i) => `<button type="button" data-go="gallery" data-arg="${i}" aria-label="${p.title}">${pic(i)}</button>`).join('')}</div>`;
+        bar(
+          findApp('gallery').name,
+          esc(I18n.t('stage1.phone.photos', { count: STORY.photos.length + STORY.photoBurst.count })),
+        ) +
+        `<div class="gal"><button type="button" data-go="gallery" data-arg="burst" aria-label="${esc(I18n.t('stage1Feed.gallery.burst'))}" style="position:relative">${art('coffee')}<span style="position:absolute;top:6px;inset-inline-start:6px;background:var(--deep);color:#FFD95A;border-radius:8px;padding:0 6px;font-weight:800;font-size:12px">×${STORY.photoBurst.count}</span></button>${STORY.photos.map((p, i) => `<button type="button" data-go="gallery" data-arg="${i}" aria-label="${p.title}">${pic(i)}</button>`).join('')}</div>`;
     else if (app === 'gallery' && arg === 'burst') {
       const { title, date, taken, posted, deleted, clue } = STORY.photoBurst;
       h =
         bar(title, date, '', '', 'gallery') +
-        `<div class="big">${art('coffee')}<div class="meta${T(clue)}"><div><span>צילומים</span><b>${taken}</b></div><div><span>הועלה לפיקסו</span><b>${posted}</b></div><div><span>נמחקו מאז</span><b>${deleted}</b></div></div></div>`;
+        `<div class="big">${art('coffee')}<div class="meta${T(clue)}"><div><span>${esc(I18n.t('stage1Feed.gallery.taken'))}</span><b>${taken}</b></div><div><span>${esc(I18n.t('stage1Feed.gallery.posted', { app: findApp('pixo').name }))}</span><b>${posted}</b></div><div><span>${esc(I18n.t('stage1Feed.gallery.deleted'))}</span><b>${deleted}</b></div></div></div>`;
     } else if (app === 'gallery') {
       const p = STORY.photos[+arg];
       h =
         bar(p.title, p.date, '', '', 'gallery') +
-        `<div class="big">${pic(+arg)}<div class="meta${D(ORDINARY.photo)}"><div><span>צולם</span><b dir="ltr">${p.date}.2026</b></div><div><span>מיקום</span><b>${p.place}</b></div></div></div>`;
+        `<div class="big">${pic(+arg)}<div class="meta${D(ORDINARY.photo)}"><div><span>${esc(I18n.t('stage1.phone.taken'))}</span><b dir="ltr">${p.date}.2026</b></div><div><span>${esc(I18n.t('stage1.phone.place'))}</span><b>${p.place}</b></div></div></div>`;
     } else if (app === 'notes' && !arg)
       h =
-        bar('פתקים', `${STORY.notes.length} פתקים`) +
+        bar(findApp('notes').name, esc(I18n.t('stage1.phone.notes', { count: STORY.notes.length }))) +
         `<div class="list">${STORY.notes
           .map(
             ({ id, name, preview }) =>
@@ -271,22 +274,22 @@
         `<div class="note">${entries.map((e) => `<button type="button" class="en${TD(e, ORDINARY.note)}">${e.date ? `<b>${e.date}</b>` : ''}${e.text}</button>`).join('')}</div>`;
     } else if (app === 'web')
       h =
-        bar('דפדפן', 'היסטוריית חיפוש') +
-        `<div class="list">${STORY.searches.map((s) => `<div class="row${TD(s, ORDINARY.search)}"><span class="m"><b>${s.query}</b><small>חיפוש</small></span><time>${s.time}</time></div>`).join('')}</div>`;
+        bar(findApp('web').name, esc(I18n.t('stage1.phone.searchHistory'))) +
+        `<div class="list">${STORY.searches.map((s) => `<div class="row${TD(s, ORDINARY.search)}"><span class="m"><b>${s.query}</b><small>${esc(I18n.t('stage1Feed.search'))}</small></span><time>${s.time}</time></div>`).join('')}</div>`;
     else if (app === 'time') {
       const { dailyAverage, detail, hourlyUse, nightHours, clue } = STORY.screenTime;
       const peak = Math.max(...hourlyUse);
       h =
-        bar('זמן מסך', 'השבוע') +
-        `<div class="pad"><div class="cardx${D(ORDINARY.dailyAverage)}"><small>ממוצע יומי</small><b style="font-family:Fredoka;font-size:30px;font-weight:600">${dailyAverage}</b><small>${detail}</small></div>
-    <div class="cardx${T(clue)}" style="padding:6px"><small style="padding:4px 6px">שימוש לפי שעה ביום</small><div class="chart">${hourlyUse.map((v, i) => `<i class="${i < nightHours ? 'n' : ''}" style="height:${(v / peak) * 100}%"></i>`).join('')}</div><div class="cax"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div></div>`;
+        bar(findApp('time').name, esc(I18n.t('stage1.phone.thisWeek'))) +
+        `<div class="pad"><div class="cardx${D(ORDINARY.dailyAverage)}"><small>${esc(I18n.t('stage1.phone.dailyAverage'))}</small><b style="font-family:Fredoka;font-size:30px;font-weight:600">${dailyAverage}</b><small>${detail}</small></div>
+    <div class="cardx${T(clue)}" style="padding:6px"><small style="padding:4px 6px">${esc(I18n.t('stage1.phone.useByHour'))}</small><div class="chart">${hourlyUse.map((v, i) => `<i class="${i < nightHours ? 'n' : ''}" style="height:${(v / peak) * 100}%"></i>`).join('')}</div><div class="cax"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div></div>`;
     } else if (app === 'notif')
       h =
-        bar('התראות', 'היום') +
+        bar(findApp('notif').name, esc(I18n.t('stage1Generic.today'))) +
         `<div class="list">${STORY.notifications.map((n) => `<div class="row${TD(n, ORDINARY.notification)}"><span class="m"><b>${n.from}</b><small style="white-space:normal">${n.text}</small></span><time>${n.time}</time></div>`).join('')}</div>`;
     else if (app === 'settings')
       h =
-        bar('הגדרות', 'פיקסו') +
+        bar(findApp('settings').name, findApp('pixo').name) +
         `<div class="list">${STORY.settings.map(({ title, rows }) => `<div class="sect">${title}</div>${rows.map(settingHtml).join('')}`).join('')}</div>`;
     v.innerHTML = h;
     marks();
@@ -297,7 +300,7 @@
     document.querySelectorAll('#view [data-clue]').forEach((e) => {
       if (found.includes(e.dataset.clue) && !e.classList.contains('got')) {
         e.classList.add('got');
-        e.insertAdjacentHTML('beforeend', '<span class="stamp">ראיה</span>');
+        e.insertAdjacentHTML('beforeend', `<span class="stamp">${esc(I18n.t('stage1Generic.clue'))}</span>`);
       }
     });
   }
@@ -308,7 +311,9 @@
     ).join('');
     $('#finish').disabled = found.length < need();
     $('#finish').textContent =
-      found.length < need() ? `לתיקון הפיד (עוד ${need() - found.length})` : 'לתיקון הפיד';
+      found.length < need()
+        ? I18n.t('stage1Feed.toFixLeft', { count: need() - found.length })
+        : I18n.t('stage1Feed.toFix');
     $('#hint').style.display = mode === 'hard' ? 'none' : '';
     $('#ev').innerHTML = found.length
       ? found
@@ -317,13 +322,17 @@
               `<div class="evc"><small>${findApp(CLUES[k].app).name}</small><b>${CLUES[k].title}</b>${CLUES[k].why}</div>`,
           )
           .join('')
-      : '<div class="evempty">עוד לא נמצאו ראיות.</div>';
-    $('#dsub').textContent = `${found.length} מתוך ${TOTAL} · צריך ${need()}`;
+      : `<div class="evempty">${esc(I18n.t('stage1Feed.board.empty'))}</div>`;
+    $('#dsub').textContent = I18n.t('stage1Feed.board.count', {
+      found: found.length,
+      total: TOTAL,
+      need: need(),
+    });
   }
   function hit(el) {
     const k = el.dataset.clue;
     if (found.includes(k)) {
-      showTitledToast('כבר נמצא', CLUES[k].title);
+      showTitledToast(I18n.t('stage1Feed.alreadyFound'), CLUES[k].title);
       return;
     }
     found.push(k);
@@ -352,10 +361,10 @@
       c.classList.add('bump');
       setTimeout(() => c.classList.remove('bump'), 220);
     }, 650);
-    showTitledToast('ראיה! ' + CLUES[k].title, CLUES[k].why, true);
+    showTitledToast(I18n.t('stage1Generic.found', { title: CLUES[k].title }), CLUES[k].why, true);
     if (found.length === need())
       setTimeout(() => {
-        showTitledToast('אפשר לעבור לתיקון', 'מצאת מספיק ראיות. כל ראיה נוספת מעלה את הדירוג.', true);
+        showTitledToast(I18n.t('stage1Feed.enough.title'), I18n.t('stage1Feed.enough.text'), true);
         tone(1046, 0.2);
       }, 1500);
   }
@@ -367,8 +376,8 @@
     const t = decodeURIComponent(el.dataset.dec);
     if (mode === 'hard') {
       setXp(-5);
-      showTitledToast('לא ראיה · ‎−5 XP', t);
-    } else showTitledToast('זה נראה רגיל', t);
+      showTitledToast(I18n.t('stage1Generic.notClue', { xp: '\u200e−5' }), t);
+    } else showTitledToast(I18n.t('stage1Feed.looksNormal'), t);
   }
   function glow(t) {
     if (!t) return;
@@ -412,7 +421,7 @@
       if (pin === STORY.lockScreen.code) {
         melody([600, 800, 1000], 80, (f) => tone(f, 0.12));
         setXp(30);
-        showTitledToast('הטלפון נפתח!', STORY.lockScreen.opened, true);
+        showTitledToast(I18n.t('stage1.lock.opened'), STORY.lockScreen.opened, true);
         setTimeout(() => render('home'), 400);
       } else {
         p.classList.add('bad');
@@ -422,7 +431,7 @@
           pin = '';
           p.querySelectorAll('i').forEach((d) => d.classList.remove('on'));
         }, 450);
-        showTitledToast('קוד שגוי', STORY.lockScreen.wrongCode);
+        showTitledToast(I18n.t('stage1.lock.wrongCode'), STORY.lockScreen.wrongCode);
       }
     }
   }
@@ -456,7 +465,13 @@
     f.style.width = v + '%';
     f.style.background = v < 45 ? 'var(--pink)' : v < 80 ? 'var(--yel)' : 'var(--mint)';
     $('#mlab').textContent =
-      v < 45 ? 'הפיד מעייף ומשווה' : v < 65 ? 'מתחיל להשתפר' : v < 80 ? 'כמעט שם' : 'פיד שעושה טוב';
+      v < 45
+        ? I18n.t('stage1Feed.meter.tiring')
+        : v < 65
+          ? I18n.t('stage1Feed.meter.better')
+          : v < 80
+            ? I18n.t('stage1Feed.meter.almost')
+            : I18n.t('stage1Feed.meter.good');
     const { preview } = STORY;
     const post = ({ name, text, likes, color }) =>
       `<div class="mp"><i style="background:${color}"></i><span><b>${name}</b><small>${text}${likes && !fx.has('likes') ? ` · ♥ ${likes}` : ''}</small></span></div>`;
@@ -483,7 +498,7 @@
     if (a.harmful && on) {
       b.classList.add('shake');
       tone(200, 0.25, 'sawtooth');
-      $('#tlmsg').textContent = 'זה דווקא מחמיר: ' + a.why;
+      $('#tlmsg').textContent = I18n.t('stage1Feed.fix.worse', { why: a.why });
     } else if (on) {
       tone(700 + meter * 3, 0.12);
       $('#tlmsg').textContent = meter >= 80 ? STORY.feedIsGood : '';
@@ -495,14 +510,18 @@
   function reveal() {
     const r = $('#reveal'),
       st = found.length >= 9 ? 3 : found.length >= 7 ? 2 : 1;
-    $('#stars').setAttribute('aria-label', `דירוג: ${st} מתוך 3 כוכבים`);
+    $('#stars').setAttribute('aria-label', I18n.t('stage.rating', { count: st, total: 3 }));
     $('#stars').innerHTML = [0, 1, 2]
       .map((i) => `<span class="${i < st ? 'on' : ''}" style="animation-delay:${i * 0.2}s">★</span>`)
       .join('');
-    $('#lead').textContent = `מצאת ${found.length} מתוך ${TOTAL} ראיות. ${STORY.conclusion}`;
+    $('#lead').textContent = I18n.t('stage1Feed.end.lead', {
+      found: found.length,
+      total: TOTAL,
+      conclusion: STORY.conclusion,
+    });
     const good = [...fx].filter((k) => !STORY.actions.find((a) => a.id === k).harmful).length;
     setXp(30 + good * 5);
-    $('#xpEnd').textContent = xp + ' XP';
+    $('#xpEnd').textContent = I18n.t('common.xp', { xp });
     r.classList.add('on');
     melody([523, 659, 784, 1046], 130, (f) => tone(f, 0.25));
     throwConfetti();
@@ -570,7 +589,9 @@
         p = $('#pi' + i);
       flipped.has(i) ? flipped.delete(i) : flipped.add(i);
       p.classList.toggle('flip');
-      bt.textContent = flipped.has(i) ? 'חזרה לפוסט' : 'מאחורי הקלעים';
+      bt.textContent = flipped.has(i)
+        ? I18n.t('stage1Feed.post.backToPost')
+        : I18n.t('stage1Feed.post.behind');
       tone(flipped.has(i) ? 520 : 420, 0.1);
       return;
     }

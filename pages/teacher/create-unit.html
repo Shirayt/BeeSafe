@@ -3,10 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BeeSafe · יצירת יחידה</title>
+    <title data-i18n="createUnit.pageTitle"></title>
     <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+    <script src="../../assets/vendor/i18next.min.js"></script>
+    <script src="../../locales/he.js"></script>
+    <script src="../../js/shared/i18n.js"></script>
+    <script src="../../js/shared/content.js"></script>
     <script src="../../js/shared/utils.js"></script>
-    <script src="../../js/content/units.js"></script>
+    <script src="../../js/content/he/units.js"></script>
     <script src="../../js/shared/json-schema.js"></script>
     <script src="../../js/shared/unit-template.js"></script>
     <script src="../../js/shared/units.js"></script>
@@ -95,16 +99,17 @@
             stroke-linecap="round"
             fill="none"
           /></svg
-        >BeeSafe <small>צוות חינוכי</small>
+        >BeeSafe <small data-i18n="teacher.staff"></small>
       </div>
-      <nav class="tabs" aria-label="ניווט">
-        <a class="tab" href="dashboard.html">הכיתות שלי</a
-        ><a class="tab" href="create-unit.html" aria-current="page">יצירת יחידה</a
-        ><a class="tab" href="educator-feed.html">פיד אנשי חינוך</a>
+      <nav class="tabs" data-i18n-aria-label="teacher.nav.label">
+        <a class="tab" href="dashboard.html" data-i18n="teacher.nav.classes"></a
+        ><a class="tab" href="create-unit.html" aria-current="page" data-i18n="teacher.nav.createUnit"></a
+        ><a class="tab" href="educator-feed.html" data-i18n="teacher.nav.feed"></a>
       </nav>
       <div class="me">
-        <a class="tab switch" href="../../index.html">תצוגת תלמידה</a><span class="av">ח2</span
-        ><b>המחנכת של ח'2</b>
+        <a class="tab switch" href="../../index.html" data-i18n="teacher.studentView"></a
+        ><span class="av" data-i18n="teacher.demoUser.initials"></span
+        ><b data-i18n="teacher.demoUser.name"></b>
       </div>
     </header>
 
@@ -114,43 +119,39 @@
       <section class="view on" id="v1">
         <div class="two">
           <form class="card form" id="f" novalidate>
-            <h1>יחידה חדשה</h1>
-            <p class="lead">
-              ממלאים שלושה שדות, והמערכת בונה יחידה שלמה: חמישה שלבים, כל אחד משחק אחר. לפני שזה מגיע
-              לתלמידים, את עוברת על הכול ומאשרת.
-            </p>
+            <h1 data-i18n="createUnit.form.title"></h1>
+            <p class="lead" data-i18n="createUnit.form.lead"></p>
             <div class="fld">
-              <label for="topic">על מה היחידה?</label
+              <label for="topic" data-i18n="createUnit.form.topic"></label
               ><input
                 type="text"
                 id="topic"
                 maxlength="60"
-                placeholder="למשל: בריונות ברשת"
+                data-i18n-placeholder="createUnit.form.topicExample"
                 autocomplete="off"
               />
               <div class="sugg" id="sugg"></div>
               <div class="err" id="eTopic" aria-live="polite"></div>
             </div>
             <div class="fld">
-              <div class="fld-title" id="ageTitle">לאיזו שכבה?</div>
+              <div class="fld-title" id="ageTitle" data-i18n="createUnit.form.age"></div>
               <div class="seg" id="age" role="group" aria-labelledby="ageTitle"></div>
             </div>
             <div class="fld">
-              <label for="keys">מה הכי חשוב לך שיזכרו? <small>(לא חובה, עד שלושה משפטים)</small></label
+              <label for="keys"
+                ><span data-i18n="createUnit.form.keys"></span>
+                <small data-i18n="createUnit.form.keysHint"></small></label
               ><textarea
                 id="keys"
                 maxlength="300"
-                placeholder="למשל: שגם מי שרק צוחק משתתף בפגיעה. שמותר ורצוי לספר למבוגר."
+                data-i18n-placeholder="createUnit.form.keysExample"
               ></textarea>
             </div>
             <div class="safe">
               <svg viewBox="0 0 24 24" fill="none" stroke="#2D2545" stroke-width="2.2">
                 <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
                 <path d="M9 12l2 2 4-4" /></svg
-              ><span
-                >התוכן נכתב לפי הנחיות בטיחות לגיל שבחרת. בכל מקרה, שום דבר לא מגיע לתלמידים לפני שאת מאשרת כל
-                שלב.</span
-              >
+              ><span data-i18n="createUnit.form.safety"></span>
             </div>
             <button class="btn" type="submit" id="gen">
               <svg
@@ -162,13 +163,13 @@
                 stroke-width="1.8"
               >
                 <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" /></svg
-              >יצירת היחידה
+              ><span data-i18n="createUnit.form.generate"></span>
             </button>
           </form>
 
           <aside class="card tpls" id="tpls">
-            <h2>חמש תבניות המשחק</h2>
-            <p>המבנה קבוע בכל יחידה. רק התוכן מתחלף לפי הנושא.</p>
+            <h2 data-i18n="createUnit.templates.title"></h2>
+            <p data-i18n="createUnit.templates.text"></p>
             <div id="tlist"></div>
             <p class="genmsg" id="genmsg" aria-live="polite"></p>
           </aside>
@@ -179,7 +180,13 @@
         <div class="rhead">
           <div>
             <div class="lbl" id="srcLbl"></div>
-            <h1 class="ed" contenteditable="true" data-p="title" id="rTitle">יחידה חדשה</h1>
+            <h1
+              class="ed"
+              contenteditable="true"
+              data-p="title"
+              id="rTitle"
+              data-i18n="createUnit.form.title"
+            ></h1>
             <p class="sum ed" contenteditable="true" data-p="summary" id="rSum"></p>
           </div>
           <div class="appr">
@@ -198,45 +205,57 @@
                 stroke-dashoffset="144.5"
                 transform="rotate(-90 28 28)"
               /></svg
-            ><span id="apprT">0/5 שלבים אושרו</span>
+            ><span id="apprT"></span>
           </div>
         </div>
-        <div class="note">
-          כל טקסט מסומן בקו מקווקו ניתן לעריכה: לוחצים וכותבים. בשלב 2 אפשר ללחוץ על התגית כדי להפוך "סבבה"
-          ל"דגל אדום". אחרי שעברת על שלב, לחצי "אישרתי".
-        </div>
+        <div class="note" data-i18n="createUnit.review.note"></div>
         <div id="review"></div>
         <div class="err" id="eReview" aria-live="polite"></div>
         <div class="bar2">
-          <button type="button" class="btn alt" id="back">חזרה לעריכת הפרטים</button><span id="barT"></span
-          ><button type="button" class="btn" id="toAssign" disabled>המשך להקצאה</button>
+          <button type="button" class="btn alt" id="back" data-i18n="createUnit.review.back"></button
+          ><span id="barT"></span
+          ><button
+            type="button"
+            class="btn"
+            id="toAssign"
+            disabled
+            data-i18n="createUnit.review.toAssign"
+          ></button>
         </div>
       </section>
 
       <section class="view" id="v3">
         <form class="card assign" id="af" novalidate>
-          <h1>למי להקצות?</h1>
+          <h1 data-i18n="createUnit.assign.title"></h1>
           <div class="fld">
-            <div class="fld-title" id="clsTitle">כיתות</div>
+            <div class="fld-title" id="clsTitle" data-i18n="createUnit.assign.classes"></div>
             <div class="cls" role="group" aria-labelledby="clsTitle">
-              <label><input type="checkbox" value="29" checked />ח'2<small>29 תלמידים</small></label
-              ><label><input type="checkbox" value="31" />ח'3<small>31 תלמידים</small></label
-              ><label><input type="checkbox" value="27" />ח'4<small>27 תלמידים</small></label>
+              <label
+                ><input type="checkbox" value="29" checked /><span data-i18n="teacher.demoClasses.c2"></span
+                ><small data-i18n="teacher.students" data-i18n-options='{"count":29}'></small></label
+              ><label
+                ><input type="checkbox" value="31" /><span data-i18n="teacher.demoClasses.c3"></span
+                ><small data-i18n="teacher.students" data-i18n-options='{"count":31}'></small></label
+              ><label
+                ><input type="checkbox" value="27" /><span data-i18n="teacher.demoClasses.c4"></span
+                ><small data-i18n="teacher.students" data-i18n-options='{"count":27}'></small
+              ></label>
             </div>
             <div class="err" id="eCls" aria-live="polite"></div>
           </div>
-          <div class="fld"><label for="due">תאריך יעד</label><input type="date" id="due" /></div>
+          <div class="fld">
+            <label for="due" data-i18n="createUnit.assign.due"></label><input type="date" id="due" />
+          </div>
           <div class="fld">
             <label class="tog"
               ><input type="checkbox" id="share" checked /><span
-                ><b>לשתף בפיד אנשי החינוך</b
-                ><small>מורים אחרים יוכלו להוסיף את היחידה לכיתות שלהם. השם שלך יופיע כיוצרת.</small></span
-              ></label
-            >
+                ><b data-i18n="createUnit.assign.share"></b
+                ><small data-i18n="createUnit.assign.shareText"></small></span
+            ></label>
           </div>
           <div class="row">
-            <button class="btn alt" type="button" id="back2">חזרה לבדיקה</button
-            ><button class="btn" type="submit">הקצאת היחידה</button>
+            <button class="btn alt" type="button" id="back2" data-i18n="createUnit.assign.back"></button
+            ><button class="btn" type="submit" data-i18n="createUnit.assign.submit"></button>
           </div>
         </form>
       </section>
@@ -256,17 +275,18 @@
               <path d="M4 12l5 5L20 6" />
             </svg>
           </div>
-          <h1 id="dT">היחידה הוקצתה</h1>
+          <h1 id="dT"></h1>
           <p id="dP"></p>
           <div class="row">
-            <a class="btn" href="dashboard.html">לדשבורד הכיתה</a
-            ><button type="button" class="btn alt" id="play">לשחק ביחידה בתור תלמידה</button
-            ><a class="btn alt" href="create-unit.html">יחידה חדשה</a>
+            <a class="btn" href="dashboard.html" data-i18n="createUnit.done.dashboard"></a
+            ><button type="button" class="btn alt" id="play" data-i18n="createUnit.done.play"></button
+            ><a class="btn alt" href="create-unit.html" data-i18n="createUnit.done.newUnit"></a>
           </div>
         </div>
       </section>
     </main>
 
+    <script src="../../js/shared/page-text.js"></script>
     <script src="../../js/pages/create-unit.js"></script>
   </body>
 </html>

@@ -93,7 +93,8 @@
   /* ===== ניקוד (#xp) ===== */
   function showXp(xp) {
     const badge = $('#xp');
-    badge.textContent = `${xp} XP`;
+    badge.textContent = I18n.t('common.xp', { xp });
+    badge.dataset.xp = xp;
     badge.classList.add('bump');
     setTimeout(() => badge.classList.remove('bump'), BUMP_MS);
   }

@@ -3,11 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BeeSafe · המסלול שלי</title>
+    <title data-i18n="map.pageTitle"></title>
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+    <script src="assets/vendor/i18next.min.js"></script>
+    <script src="locales/he.js"></script>
+    <script src="js/shared/i18n.js"></script>
+    <script src="js/shared/content.js"></script>
     <script src="js/shared/utils.js"></script>
-    <script src="js/content/units.js"></script>
-    <script src="js/content/queenb-lines.js"></script>
+    <script src="js/content/he/units.js"></script>
+    <script src="js/content/he/queenb-lines.js"></script>
     <script src="js/shared/json-schema.js"></script>
     <script src="js/shared/unit-template.js"></script>
     <script src="js/shared/units.js"></script>
@@ -99,17 +103,17 @@
           /></svg
         >BeeSafe
       </div>
-      <span class="stat fire" title="רצף ימים"
+      <span class="stat fire" data-i18n-title="common.stats.streakTitle"
         ><svg viewBox="0 0 24 24" fill="#8A6EE8" stroke="#2D2545" stroke-width="1.8">
           <path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" /></svg
-        ><span id="streak" dir="ltr">1</span> ימים</span
-      >
-      <span class="stat xp" title="סך הכול XP"
+        ><span id="streak" dir="ltr">1</span> <span id="streakDays"></span
+      ></span>
+      <span class="stat xp" data-i18n-title="common.stats.xpTitle"
         ><svg viewBox="0 0 24 24" fill="#FFD95A" stroke="#2D2545" stroke-width="1.8">
           <path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg
         ><span id="total" dir="ltr">0</span> XP</span
       >
-      <span class="stat cup" title="תעודות"
+      <span class="stat cup" data-i18n-title="common.stats.certificatesTitle"
         ><svg viewBox="0 0 24 24" fill="#FFD95A" stroke="#2D2545" stroke-width="1.8">
           <path
             d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H3v2a4 4 0 0 0 4 4M17 5h4v2a4 4 0 0 1-4 4M12 13v4M8 21h8l-1-4H9z"
@@ -119,8 +123,8 @@
       <a
         class="stat bee"
         href="pages/student/closet.html"
-        title="הארון של QueenB"
-        aria-label="הארון של QueenB"
+        data-i18n-title="common.closet"
+        data-i18n-aria-label="common.closet"
         ><span id="hbee"></span
       ></a>
     </header>
@@ -129,14 +133,14 @@
       <section class="unit box" id="ucard">
         <span class="big" aria-hidden="true" id="ubig">1</span>
         <div class="k" id="uk"></div>
-        <h1 id="ut">הזר הנחמד מדי</h1>
+        <h1 id="ut"></h1>
         <p id="us"></p>
         <span id="uas"></span>
         <div
           class="ubar"
           id="ubar"
           role="progressbar"
-          aria-label="התקדמות ביחידה"
+          data-i18n-aria-label="map.progressLabel"
           aria-valuemin="0"
           aria-valuemax="5"
           aria-valuenow="0"
@@ -147,16 +151,17 @@
 
       <div class="path" id="path"><svg class="road" id="road" aria-hidden="true"></svg></div>
 
-      <a class="box closetc" href="pages/student/closet.html" id="closetc">הארון של QueenB</a>
+      <a class="box closetc" href="pages/student/closet.html" id="closetc"></a>
       <section class="more" hidden>
-        <h2>יחידות נוספות</h2>
+        <h2 data-i18n="map.otherUnits"></h2>
         <div class="others" id="others"></div>
       </section>
       <div class="tools">
-        <span>להצגה:</span><button type="button" id="all" aria-pressed="false">פתיחת כל השלבים</button
-        ><button type="button" id="reset">איפוס התקדמות</button
-        ><button type="button" id="reob">להכיר שוב את QueenB</button
-        ><a href="pages/teacher/dashboard.html">ממשק מורים</a>
+        <span data-i18n="map.tools.label"></span
+        ><button type="button" id="all" aria-pressed="false" data-i18n="map.tools.openAll"></button
+        ><button type="button" id="reset" data-i18n="map.tools.reset"></button
+        ><button type="button" id="reob" data-i18n="map.tools.meetAgain"></button
+        ><a href="pages/teacher/dashboard.html" data-i18n="map.tools.teachers"></a>
       </div>
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -171,14 +176,18 @@
           <div class="ob-opts" id="obOpts"></div>
           <div class="ob-hint" id="obHint"></div>
           <div class="ob-row">
-            <button type="button" class="btn alt" id="obBack">חזרה</button
-            ><button type="button" class="btn" id="obNext">המשך</button>
+            <button type="button" class="btn alt" id="obBack" data-i18n="common.back"></button
+            ><button type="button" class="btn" id="obNext" data-i18n="common.continue"></button>
           </div>
         </div>
-        <p class="ob-foot">מורים או צוות בית הספר? <a href="pages/teacher/dashboard.html">לממשק המורות</a></p>
+        <p class="ob-foot">
+          <span data-i18n="map.onboarding.forTeachers"></span>
+          <a href="pages/teacher/dashboard.html" data-i18n="map.onboarding.toTeachers"></a>
+        </p>
       </div>
     </div>
 
+    <script src="js/shared/page-text.js"></script>
     <script src="js/pages/map.js"></script>
   </body>
 </html>

@@ -1,8 +1,7 @@
 /* נתוני דמו לפיד אנשי החינוך. כל השמות והמספרים מומצאים. הדף עצמו: js/pages/educator-feed.js */
-window.Content ??= {};
-Content.educatorFeed = {
+Content.add('he', 'educatorFeed', {
   /* הכיתה של המורה והסימן החלש שלה. תואם לנתונים ב־dashboard.js */
-  myClass: { name: "ח'2", sign: 'התחזות', correctPercent: 31 },
+  myClass: { name: "ח'2", students: 29, sign: 'התחזות', correctPercent: 31 },
   /* פוסט: אלה גם השמות שנשמרים בדפדפן לפוסטים של המורה, ולכן לא משנים אותם.
      kind = 'u' ליחידה, 'l' לשיעור · sum = תיאור · who / role = מי פרסמה · col = צבע העיגול · ago = מתי
      grade = לאילו כיתות · tags = סימנים · classes = כמה כיתות השתמשו · thx = תודות
@@ -148,4 +147,4 @@ Content.educatorFeed = {
       gain: [40, 77],
     },
   ],
-};
+});

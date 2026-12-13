@@ -1,6 +1,5 @@
 /* נתוני דמו לדשבורד של המורה. כל השמות והמספרים מומצאים. הדף עצמו: js/pages/dashboard.js */
-window.Content ??= {};
-Content.dashboard = {
+Content.add('he', 'dashboard', {
   students: [
     'נועה',
     'יעל',
@@ -145,4 +144,4 @@ Content.dashboard = {
     },
   },
   impersonationSign: 'התחזות',
-};
+});

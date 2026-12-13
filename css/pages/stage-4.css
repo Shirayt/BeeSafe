@@ -281,7 +281,7 @@ body {
 .garden-sun {
   position: absolute;
   top: 12%;
-  left: 10%;
+  left: 10%; /* כיוון קבוע */
   width: clamp(28px, 6vw, 58px);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -318,23 +318,23 @@ body {
   opacity: 1;
 }
 .blooms .bloom:nth-child(1) {
-  left: 5%;
+  left: 5%; /* כיוון קבוע */
 }
 .blooms .bloom:nth-child(2) {
-  left: 20%;
+  left: 20%; /* כיוון קבוע */
   bottom: 1%;
   width: 36px;
 }
 .blooms .bloom:nth-child(3) {
-  right: 20%;
+  right: 20%; /* כיוון קבוע */
   bottom: 1%;
   width: 38px;
 }
 .blooms .bloom:nth-child(4) {
-  right: 8%;
+  right: 8%; /* כיוון קבוע */
 }
 .blooms .bloom:nth-child(5) {
-  right: 2%;
+  right: 2%; /* כיוון קבוע */
   bottom: 0;
   width: 32px;
 }
@@ -413,7 +413,7 @@ body {
 .fb {
   position: absolute;
   bottom: 10px;
-  left: 50%;
+  left: 50%; /* כיוון קבוע */
   transform: translateX(-50%);
   z-index: 5;
   width: max-content;

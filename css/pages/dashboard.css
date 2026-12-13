@@ -847,7 +847,7 @@ tr.sel {
   content: attr(data-v);
   position: absolute;
   bottom: 100%;
-  left: 50%;
+  left: 50%; /* כיוון קבוע */
   transform: translateX(-50%);
   background: var(--deep);
   color: var(--yel);
@@ -902,9 +902,9 @@ tr.sel {
   width: min(420px, 100vw);
   background: var(--card);
   border-inline-start: 1.5px solid var(--line);
-  box-shadow: 6px 0 24px -8px rgba(80, 60, 160, 0.22);
+  box-shadow: calc(var(--to-end) * -6px) 0 24px -8px rgba(80, 60, 160, 0.22);
   z-index: 15;
-  transform: translateX(-110%);
+  transform: translateX(calc(var(--to-end) * 110%));
   transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1);
   padding: 20px;
   overflow-y: auto;
@@ -1110,7 +1110,7 @@ textarea {
 .toast {
   position: fixed;
   bottom: 22px;
-  left: 50%;
+  left: 50%; /* כיוון קבוע */
   transform: translate(-50%, 160%);
   visibility: hidden;
   background: var(--mint);

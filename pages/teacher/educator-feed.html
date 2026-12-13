@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BeeSafe · פיד אנשי חינוך</title>
+    <title data-i18n="educatorFeed.pageTitle"></title>
     <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
     <link rel="stylesheet" href="../../css/shared/base.css" />
     <link rel="stylesheet" href="../../css/shared/teacher.css" />
@@ -89,50 +89,74 @@
             stroke-linecap="round"
             fill="none"
           /></svg
-        >BeeSafe <small>צוות חינוכי</small>
+        >BeeSafe <small data-i18n="teacher.staff"></small>
       </div>
-      <nav class="tabs" aria-label="ניווט">
-        <a class="tab" href="dashboard.html">הכיתות שלי</a>
-        <a class="tab" href="create-unit.html">יצירת יחידה</a>
-        <button type="button" class="tab" aria-current="page">פיד אנשי חינוך</button>
+      <nav class="tabs" data-i18n-aria-label="teacher.nav.label">
+        <a class="tab" href="dashboard.html" data-i18n="teacher.nav.classes"></a>
+        <a class="tab" href="create-unit.html" data-i18n="teacher.nav.createUnit"></a>
+        <button type="button" class="tab" aria-current="page" data-i18n="teacher.nav.feed"></button>
       </nav>
       <div class="me">
-        <a class="switch" href="../../index.html">תצוגת תלמידה</a><span class="av">ח2</span
-        ><span><b>המחנכת של ח'2</b><br /><span class="sub">חטיבת ביניים</span></span>
+        <a class="switch" href="../../index.html" data-i18n="teacher.studentView"></a
+        ><span class="av" data-i18n="teacher.demoUser.initials"></span
+        ><span
+          ><b data-i18n="teacher.demoUser.name"></b><br /><span
+            class="sub"
+            data-i18n="teacher.demoUser.school"
+          ></span
+        ></span>
       </div>
     </header>
     <main class="wrap">
       <div class="head">
         <div>
-          <h1>פיד אנשי חינוך <span class="demo">נתוני דמו</span></h1>
-          <p>יחידות ושיעורים שמורות יצרו ושיתפו. כל יחידה כאן עברה את חמשת אישורי הבדיקה לפני השיתוף.</p>
+          <h1>
+            <span data-i18n="teacher.nav.feed"></span> <span class="demo" data-i18n="teacher.demoData"></span>
+          </h1>
+          <p data-i18n="educatorFeed.lead"></p>
         </div>
-        <button type="button" class="btn" id="share">שיתוף יחידה שיצרתי</button>
+        <button type="button" class="btn" id="share" data-i18n="educatorFeed.shareButton"></button>
       </div>
       <section class="card fit" id="fit" aria-labelledby="fitT"></section>
       <div class="fgrid">
-        <section aria-label="הפיד">
+        <section data-i18n-aria-label="educatorFeed.label">
           <div class="fbar">
-            <h2>כל השיתופים</h2>
-            <input class="search" id="q" type="search" placeholder="חיפוש יחידה" aria-label="חיפוש יחידה" />
+            <h2 data-i18n="educatorFeed.allPosts"></h2>
+            <input
+              class="search"
+              id="q"
+              type="search"
+              data-i18n-placeholder="educatorFeed.search"
+              data-i18n-aria-label="educatorFeed.search"
+            />
           </div>
           <div class="fbar">
-            <div class="chips" id="chips" role="group" aria-label="סינון לפי נושא"></div>
-            <div class="chips" id="kinds" role="group" aria-label="סינון לפי סוג"></div>
+            <div
+              class="chips"
+              id="chips"
+              role="group"
+              data-i18n-aria-label="educatorFeed.filters.byTag"
+            ></div>
+            <div
+              class="chips"
+              id="kinds"
+              role="group"
+              data-i18n-aria-label="educatorFeed.filters.byKind"
+            ></div>
           </div>
           <div class="posts" id="posts"></div>
         </section>
         <aside class="fside">
           <div class="card">
-            <h3>הכי מועילות החודש</h3>
+            <h3 data-i18n="educatorFeed.top"></h3>
             <ol class="top3" id="top3"></ol>
           </div>
           <div class="card rule">
-            <h3>איך זה עובד</h3>
+            <h3 data-i18n="educatorFeed.rules.title"></h3>
             <ul>
-              <li>משתפים רק יחידה שעברה את חמשת אישורי הבדיקה.</li>
-              <li>הקצאה יוצרת עותק בכיתה שלך. אפשר לערוך אותו בלי לשנות את המקור.</li>
-              <li>הנתונים על שיפור הם של כיתות שלמות, בלי שמות.</li>
+              <li data-i18n="educatorFeed.rules.checked"></li>
+              <li data-i18n="educatorFeed.rules.copy"></li>
+              <li data-i18n="educatorFeed.rules.data"></li>
             </ul>
           </div>
         </aside>
@@ -140,40 +164,50 @@
     </main>
     <div class="modal" id="mAssign" role="dialog" aria-modal="true" aria-labelledby="maT">
       <div class="card">
-        <h3 id="maT">הקצאה לכיתה</h3>
+        <h3 id="maT" data-i18n="educatorFeed.assign.title"></h3>
         <div class="hint" id="maSub"></div>
-        <label for="maCls">לאיזו כיתה</label
+        <label for="maCls" data-i18n="educatorFeed.assign.class"></label
         ><select id="maCls">
-          <option>ח'2 · 29 תלמידים</option>
-          <option disabled>ח'3 · בקרוב</option>
+          <option></option>
+          <option disabled></option>
         </select>
-        <label for="maDue">עד מתי</label><input id="maDue" type="date" value="2026-12-27" />
+        <label for="maDue" data-i18n="educatorFeed.assign.due"></label
+        ><input id="maDue" type="date" value="2026-12-27" />
         <div class="mrow">
-          <button type="button" class="btn alt" data-close>ביטול</button
-          ><button type="button" class="btn" id="maGo">להקצות</button>
+          <button type="button" class="btn alt" data-close data-i18n="teacher.cancel"></button
+          ><button type="button" class="btn" id="maGo" data-i18n="educatorFeed.post.assign"></button>
         </div>
       </div>
     </div>
     <div class="modal" id="mShare" role="dialog" aria-modal="true" aria-labelledby="msT">
       <div class="card">
-        <h3 id="msT">שיתוף עם מורות אחרות</h3>
-        <div class="hint">בוחרים יחידה שיצרת ואישרת, ומוסיפים משפט אחד על איך היא עבדה אצלך.</div>
+        <h3 id="msT" data-i18n="educatorFeed.share.title"></h3>
+        <div class="hint" data-i18n="educatorFeed.share.hint"></div>
         <div class="pick" id="msPick"></div>
-        <label for="msSay">משפט מהכיתה שלך</label
-        ><textarea id="msSay" maxlength="180" placeholder="הכיתה התחברה במיוחד ל..."></textarea>
+        <label for="msSay" data-i18n="educatorFeed.share.say"></label
+        ><textarea
+          id="msSay"
+          maxlength="180"
+          data-i18n-placeholder="educatorFeed.share.sayExample"
+        ></textarea>
         <div class="mrow">
-          <button type="button" class="btn alt" data-close>ביטול</button
-          ><button type="button" class="btn" id="msGo">שיתוף</button>
+          <button type="button" class="btn alt" data-close data-i18n="teacher.cancel"></button
+          ><button type="button" class="btn" id="msGo" data-i18n="educatorFeed.share.submit"></button>
         </div>
       </div>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="../../assets/vendor/i18next.min.js"></script>
+    <script src="../../locales/he.js"></script>
+    <script src="../../js/shared/i18n.js"></script>
+    <script src="../../js/shared/content.js"></script>
     <script src="../../js/shared/utils.js"></script>
-    <script src="../../js/content/units.js"></script>
-    <script src="../../js/content/educator-feed.js"></script>
+    <script src="../../js/content/he/units.js"></script>
+    <script src="../../js/content/he/educator-feed.js"></script>
     <script src="../../js/shared/json-schema.js"></script>
     <script src="../../js/shared/unit-template.js"></script>
     <script src="../../js/shared/units.js"></script>
+    <script src="../../js/shared/page-text.js"></script>
     <script src="../../js/pages/educator-feed.js"></script>
   </body>
 </html>

@@ -9,13 +9,17 @@
    x-substringOf = טקסט שצריך להופיע בתוך שדה אחר
    readOnly = שדה שהאתר ממלא, לא מי שכותבת את היחידה
 
-   לכל משחק חלק משלו ב־games. רשימת השלבים (Content.stages ב־js/content/units.js) קובעת איזה משחק
-   נמצא באיזה מקום ביחידה (s1, s2...), ולכן הקובץ הזה נטען אחרי js/content/units.js.
+   לכל משחק חלק משלו ב־games. רשימת השלבים (Content.stages ב־js/content/he/units.js) קובעת איזה משחק
+   נמצא באיזה מקום ביחידה (s1, s2...), ולכן הקובץ הזה נטען אחרי js/content/he/units.js.
 
    כשמשנים את התבנית: מעלים את VERSION, מוסיפים ל־migrations צעד שממיר יחידה מהגרסה הקודמת,
-   ומריצים npm run docs ו־npm run check. */
+   ומריצים npm run docs ו־npm run check.
+
+   התיאורים (description) הם התיעוד של התבנית, למפתחות ול־Claude, ולכן הם כתובים כאן ולא ב־locales.
+   הכותרות של contains מופיעות למורה בהודעות הבדיקה, ולכן הן מ־locales. */
+/* eslint-disable beesafe/no-hardcoded-text -- התיאורים הם תיעוד ולא טקסט שמוצג באתר (ראו למעלה) */
 window.UnitTemplate = (() => {
-  const VERSION = 2;
+  const VERSION = 3;
 
   /* ===== אבני הבניין ===== */
   /* טקסט: מחרוזת שיש בה לפחות תו אחד שאינו רווח */
@@ -120,7 +124,7 @@ window.UnitTemplate = (() => {
             allOf: [
               {
                 contains: {
-                  title: 'דגלים אדומים',
+                  title: I18n.t('unitProblems.matching.redFlags'),
                   type: 'object',
                   required: ['flag'],
                   properties: { flag: { const: true } },
@@ -129,7 +133,7 @@ window.UnitTemplate = (() => {
               },
               {
                 contains: {
-                  title: 'הודעות בטוחות',
+                  title: I18n.t('unitProblems.matching.safeMessages'),
                   type: 'object',
                   required: ['flag'],
                   properties: { flag: { const: false } },
@@ -279,6 +283,10 @@ window.UnitTemplate = (() => {
           description: 'שם קבוע באנגלית. לא משנים אחרי שתלמידות התחילו, כי ההתקדמות נשמרת לפיו',
         },
         n: { type: 'integer', readOnly: true, description: 'מספר היחידה' },
+        lang: text(
+          'השפה שהיחידה כתובה בה, כתג BCP 47 (למשל he). האתר ממלא אותה: היחידה המוכנה לפי הקובץ שלה, ויחידה חדשה לפי שפת הממשק של המורה',
+          { readOnly: true },
+        ),
         rich: {
           type: 'boolean',
           readOnly: true,
@@ -290,7 +298,7 @@ window.UnitTemplate = (() => {
         summary: text('משפט אחד על היחידה'),
         ...stageParts,
       },
-      ['templateVersion', 'title', 'summary', ...Object.keys(stageParts)],
+      ['templateVersion', 'lang', 'title', 'summary', ...Object.keys(stageParts)],
       'כל התוכן של יחידה אחת',
     ),
   };
@@ -301,7 +309,7 @@ window.UnitTemplate = (() => {
   const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
   const withoutEmpty = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
   const eachObject = (items, change) => items.map((item) => (isObject(item) ? change(item) : item));
-  /* שם הסימן ביחידה מגרסה 1, שבה לא היה השדה sign */
+  /* שם הסימן ביחידה מגרסה 1, שבה לא היה השדה sign. תוכן: כל היחידות מגרסה 1 בעברית */
   const DEFAULT_SIGN = 'סימן אזהרה';
 
   const migrations = {
@@ -359,6 +367,11 @@ window.UnitTemplate = (() => {
         });
         delete u.squad;
       }
+      return u;
+    },
+    /* 2 → 3 (2026-12-13): כל יחידה כתובה בשפה אחת, בשדה lang. עד גרסה 3 כל היחידות היו בעברית */
+    3(u) {
+      u.lang ??= 'he';
       return u;
     },
   };

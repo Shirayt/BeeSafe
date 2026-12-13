@@ -3,12 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>שלב 5 · סיכום ותעודה</title>
+    <title data-i18n="stage5.pageTitle"></title>
     <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+    <script src="../../assets/vendor/i18next.min.js"></script>
+    <script src="../../locales/he.js"></script>
+    <script src="../../js/shared/i18n.js"></script>
+    <script src="../../js/shared/content.js"></script>
     <script src="../../js/shared/utils.js"></script>
-    <script src="../../js/content/units.js"></script>
-    <script src="../../js/content/queenb-lines.js"></script>
-    <script src="../../js/content/stage-5.js"></script>
+    <script src="../../js/content/he/units.js"></script>
+    <script src="../../js/content/he/queenb-lines.js"></script>
+    <script src="../../js/content/he/stage-5.js"></script>
     <script src="../../js/shared/json-schema.js"></script>
     <script src="../../js/shared/unit-template.js"></script>
     <script src="../../js/shared/units.js"></script>
@@ -22,17 +26,25 @@
   <body>
     <header class="top">
       <div>
-        <h1>יחידה: הזר הנחמד מדי</h1>
+        <h1 data-unit-heading></h1>
         <div class="sub">
-          שלב 5 מתוך 5 · <span data-text="stages.4.goal"></span> <span class="demo">דמו · תוכן לדוגמה</span>
+          <span data-i18n="stage.of" data-i18n-options='{"n":5,"total":5}'></span> ·
+          <span data-text="stages.4.goal"></span>
+          <span class="demo" data-i18n="stage.demoContent"></span>
         </div>
       </div>
-      <div class="path" id="path" role="img" aria-label="התקדמות ביחידה: שלב 5 מתוך 5">
+      <div
+        class="path"
+        id="path"
+        role="img"
+        data-i18n-aria-label="stage.progress"
+        data-i18n-options='{"n":5,"total":5}'
+      >
         <i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i
         ><i class="on" id="last"></i>
       </div>
-      <div class="xp" id="xp" dir="ltr">0 XP</div>
-      <button type="button" class="icon-btn" id="snd" aria-label="השתקת צלילים" aria-pressed="false">
+      <div class="xp" id="xp" dir="ltr" data-i18n="common.xp" data-i18n-options='{"xp":0}'></div>
+      <button type="button" class="icon-btn" id="snd" data-i18n-aria-label="stage.mute" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <path d="M4 9h4l5-4v14l-5-4H4z" />
           <path id="sndw" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
@@ -46,17 +58,24 @@
         <h2 data-text="stage5.brief.title"></h2>
         <p data-text="stage5.brief.text"></p>
         <div class="legend">
-          <span class="s"><b>קלף מצב</b>מה קורה</span><span class="r"><b>קלף תגובה</b>מה עושים</span>
+          <span class="s"
+            ><b data-i18n="stage5.legend.situation"></b
+            ><span data-i18n="stage5.legend.situationText"></span></span
+          ><span class="r"
+            ><b data-i18n="stage5.legend.response"></b><span data-i18n="stage5.card.response"></span
+          ></span>
         </div>
-        <div class="diff" role="group" aria-label="רמת קושי">
+        <div class="diff" role="group" data-i18n-aria-label="stage.level.label">
           <button type="button" data-mode="easy" aria-pressed="true">
-            רמה בסיסית<small>6 זוגות · 90 שניות · הצצה בהתחלה</small>
+            <span data-i18n="stage.level.easy"></span
+            ><small data-i18n="stage5.brief.easy" data-i18n-options='{"pairs":6,"seconds":90}'></small>
           </button>
           <button type="button" data-mode="hard" aria-pressed="false">
-            רמה מאתגרת<small>8 זוגות · 75 שניות · בלי הצצה</small>
+            <span data-i18n="stage.level.hard"></span
+            ><small data-i18n="stage5.brief.hard" data-i18n-options='{"pairs":8,"seconds":75}'></small>
           </button>
         </div>
-        <button type="button" class="btn" id="go">לפרוס את הקלפים</button>
+        <button type="button" class="btn" id="go" data-i18n="stage5.brief.start"></button>
       </section>
 
       <section class="game" id="game">
@@ -67,58 +86,63 @@
               class="clock"
               id="clock"
               role="progressbar"
-              aria-label="זמן שנותר"
+              data-i18n-aria-label="stage5.hud.timeLeft"
               aria-valuemin="0"
               aria-valuemax="90"
               aria-valuenow="90"
             >
               <i id="clockFill"></i>
             </div>
-            <span class="combo" id="combo">רצף!</span>
-            <span class="pairs" id="pairs">0 / 6 זוגות</span>
+            <span class="combo" id="combo" data-i18n="stage5.hud.combo"></span>
+            <span class="pairs" id="pairs"></span>
           </div>
           <div class="grid" id="grid"></div>
           <div class="visually-hidden" id="live" role="status"></div>
         </div>
         <aside class="side box">
-          <h2>מה למדנו</h2>
+          <h2 data-i18n="stage5.learn.title"></h2>
           <ul class="learn" id="learn"></ul>
         </aside>
       </section>
       <div class="timeup" id="timeup">
         <div class="card box" role="dialog" aria-modal="true" aria-labelledby="timeupTitle">
-          <h2 id="timeupTitle">הזמן נגמר</h2>
-          <p>לא נורא. מה שחשוב זה לסיים את הסיכום. אפשר להמשיך בלי שעון.</p>
-          <button type="button" class="btn" id="cont">להמשיך בלי שעון</button>
+          <h2 id="timeupTitle" data-i18n="stage5.timeUp.title"></h2>
+          <p data-i18n="stage5.timeUp.text"></p>
+          <button type="button" class="btn" id="cont" data-i18n="stage5.timeUp.continue"></button>
         </div>
       </div>
 
       <section class="cert box" id="cert">
-        <span class="demo">היחידה הושלמה</span>
-        <h2>סיימת את "<span data-text="unit.title"></span>"</h2>
-        <p id="certSub">חמישה שלבים, מזיהוי ועד עזרה לחברה. כתבי את השם שלך, והתעודה מוכנה.</p>
+        <span class="demo" data-i18n="stage5.cert.unitDone"></span>
+        <h2></h2>
+        <p id="certSub" data-i18n="stage5.cert.subtitle"></p>
         <form class="nameform" id="nameform">
           <input
             type="text"
             id="name"
             maxlength="28"
-            placeholder="השם שלך"
-            aria-label="השם שלך"
+            data-i18n-placeholder="stage5.cert.yourName"
+            data-i18n-aria-label="stage5.cert.yourName"
             autocomplete="given-name"
           />
-          <button class="btn" type="submit">ליצור תעודה</button>
+          <button class="btn" type="submit" data-i18n="stage5.cert.create"></button>
           <div class="err" id="err" aria-live="polite"></div>
         </form>
         <div class="canvas-wrap" id="cwrap">
-          <canvas id="cv" width="1600" height="1130" role="img" aria-label="תעודה"></canvas>
+          <canvas
+            id="cv"
+            width="1600"
+            height="1130"
+            role="img"
+            data-i18n-aria-label="stage5.cert.label"
+          ></canvas>
         </div>
         <div class="saved" id="saved">
-          <b>התמונה מוכנה.</b> אם ההורדה לא התחילה, לחצי לחיצה ארוכה או לחיצה ימנית על התמונה ובחרי "שמירת
-          תמונה".
+          <b data-i18n="stage5.cert.ready"></b> <span data-i18n="stage5.cert.saveHelp"></span>
         </div>
         <div class="done" id="certBtns" hidden>
-          <button type="button" class="btn" id="dl">הורדת התעודה</button>
-          <button type="button" class="btn alt" id="again">לשחק שוב</button>
+          <button type="button" class="btn" id="dl" data-i18n="stage5.cert.download"></button>
+          <button type="button" class="btn alt" id="again" data-i18n="stage.playAgain"></button>
         </div>
       </section>
     </main>

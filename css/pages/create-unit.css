@@ -356,12 +356,13 @@
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
   animation: sheen 1.1s infinite;
 }
+/* הברק עובר לכיוון הקריאה */
 @keyframes sheen {
   from {
-    transform: translateX(100%);
+    transform: translateX(calc(var(--to-end) * -100%));
   }
   to {
-    transform: translateX(-100%);
+    transform: translateX(calc(var(--to-end) * 100%));
   }
 }
 .tp.ok {

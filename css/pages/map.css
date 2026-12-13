@@ -48,7 +48,8 @@ a {
   font-weight: 800;
   border: 1.5px solid var(--line);
   border-radius: 99px;
-  padding: 3px 12px 3px 10px;
+  padding-block: 3px;
+  padding-inline: 12px 10px;
   box-shadow: 0 3px 0 var(--pop);
   color: #2d2545;
 }
@@ -530,7 +531,7 @@ a {
 .go {
   position: absolute;
   bottom: calc(100% + 14px);
-  left: 50%;
+  left: 50%; /* כיוון קבוע */
   transform: translateX(-50%);
   background: var(--card);
   border: 1.5px solid var(--line);
@@ -546,8 +547,8 @@ a {
   content: '';
   position: absolute;
   top: 100%;
-  left: 50%;
-  margin-left: -8px;
+  left: 50%; /* כיוון קבוע */
+  margin-left: -8px; /* כיוון קבוע */
   border: 8px solid transparent;
   border-top-color: var(--line);
 }
@@ -789,7 +790,7 @@ a {
 .toast {
   position: fixed;
   bottom: 22px;
-  left: 50%;
+  left: 50%; /* כיוון קבוע */
   transform: translate(-50%, 160%);
   visibility: hidden;
   background: var(--card);

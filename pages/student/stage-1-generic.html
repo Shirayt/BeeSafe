@@ -3,12 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>שלב 1 · תיק החקירה</title>
+    <title data-i18n="stage1.pageTitle"></title>
     <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+    <script src="../../assets/vendor/i18next.min.js"></script>
+    <script src="../../locales/he.js"></script>
+    <script src="../../js/shared/i18n.js"></script>
+    <script src="../../js/shared/content.js"></script>
     <script src="../../js/shared/utils.js"></script>
-    <script src="../../js/content/units.js"></script>
-    <script src="../../js/content/queenb-lines.js"></script>
-    <script src="../../js/content/stage-1-generic.js"></script>
+    <script src="../../js/content/he/units.js"></script>
+    <script src="../../js/content/he/queenb-lines.js"></script>
+    <script src="../../js/content/he/stage-1-generic.js"></script>
     <script src="../../js/shared/json-schema.js"></script>
     <script src="../../js/shared/unit-template.js"></script>
     <script src="../../js/shared/units.js"></script>
@@ -22,16 +26,23 @@
   <body>
     <header class="top">
       <div>
-        <h1>יחידה: הזר הנחמד מדי</h1>
+        <h1 data-unit-heading></h1>
         <div class="sub">
-          שלב 1 מתוך 5 · <span data-text="stages.0.goal"></span> <span class="demo">דמו · תוכן לדוגמה</span>
+          <span data-i18n="stage.of" data-i18n-options='{"n":1,"total":5}'></span> ·
+          <span data-text="stages.0.goal"></span>
+          <span class="demo" data-i18n="stage.demoContent"></span>
         </div>
       </div>
-      <div class="path" role="img" aria-label="התקדמות ביחידה: שלב 1 מתוך 5">
+      <div
+        class="path"
+        role="img"
+        data-i18n-aria-label="stage.progress"
+        data-i18n-options='{"n":1,"total":5}'
+      >
         <i class="on"></i><i></i><i></i><i></i><i></i>
       </div>
-      <div class="xp" id="xp" dir="ltr">0 XP</div>
-      <button type="button" class="icon-btn" id="snd" aria-label="השתקת צלילים" aria-pressed="false">
+      <div class="xp" id="xp" dir="ltr" data-i18n="common.xp" data-i18n-options='{"xp":0}'></div>
+      <button type="button" class="icon-btn" id="snd" data-i18n-aria-label="stage.mute" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <path d="M4 9h4l5-4v14l-5-4H4z" />
           <path id="sndw" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
@@ -46,15 +57,15 @@
         <p data-text="stage1Generic.brief.story.0"></p>
         <p data-text="stage1Generic.brief.story.1"></p>
         <div class="mission"><b>6</b><span data-text="stage1Generic.brief.mission"></span></div>
-        <div class="diff" role="group" aria-label="רמת קושי">
+        <div class="diff" role="group" data-i18n-aria-label="stage.level.label">
           <button type="button" data-mode="easy" aria-pressed="true">
-            רמה בסיסית<small>כפתור רמז זמין · בלי ניקוד שלילי</small>
+            <span data-i18n="stage.level.easy"></span><small data-i18n="stage1Generic.brief.easy"></small>
           </button>
           <button type="button" data-mode="hard" aria-pressed="false">
-            רמה מאתגרת<small>בלי רמזים · לחיצה שגויה מורידה 5 XP</small>
+            <span data-i18n="stage.level.hard"></span><small data-i18n="stage1Generic.brief.hard"></small>
           </button>
         </div>
-        <button type="button" class="btn" id="go">פתחי את הטלפון</button>
+        <button type="button" class="btn" id="go" data-i18n="stage1Generic.brief.start"></button>
       </section>
 
       <section class="game" id="game">
@@ -67,28 +78,28 @@
 
         <div class="side">
           <div class="board box">
-            <h2>לוח ראיות</h2>
-            <p class="hint-line">כל ראיה שתמצאי תיתלה כאן, עם הסבר קצר למה היא חשודה.</p>
+            <h2 data-i18n="stage1Generic.board.title"></h2>
+            <p class="hint-line" data-i18n="stage1Generic.board.intro"></p>
             <div class="slots" id="slots"></div>
           </div>
           <div class="tools">
-            <span class="count" id="count">0 / 6 ראיות</span>
-            <button type="button" class="btn" id="hint">רמז</button>
+            <span class="count" id="count"></span>
+            <button type="button" class="btn" id="hint" data-i18n="stage1.game.hint"></button>
           </div>
         </div>
       </section>
 
       <section class="reveal box" id="reveal">
-        <span class="demo">שלב 1 הושלם</span>
+        <span class="demo" data-i18n="stage.completed" data-i18n-options='{"n":1}'></span>
         <h2 data-text="stage1Generic.end.title"></h2>
         <p class="lead" data-text="stage1Generic.end.lead"></p>
         <div class="chain" id="chain"></div>
         <div class="key" data-text="stage1Generic.end.key"></div>
         <div class="done">
-          <span class="xp" id="xpEnd" dir="ltr">0 XP</span>
-          <button type="button" class="btn alt" id="again">לשחק שוב</button>
-          <a class="btn" href="stage-2.html" data-next-stage>לשלב 2: ממלכת הדבורה</a>
-          <span class="saved-note">ההתקדמות נשמרה במפה</span>
+          <span class="xp" id="xpEnd" dir="ltr" data-i18n="common.xp" data-i18n-options='{"xp":0}'></span>
+          <button type="button" class="btn alt" id="again" data-i18n="stage.playAgain"></button>
+          <a class="btn" href="stage-2.html" data-next-stage></a>
+          <span class="saved-note" data-i18n="stage.saved"></span>
         </div>
       </section>
     </main>
