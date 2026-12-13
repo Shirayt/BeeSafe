@@ -4,7 +4,7 @@
   const { $, esc, showTitledToast, showXp, setUpModeButtons, shuffle, throwConfetti } = Utils;
   const { chirp: tone, melody } = Sound;
 
-  /* כל הטקסטים של הסיפור: js/content/stage-1.js */
+  /* כל הטקסטים של הסיפור: js/content/he/stage-1.js */
   const STORY = Content.stage1;
 
   const IMAGE_DIR = '../../assets/images/'; /* יחסי לדף, לא לקובץ הזה */
@@ -143,7 +143,7 @@
   function awardXp(amount) {
     setXp(state.xp + amount);
     if (!state.solved) return;
-    $('#xpEnd').textContent = `${state.xp} XP`;
+    $('#xpEnd').textContent = I18n.t('common.xp', { xp: state.xp });
     window.StageProgress?.saveXp(state.xp);
   }
 
@@ -168,7 +168,7 @@
   /* ===== מסכי הטלפון ===== */
   const appBar = (title, subtitle = '', { back = 'home', avatar = '' } = {}) => `
   <div class="app-bar">
-    <button type="button" class="back" data-go="${back}" aria-label="חזרה">›</button>${avatar}
+    <button type="button" class="back" data-go="${back}" aria-label="${esc(I18n.t('common.back'))}">›</button>${avatar}
     <span><b>${title}</b>${subtitle && `<small>${subtitle}</small>`}</span>
   </div>`;
 
@@ -193,7 +193,7 @@
       .map((key) =>
         key === ''
           ? '<span></span>'
-          : `<button type="button" data-key="${key}"${key === '⌫' ? ' aria-label="מחיקה"' : ''}>${key}</button>`,
+          : `<button type="button" data-key="${key}"${key === '⌫' ? ` aria-label="${esc(I18n.t('stage1.phone.delete'))}"` : ''}>${key}</button>`,
       )
       .join('')}</div>
     <div class="hint">${hint}</div>
@@ -234,7 +234,7 @@
       </button>
     </div>`,
     );
-    return `${appBar('הודעות', `${STORY.threads.length} שיחות`)}<div class="list">${rows.join('')}</div>`;
+    return `${appBar(findApp('msgs').name, esc(I18n.t('stage1.phone.threads', { count: STORY.threads.length })))}<div class="list">${rows.join('')}</div>`;
   }
 
   function threadScreen(id) {
@@ -255,35 +255,35 @@
     const { server, player, newFriend, gift, friends, serverChat, achievement } = STORY.game;
     const friendPhoto = (visual) =>
       visual === 'dani' ? `<span class="thumb">${DANI_PHOTO}</span>` : visualHtml(visual, 'thumb');
-    return `${appBar('כוכבים', server)}<div class="pad">
-    ${tile(`<small>השחקנית שלך</small>${visualHtml(player.visual, 'thumb')}<b>${player.name}</b>${player.detail}`)}
+    return `${appBar(findApp('game').name, server)}<div class="pad">
+    ${tile(`<small>${esc(I18n.t('stage1.phone.yourPlayer'))}</small>${visualHtml(player.visual, 'thumb')}<b>${player.name}</b>${player.detail}`)}
     ${tile(newFriend)}
     ${tile(`<small>${gift.label}</small><b>${gift.title}</b>${gift.detail}`, gift.key)}
-    <div class="section-title">חברים במשחק</div>
+    <div class="section-title">${esc(I18n.t('stage1.phone.gameFriends'))}</div>
     ${friends.map(({ name, detail, visual }) => tile(`${friendPhoto(visual)}<b>${name}</b><small>${detail}</small>`)).join('')}
-    ${tile(`<small>צ'אט השרת</small><b>${serverChat}</b>`)}
-    ${tile(`<small>הישג חדש</small><b>${achievement}</b>`)}
+    ${tile(`<small>${esc(I18n.t('stage1.phone.serverChat'))}</small><b>${serverChat}</b>`)}
+    ${tile(`<small>${esc(I18n.t('stage1.phone.newAchievement'))}</small><b>${achievement}</b>`)}
   </div>`;
   }
 
   function profileScreen(id) {
     const profile = STORY.profiles[id];
     const { days, friends, posts } = profile.stats;
-    return `${appBar('פיקסו', `הפרופיל של ${profile.name}`, { back: 'pixo' })}<div class="cover"></div><div class="pad">
-    <div class="profile-photo" ${item(profile.photoKey, `תמונת הפרופיל של ${profile.name}`)}><span class="frame">${visualHtml(profile.visual)}</span></div>
+    return `${appBar(findApp('pixo').name, esc(I18n.t('stage1.phone.profileOf', { name: profile.name })), { back: 'pixo' })}<div class="cover"></div><div class="pad">
+    <div class="profile-photo" ${item(profile.photoKey, esc(I18n.t('stage1.phone.profilePhotoOf', { name: profile.name })))}><span class="frame">${visualHtml(profile.visual)}</span></div>
     <div class="profile-name"><b>${profile.title}</b><small>${profile.bio}</small></div>
-    ${tile(`<small>פרטי החשבון</small><div class="stats"><span><b>${days}</b>ימים בפיקסו</span><span><b>${friends}</b>חברים</span><span><b>${posts}</b>פוסטים</span></div>`)}
-    ${tile(`<small>על עצמי</small>${profile.about}`)}
-    ${tile(`<small>פוסטים</small>${profile.posts}`)}
+    ${tile(`<small>${esc(I18n.t('stage1.phone.account'))}</small><div class="stats"><span><b>${days}</b>${esc(I18n.t('stage1.phone.daysOnApp', { app: findApp('pixo').name }))}</span><span><b>${friends}</b>${esc(I18n.t('stage1.phone.friends'))}</span><span><b>${posts}</b>${esc(I18n.t('stage1.phone.posts'))}</span></div>`)}
+    ${tile(`<small>${esc(I18n.t('stage1.phone.about'))}</small>${profile.about}`)}
+    ${tile(`<small>${esc(I18n.t('stage1.phone.posts'))}</small>${profile.posts}`)}
   </div>`;
   }
 
   function myProfileScreen() {
     const { name, detail, visual, key } = STORY.myProfile;
     const links = Object.entries(STORY.profiles).map(([id, profile]) =>
-      tileLink(`הפרופיל של ${profile.name}`, 'pixo', id),
+      tileLink(esc(I18n.t('stage1.phone.profileOf', { name: profile.name })), 'pixo', id),
     );
-    return `${appBar('פיקסו', 'הפרופיל שלי')}<div class="pad">
+    return `${appBar(findApp('pixo').name, esc(I18n.t('stage1.phone.myProfile')))}<div class="pad">
     ${tile(`${visualHtml(visual, 'post-image')}<b>${name}</b><small>${detail}</small>`, key)}
     ${links.join('')}
   </div>`;
@@ -299,14 +299,14 @@
     );
     return `${appBar('Instagram', status)}<div class="pad">
     ${tile(`${visualHtml(account.visual, 'thumb')}<b>${account.name}</b><small>${account.detail}</small>`)}
-    ${tileLink('ארכיון סטוריז', 'stories')}
+    ${tileLink(esc(I18n.t('stage1.phone.storyArchive')), 'stories')}
     ${postTiles.join('')}
   </div>`;
   }
 
   function storiesScreen() {
     const tiles = STORY.instagram.stories.map((story) => tile(story));
-    return `${appBar('ארכיון סטוריז', 'Instagram', { back: 'instagram' })}<div class="pad">${tiles.join('')}</div>`;
+    return `${appBar(esc(I18n.t('stage1.phone.storyArchive')), findApp('instagram').name, { back: 'instagram' })}<div class="pad">${tiles.join('')}</div>`;
   }
 
   const recordsScreen = (id) =>
@@ -319,31 +319,37 @@
       ({ title, art }, index) =>
         `<div class="shot" ${item('', title)}><button type="button" data-go="gallery" data-arg="${index}" aria-label="${title}">${visualHtml(art)}</button></div>`,
     );
-    return `${appBar('גלריה', `${STORY.photos.length} תמונות`)}<div class="gallery">${shots.join('')}</div>`;
+    return `${appBar(findApp('gallery').name, esc(I18n.t('stage1.phone.photos', { count: STORY.photos.length })))}<div class="gallery">${shots.join('')}</div>`;
   }
 
   function photoScreen(index) {
-    const { title, date, place, art, sharedWith = 'אף אחד' } = STORY.photos[index];
+    const {
+      title,
+      date,
+      place,
+      art,
+      sharedWith = esc(I18n.t('stage1.phone.sharedWithNobody')),
+    } = STORY.photos[index];
     return `${appBar(title, date, { back: 'gallery' })}
     <div class="photo" ${item('', title)}>${visualHtml(art)}</div>
     <div class="meta" ${item()}>
-      <div><span>צולם</span><b dir="ltr">${date}.2026</b></div>
-      <div><span>מיקום</span><b>${place}</b></div>
-      <div><span>שותף עם</span><b>${sharedWith}</b></div>
+      <div><span>${esc(I18n.t('stage1.phone.taken'))}</span><b dir="ltr">${date}.2026</b></div>
+      <div><span>${esc(I18n.t('stage1.phone.place'))}</span><b>${place}</b></div>
+      <div><span>${esc(I18n.t('stage1.phone.sharedWith'))}</span><b>${sharedWith}</b></div>
     </div>`;
   }
 
   function imageSearchScreen() {
     const { seenDaniProfile, daniPhotoScanned } = state;
-    const daniButton = `<button type="button" data-scan="dani" aria-label="תמונת הפרופיל של דני">${DANI_PHOTO}</button>`;
+    const daniButton = `<button type="button" data-scan="dani" aria-label="${esc(I18n.t('stage1.phone.profilePhotoOf', { name: STORY.profiles.dani.name }))}">${DANI_PHOTO}</button>`;
     const photoButtons = STORY.searchablePhotos.map((index) => {
       const { title, art } = STORY.photos[index];
       return `<button type="button" data-scan="${art}" aria-label="${title}">${visualHtml(art)}</button>`;
     });
-    return `${appBar('חיפוש תמונה', 'מאיפה התמונה הגיעה?')}<div class="pad">
-    <div class="scan-box" id="scanBox">${daniPhotoScanned ? DANI_PHOTO : '<span>בחרי תמונה לבדיקה</span>'}</div>
+    return `${appBar(findApp('search').name, esc(I18n.t('stage1.search.subtitle')))}<div class="pad">
+    <div class="scan-box" id="scanBox">${daniPhotoScanned ? DANI_PHOTO : `<span>${esc(I18n.t('stage1.search.pick'))}</span>`}</div>
     <div class="pick">${seenDaniProfile ? daniButton : ''}${photoButtons.join('')}</div>
-    ${seenDaniProfile ? '' : '<small class="tip">טיפ: תמונות מאפליקציות אחרות שביקרת בהן יופיעו כאן.</small>'}
+    ${seenDaniProfile ? '' : `<small class="tip">${esc(I18n.t('stage1.search.tip'))}</small>`}
     <div id="scanResults">${daniPhotoScanned ? daniMatchesHtml() : ''}</div>
   </div>`;
   }
@@ -363,7 +369,7 @@
       ({ id, name, preview }) =>
         `<div class="list-row" ${item()}><button type="button" class="list-link" data-go="notes" data-arg="${id}"><span class="main"><b>${name}</b><small>${preview}</small></span></button></div>`,
     );
-    return `${appBar('פתקים', `${STORY.notes.length} פתקים`)}<div class="list">${rows.join('')}</div>`;
+    return `${appBar(findApp('notes').name, esc(I18n.t('stage1.phone.notes', { count: STORY.notes.length })))}<div class="list">${rows.join('')}</div>`;
   }
 
   function noteScreen(id) {
@@ -380,10 +386,10 @@
     `<div class="list-row" ${item(key)}><span class="main"><b>${title}</b><small>${subtitle}</small></span><time>${time}</time></div>`;
 
   const webScreen = () =>
-    `${appBar('דפדפן', 'היסטוריית חיפוש')}<div class="list">${STORY.webHistory.map(({ query, time }) => listRow(query, 'google · חיפוש', time)).join('')}</div>`;
+    `${appBar(findApp('web').name, esc(I18n.t('stage1.phone.searchHistory')))}<div class="list">${STORY.webHistory.map(({ query, time }) => listRow(query, esc(I18n.t('stage1.phone.searchSource')), time)).join('')}</div>`;
 
   const notificationsScreen = () =>
-    `${appBar('התראות', 'היסטוריית התראות')}<div class="list">${STORY.notifications.map(({ from, text, time, key }) => listRow(from, text, time, key)).join('')}</div>`;
+    `${appBar(findApp('notif').name, esc(I18n.t('stage1.phone.notificationHistory')))}<div class="list">${STORY.notifications.map(({ from, text, time, key }) => listRow(from, text, time, key)).join('')}</div>`;
 
   function screenTimeScreen() {
     const { dailyAverage, change, hourlyUse, nightHours, key, mostUsed } = STORY.screenTime;
@@ -392,13 +398,13 @@
       (use, hour) =>
         `<i${hour < nightHours ? ' class="night"' : ''} style="height:${(use / peak) * 100}%"></i>`,
     );
-    return `${appBar('זמן מסך', 'השבוע')}<div class="pad">
-    ${tile(`<small>ממוצע יומי</small><b class="big-number">${dailyAverage}</b><small>${change}</small>`)}
+    return `${appBar(findApp('time').name, esc(I18n.t('stage1.phone.thisWeek')))}<div class="pad">
+    ${tile(`<small>${esc(I18n.t('stage1.phone.dailyAverage'))}</small><b class="big-number">${dailyAverage}</b><small>${change}</small>`)}
     ${tile(
-      `<small>שימוש לפי שעה ביום</small><div class="chart">${bars.join('')}</div><div class="chart-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>`,
+      `<small>${esc(I18n.t('stage1.phone.useByHour'))}</small><div class="chart">${bars.join('')}</div><div class="chart-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>`,
       key,
     )}
-    ${tile(`<small>האפליקציה הכי בשימוש</small><b>${mostUsed}</b>`)}
+    ${tile(`<small>${esc(I18n.t('stage1.phone.mostUsed'))}</small><b>${mostUsed}</b>`)}
   </div>`;
   }
 
@@ -408,7 +414,7 @@
     const sections = STORY.settings.map(
       ({ title, rows }) => `<div class="section-title">${title}</div>${rows.map(row).join('')}`,
     );
-    return `${appBar('הגדרות', 'פרטיות ושיתוף')}<div class="list">${sections.join('')}</div>`;
+    return `${appBar(findApp('settings').name, esc(I18n.t('stage1.phone.privacy')))}<div class="list">${sections.join('')}</div>`;
   }
 
   const SCREENS = {
@@ -463,7 +469,11 @@
       box.querySelector('.scan-line')?.remove();
       if (name === 'dani') state.daniPhotoScanned = true;
       results.innerHTML =
-        name === 'dani' ? daniMatchesHtml() : tile('<b>לא נמצאו התאמות</b><small>התמונה מקורית</small>');
+        name === 'dani'
+          ? daniMatchesHtml()
+          : tile(
+              `<b>${esc(I18n.t('stage1.search.noMatches'))}</b><small>${esc(I18n.t('stage1.search.original'))}</small>`,
+            );
       makeCollectible(results);
       tone(880, 0.15);
     }, SCAN_MS);
@@ -488,13 +498,13 @@
     if (state.pin === STORY.lockScreen.code) {
       melody([600, 800, 1000], 80, (frequency) => tone(frequency, 0.12));
       awardXp(XP_UNLOCK);
-      showTitledToast('הטלפון נפתח!', STORY.lockScreen.opened, true);
+      showTitledToast(I18n.t('stage1.lock.opened'), STORY.lockScreen.opened, true);
       setTimeout(() => openScreen('home'), 400);
       return;
     }
     $('#pin').classList.add('bad');
     tone(200, 0.3, 'sawtooth');
-    showTitledToast('קוד שגוי', STORY.lockScreen.wrongCode);
+    showTitledToast(I18n.t('stage1.lock.wrongCode'), STORY.lockScreen.wrongCode);
     setTimeout(() => {
       $('#pin').classList.remove('bad');
       state.pin = '';
@@ -505,7 +515,7 @@
   /* ===== איסוף פריטים ===== */
   function sourceLabel() {
     const { app, arg } = state;
-    if (app === 'stories') return 'Instagram · ארכיון סטוריז';
+    if (app === 'stories') return `${findApp('instagram').name} · ${I18n.t('stage1.phone.storyArchive')}`;
     const details = {
       msgs: () => STORY.threads.find((thread) => thread.id === arg).name,
       notes: () => STORY.notes.find((note) => note.id === arg).name,
@@ -553,7 +563,7 @@
       const collected = isCollected(button.dataset.collect);
       button.disabled = collected;
       button.textContent = collected ? '✓' : '＋';
-      button.title = collected ? 'נוסף ללוח' : 'הוספה ללוח החקירה';
+      button.title = collected ? I18n.t('stage1.board.added') : I18n.t('stage1.board.add');
       button.setAttribute('aria-label', button.title);
     });
   }
@@ -581,18 +591,17 @@
       <small>${esc(source)} ${esc(date)}</small>
       ${visualHtml(visual)}
       <p>${esc(text)}</p>
-      <button type="button" class="btn-small" data-connect="${esc(id)}">קישור</button>
-      <button type="button" class="btn-small" data-remove="${esc(id)}"${isLinked(id) ? ' disabled' : ''}>הסרה</button>
+      <button type="button" class="btn-small" data-connect="${esc(id)}">${esc(I18n.t('stage1.board.link'))}</button>
+      <button type="button" class="btn-small" data-remove="${esc(id)}"${isLinked(id) ? ' disabled' : ''}>${esc(I18n.t('stage1.board.remove'))}</button>
     </div>`;
     $('#cards').innerHTML =
-      cards.map(cardHtml).join('') ||
-      '<div class="cards-empty">גררי לכאן הודעות, תמונות ופרטים מכל אפליקציה</div>';
+      cards.map(cardHtml).join('') || `<div class="cards-empty">${esc(I18n.t('stage1.board.empty'))}</div>`;
 
     const cardText = (id) => esc(cards.find((card) => card.id === id).text);
     $('#links').innerHTML = links
       .map(
         (link) => `<div class="evidence linked">
-        <b>✓ קשר נכון</b><p>${cardText(link.a)}</p><div>↕</div><p>${cardText(link.b)}</p>
+        <b>✓ ${esc(I18n.t('stage1.board.correctLink'))}</b><p>${cardText(link.a)}</p><div>↕</div><p>${cardText(link.b)}</p>
         <strong>${findPair(link.pair).answer}</strong>
       </div>`,
       )
@@ -600,7 +609,9 @@
 
     /* אחרי הניצחון אפשר להמשיך לחפש, ואז "5/3" כבר לא נכון */
     $('#linkCount').textContent =
-      links.length > LINKS_TO_WIN ? `${links.length} קשרים` : `${links.length}/${LINKS_TO_WIN} קשרים`;
+      links.length > LINKS_TO_WIN
+        ? I18n.t('stage1.board.links', { count: links.length })
+        : I18n.t('stage1.board.linksOf', { found: links.length, total: LINKS_TO_WIN });
     $('#linkDots').innerHTML = Array.from(
       { length: LINKS_TO_WIN },
       (_, index) => `<i${index < links.length ? ' class="on"' : ''}></i>`,
@@ -619,8 +630,8 @@
     const firstId = state.pendingCardId;
     state.pendingCardId = firstId ? null : id;
     renderBoard();
-    if (!firstId) showLinkStatus('בחרי פריט שני');
-    else if (firstId === id) showLinkStatus('הבחירה בוטלה');
+    if (!firstId) showLinkStatus(I18n.t('stage1.board.pickSecond'));
+    else if (firstId === id) showLinkStatus(I18n.t('stage1.board.cancelled'));
     else tryToLink(firstId, id);
   }
 
@@ -630,10 +641,10 @@
       ({ a, b }) => (a === first.key && b === second.key) || (a === second.key && b === first.key),
     );
     if (!pair) {
-      showLinkStatus('שגיאה: לא נמצא קשר בין שני הפריטים. נסי זוג אחר.', true);
+      showLinkStatus(I18n.t('stage1.board.noLink'), true);
       tone(220, 0.15);
     } else if (state.links.some((link) => link.pair === pairId(pair))) {
-      showLinkStatus('כבר גילית את הקשר הזה.');
+      showLinkStatus(I18n.t('stage1.board.alreadyFound'));
     } else {
       askForExplanation(first, second, pair);
     }
@@ -645,14 +656,14 @@
     editor.innerHTML = `
     <div class="pair-preview"><b>${esc(first.text)}</b><span>↔</span><b>${esc(second.text)}</b></div>
     <form>
-      <h3>מה הקשר בין הפריטים?</h3>
+      <h3>${esc(I18n.t('stage1.board.whatLink'))}</h3>
       ${options
         .map(
           (option, index) =>
             `<label class="link-option"><input type="radio" name="relation" value="${index}" required> ${option}</label>`,
         )
         .join('')}
-      <button type="submit" class="btn">בדיקת הקשר</button>
+      <button type="submit" class="btn">${esc(I18n.t('stage1.board.check'))}</button>
       <p class="link-feedback" role="status"></p>
     </form>`;
     editor.scrollIntoView({ block: 'nearest' });
@@ -660,7 +671,7 @@
       event.preventDefault();
       const chosen = options[Number(new FormData(event.target).get('relation'))];
       if (chosen === pair.answer) addLink(first, second, pair);
-      else editor.querySelector('.link-feedback').textContent = 'שגיאה: ההסבר אינו נכון. נסי שוב.';
+      else editor.querySelector('.link-feedback').textContent = I18n.t('stage1.board.wrongReason');
     });
   }
 
@@ -669,7 +680,7 @@
     awardXp(XP_PER_LINK);
     saveCase();
     renderBoard();
-    showLinkStatus(`כל הכבוד! ${pair.answer}`);
+    showLinkStatus(I18n.t('stage1.board.wellDone', { answer: pair.answer }));
     tone(880, 0.2);
     showResultIfSolved();
   }
@@ -712,8 +723,8 @@
   function renderWitnessPanel() {
     const { name, answers } = state.witness;
     $('#witnessPanel').innerHTML = `
-    <div class="witness-head"><h2>חקירת עדים</h2><button type="button" data-close>חזרה לטלפון</button></div>
-    <p>בחרי דמות ושאלי שאלות. אפשר להוסיף תשובות ללוח החקירה או לגרור אותן אליו.</p>
+    <div class="witness-head"><h2>${esc(I18n.t('stage1.witness.title'))}</h2><button type="button" data-close>${esc(I18n.t('stage1.witness.backToPhone'))}</button></div>
+    <p>${esc(I18n.t('stage1.witness.intro'))}</p>
     <div class="witness-people">${STORY.witnesses
       .map(
         (witness, index) =>
@@ -733,15 +744,15 @@
     const id = `witness:${name}:${index}`;
     const element = $('.witness-answer');
     element.innerHTML = `
-    <small>עדות – לא בהכרח עובדה מאומתת</small>
+    <small>${esc(I18n.t('stage1.witness.notFact'))}</small>
     <p>${answer}</p>
-    <button type="button" data-collect="${esc(id)}"${isCollected(id) ? ' disabled' : ''}>${isCollected(id) ? '✓ נוסף ללוח' : '＋ הוספה ללוח החקירה'}</button>`;
+    <button type="button" data-collect="${esc(id)}"${isCollected(id) ? ' disabled' : ''}>${isCollected(id) ? `✓ ${esc(I18n.t('stage1.board.added'))}` : `＋ ${esc(I18n.t('stage1.board.add'))}`}</button>`;
     makeDraggable(element, {
       id,
       key: '',
       text: `${question}\n${answer}`,
       date: '',
-      source: `עדות · ${name}`,
+      source: I18n.t('stage1.witness.source', { name }),
       visual: '',
     });
   }
@@ -760,7 +771,7 @@
     } else if (collectId) {
       collect(collectId);
       button.disabled = true;
-      button.textContent = '✓ נוסף ללוח';
+      button.textContent = `✓ ${I18n.t('stage1.board.added')}`;
     }
   }
 
@@ -769,12 +780,12 @@
     const { links } = state;
     if (state.solved || links.length < LINKS_TO_WIN) return;
     state.solved = true;
-    $('#lead').textContent = `מצאת ${links.length} קשרים נכונים. הנה מה שגילית:`;
+    $('#lead').textContent = I18n.t('stage1.end.lead', { count: links.length });
     $('#findings').innerHTML = `${links.map((link) => `<p>✓ ${findPair(link.pair).answer}</p>`).join('')}
     <p>${STORY.conclusion}</p>`;
     /* הסדר חשוב: stage-progress.js שומר את הניקוד ברגע שהמחלקה on נוספת */
     setXp(state.xp + XP_SOLVED);
-    $('#xpEnd').textContent = `${state.xp} XP`;
+    $('#xpEnd').textContent = I18n.t('common.xp', { xp: state.xp });
     $('#reveal').classList.add('on');
     melody([523, 659, 784, 1046], 130, (frequency) => tone(frequency, 0.25));
     throwConfetti();

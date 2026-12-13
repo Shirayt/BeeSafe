@@ -17,8 +17,8 @@
       hardOnly: i >= 6,
     }));
     SKILLS = U.s5.skills ?? Content.stage5.otherUnits.skills;
-    document.querySelector('#cert h2').textContent = `סיימת את "${U.title}"`;
   }
+  document.querySelector('#cert h2').textContent = I18n.t('stage5.cert.finished', { title: UNIT_TITLE });
   /* ===== מנוע השלב ===== */
   let mode = 'easy',
     S,
@@ -41,19 +41,20 @@
     $('#grid').innerHTML = cards
       .map(
         (c, n) =>
-          `<button type="button" class="mc" data-id="${c.id}" data-n="${n}" aria-label="קלף ${n + 1}"><span class="in"><span class="face back"><b>?</b></span><span class="face front ${c.k}"><small>${c.k === 's' ? 'מצב' : 'מה עושים'}</small><q>${esc(c.t)}</q></span></span></button>`,
+          `<button type="button" class="mc" data-id="${c.id}" data-n="${n}" aria-label="${esc(I18n.t('stage5.card.label', { n: n + 1 }))}"><span class="in"><span class="face back"><b>?</b></span><span class="face front ${c.k}"><small>${esc(c.k === 's' ? I18n.t('stage5.card.situation') : I18n.t('stage5.card.response'))}</small><q>${esc(c.t)}</q></span></span></button>`,
       )
       .join('');
     $('#learn').innerHTML = ps.map(() => '<li>?</li>').join('');
     pairsTxt();
   }
   function pairsTxt() {
-    $('#pairs').textContent = `${S.found} / ${S.total} זוגות`;
+    $('#pairs').textContent = I18n.t('stage5.hud.pairs', { found: S.found, total: S.total });
   }
   /* קורא מסך לא רואה שהקלף התהפך, אז שם הקלף מתעדכן לפי מה שגלוי */
   const cardText = (b) => `${b.querySelector('small').textContent}: ${b.querySelector('q').textContent}`;
   function nameCard(b, extra) {
-    b.setAttribute('aria-label', `קלף ${+b.dataset.n + 1}${extra ? ', ' + extra : ''}`);
+    const label = I18n.t('stage5.card.label', { n: +b.dataset.n + 1 });
+    b.setAttribute('aria-label', extra ? I18n.t('stage5.card.labelWith', { label, extra }) : label);
   }
   function announce(text) {
     $('#live').textContent = text;
@@ -72,7 +73,7 @@
       setTimeout(() => {
         a.classList.add('got');
         c.classList.add('got');
-        [a, c].forEach((card) => nameCard(card, cardText(card) + ', נמצא זוג'));
+        [a, c].forEach((card) => nameCard(card, I18n.t('stage5.card.matched', { text: cardText(card) })));
         S.open = [];
         S.lock = false;
         S.found++;
@@ -80,14 +81,14 @@
         const p = S.ps[+a.dataset.id],
           li = $('#learn').children[S.found - 1];
         li.className = 'full';
-        li.innerHTML = `${p.stage ? `<em>שלב ${p.stage}</em>` : ''}${esc(p.lesson)}`;
-        announce(`${cardText(c)}. נמצא זוג! ${p.lesson}`);
+        li.innerHTML = `${p.stage ? `<em>${esc(I18n.t('stage5.learn.stage', { n: p.stage }))}</em>` : ''}${esc(p.lesson)}`;
+        announce(I18n.t('stage5.announce.match', { card: cardText(c), lesson: p.lesson }));
         const g = 15 * (S.streak > 1 ? 2 : 1);
         xp(g);
         melody([660, 880, 1100], 70, (f) => tone(f, 0.12));
         if (S.streak > 1) {
           const cb = $('#combo');
-          cb.textContent = 'רצף ×' + S.streak;
+          cb.textContent = I18n.t('stage5.hud.streak', { count: S.streak });
           cb.classList.remove('on');
           void cb.offsetWidth;
           cb.classList.add('on');
@@ -101,7 +102,7 @@
       setTimeout(() => {
         a.classList.add('no');
         c.classList.add('no');
-        announce(`${cardText(c)}. לא זוג`);
+        announce(I18n.t('stage5.announce.noMatch', { card: cardText(c) }));
         tone(220, 0.18, 'sawtooth');
       }, 420);
       setTimeout(() => {
@@ -140,8 +141,9 @@
     $('#last').className = 'done';
     $('#game').classList.remove('on');
     $('#cert').classList.add('on');
-    $('#certSub').textContent =
-      `${S.total} זוגות ב־${S.tries} ניסיונות${left ? `, ועוד ${left} שניות על השעון` : ''}. כתבי את השם שלך, והתעודה מוכנה.`;
+    $('#certSub').textContent = left
+      ? I18n.t('stage5.cert.resultWithTime', { pairs: S.total, tries: S.tries, count: left })
+      : I18n.t('stage5.cert.result', { pairs: S.total, tries: S.tries });
     melody([523, 659, 784, 1046, 1318], 120, (f) => tone(f, 0.25));
     throwConfetti();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -174,8 +176,10 @@
   async function drawCert(name) {
     try {
       await document.fonts.ready;
-      await document.fonts.load('600 80px Fredoka', 'אBc');
-      await document.fonts.load('700 30px Rubik', 'אBc');
+      /* טקסט מהתעודה, כדי שהדפדפן יטען את הגופן של האותיות שהקנבס יצייר */
+      const sample = `${I18n.t('stage5.cert.title')} ${name}`;
+      await document.fonts.load('600 80px Fredoka', sample);
+      await document.fonts.load('700 30px Rubik', sample);
     } catch {
       /* אם הגופן לא נטען, הדפדפן מצייר בגופן חלופי */
     }
@@ -185,7 +189,12 @@
       H = 1130,
       T = 'Fredoka,Rubik,Nunito,sans-serif',
       R = 'Rubik,Nunito,sans-serif';
-    ctx.direction = 'rtl';
+    /* מקום אופקי לפי כיוון הקריאה: x = המרחק מהצד שבו מתחילים לקרוא (start) או מהצד השני (end).
+       בעברית start הוא הצד הימני */
+    const rtl = I18n.dir === 'rtl',
+      fromStart = (x) => (rtl ? W - x : x),
+      fromEnd = (x) => (rtl ? x : W - x);
+    ctx.direction = I18n.dir;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#FFD95A';
@@ -199,7 +208,7 @@
       }
     boxp(70, 60, W - 160, H - 150, 34, '#fff', ctx, 16);
     ctx.save();
-    ctx.translate(W - 250, 150);
+    ctx.translate(fromStart(250), 150);
     ctx.rotate(-0.06);
     boxp(-170, -42, 340, 84, 16, '#26A396', ctx, 6);
     ctx.fillStyle = '#fff';
@@ -208,10 +217,10 @@
     ctx.restore();
     ctx.fillStyle = '#2D2545';
     ctx.font = `600 104px ${T}`;
-    ctx.fillText('תעודת חוקרת רשת', W / 2, 250);
+    ctx.fillText(I18n.t('stage5.cert.title'), W / 2, 250);
     ctx.font = `500 34px ${R}`;
     ctx.fillStyle = '#5F5A78';
-    ctx.fillText('מאשרים בזאת כי', W / 2, 350);
+    ctx.fillText(I18n.t('stage5.cert.certify'), W / 2, 350);
     ctx.fillStyle = '#8A6EE8';
     ctx.font = `600 120px ${T}`;
     ctx.fillText(name, W / 2, 455);
@@ -220,28 +229,29 @@
     ctx.fillRect(W / 2 - nw / 2, 525, nw, 8);
     ctx.font = `500 36px ${R}`;
     ctx.fillStyle = '#2D2545';
-    ctx.fillText(`השלימה את כל 5 השלבים ביחידה "${UNIT_TITLE}"`, W / 2, 600);
+    ctx.fillText(I18n.t('stage5.cert.completed', { count: SQU.STAGE_COUNT, unit: UNIT_TITLE }), W / 2, 600);
     const cols = ['#FFD95A', '#E4DBFF', '#CFF5EE', '#A2EADF'],
       cw = 330,
       gap = 22,
       tot = cw * 4 + gap * 3;
     SKILLS.forEach((s, i) => {
-      const x = W / 2 + tot / 2 - cw - i * (cw + gap);
+      /* הכישור הראשון בצד שבו מתחילים לקרוא. x = הצד השמאלי של הקופסה */
+      const x = rtl ? W / 2 + tot / 2 - cw - i * (cw + gap) : W / 2 - tot / 2 + i * (cw + gap);
       boxp(x, 650, cw, 92, 20, cols[i], ctx, 8);
       ctx.fillStyle = '#2D2545';
       ctx.font = `700 27px ${R}`;
       ctx.fillText(s, x + cw / 2, 697);
     });
     const d = new Date(),
-      ds = `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+      ds = I18n.formatDate(d, { day: 'numeric', month: 'numeric', year: 'numeric' });
     ctx.font = `500 30px ${R}`;
     ctx.fillStyle = '#5F5A78';
-    ctx.textAlign = 'right';
-    ctx.fillText('תאריך: ' + ds, W - 170, 885);
-    ctx.fillText(`צברה ${S.xp} XP בשלב הסיכום`, W - 170, 935);
+    ctx.textAlign = 'start';
+    ctx.fillText(I18n.t('stage5.cert.date', { date: ds }), fromStart(170), 885);
+    ctx.fillText(I18n.t('stage5.cert.xp', { xp: S.xp }), fromStart(170), 935);
     ctx.textAlign = 'center';
     ctx.save();
-    ctx.translate(300, 905);
+    ctx.translate(fromEnd(300), 905);
     ctx.rotate(-0.12);
     ctx.fillStyle = '#2D2545';
     ctx.beginPath();
@@ -272,17 +282,17 @@
     ctx.font = `600 58px ${T}`;
     ctx.fillText(`${SQU.STAGE_COUNT}/${SQU.STAGE_COUNT}`, 0, -14);
     ctx.font = `700 24px ${R}`;
-    ctx.fillText('שלבים', 0, 36);
+    ctx.fillText(I18n.t('stage5.cert.stages'), 0, 36);
     ctx.restore();
     ctx.font = `700 22px ${R}`;
     ctx.fillStyle = '#7D7896';
-    ctx.fillText('דמו · תעודה לדוגמה', W / 2, 1010);
+    ctx.fillText(I18n.t('stage5.cert.demo'), W / 2, 1010);
   }
   function startCert(e) {
     e.preventDefault();
     const n = $('#name').value.trim();
     if (!n) {
-      $('#err').textContent = 'צריך שם כדי ליצור תעודה';
+      $('#err').textContent = I18n.t('stage5.cert.nameNeeded');
       $('#name').focus();
       tone(220, 0.15, 'sawtooth');
       return;
@@ -291,7 +301,7 @@
     drawCert(n).then(() => {
       $('#cwrap').classList.add('on');
       $('#certBtns').hidden = false;
-      $('#nameform').querySelector('.btn').textContent = 'עדכון השם';
+      $('#nameform').querySelector('.btn').textContent = I18n.t('stage5.cert.updateName');
       tone(880, 0.15);
       setTimeout(() => tone(1320, 0.25), 120);
     });
@@ -305,7 +315,7 @@
     let img = saved.querySelector('img');
     if (!img) {
       img = document.createElement('img');
-      img.alt = 'התעודה כתמונה';
+      img.alt = I18n.t('stage5.cert.imageAlt');
       saved.append(img);
     }
     img.src = $('#cv').toDataURL('image/png');
@@ -313,7 +323,7 @@
   }
   function download() {
     tone(700, 0.1);
-    const fn = 'תעודה-' + ($('#name').value.trim() || 'BeeSafe') + '.png';
+    const fn = `${I18n.t('stage5.cert.fileName', { name: $('#name').value.trim() || 'BeeSafe' })}.png`;
     if (!DL) return fallback();
     $('#cv').toBlob(async (b) => {
       try {
@@ -391,7 +401,7 @@
     $('#timeup').classList.remove('on');
     $('#secs').textContent = '∞';
     $('#clock').removeAttribute('aria-valuenow');
-    $('#clock').setAttribute('aria-valuetext', 'בלי שעון');
+    $('#clock').setAttribute('aria-valuetext', I18n.t('stage5.hud.noClock'));
     S.focusBefore?.focus();
     $('#clockFill').style.transform = 'scaleX(0)';
   };

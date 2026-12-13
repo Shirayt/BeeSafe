@@ -22,13 +22,13 @@
     const all = allSpecial(),
       op = all.filter((i) => QB.unlocked(i, st)).length;
     $('#xpl').innerHTML =
-      `<span dir="ltr">${st.xp} XP</span><span>${st.cert} תעודות</span><span>${st.streak} ימים ברצף</span><span style="background:var(--yel)">${op}/${all.length} פריטים מיוחדים</span>`;
+      `<span dir="ltr">${esc(I18n.t('common.xp', { xp: st.xp }))}</span><span>${esc(I18n.t('closet.stats.certificates', { count: st.cert }))}</span><span>${esc(I18n.t('closet.stats.streak', { count: st.streak }))}</span><span style="background:var(--yel)">${esc(I18n.t('closet.stats.special', { open: op, total: all.length }))}</span>`;
     const nx = all
       .filter((i) => !QB.unlocked(i, st) && i.req.xp != null)
       .sort((a, c) => a.req.xp - c.req.xp)[0];
     $('#nextu').innerHTML = nx
-      ? `עוד <b>${nx.req.xp - st.xp} XP</b> עד "${esc(nx.n)}"<div class="bar"><i style="width:${Math.min(100, (st.xp / nx.req.xp) * 100)}%"></i></div>`
-      : 'פתחת את כל הפריטים של XP!';
+      ? `${I18n.tHtml('closet.nextHtml', { xp: nx.req.xp - st.xp, item: nx.n })}<div class="bar"><i style="width:${Math.min(100, (st.xp / nx.req.xp) * 100)}%"></i></div>`
+      : esc(I18n.t('closet.allOpen'));
     $('#demoAll').setAttribute('aria-pressed', QB.demoAll());
     save('sqSeen', op);
   }
@@ -36,7 +36,7 @@
     $('#tabs').innerHTML = TABS.map(([k, n]) => {
       const L = QB.ITEMS[k],
         u = L.filter((i) => QB.unlocked(i, st)).length;
-      return `<button type="button" class="tab" role="tab" data-t="${k}" aria-selected="${k === tab}">${n}<small>${u}/${L.length}</small></button>`;
+      return `<button type="button" class="tab" role="tab" data-t="${k}" aria-selected="${k === tab}">${esc(n)}<small>${u}/${L.length}</small></button>`;
     }).join('');
   }
   function panel() {
@@ -45,7 +45,7 @@
     $('#panel').innerHTML = `<div class="grid">${L.map((i) => {
       const u = QB.unlocked(i, st),
         on = b[tab] === i.id;
-      return `<button type="button" class="cell ${u ? '' : 'lock'}" data-s="${tab}" data-i="${i.id}" aria-pressed="${on}">${u && i.req ? '<span class="nw">מיוחד</span>' : ''}<span class="pv ${crop ? 'crop' : ''}">${QB.svg(Object.assign({}, b, { [tab]: i.id }), { still: 1, crop })}</span>${u ? '' : `<span class="lk">${LOCK}</span>`}${esc(i.n)}${u ? '' : `<small>${esc(QB.reqText(i))}</small><span class="visually-hidden">נעול</span>`}</button>`;
+      return `<button type="button" class="cell ${u ? '' : 'lock'}" data-s="${tab}" data-i="${i.id}" aria-pressed="${on}">${u && i.req ? `<span class="nw">${esc(I18n.t('closet.item.special'))}</span>` : ''}<span class="pv ${crop ? 'crop' : ''}">${QB.svg(Object.assign({}, b, { [tab]: i.id }), { still: 1, crop })}</span>${u ? '' : `<span class="lk">${LOCK}</span>`}${esc(i.n)}${u ? '' : `<small>${esc(QB.reqText(i))}</small><span class="visually-hidden">${esc(I18n.t('closet.item.locked'))}</span>`}</button>`;
     }).join('')}</div>`;
   }
   function say(k) {
@@ -66,7 +66,7 @@
       const i = QB.ITEMS[it.dataset.s].find((x) => x.id === it.dataset.i);
       if (!QB.unlocked(i, st)) {
         bee(false, 'think');
-        $('#say').textContent = QB.reqText(i) + '. כל שלב שמסיימים מקרב אותך!';
+        $('#say').textContent = I18n.t('closet.item.lockedSay', { unlock: QB.reqText(i) });
         it.animate(
           [{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }],
           { duration: 260 },
@@ -86,19 +86,20 @@
     b = QB.set(o);
     panel();
     bee(true, 'joy');
-    $('#say').textContent = 'טה־דה! מה דעתך?';
+    $('#say').textContent = I18n.t('closet.surpriseSay');
   };
   $('#demoAll').onclick = () => {
     QB.demoAll(!QB.demoAll());
     tabs();
     panel();
     head();
-    showToast(QB.demoAll() ? 'מצב הצגה: כל הפריטים פתוחים' : 'הפריטים נפתחים לפי XP');
+    showToast(QB.demoAll() ? I18n.t('closet.demo.allOpen') : I18n.t('closet.demo.byXp'));
   };
   $('#hbee').innerHTML = QB.svg({}, { still: 1 });
   document.addEventListener('queenb', () => ($('#hbee').innerHTML = QB.svg({}, { still: 1 })));
   $('#streak').textContent = st.streak;
-  $('#total').textContent = st.xp;
+  $('#streakDays').textContent = I18n.t('common.stats.days', { count: st.streak });
+  $('#total').textContent = I18n.formatNumber(st.xp);
   $('#certs').textContent = st.cert;
   tabs();
   panel();

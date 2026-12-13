@@ -1,21 +1,22 @@
-// Tests for the stage list (Content.stages in js/content/units.js) and what is built from it:
+// Tests for the stage list (Content.stages in js/content/he/units.js) and what is built from it:
 // the SQU stage helpers (js/shared/units.js) and the unit template's stage parts (js/shared/unit-template.js).
 // Adding a game half-done fails here, with a message that says what is missing.
 // Run: npm test
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
-import { loadBrowserScripts, plain } from '../scripts/load-browser-scripts.mjs';
+import { I18N_SCRIPTS, browserGlobals, loadBrowserScripts, plain } from '../scripts/load-browser-scripts.mjs';
 
 const { SQU, Content, UnitTemplate } = loadBrowserScripts(
   [
-    'js/content/units.js',
-    'js/content/queenb-lines.js',
+    ...I18N_SCRIPTS,
+    'js/content/he/units.js',
+    'js/content/he/queenb-lines.js',
     'js/shared/json-schema.js',
     'js/shared/unit-template.js',
     'js/shared/units.js',
   ],
-  { Utils: { readSaved: () => null, readProgress: () => ({}) }, document: { addEventListener() {} } },
+  { ...browserGlobals(), Utils: { readSaved: () => null, readProgress: () => ({}) } },
 );
 const STAGES = plain(Content.stages);
 

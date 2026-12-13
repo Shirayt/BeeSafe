@@ -12,7 +12,14 @@
   const { STAGE_COUNT } = SQU;
   const COLS = ['#ECE6FF', '#CFF5EE', '#CFF5EE', '#FFF3C4', '#E7D6FF'];
   const TODAY = new Date(2026, 11, 5),
+    ASSIGNED = new Date(2026, 10, 24),
     DUE = new Date(2026, 11, 20);
+  /* היחידה והכיתה שהדשבורד מציג */
+  const DEMO_UNIT = 'stranger',
+    CLASS_NAME = I18n.t('teacher.demoClasses.c2');
+  /* {שם} ו־{שלב} בהודעת עידוד: המורה כותבת אותם, וכל תלמיד מקבל את השם והשלב שלו */
+  const NAME_TOKEN = I18n.t('dashboard.cheer.nameToken'),
+    STAGE_TOKEN = I18n.t('dashboard.cheer.stageToken');
   /* כיתה לדוגמה, קבועה (אותו seed בכל טעינה). ההתפלגות כתובה למסלול של 5 שלבים, ולכן done מוגבל ל־STAGE_COUNT */
   let seed = 7;
   const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
@@ -38,16 +45,24 @@
     return { id: i, n, c: COLS[i % 5], done, inProg, last, xp, dates, cheers: [] };
   });
   [27, 28].forEach((i) => Object.assign(S[i], { done: 0, last: null, inProg: false, xp: 0, dates: [] }));
-  const daysAgo = (d) => (d === null ? 'לא נכנס/ה' : d === 0 ? 'היום' : d === 1 ? 'אתמול' : `לפני ${d} ימים`);
+  const daysAgo = (d) =>
+    d === null
+      ? I18n.t('dashboard.lastSeen.never')
+      : d === 0
+        ? I18n.t('dashboard.lastSeen.today')
+        : d === 1
+          ? I18n.t('dashboard.lastSeen.yesterday')
+          : I18n.t('dashboard.lastSeen.daysAgo', { count: d });
   const status = (s) =>
     s.done === STAGE_COUNT
-      ? ['done', 'סיים/ה']
+      ? ['done', I18n.t('dashboard.status.done')]
       : s.last === null
-        ? ['none', 'לא התחיל/ה']
+        ? ['none', I18n.t('dashboard.status.none')]
         : s.last >= 5
-          ? ['stuck', 'תקוע/ה']
-          : ['go', 'בדרך'];
-  const fmt = (d) => `${d.getDate()}.${d.getMonth() + 1}`;
+          ? ['stuck', I18n.t('dashboard.status.stuck')]
+          : ['go', I18n.t('dashboard.status.go')];
+  const fmt = (d) => I18n.formatDate(d, { day: 'numeric', month: 'numeric' });
+  const percent = (n) => I18n.formatNumber(n / 100, { style: 'percent' });
   /* ===== מצב ממשק ===== */
   const sel = new Set();
   let filter = 'all',
@@ -55,11 +70,11 @@
     sort = ['prog', -1],
     target = [];
   const FILTERS = [
-    ['all', 'הכול'],
-    ['stuck', 'תקועים'],
-    ['none', 'לא התחילו'],
-    ['go', 'בדרך'],
-    ['done', 'סיימו'],
+    ['all', I18n.t('dashboard.filters.all')],
+    ['stuck', I18n.t('dashboard.filters.stuck')],
+    ['none', I18n.t('dashboard.filters.none')],
+    ['go', I18n.t('dashboard.filters.go')],
+    ['done', I18n.t('dashboard.filters.done')],
   ];
   const toast = (text) => showToast(text, { duration: 2800 });
 
@@ -77,7 +92,7 @@
     });
     $('#funnel').innerHTML = STAGES.map(
       (n, i) =>
-        `<div class="frow${i === at ? ' low' : ''}"><b title="${n}">${i + 1}. ${n}</b><div class="bar"><i style="width:0" data-w="${(counts[i] / N) * 100}"></i></div><span dir="ltr">${counts[i]}/${N}</span></div>`,
+        `<div class="frow${i === at ? ' low' : ''}"><b title="${esc(n)}">${i + 1}. ${esc(n)}</b><div class="bar"><i style="width:0" data-w="${(counts[i] / N) * 100}"></i></div><span dir="ltr">${counts[i]}/${N}</span></div>`,
     ).join('');
     requestAnimationFrame(() =>
       document.querySelectorAll('#funnel i').forEach((i) => (i.style.width = i.dataset.w + '%')),
@@ -90,12 +105,12 @@
     const mx = Math.max(...days);
     $('#act').setAttribute(
       'aria-label',
-      'מספר תלמידים פעילים בכל יום. ' + days.map((v, d) => `${daysAgo(d)}: ${v}`).join(', '),
+      I18n.t('dashboard.activity.label', { days: days.map((v, d) => `${daysAgo(d)}: ${v}`).join(', ') }),
     );
     $('#act').innerHTML = days
       .map(
         (v, d) =>
-          `<i class="${d === 0 ? 't' : ''}" style="height:0" data-h="${(v / mx) * 100}" data-v="${v} פעילים · ${daysAgo(d)}"></i>`,
+          `<i class="${d === 0 ? 't' : ''}" style="height:0" data-h="${(v / mx) * 100}" data-v="${esc(I18n.t('dashboard.activity.day', { count: v, day: daysAgo(d) }))}"></i>`,
       )
       .join('');
     requestAnimationFrame(() =>
@@ -105,11 +120,11 @@
   function filters() {
     $('#filters').innerHTML = FILTERS.map(
       ([k, l]) =>
-        `<button type="button" class="chip" data-f="${k}" aria-pressed="${filter === k}">${l}<span>${k === 'all' ? S.length : S.filter((s) => status(s)[0] === k).length}</span></button>`,
+        `<button type="button" class="chip" data-f="${k}" aria-pressed="${filter === k}">${esc(l)}<span>${k === 'all' ? S.length : S.filter((s) => status(s)[0] === k).length}</span></button>`,
     ).join('');
   }
   function list() {
-    const L = S.filter((s) => (filter === 'all' || status(s)[0] === filter) && s.n.includes(q));
+    const L = S.filter((s) => (filter === 'all' || status(s)[0] === filter) && I18n.matches(s.n, q));
     const [k, d] = sort,
       key = {
         name: (s) => s.n,
@@ -120,7 +135,7 @@
     L.sort((a, b) => {
       const x = key(a),
         y = key(b);
-      return (x > y ? 1 : x < y ? -1 : 0) * d;
+      return (typeof x === 'string' ? I18n.compare(x, y) : x - y) * d;
     });
     return L;
   }
@@ -130,17 +145,17 @@
       ? L.map((s) => {
           const [sc, sl] = status(s),
             sent = s.cheers.length && s.cheers[s.cheers.length - 1].today;
-          return `<tr class="${sel.has(s.id) ? 'sel' : ''}"><td><input type="checkbox" class="ck" data-sel="${s.id}" ${sel.has(s.id) ? 'checked' : ''} aria-label="בחירת ${esc(s.n)}"></td>
+          return `<tr class="${sel.has(s.id) ? 'sel' : ''}"><td><input type="checkbox" class="ck" data-sel="${s.id}" ${sel.has(s.id) ? 'checked' : ''} aria-label="${esc(I18n.t('dashboard.table.select', { name: s.n }))}"></td>
     <td><button type="button" class="nm" data-open="${s.id}"><i style="background:${s.c}">${esc(s.n[0])}</i><span>${esc(s.n)}</span></button></td>
-    <td class="c-dots"><span class="dots" role="img" aria-label="${s.done} מתוך ${STAGE_COUNT} שלבים">${STAGES.map((_, i) => `<i class="${i < s.done ? 'd' : i === s.done && s.inProg ? 'p' : ''}"></i>`).join('')}</span></td>
-    <td class="c-st"><span class="st ${sc}">${sl}</span></td><td class="num c-xp">${s.xp}</td><td class="c-last">${daysAgo(s.last)}</td>
-    <td class="c-act"><button type="button" class="cheer${sent ? ' sent' : ''}" data-cheer="${s.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M21 3L3 10l7 3 3 7z"/><path d="M10 13l11-10"/></svg>${sent ? 'נשלח היום' : 'עידוד'}</button></td></tr>`;
+    <td class="c-dots"><span class="dots" role="img" aria-label="${esc(I18n.t('dashboard.table.progress', { done: s.done, total: STAGE_COUNT }))}">${STAGES.map((_, i) => `<i class="${i < s.done ? 'd' : i === s.done && s.inProg ? 'p' : ''}"></i>`).join('')}</span></td>
+    <td class="c-st"><span class="st ${sc}">${esc(sl)}</span></td><td class="num c-xp">${I18n.formatNumber(s.xp)}</td><td class="c-last">${esc(daysAgo(s.last))}</td>
+    <td class="c-act"><button type="button" class="cheer${sent ? ' sent' : ''}" data-cheer="${s.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M21 3L3 10l7 3 3 7z"/><path d="M10 13l11-10"/></svg>${esc(sent ? I18n.t('dashboard.table.sentToday') : I18n.t('dashboard.table.cheer'))}</button></td></tr>`;
         }).join('')
-      : `<tr><td colspan="7" class="empty">אין תלמידים שמתאימים לסינון</td></tr>`;
+      : `<tr><td colspan="7" class="empty">${esc(I18n.t('dashboard.table.empty'))}</td></tr>`;
     const vis = L.map((s) => s.id);
     $('#all').checked = vis.length && vis.every((i) => sel.has(i));
     $('#bulk').classList.toggle('on', sel.size > 0);
-    $('#bulkN').textContent = `${sel.size} נבחרו`;
+    $('#bulkN').textContent = I18n.t('dashboard.table.selected', { count: sel.size });
   }
   function all() {
     today();
@@ -152,16 +167,16 @@
     const s = S[id],
       [sc, sl] = status(s);
     $('#dbody').innerHTML =
-      `<div class="dh"><i style="background:${s.c}">${esc(s.n[0])}</i><div><h2>${esc(s.n)}</h2><span class="st ${sc}">${sl}</span> · <span dir="ltr">${s.xp} XP</span></div></div>
-  <h3 style="font-size:19px;margin-bottom:10px">ההתקדמות במסלול</h3>
+      `<div class="dh"><i style="background:${s.c}">${esc(s.n[0])}</i><div><h2>${esc(s.n)}</h2><span class="st ${sc}">${esc(sl)}</span> · <span dir="ltr">${esc(I18n.t('common.xp', { xp: s.xp }))}</span></div></div>
+  <h3 style="font-size:19px;margin-bottom:10px">${esc(I18n.t('dashboard.drawer.progress'))}</h3>
   <ul class="tl">${STAGES.map((n, i) => {
     const d = i < s.done,
       p = i === s.done && s.inProg;
-    return `<li><span class="b ${d ? 'd' : p ? 'p' : ''}">${d ? '✓' : i + 1}</span><span><b>${n}</b><small>${d ? 'הושלם' : p ? 'בתהליך' : 'עוד לא'}</small></span><span style="color:var(--soft);font-size:14px">${d ? fmt(s.dates[i]) : ''}</span></li>`;
+    return `<li><span class="b ${d ? 'd' : p ? 'p' : ''}">${d ? '✓' : i + 1}</span><span><b>${esc(n)}</b><small>${esc(d ? I18n.t('dashboard.drawer.done') : p ? I18n.t('dashboard.drawer.inProgress') : I18n.t('dashboard.drawer.notYet'))}</small></span><span style="color:var(--soft);font-size:14px">${d ? fmt(s.dates[i]) : ''}</span></li>`;
   }).join('')}</ul>
-  <div class="hist"><b>פעילות אחרונה:</b> ${daysAgo(s.last)}<br><b>עידודים שנשלחו:</b> ${s.cheers.length ? s.cheers.map((c) => esc(c.t)).join('<br>') : 'עדיין לא'}</div>
-  <p style="font-size:13px;color:var(--soft);margin:0 0 14px">מוצגים רק שלבים ותאריכים. התשובות במשחקים לא נשמרות אצל המורה.</p>
-  <button type="button" class="btn" data-cheer="${s.id}" style="width:100%">שליחת עידוד ל${esc(s.n)}</button>`;
+  <div class="hist"><b>${esc(I18n.t('dashboard.drawer.lastActive'))}</b> ${esc(daysAgo(s.last))}<br><b>${esc(I18n.t('dashboard.drawer.cheersSent'))}</b> ${s.cheers.length ? s.cheers.map((c) => esc(c.t)).join('<br>') : esc(I18n.t('dashboard.drawer.noCheers'))}</div>
+  <p style="font-size:13px;color:var(--soft);margin:0 0 14px">${esc(I18n.t('dashboard.drawer.privacy'))}</p>
+  <button type="button" class="btn" data-cheer="${s.id}" style="width:100%">${esc(I18n.t('dashboard.drawer.sendCheer', { name: s.n }))}</button>`;
     $('#drawer').classList.add('on');
     $('#drawer').setAttribute('aria-hidden', 'false');
     $('#scrim').classList.add('on');
@@ -177,8 +192,8 @@
     target = ids;
     const one = ids.length === 1 ? S[ids[0]] : null;
     $('#mto').textContent = one
-      ? `אל: ${one.n} · ${one.done}/${STAGE_COUNT} שלבים`
-      : `אל: ${ids.length} תלמידים · כל אחד יקבל את ההודעה עם השם שלו`;
+      ? I18n.t('dashboard.cheer.toOne', { name: one.n, done: one.done, total: STAGE_COUNT })
+      : I18n.t('dashboard.cheer.toMany', { count: ids.length });
     const def = one
       ? one.done === STAGE_COUNT
         ? 3
@@ -189,14 +204,15 @@
             : 0
       : 1;
     $('#tpl').innerHTML = CHEERS.map(
-      ({ label }, i) => `<button type="button" data-t="${i}" aria-pressed="${i === def}">${label}</button>`,
+      ({ label }, i) =>
+        `<button type="button" data-t="${i}" aria-pressed="${i === def}">${esc(label)}</button>`,
     ).join('');
     $('#msg').value = CHEERS[def].text;
     $('#modal').classList.add('on');
     setTimeout(() => $('#msg').focus(), 50);
   }
   function fill(t, s) {
-    return t.replaceAll('{שם}', s.n).replaceAll('{שלב}', STAGES[Math.min(s.done, STAGE_COUNT - 1)]);
+    return t.replaceAll(NAME_TOKEN, s.n).replaceAll(STAGE_TOKEN, STAGES[Math.min(s.done, STAGE_COUNT - 1)]);
   }
   function send() {
     const t = $('#msg').value.trim();
@@ -224,7 +240,11 @@
       );
       setTimeout(() => p.remove(), 950);
     }
-    toast(target.length === 1 ? `ההודעה נשלחה ל${S[target[0]].n}` : `נשלחו ${target.length} הודעות אישיות`);
+    toast(
+      target.length === 1
+        ? I18n.t('dashboard.cheer.sentOne', { name: S[target[0]].n })
+        : I18n.t('dashboard.cheer.sentMany', { count: target.length }),
+    );
     sel.clear();
     closeDrawer();
     all();
@@ -299,11 +319,11 @@
       L.map((x) => {
         const c = x.correctPercent < 50 ? 'low' : x.correctPercent < 75 ? 'mid' : 'ok',
           col = x.correctPercent < 50 ? 'var(--pink)' : x.correctPercent < 75 ? 'var(--yel)' : 'var(--mint)';
-        return `<div class="sg ${c}"><span><b>${esc(x.name)}</b><small>${x.students} תלמידים נתקלו</small></span><div class="bar" role="img" aria-label="${x.correctPercent}% החלטות נכונות"><i style="background:${col}" data-w="${x.correctPercent}"></i></div><span class="pc" dir="ltr">${x.correctPercent}%</span><span class="q"><em>"${esc(x.example)}"</em><br>${100 - x.correctPercent}% ${esc(x.mistake)}</span>${x.correctPercent < 75 ? `<button type="button" class="mini" data-lesson="${esc(x.name)}">שיעור על זה</button>` : '<span></span>'}</div>`;
+        return `<div class="sg ${c}"><span><b>${esc(x.name)}</b><small>${esc(I18n.t('dashboard.signs.met', { count: x.students }))}</small></span><div class="bar" role="img" aria-label="${esc(I18n.t('dashboard.signs.correct', { percent: percent(x.correctPercent) }))}"><i style="background:${col}" data-w="${x.correctPercent}"></i></div><span class="pc" dir="ltr">${percent(x.correctPercent)}</span><span class="q"><em>"${esc(x.example)}"</em><br>${percent(100 - x.correctPercent)} ${esc(x.mistake)}</span>${x.correctPercent < 75 ? `<button type="button" class="mini" data-lesson="${esc(x.name)}">${esc(I18n.t('dashboard.signs.lesson'))}</button>` : '<span></span>'}</div>`;
       }).join('') +
       NA.map(
         (x) =>
-          `<div class="sg na"><span><b>${esc(x.name)}</b><small>${x.students} תלמידים נתקלו</small></span><div class="bar"></div><span class="pc">–</span><span class="q">עוד אין מספיק תלמידים כדי להציג בלי לחשוף מישהו</span><span></span></div>`,
+          `<div class="sg na"><span><b>${esc(x.name)}</b><small>${esc(I18n.t('dashboard.signs.met', { count: x.students }))}</small></span><div class="bar"></div><span class="pc">–</span><span class="q">${esc(I18n.t('dashboard.signs.tooFew'))}</span><span></span></div>`,
       ).join('');
     requestAnimationFrame(() =>
       document.querySelectorAll('#signs .bar i').forEach((i) => (i.style.width = i.dataset.w + '%')),
@@ -314,35 +334,41 @@
       avg = Math.round((S.reduce((a, s) => a + s.done, 0) / (N * STAGE_COUNT)) * 100),
       fin = S.filter((s) => s.done === STAGE_COUNT).length,
       act = S.filter((s) => s.last !== null && s.last < 7).length;
-    $('#daysLeft').textContent = Math.round((DUE - TODAY) / 864e5);
+    $('#due').innerHTML = I18n.tHtml('dashboard.dueHtml', {
+      count: Math.round((DUE - TODAY) / 864e5),
+      date: fmt(DUE),
+    });
     $('#strip').innerHTML =
-      `<span><b dir="ltr">${avg}%</b> התקדמות ממוצעת</span><span><b dir="ltr">${fin}/${N}</b> סיימו וקיבלו תעודה</span><span><b>${act}</b> פעילים השבוע</span><span><b>${S.reduce((a, s) => a + s.cheers.length, 0)}</b> הודעות עידוד נשלחו</span>`;
+      `<span><b dir="ltr">${percent(avg)}</b> ${esc(I18n.t('dashboard.strip.average'))}</span><span><b dir="ltr">${fin}/${N}</b> ${esc(I18n.t('dashboard.strip.finished'))}</span><span><b>${act}</b> ${esc(I18n.t('dashboard.strip.active'))}</span><span><b>${S.reduce((a, s) => a + s.cheers.length, 0)}</b> ${esc(I18n.t('dashboard.strip.cheers'))}</span>`;
     const need = S.filter((s) => ['stuck', 'none'].includes(status(s)[0])),
       fresh = need.filter((s) => !(s.cheers.length && s.cheers[s.cheers.length - 1].today));
     const w = SIGNS.filter((x) => x.students >= MIN_N).sort((a, b) => a.correctPercent - b.correctPercent),
       a = w[0],
-      b = w[1];
+      b = w[1],
+      pushNames = need
+        .slice(0, 4)
+        .map((s) => s.n)
+        .join(', ');
     $('#today').innerHTML = `
-  <article class="card tc t1"><span class="tag">דחיפה</span><h3>${need.length} תלמידים צריכים דחיפה</h3>
+  <article class="card tc t1"><span class="tag">${esc(I18n.t('dashboard.today.pushTag'))}</span><h3>${esc(I18n.t('dashboard.today.pushTitle', { count: need.length }))}</h3>
     <div class="avs">${need
       .slice(0, 6)
       .map((s) => `<i style="background:${s.c}" title="${esc(s.n)}">${esc(s.n[0])}</i>`)
       .join('')}</div>
     <p>${esc(
-      need
-        .slice(0, 4)
-        .map((s) => s.n)
-        .join(', '),
-    )}${need.length > 4 ? ' ועוד' : ''}. לא נכנסו 5 ימים או יותר, או עוד לא התחילו.</p>
-    ${fresh.length ? `<button type="button" class="btn" data-cheerall>עידוד אישי לכולם</button>` : `<button type="button" class="btn alt" data-f="stuck">כולם קיבלו עידוד היום</button>`}</article>
-  <article class="card tc t2"><span class="tag">הסימן הכי חלש</span><h3>${esc(a.name)}</h3>
-    <span class="big" dir="ltr">${a.correctPercent}%</span><p>מהכיתה זיהו אותו נכון. על ההודעה הזו נפלו הכי הרבה:</p>
+      need.length > 4
+        ? I18n.t('dashboard.today.pushNamesMore', { names: pushNames })
+        : I18n.t('dashboard.today.pushNames', { names: pushNames }),
+    )}</p>
+    ${fresh.length ? `<button type="button" class="btn" data-cheerall>${esc(I18n.t('dashboard.today.cheerAll'))}</button>` : `<button type="button" class="btn alt" data-f="stuck">${esc(I18n.t('dashboard.today.allCheered'))}</button>`}</article>
+  <article class="card tc t2"><span class="tag">${esc(I18n.t('dashboard.today.weakestTag'))}</span><h3>${esc(a.name)}</h3>
+    <span class="big" dir="ltr">${percent(a.correctPercent)}</span><p>${esc(I18n.t('dashboard.today.weakestText'))}</p>
     <div class="ex"><small>${esc(a.from)}</small>"${esc(a.example)}"</div>
-    <button type="button" class="btn alt" data-goto="umap">לכל הסימנים</button></article>
-  <article class="card tc t3"><span class="tag">מוכן למחר</span><h3>שיעור של 10 דקות</h3>
-    <p>דיון קצר על <b>${esc(a.name)}</b> ועל <b>${esc(b.name)}</b>, עם הודעות אמיתיות מהמשחק ושאלות לכיתה.</p>
-    <p style="font-size:13px">Claude מכין את המערך. את עוברת עליו ומחליטה.</p>
-    <button type="button" class="btn" data-lesson="${esc(a.name)}|${esc(b.name)}">להכין את השיעור</button></article>`;
+    <button type="button" class="btn alt" data-goto="umap">${esc(I18n.t('dashboard.today.allSigns'))}</button></article>
+  <article class="card tc t3"><span class="tag">${esc(I18n.t('dashboard.today.lessonTag'))}</span><h3>${esc(I18n.t('dashboard.lesson.title'))}</h3>
+    <p>${I18n.tHtml('dashboard.today.lessonTextHtml', { first: a.name, second: b.name })}</p>
+    <p style="font-size:13px">${esc(I18n.t('dashboard.today.lessonNote'))}</p>
+    <button type="button" class="btn" data-lesson="${esc(a.name)}|${esc(b.name)}">${esc(I18n.t('dashboard.today.lessonButton'))}</button></article>`;
   }
   /* ===== מחולל שיעור ===== */
   let AI,
@@ -392,10 +418,18 @@
     };
   }
   function lessonPrompt(xs) {
-    return `את/ה מסייע/ת למחנכת בחטיבת ביניים (כיתה ח'). הכיתה שיחקה במשחק על בטיחות ברשת. אלה הסימנים שהכיתה הכי פחות זיהתה, עם הודעה אמיתית מהמשחק:
-${xs.map((x) => `- ${x.name}: ${x.correctPercent}% זיהו נכון. ההודעה: "${x.example}". ההסבר: ${x.why}`).join('\n')}
-כתוב/כתבי מערך שיעור קצר של 10 דקות בעברית פשוטה, בטון חם ומכבד, מתאים לבית ספר דתי. בלי ספרות, בלי סרטים, בלי שמות אמיתיים. 
-החזר JSON בלבד במבנה: {"title":"","goal":"","parts":[{"t":"פתיחה","m":2,"text":"","board":"הודעה לכתוב על הלוח"},{"t":"דיון","m":5,"text":"","qs":["","",""]},{"t":"סיכום","m":3,"text":"","take":"משפט סיכום"}]}`;
+    return I18n.t('dashboard.lesson.prompt', {
+      signs: xs
+        .map((x) =>
+          I18n.t('dashboard.lesson.promptSign', {
+            name: x.name,
+            percent: x.correctPercent,
+            example: x.example,
+            why: x.why,
+          }),
+        )
+        .join('\n'),
+    });
   }
   function validL(r) {
     return (
@@ -405,22 +439,22 @@ ${xs.map((x) => `- ${x.name}: ${x.correctPercent}% זיהו נכון. ההודע
   function drawLesson(L, usedAI) {
     $('#lt').textContent = L.title;
     $('#lsrc').innerHTML = usedAI
-      ? 'נוצר ע"י Claude מנתוני הכיתה · כדאי לעבור לפני השיעור'
-      : `<span class="demo">מערך לדוגמה</span> ${AI === null ? 'אין כאן חיבור ל-AI, לכן מוצג מערך מוכן מראש' : 'הניסוח האוטומטי לא הצליח, לכן מוצג מערך מוכן מראש'}`;
+      ? esc(I18n.t('dashboard.lesson.byAi'))
+      : `<span class="demo">${esc(I18n.t('dashboard.lesson.sample'))}</span> ${esc(AI === null ? I18n.t('dashboard.lesson.noAi') : I18n.t('dashboard.lesson.aiFailed'))}`;
     $('#lbody').innerHTML =
-      `<p style="margin:0"><b>המטרה:</b> ${esc(L.goal || '')}</p>` +
+      `<p style="margin:0"><b>${esc(I18n.t('dashboard.lesson.goal'))}</b> ${esc(L.goal || '')}</p>` +
       L.parts
         .map(
           (p) =>
-            `<section class="${p.take ? 'take' : ''}"><h4>${esc(p.t)}<span>${esc(p.m || '')} דק'</span></h4><p>${esc(p.text)}</p>${p.board ? `<div class="board"><small>על הלוח${p.boardFrom ? ' · ' + esc(p.boardFrom) : ''}</small>"${esc(p.board)}"</div>` : ''}${p.qs ? `<ul>${p.qs.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}${p.take ? `<p style="margin-top:6px"><b>${esc(p.take)}</b></p>` : ''}</section>`,
+            `<section class="${p.take ? 'take' : ''}"><h4>${esc(p.t)}<span>${esc(I18n.t('dashboard.lesson.minutes', { n: p.m || '' }))}</span></h4><p>${esc(p.text)}</p>${p.board ? `<div class="board"><small>${esc(I18n.t('dashboard.lesson.board'))}${p.boardFrom ? ' · ' + esc(p.boardFrom) : ''}</small>"${esc(p.board)}"</div>` : ''}${p.qs ? `<ul>${p.qs.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}${p.take ? `<p style="margin-top:6px"><b>${esc(p.take)}</b></p>` : ''}</section>`,
         )
         .join('');
     lessonText = [
       L.title,
-      'המטרה: ' + (L.goal || ''),
+      I18n.t('dashboard.lesson.goal') + ' ' + (L.goal || ''),
       ...L.parts.map(
         (p) =>
-          `${p.t} (${p.m} דק'): ${p.text}${p.board ? '\nעל הלוח: "' + p.board + '"' : ''}${p.qs ? '\n' + p.qs.map((q) => '- ' + q).join('\n') : ''}${p.take ? '\n' + p.take : ''}`,
+          `${p.t} (${I18n.t('dashboard.lesson.minutes', { n: p.m })}): ${p.text}${p.board ? '\n' + I18n.t('dashboard.lesson.boardCopy', { text: p.board }) : ''}${p.qs ? '\n' + p.qs.map((q) => '- ' + q).join('\n') : ''}${p.take ? '\n' + p.take : ''}`,
       ),
     ].join('\n\n');
   }
@@ -433,8 +467,8 @@ ${xs.map((x) => `- ${x.name}: ${x.correctPercent}% זיהו נכון. ההודע
       )[0];
       if (o) xs.push(o);
     }
-    $('#lt').textContent = 'מכין את השיעור...';
-    $('#lsrc').textContent = 'Claude עובר על נתוני הכיתה';
+    $('#lt').textContent = I18n.t('dashboard.lesson.preparing');
+    $('#lsrc').textContent = I18n.t('dashboard.lesson.claudeReading');
     $('#lbody').innerHTML =
       '<div class="skel" style="width:70%"></div><div class="skel"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div>';
     $('#lesson').classList.add('on');
@@ -481,9 +515,9 @@ ${xs.map((x) => `- ${x.name}: ${x.correctPercent}% זיהו נכון. ההודע
   $('#lcopy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(lessonText);
-      toast('המערך הועתק');
+      toast(I18n.t('dashboard.lesson.copied'));
     } catch {
-      toast('לא הצלחתי להעתיק. אפשר לסמן ולהעתיק ידנית');
+      toast(I18n.t('dashboard.lesson.copyFailed'));
     }
   };
   $('#lesson').addEventListener('click', (e) => {
@@ -493,6 +527,18 @@ ${xs.map((x) => `- ${x.name}: ${x.correctPercent}% זיהו נכון. ההודע
     if (e.key === 'Escape') $('#lesson').classList.remove('on');
   });
 
+  $('#assigned').textContent = I18n.t('dashboard.assigned', { date: fmt(ASSIGNED) });
+  $('#heading').textContent = I18n.t('dashboard.heading', {
+    unit: SQU.byId(DEMO_UNIT).title,
+    className: CLASS_NAME,
+  });
+  const [thisClass, nextClass] = $('#classPick').options;
+  thisClass.textContent = I18n.t('teacher.classOption', {
+    className: CLASS_NAME,
+    students: I18n.t('teacher.students', { count: S.length }),
+  });
+  nextClass.textContent = I18n.t('teacher.classSoon', { className: I18n.t('teacher.demoClasses.c3') });
+  $('#cheerHint').textContent = I18n.t('dashboard.cheer.hint', { name: NAME_TOKEN, stage: STAGE_TOKEN });
   side();
   all();
   umap();

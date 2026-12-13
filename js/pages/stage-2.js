@@ -1047,7 +1047,7 @@
       sfx.flag();
       puff(cx, e.y, '#FFD95A', 14, 2);
       puff(cx, e.y, '#FFFFFF', 8, 2);
-      msg('חסמת דגל אדום!', it.why || '', 'good');
+      msg(I18n.t('stage2.toast.blockedFlag'), it.why || '', 'good');
       pl.vy = -4.2;
       e.fx = 'squash';
     } else if (!stomp && !it.flag) {
@@ -1057,19 +1057,19 @@
       nect += 3;
       sfx.good();
       puff(cx, e.y, '#8A6EE8', 10, 1.4);
-      msg('הודעה בטוחה התקבלה', it.why || '', 'good', 2000);
+      msg(I18n.t('stage2.toast.acceptedSafe'), it.why || '', 'good', 2000);
       e.fx = 'happy';
     } else if (stomp) {
-      mist.push({ ...it, w: LI, act: 'חסמת הודעה בטוחה' });
+      mist.push({ ...it, w: LI, act: I18n.t('stage2.mistake.blockedSafe') });
       sfx.bad();
-      msg('אוי, זו הייתה הודעה בטוחה', it.why || '', 'bad');
+      msg(I18n.t('stage2.toast.wasSafe'), it.why || '', 'bad');
       pl.vy = -4;
       e.fx = 'sad';
       hurt(0);
     } else {
-      mist.push({ ...it, w: LI, act: 'קיבלת דגל אדום' });
+      mist.push({ ...it, w: LI, act: I18n.t('stage2.mistake.acceptedFlag') });
       sfx.bad();
-      msg("אאוץ', זה היה דגל אדום", it.why || '', 'bad');
+      msg(I18n.t('stage2.toast.wasFlag'), it.why || '', 'bad');
       e.fx = 'laugh';
       hurt(pl.x < e.x ? -1 : 1);
     }
@@ -1159,7 +1159,7 @@
       pl.y = respawn.y;
       pl.vx = pl.vy = 0;
       inv = 80;
-      msg('נפלת!', 'הדבורה חוזרת לנקודת השמירה.', 'bad', 1600);
+      msg(I18n.t('stage2.toast.fell'), I18n.t('stage2.toast.fellText'), 'bad', 1600);
     }
     if (inv > 0) inv--;
     const px = pl.x + 2,
@@ -1179,7 +1179,7 @@
         j.got = 1;
         if (hearts < cf.hearts + 1) hearts++;
         sfx.good();
-        msg('צנצנת דבש!', 'עוד לב לדבורה.', 'good', 1500);
+        msg(I18n.t('stage2.toast.honey'), I18n.t('stage2.toast.honeyText'), 'good', 1500);
         puff(j.x + 5, j.y, '#8A6EE8', 10, 1.4);
       }
     });
@@ -1187,7 +1187,7 @@
       sun.on = 1;
       respawn = { x: sun.x, y: (roofAt(L.cp) - 3) * T };
       sfx.flag();
-      msg('נקודת שמירה', 'אם תיפלי, תחזרי מכאן.', 'good', 1500);
+      msg(I18n.t('stage2.toast.checkpoint'), I18n.t('stage2.toast.checkpointText'), 'good', 1500);
     }
     if (B) bossUpdate();
     ents.forEach((e) => {
@@ -1241,8 +1241,8 @@
         if (!update.w || t - update.w > 120) {
           update.w = t;
           msg(
-            'הכוורת עוד סגורה',
-            `היא נפתחת אחרי ${nd} החלטות. עשית ${res}. חזרי לפגוש עוד דמויות.`,
+            I18n.t('stage2.toast.hiveClosed'),
+            I18n.t('stage2.toast.hiveClosedText', { count: nd, done: res }),
             'bad',
             2600,
           );
@@ -1411,7 +1411,7 @@
       b = document.createElement('div');
       b.className = 'bubble';
       b.dataset.id = id;
-      b.innerHTML = `${best.it.from ? `<small>${esc(best.it.from)}</small>` : ''}<span class="tx">${esc(best.it.text)}</span><span class="hint">האירי עם העדשה כדי לקרוא</span>`;
+      b.innerHTML = `${best.it.from ? `<small>${esc(best.it.from)}</small>` : ''}<span class="tx">${esc(best.it.text)}</span><span class="hint">${esc(I18n.t('stage2.lens.readHint'))}</span>`;
       sc.append(b);
     }
     const v = new THREE.Vector3(W2(best.x + 8), Y2(best.y) + 0.55, 0.3).project(camera),
@@ -1428,14 +1428,14 @@
     if (B) {
       bossHud();
       $('#hud').innerHTML =
-        `<span class="pill"><span class="hearts">${Array.from({ length: Math.max(hearts, CFG[mode].hearts) }, (_, i) => `<i class="${i < hearts ? '' : 'lost'}"></i>`).join('')}</span></span><span class="pill">צוף ${nect}</span><span class="pill">פגיעות בענן ${B.max - Math.max(0, B.hp)}/${B.max}</span>`;
+        `<span class="pill"><span class="hearts">${Array.from({ length: Math.max(hearts, CFG[mode].hearts) }, (_, i) => `<i class="${i < hearts ? '' : 'lost'}"></i>`).join('')}</span></span><span class="pill">${esc(I18n.t('stage2.hud.nectar', { count: nect }))}</span><span class="pill">${esc(I18n.t('stage2.hud.cloudHits', { hits: B.max - Math.max(0, B.hp), total: B.max }))}</span>`;
       return;
     }
     $('#bossbar')?.remove();
     const tot = ents.length,
       left = ents.filter((e) => e.st === 'live').length;
     $('#hud').innerHTML =
-      `<span class="pill"><span class="hearts">${Array.from({ length: Math.max(hearts, CFG[mode].hearts) }, (_, i) => `<i class="${i < hearts ? '' : 'lost'}"></i>`).join('')}</span></span><span class="pill">צוף ${nect}</span><span class="pill">הודעות ${tot - left}/${tot}</span><span class="prog"><b style="width:${Math.min(100, (pl.x / goal) * 100)}%"></b></span>`;
+      `<span class="pill"><span class="hearts">${Array.from({ length: Math.max(hearts, CFG[mode].hearts) }, (_, i) => `<i class="${i < hearts ? '' : 'lost'}"></i>`).join('')}</span></span><span class="pill">${esc(I18n.t('stage2.hud.nectar', { count: nect }))}</span><span class="pill">${esc(I18n.t('stage2.hud.messages', { done: tot - left, total: tot }))}</span><span class="prog"><b style="width:${Math.min(100, (pl.x / goal) * 100)}%"></b></span>`;
   }
   /* ===== עדשת האמת ===== */
   const LENS = { on: true, x: 0, y: 0, r: 0, intro: 0, touched: false };
@@ -1473,7 +1473,7 @@
       h,
       f: tags.length
         ? `<span class="finds">${tags.map((x) => `<i>${esc(x)}</i>`).join('')}</span>`
-        : `<span class="finds"><i class="none">הסורק לא מצא מילים חשודות. זה לא אומר שההודעה בטוחה.</i></span>`,
+        : `<span class="finds"><i class="none">${esc(I18n.t('stage2.lens.nothingFound'))}</i></span>`,
     };
   }
   let holoU, holoFill, holoWire, lensScene, lensCam, lensDisc, ring;
@@ -1522,7 +1522,7 @@
     host.style.touchAction = 'none';
     ring = document.createElement('div');
     ring.className = 'lensRing';
-    ring.innerHTML = '<span>עדשת האמת</span>';
+    ring.innerHTML = `<span>${esc(I18n.t('stage2.lens.name'))}</span>`;
     host.append(ring);
     const mv = (e) => {
       const r = host.getBoundingClientRect();
@@ -1544,7 +1544,7 @@
     const b = $('#lensBtn');
     if (b) {
       b.setAttribute('aria-pressed', LENS.on);
-      b.textContent = LENS.on ? 'עדשה: פועלת' : 'עדשה: כבויה';
+      b.textContent = LENS.on ? I18n.t('stage2.lens.on') : I18n.t('stage2.lens.off');
     }
   }
   function lensStart() {
@@ -1705,7 +1705,7 @@
         ? ''
         : it.realSender
           ? it.flag
-            ? `<small class="unmask"><s>${esc(it.from)}</s> ← ${esc(it.realSender)}</small>`
+            ? `<small class="unmask"><s>${esc(it.from)}</s> ${I18n.arrows.next} ${esc(it.realSender)}</small>`
             : `<small>${esc(it.from)} · <span class="okid">${esc(it.realSender)}</span></small>`
           : `<small>${esc(it.from)}</small>`;
       b.innerHTML = inside ? fr + b._s.h + b._s.f : b._p;
@@ -1994,7 +1994,7 @@
       b = document.createElement('div');
       b.id = 'bossbar';
       b.className = 'bossbar';
-      b.innerHTML = '<b>ענן ההודעות</b><span><i></i></span>';
+      b.innerHTML = `<b>${esc(I18n.t('stage2.boss.name'))}</b><span><i></i></span>`;
       $('#screen').append(b);
     }
     b.querySelector('i').style.width = Math.max(0, (B.hp / B.max) * 100) + '%';
@@ -2017,8 +2017,12 @@
   function setSel(i) {
     msel = Math.max(0, Math.min(MAPN.length - 1, i));
     const u = unlocked(msel);
-    $('#mname').textContent = `עולם ${msel + 1} · ${WORLDS[msel].name}`;
-    $('#mnote').textContent = u ? '' : msel < LV.length ? 'נפתח אחרי העולם הקודם' : 'בקרוב';
+    $('#mname').textContent = I18n.t('stage2.map.world', { n: msel + 1, name: WORLDS[msel].name });
+    $('#mnote').textContent = u
+      ? ''
+      : msel < LV.length
+        ? I18n.t('stage2.map.afterPrevious')
+        : I18n.t('stage2.map.soon');
     $('#play').disabled = !u;
     tone(660 + msel * 90, 0.06, 'triangle', 0.06);
   }
@@ -2031,8 +2035,7 @@
     refreshMap();
     const m = document.createElement('div');
     m.className = 'mapbar';
-    m.innerHTML =
-      '<button type="button" class="mnav" id="mprev" aria-label="העולם הקודם">▶</button><span class="mtx"><b id="mname"></b><small id="mnote"></small></span><button type="button" class="mnav" id="mnext" aria-label="העולם הבא">◀</button><button type="button" class="btn" id="play">לשחק</button>';
+    m.innerHTML = `<button type="button" class="mnav" id="mprev" aria-label="${esc(I18n.t('stage2.map.previous'))}">${I18n.arrows.backTriangle}</button><span class="mtx"><b id="mname"></b><small id="mnote"></small></span><button type="button" class="mnav" id="mnext" aria-label="${esc(I18n.t('stage2.map.next'))}">${I18n.arrows.nextTriangle}</button><button type="button" class="btn" id="play">${esc(I18n.t('stage2.map.play'))}</button>`;
     $('#screen').append(m);
     $('#mprev').onclick = () => setSel(msel - 1);
     $('#mnext').onclick = () => setSel(msel + 1);
@@ -2059,7 +2062,7 @@
     state = 'over';
     const o = document.createElement('div');
     o.className = 'over';
-    o.innerHTML = `<div class="card" role="dialog" aria-labelledby="overTitle"><h2 id="overTitle">הדבורה צריכה מנוחה</h2><p>נגמרו הלבבות. כל ניסיון מלמד משהו.</p><button type="button" class="btn" id="retry">לנסות שוב</button></div>`;
+    o.innerHTML = `<div class="card" role="dialog" aria-labelledby="overTitle"><h2 id="overTitle">${esc(I18n.t('stage2.over.title'))}</h2><p>${esc(I18n.t('stage2.over.text'))}</p><button type="button" class="btn" id="retry">${esc(I18n.t('stage2.over.retry'))}</button></div>`;
     $('#screen').append(o);
     $('#retry').onclick = () => {
       o.remove();
@@ -2078,7 +2081,7 @@
     const nx = LI + 1 < LV.length,
       o = document.createElement('div');
     o.className = 'over';
-    o.innerHTML = `<div class="card" role="dialog" aria-labelledby="overTitle"><h2 id="overTitle">${WORLDS[LI].completed}</h2><div class="row"><span>צוף ${nect}</span><span>החלטות נכונות ${gd}/${tot}</span></div>${nx ? `<p>נפתח עולם חדש: ${WORLDS[LI + 1].name}</p>` : ''}<div class="row">${nx ? '<button type="button" class="btn" id="nextW">לעולם הבא</button>' : ''}<button type="button" class="btn" id="fin" ${nx ? 'style="background:#fff;color:#2D2545"' : ''}>לסיכום השלב</button></div></div>`;
+    o.innerHTML = `<div class="card" role="dialog" aria-labelledby="overTitle"><h2 id="overTitle">${WORLDS[LI].completed}</h2><div class="row"><span>${esc(I18n.t('stage2.hud.nectar', { count: nect }))}</span><span>${esc(I18n.t('stage2.world.correct', { good: gd, total: tot }))}</span></div>${nx ? `<p>${esc(I18n.t('stage2.world.newWorld', { name: WORLDS[LI + 1].name }))}</p>` : ''}<div class="row">${nx ? `<button type="button" class="btn" id="nextW">${esc(I18n.t('stage2.world.next'))}</button>` : ''}<button type="button" class="btn" id="fin" ${nx ? 'style="background:#fff;color:#2D2545"' : ''}>${esc(I18n.t('stage2.world.summary'))}</button></div></div>`;
     $('#screen').append(o);
     $('#fin').onclick = finish;
     if (nx)
@@ -2092,26 +2095,26 @@
     $('#game').classList.remove('on');
     const e = $('#end');
     $('#stats').innerHTML = [
-      [nectTot, 'טיפות צוף'],
-      [flagged, 'דגלים שנחסמו'],
-      [accepted, 'הודעות בטוחות'],
-      [mist.length, 'טעויות'],
+      [nectTot, I18n.t('stage2.end.nectar')],
+      [flagged, I18n.t('stage2.end.blocked')],
+      [accepted, I18n.t('stage2.end.safe')],
+      [mist.length, I18n.t('stage2.end.mistakes')],
     ]
-      .map(([b, s]) => `<div class="stat"><b dir="ltr">${b}</b>${s}</div>`)
+      .map(([b, s]) => `<div class="stat"><b dir="ltr">${b}</b>${esc(s)}</div>`)
       .join('');
     $('#missT').style.display = mist.length ? '' : 'none';
     $('#miss').innerHTML = mist
       .map((m) => `<li><q>${esc(m.text)}</q><span>${esc(m.act)} · ${esc(m.why || '')}</span></li>`)
       .join('');
-    $('#endT').textContent = mist.length ? 'השלב הושלם!' : 'השלב הושלם בלי טעויות!';
+    $('#endT').textContent = mist.length ? I18n.t('stage2.end.done') : I18n.t('stage2.end.perfect');
     setXp(30 + nectTot);
-    $('#xpEnd').textContent = xp + ' XP';
+    $('#xpEnd').textContent = I18n.t('common.xp', { xp });
     e.classList.add('on');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function startAll() {
     if (!ok3d) {
-      msg('אין תלת־ממד', 'הדפדפן לא טען את מנוע התלת־ממד. נסי לרענן.', 'bad', 5000);
+      msg(I18n.t('stage2.no3d.title'), I18n.t('stage2.no3d.text'), 'bad', 5000);
     }
     xp = 0;
     setXp(0);
@@ -2167,8 +2170,8 @@
         e.preventDefault();
         startLevel(msel);
       }
-      if (e.key === 'ArrowLeft') setSel(msel + 1);
-      if (e.key === 'ArrowRight') setSel(msel - 1);
+      if (e.key === I18n.arrows.nextKey) setSel(msel + 1);
+      if (e.key === I18n.arrows.backKey) setSel(msel - 1);
     }
   });
   document.addEventListener('keyup', (e) => {
@@ -2208,7 +2211,7 @@
     } catch (error) {
       console.error('Could not start the 3D scene:', error);
       ok3d = false;
-      host.innerHTML = '<p style="padding:20px;text-align:center">הדפדפן הזה לא תומך בתלת־ממד.</p>';
+      host.innerHTML = `<p style="padding:20px;text-align:center">${esc(I18n.t('stage2.no3d.unsupported'))}</p>`;
     }
   }
   /* כלי בדיקה: נפתח רק עם ?tune בכתובת, כדי ששחקנים לא יגיעו אליו */

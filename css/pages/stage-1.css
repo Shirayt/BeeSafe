@@ -26,6 +26,21 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
+/* כמו ב־base.css: לאיזה צד על ציר x נמצא סוף השורה */
+:root {
+  --to-end: 1;
+}
+:root[dir='rtl'] {
+  --to-end: -1;
+}
+/* טקסט שמקלידים: הכיוון נקבע לפי מה שנכתב (שם באנגלית בדף עברי לא יהפוך ל־"!Noa"), ושדה ריק נשאר בכיוון הדף.
+   לא dir="auto": ב־Chrome שדה ריק איתו עובר לשמאל לימין */
+input:not([type]),
+input[type='text'],
+input[type='search'],
+textarea {
+  unicode-bidi: plaintext;
+}
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -371,7 +386,7 @@ a.btn {
   content: '';
   position: absolute;
   top: 20px;
-  left: 50%;
+  left: 50%; /* כיוון קבוע */
   transform: translateX(-50%);
   width: 96px;
   height: 24px;
@@ -449,7 +464,7 @@ a.btn {
 .toast {
   position: fixed;
   bottom: 22px;
-  left: 50%;
+  left: 50%; /* כיוון קבוע */
   transform: translate(-50%, 140%);
   visibility: hidden;
   background: var(--card);
@@ -786,7 +801,7 @@ a.btn {
   content: '';
   position: absolute;
   top: 2px;
-  right: 2px;
+  right: 2px; /* כיוון קבוע */
   width: 18px;
   height: 18px;
   border-radius: 50%;

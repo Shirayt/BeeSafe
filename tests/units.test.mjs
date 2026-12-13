@@ -4,7 +4,7 @@
 // Run: npm test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadBrowserScripts, plain } from '../scripts/load-browser-scripts.mjs';
+import { I18N_SCRIPTS, browserGlobals, loadBrowserScripts, plain } from '../scripts/load-browser-scripts.mjs';
 
 /* The parts of Utils (js/shared/utils.js) that units.js uses, over a plain object instead of localStorage */
 function fakeUtils(store) {
@@ -18,16 +18,17 @@ function fakeUtils(store) {
     saveProgress: (progress) => save('sq', progress),
   };
 }
-function loadPage(store) {
+function loadPage(store, language) {
   return loadBrowserScripts(
     [
-      'js/content/units.js',
-      'js/content/queenb-lines.js',
+      ...I18N_SCRIPTS,
+      'js/content/he/units.js',
+      'js/content/he/queenb-lines.js',
       'js/shared/json-schema.js',
       'js/shared/unit-template.js',
       'js/shared/units.js',
     ],
-    { Utils: fakeUtils(store), document: { addEventListener() {} }, crypto: globalThis.crypto },
+    { ...browserGlobals(language), Utils: fakeUtils(store), crypto: globalThis.crypto },
   );
 }
 const saved = (store, key) => (key in store ? JSON.parse(store[key]) : undefined);
@@ -103,6 +104,31 @@ test('each created unit gets its own id', () => {
     saved(store, 'sqUnits').map((u) => u.id),
     ids,
   );
+});
+
+test('the map lists the units in the language of the site', () => {
+  const store = {};
+  const he = loadPage(store).SQU;
+  assert.deepEqual(
+    he.listed().map((u) => u.id),
+    he.all().map((u) => u.id),
+  );
+  const unit = { ...plain(he.byId('share')), lang: 'en-XA' };
+  const id = he.saveUnit(unit);
+  assert.ok(
+    !loadPage(store)
+      .SQU.listed()
+      .some((u) => u.id === id),
+    'not in the Hebrew list',
+  );
+  const test = loadPage(store, { search: '?lang=en-XA' }).SQU;
+  assert.deepEqual(plain(test.listed().map((u) => u.id)), [id]);
+});
+
+test('with no units in the language of the site, the map lists the Hebrew ones', () => {
+  const { SQU } = loadPage({}, { search: '?lang=en-XA' });
+  assert.ok(SQU.listed().length > 0);
+  assert.ok(SQU.listed().every((u) => u.lang === 'he'));
 });
 
 test('what a stage saves is kept for each unit separately', () => {

@@ -4,23 +4,24 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { loadBrowserScripts, plain } from '../scripts/load-browser-scripts.mjs';
+import { I18N_SCRIPTS, browserGlobals, loadBrowserScripts, plain } from '../scripts/load-browser-scripts.mjs';
 import { renderDocs, DOCS_FILE } from '../scripts/unit-template-docs.mjs';
 
 const { SQU, Content, UnitTemplate, JsonSchema } = loadBrowserScripts(
   [
-    'js/content/units.js',
-    'js/content/queenb-lines.js',
-    'js/content/stage-1-generic.js',
-    'js/content/stage-2.js',
-    'js/content/stage-3.js',
-    'js/content/stage-4.js',
-    'js/content/stage-5.js',
+    ...I18N_SCRIPTS,
+    'js/content/he/units.js',
+    'js/content/he/queenb-lines.js',
+    'js/content/he/stage-1-generic.js',
+    'js/content/he/stage-2.js',
+    'js/content/he/stage-3.js',
+    'js/content/he/stage-4.js',
+    'js/content/he/stage-5.js',
     'js/shared/json-schema.js',
     'js/shared/unit-template.js',
     'js/shared/units.js',
   ],
-  { Utils: { readSaved: () => null, readProgress: () => ({}) }, document: { addEventListener() {} } },
+  { ...browserGlobals(), Utils: { readSaved: () => null, readProgress: () => ({}) } },
 );
 const templateUnits = SQU.all().filter((unit) => !unit.rich);
 const bully = () => plain(SQU.byId('bully'));
@@ -271,8 +272,13 @@ test('problems says where each mistake is, and what kind it is', () => {
     [(u) => delete u.s5, () => ['s5', 'missing-part', {}]],
     [(u) => (u.s1.clues[0] = null), () => ['s1.clues.0', 'missing-part', {}]],
     [(u) => u.s5.skills.push('כישור נוסף'), () => ['s5.skills', 'too-many', { max: 4, count: 5 }]],
-    [(u) => (u.templateVersion = 99), () => ['templateVersion', 'not-allowed', { allowed: [2] }]],
+    [
+      (u) => (u.templateVersion = 99),
+      () => ['templateVersion', 'not-allowed', { allowed: [UnitTemplate.VERSION] }],
+    ],
     [(u) => delete u.templateVersion, () => ['templateVersion', 'missing-value', {}]],
+    [(u) => delete u.lang, () => ['lang', 'missing-text', {}]],
+    [(u) => (u.lang = ' '), () => ['lang', 'missing-text', {}]],
   ];
   for (const [breakUnit, expected] of cases) {
     const unit = bully();
@@ -312,7 +318,7 @@ test('every general text a unit can fall back to exists', () => {
 /* ===== The version and its migrations ===== */
 
 test('every unit gets the current template version, and every version has a migration step', () => {
-  assert.equal(UnitTemplate.VERSION, 2);
+  assert.equal(UnitTemplate.VERSION, 3);
   for (const unit of SQU.all()) assert.equal(unit.templateVersion, UnitTemplate.VERSION, unit.id);
   for (let version = 2; version <= UnitTemplate.VERSION; version++)
     assert.equal(typeof UnitTemplate.migrations[version], 'function', `no migration to version ${version}`);
@@ -324,6 +330,21 @@ test('a unit in the new shape without a version only gets the version', () => {
   const unit = bully();
   delete unit.templateVersion;
   assert.deepEqual(plain(SQU.upgrade(unit)), bully());
+});
+
+test('a unit from version 2 is in Hebrew, and gets lang "he"', () => {
+  const unit = bully();
+  delete unit.lang;
+  unit.templateVersion = 2;
+  assert.deepEqual(plain(SQU.upgrade(unit)), bully());
+});
+
+test('every ready unit says which language it is written in', () => {
+  for (const unit of SQU.all()) assert.equal(unit.lang, 'he', unit.id);
+});
+
+test('the site fills lang, so Claude is not asked for it', () => {
+  assert.equal(UnitTemplate.schema.properties.lang.readOnly, true);
 });
 
 /* A unit from a newer version of the site cannot be converted back, so it is left as it is and reported */

@@ -8,14 +8,14 @@
   const ordinaryItems = { ...STORY.ordinaryItems };
   const APPS = window.UNIT
     ? [
-        ['chat', "צ'אט", '#8A6EE8'],
-        ['group', 'קבוצה', '#3FC0B2'],
-        ['alerts', 'התראות', '#FFD95A'],
+        ['chat', I18n.t('stage1Generic.apps.chat'), '#8A6EE8'],
+        ['group', I18n.t('stage1Generic.apps.group'), '#3FC0B2'],
+        ['alerts', I18n.t('stage1Generic.apps.alerts'), '#FFD95A'],
       ]
     : [
-        ['chat', "צ'אט", '#8A6EE8'],
-        ['profile', 'פרופיל', '#3FC0B2'],
-        ['search', 'חיפוש תמונה', '#FFD95A'],
+        ['chat', I18n.t('stage1Generic.apps.chat'), '#8A6EE8'],
+        ['profile', I18n.t('stage1Generic.apps.profile'), '#3FC0B2'],
+        ['search', I18n.t('stage1Generic.apps.search'), '#FFD95A'],
       ];
   /* יחידה בתבנית (units.js): הראיות מ־s1 שלה, וההודעות הרגילות בין הראיות הן ההודעות הבטוחות מ־s2.
      בלי screen: שתי הראיות הראשונות בצ'אט, שתיים בקבוצה ושתיים בהתראות. בשרשרת בסוף: step, ומתחתיו שם הראיה */
@@ -41,7 +41,11 @@
     document.querySelector('#reveal .key').textContent = U.s1.lesson ?? U.summary;
   }
   function gapp(app) {
-    const NM = { chat: "צ'אט", group: 'קבוצת הכיתה', alerts: 'התראות' },
+    const NM = {
+        chat: I18n.t('stage1Generic.apps.chat'),
+        group: I18n.t('stage1Generic.apps.classGroup'),
+        alerts: I18n.t('stage1Generic.apps.alerts'),
+      },
       idx = SQU.SCREENS.indexOf(app);
     const ks = Object.keys(CASE.clues).filter((k) => CASE.clues[k].app === app),
       dec = CASE.ok.filter((_, i) => i % 3 === idx).slice(0, 2);
@@ -51,12 +55,15 @@
       list.push({ k });
     });
     list.forEach((m) => {
-      if (m.d) ordinaryItems[m.i] = 'זה נראה תקין. ' + m.d.why;
+      if (m.d) ordinaryItems[m.i] = I18n.t('stage1Generic.looksFineWhy', { why: m.d.why });
     });
     const tm = ['18:02', '18:40', '19:15', '20:31', '21:05', '21:47'];
     $('#view').innerHTML =
-      bar(NM[app], app === 'alerts' ? 'התראות אחרונות' : 'היום') +
-      `<div class="chat"><span class="day">היום</span>${list.map((m, j) => (m.k ? `<div class="msg him tap" data-clue="${m.k}" tabindex="0" role="button">${esc(CASE.clues[m.k].ev)}<time>${tm[j % 6]}</time></div>` : `<div class="msg him tap" data-decoy="${m.i}" tabindex="0" role="button">${esc(m.d.text)}<time>${tm[j % 6]}</time></div>`)).join('')}</div>`;
+      bar(
+        esc(NM[app]),
+        esc(app === 'alerts' ? I18n.t('stage1Generic.recentAlerts') : I18n.t('stage1Generic.today')),
+      ) +
+      `<div class="chat"><span class="day">${esc(I18n.t('stage1Generic.today'))}</span>${list.map((m, j) => (m.k ? `<div class="msg him tap" data-clue="${m.k}" tabindex="0" role="button">${esc(CASE.clues[m.k].ev)}<time>${tm[j % 6]}</time></div>` : `<div class="msg him tap" data-decoy="${m.i}" tabindex="0" role="button">${esc(m.d.text)}<time>${tm[j % 6]}</time></div>`)).join('')}</div>`;
     marks();
   }
   /* ===== מנוע השלב ===== */
@@ -88,23 +95,23 @@
       { length: TOTAL },
       (_, i) => `<div class="slot" data-i="${i}">?</div>`,
     ).join('');
-    $('#count').textContent = `0 / ${TOTAL} ראיות`;
+    $('#count').textContent = I18n.t('stage1Generic.count', { found: 0, total: TOTAL });
   }
 
   function home() {
     $('#view').innerHTML =
-      `<div class="home"><div class="clock">21:47</div><div class="date">יום שלישי · ${window.UNIT ? 'הטלפון שנבדק' : STORY.homeScreen.phoneOwner}</div>
-  <div class="apps">${APPS.map(([k, n, c]) => `<button type="button" class="app" data-app="${k}"><span class="ic" style="background:${c}">${ic[k]}</span>${n}${k === 'chat' ? '<span class="badge">3</span>' : ''}</button>`).join('')}</div>
+      `<div class="home"><div class="clock">21:47</div><div class="date">${esc(I18n.t('stage1Generic.homeDate', { owner: window.UNIT ? I18n.t('stage1Generic.checkedPhone') : STORY.homeScreen.phoneOwner }))}</div>
+  <div class="apps">${APPS.map(([k, n, c]) => `<button type="button" class="app" data-app="${k}"><span class="ic" style="background:${c}">${ic[k]}</span>${esc(n)}${k === 'chat' ? '<span class="badge">3</span>' : ''}</button>`).join('')}</div>
   ${window.UNIT ? '' : `<div class="notif"><b>${STORY.homeScreen.notice.from}</b>${STORY.homeScreen.notice.text}</div>`}</div>`;
     refresh();
   }
   function bar(name, sub) {
-    return `<div class="bar"><button type="button" class="back" data-home aria-label="חזרה למסך הבית">›</button><span class="ava">${esc(name[0])}</span><span><b>${name}</b><small>${sub}</small></span></div>`;
+    return `<div class="bar"><button type="button" class="back" data-home aria-label="${esc(I18n.t('stage1Generic.backHome'))}">›</button><span class="ava">${esc(name[0])}</span><span><b>${name}</b><small>${sub}</small></span></div>`;
   }
   function chat() {
     $('#view').innerHTML =
       bar(STORY.contact.name, STORY.contact.status) +
-      `<div class="chat"><span class="day">היום</span>${STORY.chat.map((m, i) => `<div class="msg ${m.mine ? 'me' : 'him'}${m.clue || m.ordinary ? ' tap' : ''}" ${m.clue ? `data-clue="${m.clue}"` : ''} ${m.ordinary ? `data-decoy="${i}"` : ''} ${m.clue || m.ordinary ? 'tabindex="0" role="button"' : ''}>${m.text}<time>${m.time}</time></div>`).join('')}<div class="typing" aria-label="${STORY.contact.name} מקליד"><i></i><i></i><i></i></div></div>`;
+      `<div class="chat"><span class="day">${esc(I18n.t('stage1Generic.today'))}</span>${STORY.chat.map((m, i) => `<div class="msg ${m.mine ? 'me' : 'him'}${m.clue || m.ordinary ? ' tap' : ''}" ${m.clue ? `data-clue="${m.clue}"` : ''} ${m.ordinary ? `data-decoy="${i}"` : ''} ${m.clue || m.ordinary ? 'tabindex="0" role="button"' : ''}>${m.text}<time>${m.time}</time></div>`).join('')}<div class="typing" aria-label="${esc(I18n.t('stage1Generic.typing', { name: STORY.contact.name }))}"><i></i><i></i><i></i></div></div>`;
     marks();
     const v = $('#view');
     v.scrollTop = v.scrollHeight;
@@ -114,19 +121,19 @@
     $('#view').innerHTML =
       bar(title, username) +
       `<div class="prof"><div class="cover"></div><div class="pinfo">
-  <button type="button" class="bigava tap" data-decoy="photo" aria-label="תמונת פרופיל">${glasses}</button>
+  <button type="button" class="bigava tap" data-decoy="photo" aria-label="${esc(I18n.t('stage1Generic.profilePhoto'))}">${glasses}</button>
   <div><div class="pname">${name}</div><small style="color:#5F5A78">${bio}</small></div>
-  <button type="button" class="field tap" data-decoy="about"><small>על עצמי</small>${about}</button>
-  <button type="button" class="field tap" data-clue="fresh"><small>פרטי החשבון</small><div class="stats"><span><b>${stats.days}</b>ימים באפליקציה</span><span><b>${stats.friends}</b>חברים</span><span><b>${stats.posts}</b>פוסטים</span></div></button>
+  <button type="button" class="field tap" data-decoy="about"><small>${esc(I18n.t('stage1.phone.about'))}</small>${about}</button>
+  <button type="button" class="field tap" data-clue="fresh"><small>${esc(I18n.t('stage1.phone.account'))}</small><div class="stats"><span><b>${stats.days}</b>${esc(I18n.t('stage1Generic.daysOnApp'))}</span><span><b>${stats.friends}</b>${esc(I18n.t('stage1.phone.friends'))}</span><span><b>${stats.posts}</b>${esc(I18n.t('stage1.phone.posts'))}</span></div></button>
   </div></div>`;
     marks();
   }
   function search() {
     const done = found.has('stolen');
     $('#view').innerHTML =
-      bar('חיפוש תמונה', 'בדיקה מאיפה תמונה הגיעה') +
+      bar(esc(I18n.t('stage1Generic.apps.search')), esc(I18n.t('stage1Generic.searchSubtitle'))) +
       `<div class="search"><div class="scanbox">${glasses}${done ? '' : '<div class="scanline" id="scan" hidden></div>'}</div>
-  <div id="sres">${done ? resHtml() : `<p style="margin:0">${STORY.imageSearch.question}</p><button type="button" class="btn" id="scanGo" style="width:100%">בדיקת התמונה</button>`}</div></div>`;
+  <div id="sres">${done ? resHtml() : `<p style="margin:0">${STORY.imageSearch.question}</p><button type="button" class="btn" id="scanGo" style="width:100%">${esc(I18n.t('stage1Generic.scan'))}</button>`}</div></div>`;
     marks();
   }
   function resHtml() {
@@ -144,7 +151,7 @@
     document.querySelectorAll('[data-clue]').forEach((e) => {
       if (found.has(e.dataset.clue) && !e.classList.contains('got')) {
         e.classList.add('got');
-        e.insertAdjacentHTML('beforeend', '<span class="stamp">ראיה</span>');
+        e.insertAdjacentHTML('beforeend', `<span class="stamp">${esc(I18n.t('stage1Generic.clue'))}</span>`);
       }
     });
   }
@@ -184,8 +191,8 @@
       t.textContent = c.title;
       slot.append(t, document.createTextNode(c.why));
     }, 620);
-    $('#count').textContent = `${found.size} / ${TOTAL} ראיות`;
-    showTitledToast('ראיה! ' + c.title, c.why, true);
+    $('#count').textContent = I18n.t('stage1Generic.count', { found: found.size, total: TOTAL });
+    showTitledToast(I18n.t('stage1Generic.found', { title: c.title }), c.why, true);
     refresh();
     if (found.size === TOTAL) setTimeout(reveal, 1700);
   }
@@ -198,8 +205,8 @@
       txt = ordinaryItems[d] || STORY.chat[d].ordinary;
     if (mode === 'hard') {
       setXp(-5);
-      showTitledToast('לא ראיה · ‎−5 XP', txt);
-    } else showTitledToast('זה נראה תקין', txt);
+      showTitledToast(I18n.t('stage1Generic.notClue', { xp: '\u200e−5' }), txt);
+    } else showTitledToast(I18n.t('stage1Generic.looksFine'), txt);
   }
   function hint() {
     const k = Object.keys(CASE.clues).find((x) => !found.has(x));
@@ -226,11 +233,13 @@
     $('#chain').innerHTML = CASE.chain
       .map(
         ([t, s], i) =>
-          (i ? `<span class="arr" style="animation-delay:${i * 0.35 - 0.15}s">←</span>` : '') +
+          (i
+            ? `<span class="arr" style="animation-delay:${i * 0.35 - 0.15}s">${I18n.arrows.next}</span>`
+            : '') +
           `<div class="link" style="animation-delay:${i * 0.35}s"><b>${esc(t)}</b><span>${esc(s)}</span></div>`,
       )
       .join('');
-    $('#xpEnd').textContent = xp + 50 + ' XP';
+    $('#xpEnd').textContent = I18n.t('common.xp', { xp: xp + 50 });
     setXp(50);
     melody([523, 659, 784, 1046], 130, (f) => tone(f, 0.25));
     throwConfetti();

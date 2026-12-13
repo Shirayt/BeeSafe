@@ -8,13 +8,18 @@
     const match = TOPICS.find((t) => t.words?.test(topic));
     return match && SQU.byId(match.unitId);
   };
+  /* השכבות לבחירה. id = מה שנשמר בעמוד · label = על הכפתור · grades = מה שנכתב ל־Claude */
   const AGES = [
-    ['ד-ו', 'כיתות ד–ו'],
-    ['ז-ט', 'כיתות ז–ט'],
-    ['י-יב', 'כיתות י–יב'],
+    { id: '4-6', label: I18n.t('createUnit.age.grades4to6'), grades: I18n.t('createUnit.age.range4to6') },
+    { id: '7-9', label: I18n.t('createUnit.age.grades7to9'), grades: I18n.t('createUnit.age.range7to9') },
+    {
+      id: '10-12',
+      label: I18n.t('createUnit.age.grades10to12'),
+      grades: I18n.t('createUnit.age.range10to12'),
+    },
   ];
   /* ===== מנוע ===== */
-  let age = 'ז-ט',
+  let age = '7-9',
     U = null,
     approved = new Set(),
     AI = null,
@@ -25,10 +30,14 @@
     suggestions();
   });
   function steps(n) {
-    $('#steps').innerHTML = ['פרטים', 'יצירה ובדיקה', 'הקצאה']
+    $('#steps').innerHTML = [
+      I18n.t('createUnit.steps.details'),
+      I18n.t('createUnit.steps.review'),
+      I18n.t('createUnit.steps.assign'),
+    ]
       .map(
         (t, i) =>
-          `<span class="step ${i + 1 < n ? 'ok' : i + 1 === n ? 'on' : ''}"><i>${i + 1 < n ? '✓' : i + 1}</i>${t}</span>`,
+          `<span class="step ${i + 1 < n ? 'ok' : i + 1 === n ? 'on' : ''}"><i>${i + 1 < n ? '✓' : i + 1}</i>${esc(t)}</span>`,
       )
       .join('');
   }
@@ -40,7 +49,7 @@
   function tlist(state) {
     $('#tlist').innerHTML = STAGE_VIEWS.map(
       (t, i) =>
-        `<div class="tp ${state[i] || ''}"><span class="n" style="background:${t.color}">${t.n}</span><span><b>${t.name}</b><small>${t.goal}${state[i] === 'work' ? ' · ' + t.work(t.key) : ''}</small></span><span class="st">${state[i] === 'ok' ? 'מוכן' : state[i] === 'work' ? 'בעבודה...' : ''}</span></div>`,
+        `<div class="tp ${state[i] || ''}"><span class="n" style="background:${t.color}">${t.n}</span><span><b>${t.name}</b><small>${t.goal}${state[i] === 'work' ? ' · ' + t.work(t.key) : ''}</small></span><span class="st">${state[i] === 'ok' ? esc(I18n.t('createUnit.templates.ready')) : state[i] === 'work' ? esc(I18n.t('createUnit.templates.working')) : ''}</span></div>`,
     ).join('');
   }
 
@@ -53,22 +62,24 @@
       .filter(({ path, schema }) => !path.endsWith('[]') || schema.maxLength !== undefined)
       .map(({ path, schema }) => {
         const notes = [
-          schema['x-recommended'] !== undefined && `כתבי ${schema['x-recommended']}`,
-          schema.maxLength !== undefined && `עד ${schema.maxLength} תווים`,
-          schema.enum && `אחד מ: ${schema.enum.join(', ')}`,
+          schema['x-recommended'] !== undefined &&
+            I18n.t('createUnit.prompt.recommended', { n: schema['x-recommended'] }),
+          schema.maxLength !== undefined && I18n.t('createUnit.prompt.maxLength', { n: schema.maxLength }),
+          schema.enum && I18n.t('createUnit.prompt.oneOf', { values: schema.enum.join(', ') }),
         ].filter(Boolean);
         return `${path}: ${schema.description ?? ''}${notes.length ? ` (${notes.join(', ')})` : ''}`;
       })
       .join('\n');
   }
   function prompt(topic, keys) {
-    return `את כותבת תוכן לאפליקציית למידה משחקית בעברית על מוגנות ברשת, עבור תלמידים בכיתות ${age}.
-נושא היחידה: "${topic}".${keys ? `\nמסרים שהמורה ביקשה להדגיש: ${keys}` : ''}
-כללים: עברית פשוטה וטבעית לגיל. כל טקסט קצר וברור. תוכן בטוח ומתאים לגיל: בלי תוכן מיני או רומנטי, בלי אלימות גרפית, בלי פגיעה עצמית, בלי שמות מותגים או אנשים אמיתיים. דמויות בשמות עבריים פשוטים. המסר תמיד: לא אשמים, מותר ורצוי לספר למבוגר. התלמידה במשחק מדברת בלשון נקבה.
-היחידה בנויה מ־${STAGE_VIEWS.length} שלבים קבועים. אלה השדות, ומה כותבים בכל אחד ([] = כל פריט ברשימה):
-${fieldGuide()}
-החזירי JSON בלבד, בלי טקסט נוסף, במבנה הזה בדיוק:
-${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
+    return I18n.t('createUnit.prompt.main', {
+      grades: AGES.find((a) => a.id === age).grades,
+      topic,
+      keysLine: keys ? '\n' + I18n.t('createUnit.prompt.keys', { keys }) : '',
+      stages: STAGE_VIEWS.length,
+      fields: fieldGuide(),
+      example: JSON.stringify(JsonSchema.example(SCHEMA, askClaude)),
+    });
   }
 
   async function generate(e) {
@@ -76,7 +87,7 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
     const topic = $('#topic').value.trim(),
       keys = $('#keys').value.trim();
     if (!topic) {
-      $('#eTopic').textContent = 'צריך נושא כדי ליצור יחידה';
+      $('#eTopic').textContent = I18n.t('createUnit.form.topicNeeded');
       $('#topic').focus();
       return;
     }
@@ -105,14 +116,14 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
       toFix = [];
     usedAI = false;
     if (AI) {
-      $('#genmsg').textContent = 'Claude כותב את התוכן...';
+      $('#genmsg').textContent = I18n.t('createUnit.templates.claudeWriting');
       try {
-        /* מה ש־Claude כתב הוא קלט מבחוץ. הוא כתב בגרסה הנוכחית של התבנית, כי זו מה שביקשנו.
+        /* מה ש־Claude כתב הוא קלט מבחוץ. הוא כתב בגרסה הנוכחית של התבנית ובשפת הממשק, כי זה מה שביקשנו.
            שומרים רק את השדות שיש בתבנית, ואז בודקים */
         const written = await AI.json(prompt(topic, keys), { modelTier: 'default' }),
           isUnit = written !== null && typeof written === 'object' && !Array.isArray(written),
           r = SQU.withoutUnknownFields(
-            SQU.upgrade(isUnit ? { ...written, templateVersion: SQU.VERSION } : written),
+            SQU.upgrade(isUnit ? { ...written, templateVersion: SQU.VERSION, lang: I18n.lang } : written),
           ),
           found = SQU.problems(r);
         if (teacherCanFix(r, found)) {
@@ -141,7 +152,7 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
     stop = true;
     clearInterval(tick);
     tlist(STAGE_VIEWS.map(() => 'ok'));
-    $('#genmsg').textContent = 'היחידה מוכנה לבדיקה';
+    $('#genmsg').textContent = I18n.t('createUnit.templates.unitReady');
     await new Promise((r) => setTimeout(r, 700));
     U = res;
     approved = new Set();
@@ -152,9 +163,13 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
   }
   /* אין AI ואין יחידה מוכנה בנושא: חוזרים לטופס ואומרים מה כן אפשר */
   function noUnit() {
-    const ready = TOPICS.filter((t) => t.unitId).map((t) => t.label);
-    $('#eTopic').textContent =
-      `${AI ? 'היצירה לא הצליחה. אפשר לנסות שוב, או לבחור' : 'אין כאן חיבור ל-AI. אפשר לבחור'} נושא שיש לו יחידה מוכנה: ${ready.join(', ')}.`;
+    const topics = I18n.formatList(
+      TOPICS.filter((t) => t.unitId).map((t) => t.label),
+      { type: 'disjunction' },
+    );
+    $('#eTopic').textContent = AI
+      ? I18n.t('createUnit.form.failedPickReady', { topics })
+      : I18n.t('createUnit.form.noAiPickReady', { topics });
     $('#genmsg').textContent = '';
     $('#gen').disabled = false;
     tlist([]);
@@ -189,15 +204,16 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
   function E(path, val, tag = 'span', label = '') {
     return `<${tag} class="ed" contenteditable="true" data-p="${path}" data-ph="${esc(label)}">${esc(val ?? '')}</${tag}>`;
   }
-  const field = (label, path, val, tag) => `<span class="lbl">${label}</span> ${E(path, val, tag, label)}`;
+  const field = (label, path, val, tag) =>
+    `<span class="lbl">${esc(label)}</span> ${E(path, val, tag, label)}`;
   /* מי שלח ובאיזו אפליקציה, בשלב 3. לא חובה: בלי שולח מופיע השולח הכללי */
   const sender = (path, m) =>
-    `${E(`${path}.from`, m.from, 'span', 'שולח · לא חובה')} · ${E(`${path}.app`, m.app, 'span', 'אפליקציה · לא חובה')}: `;
+    `${E(`${path}.from`, m.from, 'span', I18n.t('createUnit.review.senderOptional'))} · ${E(`${path}.app`, m.app, 'span', I18n.t('createUnit.review.appOptional'))}: `;
   /* הודעה במשחק המיון (sort), שהחלק שלו ביחידה ב־key. נבנית מחדש כשהמורה הופכת אותה לדגל אדום או לבטוחה,
      כי בדגל אדום יש גם סימן */
   const messageHtml = (key) => (m, i) => {
     const p = `${key}.messages.${i}`;
-    return `<div class="it"><b>${E(`${p}.from`, m.from, 'span', 'שולח')}<button type="button" class="flag ${m.flag ? 'r' : 'g'}" data-flag="${p}">${m.flag ? 'דגל אדום' : 'סבבה'}</button></b>${E(`${p}.text`, m.text)}${m.flag ? `<small>${field('הסימן:', `${p}.sign`, m.sign)} · ${field('מילים מסומנות:', `${p}.words`, m.words)}</small>` : ''}<small>${E(`${p}.why`, m.why)}</small></div>`;
+    return `<div class="it"><b>${E(`${p}.from`, m.from, 'span', I18n.t('createUnit.review.sender'))}<button type="button" class="flag ${m.flag ? 'r' : 'g'}" data-flag="${p}">${esc(m.flag ? I18n.t('createUnit.review.redFlag') : I18n.t('createUnit.review.fine'))}</button></b>${E(`${p}.text`, m.text)}${m.flag ? `<small>${field(I18n.t('createUnit.review.sign'), `${p}.sign`, m.sign)} · ${field(I18n.t('createUnit.review.words'), `${p}.words`, m.words)}</small>` : ''}<small>${E(`${p}.why`, m.why)}</small></div>`;
   };
   /* מה העמוד מציג לכל משחק, לפי gameId ברשימת השלבים (Content.stages). key = איפה החלק של המשחק ביחידה
      ('s1'), part = החלק עצמו. color = צבע המספר · work = מה Claude עושה בזמן היצירה ·
@@ -206,44 +222,51 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
   const GAME_VIEWS = {
     evidence: {
       color: '#ECE6FF',
-      work: (key) => `כותבת תיק חקירה ומחביאה ${recommended(`${key}.clues`)} ראיות`,
-      count: (part) => `${part.clues.length} ראיות`,
+      work: (key) => I18n.t('createUnit.games.evidence.work', { count: recommended(`${key}.clues`) }),
+      count: (part) => I18n.t('createUnit.games.evidence.count', { count: part.clues.length }),
       review: (part, key) =>
-        `<p>${E(`${key}.case`, part.case, 'b')}<br>${E(`${key}.intro`, part.intro)}</p><div class="items">${part.clues.map((c, i) => `<div class="it">${E(`${key}.clues.${i}.title`, c.title, 'b')}${E(`${key}.clues.${i}.text`, c.text)}<small>${E(`${key}.clues.${i}.why`, c.why)}</small><small>${field('בשרשרת בסוף:', `${key}.clues.${i}.step`, c.step)}</small></div>`).join('')}</div>`,
+        `<p>${E(`${key}.case`, part.case, 'b')}<br>${E(`${key}.intro`, part.intro)}</p><div class="items">${part.clues.map((c, i) => `<div class="it">${E(`${key}.clues.${i}.title`, c.title, 'b')}${E(`${key}.clues.${i}.text`, c.text)}<small>${E(`${key}.clues.${i}.why`, c.why)}</small><small>${field(I18n.t('createUnit.games.evidence.step'), `${key}.clues.${i}.step`, c.step)}</small></div>`).join('')}</div>`,
     },
     sort: {
       color: '#CFF5EE',
-      work: (key) => `מכינה ${recommended(`${key}.messages`)} הודעות למיון, עם סימני האזהרה`,
-      count: (part) => `${part.messages.length} הודעות`,
+      work: (key) => I18n.t('createUnit.games.sort.work', { count: recommended(`${key}.messages`) }),
+      count: (part) => I18n.t('createUnit.games.sort.count', { count: part.messages.length }),
       review: (part, key) => `<div class="items">${part.messages.map(messageHtml(key)).join('')}</div>`,
     },
     'time-machine': {
       color: '#CFF5EE',
       work: (key) =>
-        `כותבת ${recommended(`${key}.warnings`)} סימני אזהרה ו־${recommended(`${key}.tricky`)} הודעות מטעות`,
-      count: (part) => `${part.warnings.length} סימני אזהרה`,
+        I18n.t('createUnit.games.timeMachine.work', {
+          warnings: recommended(`${key}.warnings`),
+          tricky: recommended(`${key}.tricky`),
+        }),
+      count: (part) => I18n.t('createUnit.games.timeMachine.count', { count: part.warnings.length }),
       review: (part, key) =>
-        `<p>${field("שם הצ'אט:", `${key}.chatName`, part.chatName)} · ${field('שם הקבוצה:', `${key}.groupName`, part.groupName)}</p><div class="items">${part.warnings.map((w, i) => `<div class="it"><b><span class="flag r">סימן אזהרה</span> ${E(`${key}.warnings.${i}.sign`, w.sign)}</b>${sender(`${key}.warnings.${i}`, w)}${E(`${key}.warnings.${i}.text`, w.text)}<small>${field('QueenB עונה:', `${key}.warnings.${i}.reply`, w.reply)}</small><small>${E(`${key}.warnings.${i}.why`, w.why)}</small></div>`).join('')}${(part.tricky ?? []).map((t, i) => `<div class="it"><b><span class="flag g">נשמע חשוד, אבל בסדר</span></b>${sender(`${key}.tricky.${i}`, t)}${E(`${key}.tricky.${i}.text`, t.text)}<small>${E(`${key}.tricky.${i}.why`, t.why)}</small></div>`).join('')}</div>`,
+        `<p>${field(I18n.t('createUnit.games.timeMachine.chatName'), `${key}.chatName`, part.chatName)} · ${field(I18n.t('createUnit.games.timeMachine.groupName'), `${key}.groupName`, part.groupName)}</p><div class="items">${part.warnings.map((w, i) => `<div class="it"><b><span class="flag r">${esc(I18n.t('createUnit.games.timeMachine.warning'))}</span> ${E(`${key}.warnings.${i}.sign`, w.sign)}</b>${sender(`${key}.warnings.${i}`, w)}${E(`${key}.warnings.${i}.text`, w.text)}<small>${field(I18n.t('createUnit.games.timeMachine.reply'), `${key}.warnings.${i}.reply`, w.reply)}</small><small>${E(`${key}.warnings.${i}.why`, w.why)}</small></div>`).join('')}${(part.tricky ?? []).map((t, i) => `<div class="it"><b><span class="flag g">${esc(I18n.t('createUnit.games.timeMachine.tricky'))}</span></b>${sender(`${key}.tricky.${i}`, t)}${E(`${key}.tricky.${i}.text`, t.text)}<small>${E(`${key}.tricky.${i}.why`, t.why)}</small></div>`).join('')}</div>`,
     },
     swarm: {
       color: '#FFF3C4',
       work: (key) =>
-        `כותבת ${recommended(`${key}.helpful`)} דרכים לעזור ו־${recommended(`${key}.harmful`)} שלא עוזרות`,
-      count: (part) => `${part.helpful.length + part.harmful.length} פעולות`,
+        I18n.t('createUnit.games.swarm.work', {
+          helpful: recommended(`${key}.helpful`),
+          harmful: recommended(`${key}.harmful`),
+        }),
+      count: (part) =>
+        I18n.t('createUnit.games.swarm.count', { count: part.helpful.length + part.harmful.length }),
       review: (part, key) => {
         const action = (kind, label) => (a, i) =>
-          `<div class="it"><b><span class="flag ${kind === 'helpful' ? 'g' : 'r'}">${label}</span> ${E(`${key}.${kind}.${i}.text`, a.text)}</b><small>${E(`${key}.${kind}.${i}.why`, a.why)}</small></div>`;
-        return `<p>${field('החבר/ה:', `${key}.friend`, part.friend, 'b')}<br>${E(`${key}.scenario`, part.scenario)}</p><div class="items">${part.helpful.map(action('helpful', 'עוזר')).join('')}${part.harmful.map(action('harmful', 'לא עוזר')).join('')}</div>`;
+          `<div class="it"><b><span class="flag ${kind === 'helpful' ? 'g' : 'r'}">${esc(label)}</span> ${E(`${key}.${kind}.${i}.text`, a.text)}</b><small>${E(`${key}.${kind}.${i}.why`, a.why)}</small></div>`;
+        return `<p>${field(I18n.t('createUnit.games.swarm.friend'), `${key}.friend`, part.friend, 'b')}<br>${E(`${key}.scenario`, part.scenario)}</p><div class="items">${part.helpful.map(action('helpful', I18n.t('createUnit.games.swarm.helps'))).join('')}${part.harmful.map(action('harmful', I18n.t('createUnit.games.swarm.doesNotHelp'))).join('')}</div>`;
       },
     },
     memory: {
       color: '#E7D6FF',
-      work: (key) => `מזווגת ${recommended(`${key}.pairs`)} מצבים ותגובות`,
-      count: (part) => `${part.pairs.length} זוגות`,
+      work: (key) => I18n.t('createUnit.games.memory.work', { count: recommended(`${key}.pairs`) }),
+      count: (part) => I18n.t('createUnit.games.memory.count', { count: part.pairs.length }),
       review: (part, key) =>
         `<div class="pairs">${part.pairs.map((p, i) => `<div class="s">${E(`${key}.pairs.${i}.situation`, p.situation)}</div><div class="r">${E(`${key}.pairs.${i}.response`, p.response)}</div>`).join('')}</div>${
           part.skills
-            ? `<p>${field('על התעודה:', `${key}.skills.0`, part.skills[0])}${part.skills
+            ? `<p>${field(I18n.t('createUnit.games.memory.skills'), `${key}.skills.0`, part.skills[0])}${part.skills
                 .slice(1)
                 .map((skill, i) => ` · ${E(`${key}.skills.${i + 1}`, skill)}`)
                 .join('')}</p>`
@@ -265,20 +288,18 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
      toFix: בעיות ביחידה של Claude שהמורה צריכה לתקן (ראו teacherCanFix) */
   function review(topic, toFix = []) {
     $('#srcLbl').innerHTML = usedAI
-      ? `נוצר ע"י AI · נושא: ${esc(topic)}`
-      : `<span class="demo">יחידה מוכנה מראש</span> ${AI ? 'היצירה ב-AI לא הצליחה' : 'אין כאן חיבור ל-AI'}, לכן מוצגת היחידה המוכנה שהכי קרובה לנושא: ${esc(topic)}`;
+      ? esc(I18n.t('createUnit.review.byAi', { topic }))
+      : `<span class="demo">${esc(I18n.t('createUnit.review.readyMade'))}</span> ${esc(AI ? I18n.t('createUnit.review.aiFailed', { topic }) : I18n.t('createUnit.review.noAi', { topic }))}`;
     $('#rTitle').textContent = U.title;
     $('#rSum').textContent = U.summary;
     const b = stageSections(U);
     $('#review').innerHTML = STAGE_VIEWS.map(
       (t, i) =>
-        `<details class="card rv" ${i === 0 ? 'open' : ''} data-i="${i}"><summary><span class="n" style="background:${t.color}">${t.n}</span><span><b>${t.goal} · ${t.name}</b><small>${t.count(U[t.key])}</small></span><span class="chev">‹</span></summary><div class="body">${b[i]}<button type="button" class="btn alt ok-btn" data-ok="${i}" aria-pressed="false">אישרתי את השלב</button></div></details>`,
+        `<details class="card rv" ${i === 0 ? 'open' : ''} data-i="${i}"><summary><span class="n" style="background:${t.color}">${t.n}</span><span><b>${t.goal} · ${t.name}</b><small>${t.count(U[t.key])}</small></span><span class="chev">‹</span></summary><div class="body">${b[i]}<button type="button" class="btn alt ok-btn" data-ok="${i}" aria-pressed="false">${esc(I18n.t('createUnit.review.approve'))}</button></div></details>`,
     ).join('');
     $('#eReview').textContent = '';
     markProblems(toFix);
-    if (toFix.length)
-      $('#eReview').textContent =
-        `${toFix.length === 1 ? 'שדה אחד מסומן' : `${toFix.length} שדות מסומנים`} לתיקון לפני ההקצאה.`;
+    if (toFix.length) $('#eReview').textContent = I18n.t('createUnit.review.toFix', { count: toFix.length });
     appr();
   }
   /* השדות עם בעיה מסומנים (aria-invalid, וההסבר ב־title) עד שהמורה מתקנת אותם */
@@ -323,11 +344,12 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
     console.warn('create-unit.js: the unit does not fit the template yet:', found.map(problemLine));
     const first = found.find((p) => marked.has(p.path)) ?? found[0],
       stage = SQU.stageOfKey(first.path.split('.')[0]),
-      place = stage ? `בשלב ${stage.n}, ${stage.name}` : 'בפרטי היחידה',
-      what = first.code === 'missing-text' ? 'יש שדה ריק' : first.message,
+      place = stage
+        ? I18n.t('createUnit.review.inStage', { n: stage.n, name: stage.name })
+        : I18n.t('createUnit.review.inDetails'),
+      what = first.code === 'missing-text' ? I18n.t('createUnit.review.emptyField') : first.message,
       el = document.querySelector(`[data-p="${first.path}"]`);
-    $('#eReview').textContent =
-      `צריך להשלים ${found.length === 1 ? 'דבר אחד' : found.length + ' דברים'} לפני ההקצאה. ${place}: ${what}.`;
+    $('#eReview').textContent = I18n.t('createUnit.review.incomplete', { count: found.length, place, what });
     if (el) {
       el.closest('details').open = true;
       el.focus();
@@ -337,10 +359,13 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
   function appr() {
     const n = approved.size,
       total = STAGE_VIEWS.length;
-    $('#apprT').textContent = `${n}/${total} שלבים אושרו`;
+    $('#apprT').textContent = I18n.t('createUnit.review.approved', { n, total });
     $('#ringC').style.strokeDashoffset = 144.5 * (1 - n / total);
     $('#toAssign').disabled = n < total;
-    $('#barT').textContent = n < total ? `נשארו ${total - n} שלבים לאישור` : 'הכול מאושר';
+    $('#barT').textContent =
+      n < total
+        ? I18n.t('createUnit.review.left', { count: total - n })
+        : I18n.t('createUnit.review.allApproved');
     document.querySelectorAll('.rv').forEach((d) => d.classList.toggle('done', approved.has(+d.dataset.i)));
   }
 
@@ -351,7 +376,7 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
   }
   suggestions();
   $('#age').innerHTML = AGES.map(
-    ([k, l]) => `<button type="button" data-age="${k}" aria-pressed="${k === age}">${l}</button>`,
+    (a) => `<button type="button" data-age="${a.id}" aria-pressed="${a.id === age}">${esc(a.label)}</button>`,
   ).join('');
   const d = new Date();
   d.setDate(d.getDate() + 14);
@@ -392,7 +417,7 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
         on = !approved.has(i);
       on ? approved.add(i) : approved.delete(i);
       o.setAttribute('aria-pressed', on);
-      o.textContent = on ? '✓ אושר' : 'אישרתי את השלב';
+      o.textContent = on ? I18n.t('createUnit.review.approvedOne') : I18n.t('createUnit.review.approve');
       appr();
       if (on) {
         const det = o.closest('details');
@@ -421,15 +446,24 @@ ${JSON.stringify(JsonSchema.example(SCHEMA, askClaude))}`;
     e.preventDefault();
     const cs = [...document.querySelectorAll('.cls input:checked')];
     if (!cs.length) {
-      $('#eCls').textContent = 'צריך לבחור לפחות כיתה אחת';
+      $('#eCls').textContent = I18n.t('createUnit.assign.classNeeded');
       return;
     }
     $('#eCls').textContent = '';
     const n = cs.reduce((a, c) => a + +c.value, 0),
-      dd = $('#due').value.split('-');
-    $('#dT').textContent = `"${U.title}" הוקצתה ל־${n} תלמידים`;
-    $('#dP').textContent =
-      `${cs.length === 1 ? 'כיתה אחת' : cs.length + ' כיתות'} · תאריך יעד ${dd[2]}.${dd[1]}${$('#share').checked ? ' · היחידה פורסמה גם בפיד אנשי החינוך' : ''}`;
+      due = new Date($('#due').value);
+    $('#dT').textContent = I18n.t('createUnit.done.title', { title: U.title, count: n });
+    $('#dP').textContent = [
+      I18n.t('createUnit.done.classes', { count: cs.length }),
+      /* ערך של input type="date" הוא תאריך בלי שעה, ש־Date קורא כחצות ב־UTC */
+      !isNaN(due) &&
+        I18n.t('createUnit.done.due', {
+          date: I18n.formatDate(due, { day: 'numeric', month: 'numeric', timeZone: 'UTC' }),
+        }),
+      $('#share').checked && I18n.t('createUnit.done.shared'),
+    ]
+      .filter(Boolean)
+      .join(' · ');
     const pid = SQU.saveUnit(U);
     if ($('#share').checked) SQU.publish({ ...U, id: pid }, { classes: cs.length });
     $('#play').onclick = () => {

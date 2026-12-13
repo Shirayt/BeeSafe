@@ -1,4 +1,5 @@
 (() => {
+  const { esc } = Utils;
   const { stageOpenings, stageEndings, otherUnits } = Content.queenb;
   const me = document.currentScript,
     ROOT = new URL('../../', me.src).href,
@@ -9,8 +10,8 @@
     const a = document.createElement('a');
     a.href = ROOT + 'index.html';
     a.className = 'icon-btn';
-    a.setAttribute('aria-label', 'חזרה למפה');
-    a.title = 'חזרה למפה';
+    a.setAttribute('aria-label', I18n.t('common.backToMap'));
+    a.title = I18n.t('common.backToMap');
     a.style.color = 'inherit';
     a.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>';
@@ -21,7 +22,7 @@
   if (next)
     document.querySelectorAll('a[data-next-stage]').forEach((a) => {
       a.href = next.page;
-      a.textContent = `לשלב ${next.n}: ${next.name}`;
+      a.textContent = I18n.t('progress.toNextStage', { n: next.n, name: next.name });
     });
   function addMapLink() {
     const box = SQU.isLastStage(n) ? document.querySelector('#certBtns') : end.querySelector('.done');
@@ -29,7 +30,7 @@
     const a = document.createElement('a');
     a.className = 'btn alt tomap';
     a.href = ROOT + 'index.html';
-    a.textContent = 'חזרה למפה';
+    a.textContent = I18n.t('common.backToMap');
     box.append(a);
   }
   /* ===== QueenB בפתיחה ובסיום ===== */
@@ -102,15 +103,17 @@
     o.className = 'qbu';
     o.setAttribute('role', 'dialog');
     o.setAttribute('aria-modal', 'true');
-    o.setAttribute('aria-label', 'פריט חדש נפתח');
-    o.innerHTML = `<div class="card"><div class="rays"></div><span class="k">${nw.length > 1 ? `נפתחו ${nw.length} פריטים חדשים` : 'פריט חדש!'}</span><h3>פתחת: ${it.n}</h3><div class="pv">${QB.svg({ [slot]: it.id }, { expr: 'joy' })}</div>${
+    o.setAttribute('aria-label', I18n.t('progress.unlocked.label'));
+    o.innerHTML = `<div class="card"><div class="rays"></div><span class="k">${esc(I18n.t('progress.unlocked.title', { count: nw.length }))}</span><h3>${esc(I18n.t('progress.unlocked.item', { item: it.n }))}</h3><div class="pv">${QB.svg({ [slot]: it.id }, { expr: 'joy' })}</div>${
       nw.length > 1
         ? `<div class="more">${nw
             .slice(1, 6)
-            .map(([, item]) => `<span>${item.n}</span>`)
-            .join('')}${nw.length > 6 ? `<span>ועוד ${nw.length - 6}</span>` : ''}</div>`
+            .map(([, item]) => `<span>${esc(item.n)}</span>`)
+            .join(
+              '',
+            )}${nw.length > 6 ? `<span>${esc(I18n.t('progress.unlocked.more', { count: nw.length - 6 }))}</span>` : ''}</div>`
         : ''
-    }<div class="row"><button type="button" class="b p" data-wear>ללבוש עכשיו</button><a class="b" href="${ROOT}pages/student/closet.html">לארון</a><button type="button" class="b" data-x>אחר כך</button></div></div>`;
+    }<div class="row"><button type="button" class="b p" data-wear>${esc(I18n.t('progress.unlocked.wear'))}</button><a class="b" href="${ROOT}pages/student/closet.html">${esc(I18n.t('progress.unlocked.toCloset'))}</a><button type="button" class="b" data-x>${esc(I18n.t('progress.unlocked.later'))}</button></div></div>`;
     document.body.append(o);
     Sound.melody([523, 659, 784, 1046, 1318], 90, (f) => Sound.tone(f, 0.2, 'triangle', 0.08));
     const close = () => o.remove();
@@ -162,7 +165,9 @@
       const on = end.classList.contains('on');
       if (on && !fired) {
         fired = true;
-        saveXp(parseInt(document.querySelector('#xp')?.textContent, 10) || 0);
+        const badge = document.querySelector('#xp');
+        /* data-xp = המספר עצמו (showXp). שלב 3 כותב רק טקסט, ולכן קוראים גם אותו */
+        saveXp(Number(badge?.dataset.xp ?? parseInt(badge?.textContent, 10)) || 0);
         addMapLink();
         document.dispatchEvent(new Event('qb-end'));
         whenQB(() => setTimeout(qbEnd, 350));

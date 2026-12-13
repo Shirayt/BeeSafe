@@ -1,11 +1,10 @@
 /* יחידות הלימוד המוכנות, שמות השלבים ופרטי המורה לדוגמה. הקוד שמשתמש בהם: js/shared/units.js */
-window.Content ??= {};
 /* השלבים, לפי הסדר. זהים בכל יחידה. המקום היחיד שבו כתוב כמה שלבים יש ובאיזה סדר: המפה, ההתקדמות,
    לוח המורה, יצירת יחידה והתבנית (js/shared/unit-template.js) נבנים מהרשימה הזאת.
    key = איפה התוכן של השלב נמצא ביחידה · gameId = איזה משחק זה, באנגלית (התבנית ויצירת יחידה מוצאות
    לפיו את החלקים של המשחק) · page = הדף ב־pages/student · name = שם השלב · game = סוג המשחק · goal = מה לומדים.
    הוספת משחק: README, "Adding a game" */
-Content.stages = [
+Content.add('he', 'stages', [
   {
     key: 's1',
     gameId: 'evidence',
@@ -46,17 +45,18 @@ Content.stages = [
     game: 'זיכרון נגד השעון',
     goal: 'סיכום',
   },
-];
+]);
 
 /* יחידה: כל התוכן של יחידה אחת, בתבנית קבועה. כל השדות, מה חובה, הגבולות ומה כל שדה אומר:
    docs/unit-template.md (נוצר מהתבנית עצמה, js/shared/unit-template.js).
    חובה = בלעדיו היחידה לא תקינה ולא מופיעה · לא חובה = בלי השדה מופיע טקסט כללי מקובץ השלב (otherUnits).
    אחרי שינוי מריצים npm test: הבדיקה אומרת בדיוק איפה חסר משהו */
 /* ב־stranger רשימת הפעולות ב־s4 מותאמת לתרחיש של מאיה ובקשת התמונות */
-Content.units = [
+Content.add('he', 'units', [
   {
     templateVersion: 2,
     id: 'stranger',
+    lang: 'he',
     n: 1,
     rich: true,
     title: 'הזר הנחמד מדי',
@@ -146,6 +146,7 @@ Content.units = [
   {
     templateVersion: 2,
     id: 'bully',
+    lang: 'he',
     n: 2,
     demo: true,
     title: 'מילים שפוגעות',
@@ -393,6 +394,7 @@ Content.units = [
   {
     templateVersion: 2,
     id: 'share',
+    lang: 'he',
     n: 3,
     demo: true,
     title: 'מה אני משתפת',
@@ -646,6 +648,7 @@ Content.units = [
   {
     templateVersion: 2,
     id: 'feed',
+    lang: 'he',
     n: 4,
     demo: true,
     title: 'הפיד ואני',
@@ -894,16 +897,16 @@ Content.units = [
       skills: ['מזהה עריכה', 'לייקים לא מודדים', 'בוחרת מה לראות', 'מפרגנת לחברה'],
     },
   },
-];
+]);
 
 /* הצעות לנושא במסך יצירת היחידה. נושא עם unitId מתאים ליחידה מוכנה למעלה, ולכן עובד גם בלי AI.
    words = מילים בנושא שכתבה המורה שמובילות ליחידה הזאת */
-Content.unitTopics = [
+Content.add('he', 'unitTopics', [
   { label: 'בריונות ברשת', unitId: 'bully', words: /בריונ|חרם|החרמ|הצק|מציק|לעג|עלבו|קלל|פוגע/ },
   { label: 'שיתוף תמונות', unitId: 'share', words: /שיתו|תמונ|פרטיות|פרטים אישיים|מידע אישי|מיקום|סיסמ/ },
   { label: 'דימוי עצמי ופילטרים', unitId: 'feed', words: /דימוי|פילטר|פיד|השווא|לייק|אלגורית/ },
   { label: 'הונאות וקישורים חשודים' },
-];
+]);
 
 /* מי שמופיעה כמפרסמת כשהמורה משתפת יחידה בפיד אנשי החינוך */
-Content.demoTeacher = { name: "המחנכת של ח'2", role: 'חטיבת ביניים', grade: "ח'" };
+Content.add('he', 'demoTeacher', { name: "המחנכת של ח'2", role: 'חטיבת ביניים', grade: "ח'" });

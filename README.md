@@ -1,6 +1,6 @@
 # BeeSafe
 
-A Hebrew (right-to-left) learning site about online safety. Students play five stages with QueenB, and teachers get a demo dashboard. It is plain HTML, CSS and JavaScript: no build step, and nothing to install to run it.
+A learning site about online safety, in Hebrew (right to left) and ready for other languages. Students play five stages with QueenB, and teachers get a demo dashboard. It is plain HTML, CSS and JavaScript: no build step, and nothing to install to run it.
 
 ## Run it
 
@@ -21,9 +21,10 @@ Then go to http://localhost:8000.
 | `pages/teacher/`          | Dashboard, unit creation and educator feed                                                                                  |
 | `css/shared/`             | `base`, `student`, `teacher`, `effects` (confetti) and `theme` (colours and fonts)                                          |
 | `css/pages/`, `js/pages/` | One file per page, named after the page (`map` belongs to `index.html`). Stage 3's code and styles are all in its HTML file |
-| `js/content/`             | All the learning content: stories, messages, explanations and QueenB's lines, listed below                                  |
+| `locales/`                | The interface texts, one file per language (`he.js`). See Languages                                                         |
+| `js/content/he/`          | All the learning content in Hebrew: stories, messages, explanations and QueenB's lines, listed below                        |
 | `js/shared/`              | Code used by several pages, listed below                                                                                    |
-| `assets/`                 | Fonts, images and the three.js library                                                                                      |
+| `assets/`                 | Fonts, images, and in `assets/vendor/` the three.js and i18next libraries                                                   |
 | `tests/`                  | Automatic tests, run with `npm test`                                                                                        |
 | `scripts/`                | Node scripts for development: running the site's scripts in Node, and writing `docs/`                                       |
 | `docs/`                   | `unit-template.md`, every field of the unit template. Written by `npm run docs`; do not edit it by hand                     |
@@ -32,6 +33,8 @@ Then go to http://localhost:8000.
 
 | File                | Job                                                                                                                                                                                                                                                                                              |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `i18n.js`           | Chooses the language and sets up i18next: `I18n.t`, `I18n.tHtml`, `I18n.formatDate`, `formatNumber`, `formatList`, `I18n.compare` / `I18n.matches` (sorting and search), `I18n.dir` and `I18n.arrows`. See Languages                                                                             |
+| `content.js`        | Holds the learning content by language: `Content.add(lang, section, data)`, and `Content.<section>` in the active language                                                                                                                                                                       |
 | `utils.js`          | Small helpers every page uses, such as finding elements, escaping text, shuffling, saved data, messages, XP, confetti and connecting to Claude (`Utils`)                                                                                                                                         |
 | `json-schema.js`    | A small JSON Schema checker for the keywords the unit template uses (`JsonSchema`)                                                                                                                                                                                                               |
 | `unit-template.js`  | The unit template: its JSON Schema, one part per game, its version number and the steps that convert older units (`UnitTemplate`)                                                                                                                                                                |
@@ -40,14 +43,14 @@ Then go to http://localhost:8000.
 | `three-helpers.js`  | Materials, shapes and the 3D QueenB for stage 2 (`Models3D`)                                                                                                                                                                                                                                     |
 | `stage-progress.js` | Saves the best XP when a stage ends (`StageProgress.saveXp` saves XP earned after that), fills in the next-stage button, adds the link to the map and shows unlocked items                                                                                                                       |
 | `queenb.js`         | Draws QueenB and holds her clothes                                                                                                                                                                                                                                                               |
-| `page-text.js`      | Puts the texts from `js/content` into the page, for elements marked `data-text` or `data-text-list`                                                                                                                                                                                              |
+| `page-text.js`      | Puts the texts into the page: interface texts for elements marked `data-i18n` (and `data-i18n-placeholder`, `-title`, `-aria-label`, `-alt`), and content for `data-text` or `data-text-list`                                                                                                    |
 | `buddy.js`          | The floating bee: hints and chat                                                                                                                                                                                                                                                                 |
 
 Stage 1 has two more versions, `stage-1-generic` and `stage-1-feed`. They are used only when a different unit is active.
 
 ## Changing the content
 
-Each file in `js/content/` holds only text and data, and starts with a comment (in Hebrew) that explains its fields. Change the text between the quotes, save, and reload the page. No game code has to be touched.
+Each file in `js/content/he/` holds only text and data, and starts with a comment (in Hebrew) that explains its fields. Change the text between the quotes, save, and reload the page. No game code has to be touched. Each file registers its part with `Content.add('he', 'stage2', {...})`, and the pages read it as `Content.stage2`.
 
 | File                                    | What is in it                                                                                               |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -74,22 +77,22 @@ Every unit except "stranger" is written in one fixed template, so any topic play
 | `s4` | 4 · Bee squad              | the `friend`, the `scenario`, and `helpful` and `harmful` actions             |
 | `s5` | 5 · Memory and certificate | `pairs` of a situation and a response, and `skills` for the certificate       |
 
-- **Required** fields make the unit valid. `SQU.problems(unit)` lists what is missing or wrong. Each problem is an object: `path` is the exact place, `code` the kind of problem (one of `SQU.PROBLEM_CODES`), `params` the details, and `message` a Hebrew explanation for people, for example `{ path: 's4.helpful.0.text', code: 'too-long', params: { max: 40, length: 41 }, message: 'טקסט ארוך מדי (41 תווים, עד 40)' }`. Code decides by `code` and `path`, never by the text of `message`. A unit a teacher saved that does not pass is left out, with the reason in the browser console.
+- **Required** fields make the unit valid. `SQU.problems(unit)` lists what is missing or wrong. Each problem is an object: `path` is the exact place, `code` the kind of problem (one of `SQU.PROBLEM_CODES`), `params` the details, and `message` an explanation for people, in the language of the site (from `unitProblems` in `locales/`), for example `{ path: 's4.helpful.0.text', code: 'too-long', params: { max: 40, length: 41 }, message: 'טקסט ארוך מדי (41 תווים, עד 40)' }`. Code decides by `code` and `path`, never by the text of `message`. A unit a teacher saved that does not pass is left out, with the reason in the browser console.
 - **Optional** fields fall back to a general text in the stage's content file, under `otherUnits`. These texts never mention a particular topic, and in stage 4 they fit a friend who is a boy or a girl.
-- **Versions.** Every unit has `templateVersion`. When a unit is read, `SQU.upgrade` runs the steps in `migrations` from its version to the current one; a unit without a version counts as version 1, the template before 2026-12-12. A unit from a newer version is left as it is and reported. Units without the stage 4 lists still do not pass, because those lists did not exist in version 1.
+- **Versions.** Every unit has `templateVersion`. When a unit is read, `SQU.upgrade` runs the steps in `migrations` from its version to the current one; a unit without a version counts as version 1, the template before 2026-12-12. A unit from a newer version is left as it is and reported. Units without the stage 4 lists still do not pass, because those lists did not exist in version 1. Version 3 (2026-12-13) added `lang`, the language the unit is written in; units from before are Hebrew and get `lang: 'he'`.
 - The unit creation page asks Claude for the fields marked "Claude: yes" in the docs, with the counts in the template. It shows the teacher every text students will see, and does not continue to assigning until `SQU.problems` is empty. If Claude's unit has only problems the teacher can fix on that page (a missing, too long or unmatched text in a field the page shows), the unit is kept and those fields are marked; otherwise the closest ready unit is shown.
 - **Lists** longer than the number the game uses are allowed; the games use the first items.
 - **Length limits** apply where text sits in a fixed-size box: stage 4 actions, stage 5 card sides and certificate skills, measured on a 360px phone. Longer text is an error. The shorter lengths in the field descriptions are writing guidance.
 - **Unknown fields** are errors, because a misspelled name is silently ignored by the games. `problems` suggests the closest name in `params.suggestion`, and the message for `s3.chatname` is `שדה לא מוכר, אולי chatName?`. A unit written by Claude goes through `SQU.withoutUnknownFields` first, so extra fields it adds are dropped rather than rejected.
 - **Changing the template**: raise `VERSION` in `js/shared/unit-template.js`, add a step to `migrations` that converts a unit from the previous version, then run `npm run docs` and `npm run check`. The tests check that every version has a step and that the docs are up to date.
 
-"stranger" is the exception: its content is much richer than the template, so it is in the stage files, and only its `s4` follows the template. To add a unit, add an object to `Content.units` in `units.js` and run `npm test`. Students choose a unit under "more units" on the map. A teacher can also open one from "play" after creating it, or from "try as a student" in the educator feed. The site plays one unit at a time; the choice is saved in the browser, and a unit that no longer exists or is no longer valid falls back to "stranger".
+"stranger" is the exception: its content is much richer than the template, so it is in the stage files, and only its `s4` follows the template. To add a unit, add an object to `Content.units` in `js/content/he/units.js`, with `lang: 'he'`, and run `npm test`. Students choose a unit under "more units" on the map. A teacher can also open one from "play" after creating it, or from "try as a student" in the educator feed. The site plays one unit at a time; the choice is saved in the browser, and a unit that no longer exists or is no longer valid falls back to "stranger".
 
-Button labels, short system messages, level layouts and drawings are part of the interface, so they stay in the page or in `js/pages/`. The stories and lessons on the opening and end screens are in the content files: the page marks where each one goes with `data-text`, and `page-text.js` fills it in. The content files are scripts and not JSON because browsers block loading JSON when a page is opened from disk.
+Button labels and system messages are interface texts, in `locales/`. Level layouts and drawings stay in `js/pages/`. The stories and lessons on the opening and end screens are in the content files: the page marks where each one goes with `data-text`, and `page-text.js` fills it in. The content and locale files are scripts and not JSON because browsers block loading JSON when a page is opened from disk.
 
 ## Stages and games
 
-The stages are listed once, in order, in `Content.stages` (`js/content/units.js`). Each entry has a `key` (where its content sits in a unit, `s1`), a `gameId` (which game it is, `evidence`), its `page` in `pages/student/`, and the `name`, `game` and `goal` shown to people. The map, the next-stage buttons, the certificate, the teacher dashboard, the unit creation page and the unit template are all built from this list, so none of them writes "5 stages" or a stage's page by hand. `SQU` adds `n` (the stage number) to each entry, and helpers: `STAGE_COUNT`, `isLastStage(n)`, `nextStage(n)` and `stageOfKey('s2')`.
+The stages are listed once, in order, in `Content.stages` (`js/content/he/units.js`). Each entry has a `key` (where its content sits in a unit, `s1`), a `gameId` (which game it is, `evidence`), its `page` in `pages/student/`, and the `name`, `game` and `goal` shown to people. The map, the next-stage buttons, the certificate, the teacher dashboard, the unit creation page and the unit template are all built from this list, so none of them writes "5 stages" or a stage's page by hand. `SQU` adds `n` (the stage number) to each entry, and helpers: `STAGE_COUNT`, `isLastStage(n)`, `nextStage(n)` and `stageOfKey('s2')`.
 
 A game owns its parts, found by its `gameId`: its block in `games` in `js/shared/unit-template.js`, and its entry in `GAME_VIEWS` in `js/pages/create-unit.js` (colour, what Claude is doing, the count and the review HTML). Both files stop with an error that names the game if a stage has no part there, and `tests/stages.test.mjs` checks that every stage has a unique key and game id, a page that exists, its part in the template, and a QueenB line on the map.
 
@@ -97,16 +100,71 @@ A game owns its parts, found by its `gameId`: its block in `games` in `js/shared
 
 1. Make the page: `pages/student/stage-N.html`, its CSS, its script in `js/pages/` and its content in `js/content/` (see Adding a page). Load `stage-progress.js` with `data-stage` set to the stage's number, and mark its next-stage button `data-next-stage`.
 2. Add its block to `games` in `js/shared/unit-template.js`, and its entry to `GAME_VIEWS` in `js/pages/create-unit.js`.
-3. Add the stage to `Content.stages`, and a line for it to `mapLines` in `js/content/queenb-lines.js`.
+3. Add the stage to `Content.stages`, and a line for it to `mapLines` in `js/content/he/queenb-lines.js`.
 4. Every unit now needs the new part, so raise the template `VERSION` with a migration (see Changing the template), add the part to the ready units, then run `npm run docs` and `npm run check`.
 
 **Known limits**, and what to do when they matter:
 
 - **Every unit has the same stages.** A unit with fewer stages or other games needs a new template version in which each unit lists its own stages, and the pages read that list from the unit instead of `Content.stages`.
-- **The order is fixed by number in three places.** Progress is saved by stage number (`prog[unit][n]`), each stage page states its number (`data-stage` on `stage-progress.js`, which `buddy.js` also reads), and stage 3's next-stage button is a written link in its own file. Reordering stages needs all three updated, and a step that converts saved progress.
-- **Some stage texts are kept by stage number**, such as QueenB's openings and hints in `js/content/queenb-lines.js`, and `stage` in the stage 5 pairs (`1`–`4`).
+- **The order is fixed by number in three places.** Progress is saved by stage number (`prog[unit][n]`), each stage page states its number (`data-stage` on `stage-progress.js`, which `buddy.js` also reads), and stage 3's progress dots and "stage 3 of 5" are written in its own file. Reordering stages needs all three updated, and a step that converts saved progress.
+- **Some stage texts are kept by stage number**, such as QueenB's openings and hints in `js/content/he/queenb-lines.js`, and `stage` in the stage 5 pairs (`1`–`4`).
 - **Each game appears once.** A game's page reads its part of the unit by its key (`stage-2.js` reads `UNIT.s2`), so the key stays with the game when stages move, but one game cannot be used for two stages. The tests require unique game ids.
-- **Some texts say "five stages" in words**: the certificate in `stage-5.html`, the introduction in `create-unit.html`, and `educator-feed.html`. Rewrite them when the number changes.
+- **Some texts say "five stages" in words**, in `locales/he.js`: `createUnit.form.lead`, `createUnit.templates.title`, `educatorFeed.lead`, `educatorFeed.rules.checked` and `stage5.cert.subtitle`. Rewrite them when the number changes.
+
+## Languages
+
+The site is in Hebrew, and every text comes from a file per language, so adding a language means adding files, not changing code. It uses [i18next](https://www.i18next.com/) (in `assets/vendor/`, MIT), started in `js/shared/i18n.js`. The plan and the decisions behind it are in `docs/language-support-plan.md`.
+
+**Two kinds of text:**
+
+| Kind             | Where                | Read with                                                              |
+| ---------------- | -------------------- | ---------------------------------------------------------------------- |
+| Interface texts  | `locales/<lang>.js`  | `data-i18n="map.title"` in the HTML, `I18n.t('map.title')` in a script |
+| Learning content | `js/content/<lang>/` | `Content.stage2...`, and `data-text` in the HTML                       |
+
+A unit a teacher creates is content too, written in one language: its `lang` field says which. The map lists the units in the language of the site, or the Hebrew ones when there are none.
+
+**Choosing the language**, in order: `?lang=` in the address (kept for the next pages), the language chosen before, the browser's languages, then Hebrew. The page's `<html lang dir>` is set from it.
+
+**Adding a text:**
+
+1. Add a key to `locales/he.js`, in the section of the page (`stage2.map.play`) or in `common` when several pages use it.
+2. In the HTML: `<button data-i18n="stage2.map.play"></button>`. For an attribute: `data-i18n-placeholder`, `data-i18n-title`, `data-i18n-aria-label` or `data-i18n-alt`. Values go in `data-i18n-options='{"count": 5}'`.
+3. In a script: `I18n.t('stage2.map.play')`, with `esc()` around it when it goes into `innerHTML`.
+4. Run `npm run check`.
+
+**Rules for texts:**
+
+- **Whole sentences with values**, never sentences glued together from pieces: `'{{done}} מתוך {{total}} שלבים'` with `I18n.t(key, { done, total })`. Word order changes between languages.
+- **Plurals** by `count`, with a key per form: `days_one`, `days_two`, `days_other` (Hebrew has a form for two). `I18n.t('common.stats.days', { count: n })` picks the form.
+- **Tags**: a text is plain text. When a word in a sentence must be bold, the key ends in `Html` and is read with `I18n.tHtml`, which escapes the values. Only `b`, `strong`, `i`, `em`, `small` and `br` are allowed.
+- **A written key**: always `I18n.t('a.b')`, never a key built at run time, so the checks can find it. Choose between two keys with two calls.
+- **Dates, numbers, percentages and lists** go through `I18n.formatDate`, `formatNumber` and `formatList` (Intl), never by hand; inside a text, `{{xp, number}}` formats the value. Sorting text uses `I18n.compare` (Intl.Collator) and search uses `I18n.matches`, which ignores case, niqqud and Unicode form. A date from `<input type="date">` is read with `timeZone: 'UTC'`.
+- **Prompts to Claude** are texts too (`createUnit.prompt`, `dashboard.lesson.prompt`, `buddy.prompt`). Each language asks Claude to write in that language.
+
+**Direction.** Hebrew is right to left; other languages may not be. So:
+
+- CSS uses logical properties (`margin-inline-start`, `inset-inline-end`, `padding-inline`, `text-align: start`). A rule that is truly fixed to one side (centering with `left: 50%`, a decoration, a switch) is marked `/* כיוון קבוע */`. `tests/css-direction.test.mjs` fails on an unmarked one.
+- Transforms and shadows that follow the reading direction multiply by `--to-end` (`base.css`: `1` left to right, `-1` right to left). An icon that points forward gets the class `icon-forward`.
+- Arrows that point along the reading direction come from `I18n.arrows` (`next`, `back`, `nextTriangle`, `backTriangle`, `nextKey`, `backKey`). `‹ ›` and `« »` turn around by themselves. Game controls that move left and right in the game world stay as they are.
+- Canvas text uses `ctx.direction = I18n.dir`, and a layout that has a start side mirrors (see the certificate in `stage-5.js`).
+- Text fields take their direction from what is typed (`unicode-bidi: plaintext` in `base.css`), so an English name on a Hebrew page is not shown as `!Noa`. Not `dir="auto"`: in Chrome an empty field with it turns left to right.
+- **A part in another language than the page** (content not translated yet, a Hebrew unit on an English page) is marked with its own `lang` and `dir`, so screen readers read it in its language and it is written in its direction. `data-text` and the map's unit cards do it by themselves. Content a script shows: `I18n.markLang(element, Content.langOf('stage2'))`, or `I18n.langAttrs(lang)` inside built HTML; for a unit, its `lang`.
+
+**Adding a language** (for example English):
+
+1. Copy `locales/he.js` to `locales/en.js`, change `Locales.he` to `Locales.en`, and translate the values. Keep the keys and the `{{values}}`; the plural forms are those of the language (`_one` and `_other` in English).
+2. Load it in every page after `locales/he.js`. Hebrew stays as the fallback for any missing text.
+3. Copy the content files you translate to `js/content/en/`, with `Content.add('en', ...)`, and load them after the Hebrew ones. A part that is not translated stays in Hebrew, whole, so a story never mixes two languages. If a part stays in Hebrew, mark where scripts show it (see Direction above); `data-text` is marked already.
+4. Check every page with `?lang=en`, and run `npm run check`. The tests check that the new file has the same keys and values as Hebrew.
+
+**The test language.** Open any page with `?lang=en-XA`. Every Hebrew text becomes Latin letters in brackets, about 30% longer, left to right: `[mh dvrš avţk hyvm~~~~]`. Text that stays in Hebrew is not translatable yet, text cut off or overflowing will be cut in a longer language, and a layout that does not mirror has a physical rule left. Go back with `?lang=he`.
+
+**What keeps it this way**, in `npm run check`:
+
+- ESLint rule `beesafe/no-hardcoded-text` (`scripts/eslint-rules/`): no Hebrew in a string in `js/pages/` or `js/shared/`. Comments are fine.
+- `tests/i18n-guard.test.mjs`: every key used exists in Hebrew, every Hebrew key is used, `t()` gets a written key, every language has the same keys and values as Hebrew, tags only in `…Html` keys, and no Hebrew written in the HTML (comments are fine).
+- `tests/i18n.test.mjs` and `tests/content.test.mjs`: choosing the language, plurals, escaping, the test language, and content by language.
 
 ## Development
 
@@ -124,11 +182,12 @@ For testing, add `?tune` to the address of stage 2 or 4. It opens helpers such a
 
 ## Stage 3
 
-`pages/student/stage-3.html` holds its own styles and code, kept close to how its author sent it, so `npm run check` skips it. Its texts are in `js/content/stage-3.js`. Changes made since then, which a new version from the author must keep:
+`pages/student/stage-3.html` holds its own styles and code, kept close to how its author sent it, so `npm run check` skips it. Its texts are in `js/content/he/stage-3.js`. Changes made since then, which a new version from the author must keep:
 
-- Links to the shared scripts, the theme and stage 4. Since 2026-12-12 also `json-schema.js` and `unit-template.js`, before `units.js`.
+- Links to the shared scripts, the theme and stage 4. Since 2026-12-12 also `json-schema.js` and `unit-template.js`, before `units.js`, and since 2026-12-13 the language scripts at the top of `<head>` (`i18next.min.js`, `locales/he.js`, `i18n.js`, `content.js`), the content files from `js/content/he/`, and `data-unit-heading` on the `<h1>`.
+- Since 2026-12-13 its interface texts come from `locales/he.js` (section `stage3`), like every other page: `data-i18n` in the HTML and `I18n.t` in its script. The next-stage button uses `data-next-stage`, the day names come from `Intl`, and the microphone listens in the language set in its content file (`speechLang`, next to `stopWords`). The two texts its CSS shows (`content:`) are read from attributes the script fills.
 - The opening text describes the "עצור" game.
-- The texts are read from `js/content/stage-3.js`, and content left from an earlier version of the game was removed.
+- The texts are read from `js/content/he/stage-3.js`, and content left from an earlier version of the game was removed.
 - With a unit in the template, the warnings, tricky messages, phone names, QueenB's story and the end line come from the unit's `s3` (the block after "ההודעות"), and the opening alerts use the name of the first screen.
 - The microphone is off until the player turns it on, and turns off at the end, on another tab, or after an error.
 
@@ -137,9 +196,10 @@ It loads the Secular One and VT323 fonts from Google, and can use the microphone
 ## Adding a page
 
 1. Put the HTML in `pages/student/` or `pages/teacher/`.
-2. Link the CSS in this order: `base`, then `student` or `teacher`, then `theme`, then the page's own file. A page with confetti also links `effects` before `theme`. Stage 1 is the exception: it links only `effects`, its own file, then `theme`.
-3. Load `utils.js` first, then the content files the page uses (always `units.js`, and `queenb-lines.js` on student pages), then the shared scripts (`json-schema.js` and `unit-template.js` before `units.js`), then the page's own script. A stage also needs `sound.js`, and `stage-progress.js` goes last.
-4. Take what you need at the top of the page's script, for example `const { $, esc } = Utils;`. Add a helper to `js/shared/` only when a second page needs it.
-5. Put learning content in `js/content/`, in a file with the same name as the page, and read it with `Content.<name>`.
+2. At the top of `<head>`, load `assets/vendor/i18next.min.js`, `locales/he.js`, `js/shared/i18n.js` and `js/shared/content.js`, in this order, so the language and direction are set before anything is drawn.
+3. Link the CSS in this order: `base`, then `student` or `teacher`, then `theme`, then the page's own file. A page with confetti also links `effects` before `theme`. Stage 1 is the exception: it links only `effects`, its own file, then `theme`.
+4. Load `utils.js` first, then the content files the page uses from `js/content/he/` (always `units.js`, and `queenb-lines.js` on student pages), then the shared scripts (`json-schema.js` and `unit-template.js` before `units.js`), then `page-text.js`, then the page's own script. A stage also needs `sound.js`, and `stage-progress.js` goes last.
+5. Take what you need at the top of the page's script, for example `const { $, esc } = Utils;`. Add a helper to `js/shared/` only when a second page needs it.
+6. Write no text in the HTML or the script: put interface texts in `locales/he.js` and mark the element with `data-i18n`, or call `I18n.t` (see Languages). Put learning content in `js/content/he/`, in a file with the same name as the page, registered with `Content.add('he', '<name>', {...})`, and read it with `Content.<name>`.
 
 Progress is saved in the browser's `localStorage`, so it stays on one device. Pages do not use `localStorage` themselves: units, feed posts and the chosen unit are saved through `SQU` in `js/shared/units.js` (`saveUnit`, `publish`, `readFeed`/`saveFeed`, `selectUnit`), which is the one place to change when saving moves to a server. A stage that saves more than its score saves it for the active unit with `SQU.saveForUnit(key, value)` and reads it with `SQU.readForUnit(key)`; add the key to `STAGE_STORAGE_KEYS` in `js/pages/map.js` so that resetting a unit clears it, for that unit only. Before units could be switched, stages 1 and 2 saved under `sqCaseConnectionsV3` and `sqW`; those values belong to "stranger" and move to `sqCase` and `sqWorlds` the next time the stage saves.

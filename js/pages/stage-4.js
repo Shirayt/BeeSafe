@@ -88,6 +88,7 @@
   }
   const SQ = loadSquad();
   const FN = SQ.friendName;
+  $('#endScene').setAttribute('aria-label', I18n.t('stage4.end.sceneLabel', { name: FN }));
   const MAXSWARM = SQ.helpful.length * 2; // B5: +2 bees per helpful bubble
 
   /* brief screen text comes from the content too */
@@ -190,8 +191,8 @@
   function themeLabel() {
     const dark = isDark(),
       button = $('#themeBtn');
-    button.textContent = dark ? '☀ בהיר' : '☾ כהה';
-    button.setAttribute('aria-label', dark ? '☀ בהיר · מעבר לתצוגה בהירה' : '☾ כהה · מעבר לתצוגה כהה');
+    button.textContent = dark ? I18n.t('stage4.theme.light') : I18n.t('stage4.theme.dark');
+    button.setAttribute('aria-label', dark ? I18n.t('stage4.theme.toLight') : I18n.t('stage4.theme.toDark'));
   }
   $('#themeBtn').onclick = () => {
     document.documentElement.dataset.theme = isDark() ? 'light' : 'dark';
@@ -283,7 +284,8 @@
   document.addEventListener('keydown', (e) => {
     if (!S || !$('#game').classList.contains('on')) return;
     if (e.target.closest && e.target.closest('input,textarea,.bdp')) return; // typing to the buddy
-    if (e.key === 'p' || e.key === 'P' || e.key === 'פ' || e.key === 'Escape') {
+    /* code ולא key: המקש P בכל פריסת מקלדת (גם עברית, שבה הוא פ) */
+    if (e.code === 'KeyP' || e.key === 'Escape') {
       if (S.state === 'play' || S.state === 'pause') {
         togglePause();
         e.preventDefault();
@@ -315,7 +317,7 @@
     S.state = 'pause';
     playing(false);
     for (const k in keys) keys[k] = 0;
-    overlay('הפסקה', 'הנחיל מחכה לך.', 'להמשיך', resume);
+    overlay(I18n.t('stage4.pause.title'), I18n.t('stage4.pause.text'), I18n.t('stage4.pause.resume'), resume);
   }
   function resume() {
     $('#screen .over')?.remove();
@@ -398,12 +400,7 @@
       top: $('#game').getBoundingClientRect().top + scrollY - 8,
       behavior: RM.matches ? 'auto' : 'smooth',
     });
-    overlay(
-      'מוכנה?',
-      'נוגעים בבועה שעוזרת. לבועה שלא עוזרת, מתקרבים ולוחצים על דבש או על רווח. המסגרת מסמנת את הבועה הקרובה.',
-      'לעוף!',
-      go,
-    );
+    overlay(I18n.t('stage4.ready.title'), I18n.t('stage4.ready.text'), I18n.t('stage4.ready.go'), go);
   }
   function go() {
     $('#screen .over')?.remove();
@@ -543,7 +540,7 @@
     S.lastShot = S.t;
     const b = honeyTarget();
     if (!b) {
-      feedback('', 'אין בועה קרובה', 'התקרבי לבועה שתרצי לסמן בדבש.');
+      feedback('', I18n.t('stage4.feedback.noBubble'), I18n.t('stage4.feedback.noBubbleText'));
       return;
     }
     if (RM.matches) {
@@ -568,13 +565,13 @@
     b.incoming = false;
     if (b.st !== 'live') return; // QueenB touched it while the honey was flying: that touch already counted
     if (b.good) {
-      feedback('bad', 'דווקא זה עוזר: ' + b.item.text, b.item.why);
+      feedback('bad', I18n.t('stage4.feedback.actuallyHelps', { text: b.item.text }), b.item.why);
       sfx.bad();
     } else {
       b.st = 'pop';
       b.pt = 0;
       b.honey = true;
-      feedback('good', 'נכון, כדאי להימנע: ' + b.item.text, b.item.why);
+      feedback('good', I18n.t('stage4.feedback.rightAvoid', { text: b.item.text }), b.item.why);
       sfx.good();
     }
   }
@@ -592,7 +589,7 @@
       for (let k = 0; k < 2; k++) addBee(b.x + (k ? 10 : -10), b.y); // new bees fly from the bubble into the trail
       updateGarden();
       S.fx.push({ x: b.x, y: b.y - b.h / 2, txt: '+2', good: 1, t: 0 });
-      feedback('good', 'עוזר: ' + it.text, it.why);
+      feedback('good', I18n.t('stage4.feedback.helps', { text: it.text }), it.why);
       sfx.good();
       setXp(collectXp(S.got.length));
     } else {
@@ -605,7 +602,7 @@
       }
       S.fx.push({ x: b.x, y: b.y - b.h / 2, txt: n ? '−' + n : '0', good: 0, t: 0 });
       if (!RM.matches) S.shake = 0.3;
-      feedback('bad', 'כדאי להימנע: ' + it.text, it.why);
+      feedback('bad', I18n.t('stage4.feedback.avoid', { text: it.text }), it.why);
       sfx.bad();
     }
     hud();
@@ -660,8 +657,8 @@
     const n = S.bees.length;
     feedback(
       'good',
-      n ? `${n} דבורים מקיפות את ${FN}` : `QueenB הגיעה אל ${FN}`,
-      n ? 'כל מי שמצטרפת עושה הבדל. היא לא לבד.' : 'גם אחת שמגיעה עושה הבדל. בפעם הבאה אפשר להביא עוד עזרה.',
+      n ? I18n.t('stage4.arrive.swarm', { count: n, name: FN }) : I18n.t('stage4.arrive.alone', { name: FN }),
+      n ? I18n.t('stage4.arrive.swarmText') : I18n.t('stage4.arrive.aloneText'),
       6000,
     );
     sfx.join();
@@ -842,8 +839,10 @@
   function hud() {
     const s = Math.ceil(S.time);
     $('#hTime').textContent =
-      S.phase === 'collect' ? `זמן ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `אל ${FN}`;
-    $('#hSwarm').textContent = `נחיל ${S.bees.length}`;
+      S.phase === 'collect'
+        ? I18n.t('stage4.hud.time', { time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })
+        : I18n.t('stage4.hud.toFriend', { name: FN });
+    $('#hSwarm').textContent = I18n.t('stage4.hud.swarm', { count: S.bees.length });
   }
 
   /* ================= DRAWING ================= */
@@ -897,7 +896,7 @@
     ctx.font = `700 ${b.fs}px Rubik, Nunito, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.direction = 'rtl';
+    ctx.direction = I18n.dir;
     const lh = b.fs * 1.3,
       y0 = (-(b.lines.length - 1) * lh) / 2;
     b.lines.forEach((l, i) => ctx.fillText(l, 0, y0 + i * lh));
@@ -1009,7 +1008,7 @@
     /* her name on a pill under her */
     ctx.globalAlpha = Math.min(1, f.t / 0.5);
     ctx.font = '800 15px Rubik, Nunito, sans-serif';
-    ctx.direction = 'rtl';
+    ctx.direction = I18n.dir;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const tw = ctx.measureText(FN).width + 18,
@@ -1144,18 +1143,19 @@
       jars = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : 1;
     const xp = collectXp(got.length) + 15 + Math.round((45 * bees) / MAXSWARM) + jars * 15; // max 80+15+45+45 = 185
     $('#game').classList.remove('on');
-    $('#endTitle').textContent = jars === 3 ? 'נחיל שלם של עזרה' : `${FN} לא לבד`;
+    $('#endTitle').textContent =
+      jars === 3 ? I18n.t('stage4.end.fullSwarm') : I18n.t('stage4.end.notAlone', { name: FN });
     $('#stars').innerHTML = [0, 1, 2]
       .map(
         (i) =>
           `<span class="${i < jars ? 'on' : ''}" style="animation-delay:${i * 0.2}s" aria-hidden="true"><svg viewBox="0 0 64 72"><rect x="12" y="19" width="40" height="41" rx="9" fill="var(--jar-fill)" stroke="currentColor" stroke-width="3"/><path class="honey" d="M14 37 Q20 32 26 37 T38 37 T50 37 V50 Q50 58 42 58 H22 Q14 58 14 50Z" fill="#FBC63F"/><rect x="9" y="10" width="46" height="11" rx="4" fill="currentColor"/><path d="M18 15h28" stroke="var(--jar-fill)" stroke-width="2" stroke-linecap="round"/></svg></span>`,
       )
       .join('');
-    $('#stars').setAttribute('aria-label', `דירוג: ${jars} מתוך 3 צנצנות דבש`);
+    $('#stars').setAttribute('aria-label', I18n.t('stage4.end.rating', { count: jars, total: 3 }));
     $('#stats').innerHTML = [
-      [`${bees}`, `דבורים בנחיל (מתוך ${MAXSWARM})`],
-      [`${got.length}/${SQ.helpful.length}`, 'דרכים לעזור שאספת'],
-      [`${avoid.length}`, 'דברים שכדאי להימנע מהם'],
+      [`${bees}`, I18n.t('stage4.end.bees', { max: MAXSWARM })],
+      [`${got.length}/${SQ.helpful.length}`, I18n.t('stage4.end.collected')],
+      [`${avoid.length}`, I18n.t('stage4.end.avoided')],
     ]
       .map(([b, s]) => `<div class="stat"><b dir="ltr">${b}</b>${esc(s)}</div>`)
       .join('');
@@ -1163,13 +1163,13 @@
     const more = SQ.helpful.filter((h) => !got.some((g) => g.text === h.text));
     $('#lGood ul').innerHTML = got.length
       ? li(got)
-      : '<li class="none">הפעם לא נאספו דרכים לעזור. בסיבוב הבא קראי כל בועה לפני שאת נוגעת.</li>';
+      : `<li class="none">${esc(I18n.t('stage4.end.noneCollected'))}</li>`;
     $('#lMore').hidden = !more.length;
     $('#lMore ul').innerHTML = li(more);
     $('#lAvoid').hidden = !avoid.length;
     $('#lAvoid ul').innerHTML = li(avoid);
     setXp(xp);
-    $('#xpEnd').textContent = XP + ' XP';
+    $('#xpEnd').textContent = I18n.t('common.xp', { xp: XP });
     $('#end').classList.add('on'); // stage-progress.js sees this and saves #xp for step 4
     sfx.end();
     throwConfetti({ count: 60 });
@@ -1220,11 +1220,12 @@
       },
     };
 
-  /* ================= START: wait for the Hebrew font so canvas text measures right ================= */
+  /* ================= START: wait for the font of the content's letters, so canvas text measures right ================= */
   (async () => {
     try {
-      await document.fonts.load('700 18px Rubik', 'אבג');
-      await document.fonts.load('800 15px Rubik', 'אבג');
+      /* טקסט בשפת התוכן, כדי שהדפדפן יטען את הגופן של האותיות שהקנבס יצייר */
+      await document.fonts.load('700 18px Rubik', FN);
+      await document.fonts.load('800 15px Rubik', FN);
       await document.fonts.load('800 22px Nunito', '+2');
     } catch {
       /* אם הגופן לא נטען, הדפדפן מצייר בגופן חלופי */

@@ -286,7 +286,7 @@ button:focus-visible,
   content: '';
   position: absolute;
   top: 20px;
-  left: 50%;
+  left: 50%; /* כיוון קבוע */
   transform: translateX(-50%);
   width: 96px;
   height: 24px;
@@ -348,7 +348,7 @@ button:focus-visible,
 .toast {
   position: fixed;
   bottom: 22px;
-  left: 50%;
+  left: 50%; /* כיוון קבוע */
   transform: translate(-50%, 140%);
   visibility: hidden;
   background: var(--card);
@@ -902,7 +902,7 @@ button:focus-visible,
   content: '';
   position: absolute;
   top: 2px;
-  left: 2px;
+  left: 2px; /* כיוון קבוע */
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -913,8 +913,8 @@ button:focus-visible,
   background: #3fc0b2;
 }
 .tg.on::after {
-  left: auto;
-  right: 2px;
+  left: auto; /* כיוון קבוע */
+  right: 2px; /* כיוון קבוע */
 }
 .set {
   display: flex;
@@ -944,9 +944,9 @@ button:focus-visible,
   width: min(400px, 100vw);
   background: var(--card);
   border-inline-start: 1.5px solid var(--line);
-  box-shadow: 8px 0 24px -8px rgba(80, 60, 160, 0.22);
+  box-shadow: calc(var(--to-end) * -8px) 0 24px -8px rgba(80, 60, 160, 0.22);
   z-index: 30;
-  transform: translateX(-110%);
+  transform: translateX(calc(var(--to-end) * 110%));
   visibility: hidden;
   transition:
     transform 0.35s cubic-bezier(0.2, 1, 0.3, 1),

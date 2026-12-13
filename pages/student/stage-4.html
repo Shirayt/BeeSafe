@@ -3,12 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>שלב 4 · נחיל העזרה</title>
+    <title data-i18n="stage4.pageTitle"></title>
     <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+    <script src="../../assets/vendor/i18next.min.js"></script>
+    <script src="../../locales/he.js"></script>
+    <script src="../../js/shared/i18n.js"></script>
+    <script src="../../js/shared/content.js"></script>
     <script src="../../js/shared/utils.js"></script>
-    <script src="../../js/content/units.js"></script>
-    <script src="../../js/content/queenb-lines.js"></script>
-    <script src="../../js/content/stage-4.js"></script>
+    <script src="../../js/content/he/units.js"></script>
+    <script src="../../js/content/he/queenb-lines.js"></script>
+    <script src="../../js/content/he/stage-4.js"></script>
     <script src="../../js/shared/json-schema.js"></script>
     <script src="../../js/shared/unit-template.js"></script>
     <script src="../../js/shared/units.js"></script>
@@ -23,18 +27,25 @@
   <body>
     <header class="top">
       <div>
-        <span class="brand">נחיל העזרה ✿</span>
-        <h1>יחידה: הזר הנחמד מדי</h1>
+        <span class="brand"><span data-text="stages.3.name"></span> ✿</span>
+        <h1 data-unit-heading></h1>
         <div class="sub">
-          שלב 4 מתוך 5 · <span data-text="stages.3.goal"></span> <span class="demo">דמו · תוכן לדוגמה</span>
+          <span data-i18n="stage.of" data-i18n-options='{"n":4,"total":5}'></span> ·
+          <span data-text="stages.3.goal"></span>
+          <span class="demo" data-i18n="stage.demoContent"></span>
         </div>
       </div>
-      <div class="path" role="img" aria-label="התקדמות ביחידה: שלב 4 מתוך 5">
+      <div
+        class="path"
+        role="img"
+        data-i18n-aria-label="stage.progress"
+        data-i18n-options='{"n":4,"total":5}'
+      >
         <i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i><i></i>
       </div>
-      <div class="xp" id="xp" dir="ltr">0 XP</div>
-      <button class="theme-btn" id="themeBtn" type="button">☾ כהה</button>
-      <button type="button" class="icon-btn" id="snd" aria-label="השתקת צלילים" aria-pressed="false">
+      <div class="xp" id="xp" dir="ltr" data-i18n="common.xp" data-i18n-options='{"xp":0}'></div>
+      <button class="theme-btn" id="themeBtn" type="button"></button>
+      <button type="button" class="icon-btn" id="snd" data-i18n-aria-label="stage.mute" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <path d="M4 9h4l5-4v14l-5-4H4z" />
           <path id="sndw" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
@@ -53,19 +64,17 @@
             <div class="a" id="partA"></div>
             <div class="b" id="partB"></div>
           </div>
-          <p class="keys">
-            עכבר או אצבע: מכוונים את QueenB ולוחצים על כפתור הדבש · מקלדת: חיצים או WASD לתנועה, רווח לדבש ו־P
-            להפסקה
-          </p>
-          <div class="diff" role="group" aria-label="רמת קושי">
+          <p class="keys" data-i18n="stage4.brief.keys"></p>
+          <div class="diff" role="group" data-i18n-aria-label="stage.level.label">
             <button type="button" data-mode="basic" aria-pressed="true">
-              רמה בסיסית<small>בועות איטיות · פחות בועות שלא עוזרות · 80 שניות</small>
+              <span data-i18n="stage.level.easy"></span
+              ><small data-i18n="stage4.brief.easy" data-i18n-options='{"seconds":80}'></small>
             </button>
             <button type="button" data-mode="challenge" aria-pressed="false">
-              רמה מאתגרת<small>בועות מהירות · יותר בועות שלא עוזרות · הן נעלמות מהר</small>
+              <span data-i18n="stage.level.hard"></span><small data-i18n="stage4.brief.hard"></small>
             </button>
           </div>
-          <button type="button" class="btn" id="go">לעוף עם QueenB</button>
+          <button type="button" class="btn" id="go" data-i18n="stage4.brief.start"></button>
         </section>
       </div>
 
@@ -119,17 +128,17 @@
             <svg class="bloom" viewBox="-25 -70 50 72"><use href="#gardenFlower" /></svg>
             <svg class="bloom" viewBox="-25 -70 50 72"><use href="#gardenFlower" /></svg>
           </div>
-          <canvas id="arena" role="img" aria-label="זירת המשחק: QueenB, הנחיל ובועות הדיבור"></canvas>
+          <canvas id="arena" role="img" data-i18n-aria-label="stage4.game.label"></canvas>
           <div class="hud">
-            <span class="pill" id="hTime">זמן 1:20</span><span class="pill" id="hSwarm">נחיל 0</span>
-            <button type="button" class="pause" id="pauseBtn" aria-label="הפסקה">
+            <span class="pill" id="hTime"></span><span class="pill" id="hSwarm"></span>
+            <button type="button" class="pause" id="pauseBtn" data-i18n-aria-label="stage4.pause.title">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <rect x="5" y="4" width="5" height="16" rx="1.5" />
                 <rect x="14" y="4" width="5" height="16" rx="1.5" />
               </svg>
             </button>
-            <button type="button" class="shoot" id="honeyBtn" aria-label="לירות דבש לעבר הבועה הקרובה">
-              דבש ✦
+            <button type="button" class="shoot" id="honeyBtn" data-i18n-aria-label="stage4.game.honeyLabel">
+              <span data-i18n="stage4.game.honey"></span> ✦
             </button>
           </div>
           <div id="fbBox" aria-live="polite"></div>
@@ -137,32 +146,32 @@
       </section>
 
       <section class="end box" id="end">
-        <span class="demo">שלב 4 הושלם</span>
+        <span class="demo" data-i18n="stage.completed" data-i18n-options='{"n":4}'></span>
         <figure class="end-scene">
-          <canvas id="endScene" role="img" aria-label="איור של מאיה מוקפת בדבורים"></canvas>
-          <figcaption>האיור ממחיש תמיכה; מספר הדבורים שאספת מופיע למטה.</figcaption>
+          <canvas id="endScene" role="img"></canvas>
+          <figcaption data-i18n="stage4.end.caption"></figcaption>
         </figure>
-        <h2 id="endTitle">השלב הושלם!</h2>
-        <div class="jars" id="stars" role="img" aria-label="דירוג"></div>
+        <h2 id="endTitle"></h2>
+        <div class="jars" id="stars" role="img" data-i18n-aria-label="stage.ratingLabel"></div>
         <div class="stats" id="stats"></div>
         <div class="learn" id="lGood">
-          <h3>מה עזר</h3>
+          <h3 data-i18n="stage4.end.helped"></h3>
           <ul></ul>
         </div>
         <div class="learn more" id="lMore">
-          <h3>עוד דרכים לעזור</h3>
+          <h3 data-i18n="stage4.end.moreWays"></h3>
           <ul></ul>
         </div>
         <div class="learn avoid" id="lAvoid">
-          <h3>כדאי להימנע</h3>
+          <h3 data-i18n="stage4.end.avoidTitle"></h3>
           <ul></ul>
         </div>
         <div class="key" data-text="stage4.end.key"></div>
         <div class="done">
-          <span class="xp" id="xpEnd" dir="ltr">0 XP</span>
-          <button type="button" class="btn alt" id="again">לשחק שוב</button>
-          <a class="btn" href="stage-5.html" data-next-stage>לשלב 5: סיכום ותעודה</a>
-          <span class="saved-note">ההתקדמות נשמרה במפה</span>
+          <span class="xp" id="xpEnd" dir="ltr" data-i18n="common.xp" data-i18n-options='{"xp":0}'></span>
+          <button type="button" class="btn alt" id="again" data-i18n="stage.playAgain"></button>
+          <a class="btn" href="stage-5.html" data-next-stage></a>
+          <span class="saved-note" data-i18n="stage.saved"></span>
         </div>
       </section>
     </main>

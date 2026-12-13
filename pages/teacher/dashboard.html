@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BeeSafe · ממשק מורים</title>
+    <title data-i18n="dashboard.pageTitle"></title>
     <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
     <link rel="stylesheet" href="../../css/shared/base.css" />
     <link rel="stylesheet" href="../../css/shared/teacher.css" />
@@ -89,102 +89,135 @@
             stroke-linecap="round"
             fill="none"
           /></svg
-        >BeeSafe <small>צוות חינוכי</small>
+        >BeeSafe <small data-i18n="teacher.staff"></small>
       </div>
-      <nav class="tabs" aria-label="ניווט">
-        <button type="button" class="tab" aria-current="page">הכיתות שלי</button>
-        <a class="tab" href="create-unit.html">יצירת יחידה</a>
-        <a class="tab" href="educator-feed.html">פיד אנשי חינוך</a>
+      <nav class="tabs" data-i18n-aria-label="teacher.nav.label">
+        <button type="button" class="tab" aria-current="page" data-i18n="teacher.nav.classes"></button>
+        <a class="tab" href="create-unit.html" data-i18n="teacher.nav.createUnit"></a>
+        <a class="tab" href="educator-feed.html" data-i18n="teacher.nav.feed"></a>
       </nav>
       <div class="me">
-        <a class="switch" href="../../index.html">תצוגת תלמידה</a><span class="av">ח2</span
-        ><span><b>המחנכת של ח'2</b><br /><span class="sub">חטיבת ביניים</span></span>
+        <a class="switch" href="../../index.html" data-i18n="teacher.studentView"></a
+        ><span class="av" data-i18n="teacher.demoUser.initials"></span
+        ><span
+          ><b data-i18n="teacher.demoUser.name"></b><br /><span
+            class="sub"
+            data-i18n="teacher.demoUser.school"
+          ></span
+        ></span>
       </div>
     </header>
 
     <main class="wrap">
       <div class="head">
         <div>
-          <div class="meta">משימה פעילה · הוקצתה ב־24.11 <span class="demo">נתוני דמו</span></div>
-          <h1>הזר הנחמד מדי · ח'2</h1>
+          <div class="meta">
+            <span id="assigned"></span>
+            <span class="demo" data-i18n="teacher.demoData"></span>
+          </div>
+          <h1 id="heading"></h1>
         </div>
-        <select aria-label="בחירת כיתה">
-          <option>ח'2 · 29 תלמידים</option>
-          <option disabled>ח'3 · בקרוב</option>
+        <select id="classPick" data-i18n-aria-label="dashboard.classPick">
+          <option></option>
+          <option disabled></option>
         </select>
-        <div class="due">נשארו <b id="daysLeft">15</b> ימים עד 20.12</div>
+        <div class="due" id="due"></div>
       </div>
-      <div class="strip" id="strip" role="group" aria-label="תמונת מצב"></div>
-      <h2 class="sec">מה דורש אותך היום</h2>
-      <section class="today" id="today" aria-label="מה דורש אותך היום"></section>
+      <div class="strip" id="strip" role="group" data-i18n-aria-label="dashboard.strip.label"></div>
+      <h2 class="sec" data-i18n="dashboard.today.title"></h2>
+      <section class="today" id="today" data-i18n-aria-label="dashboard.today.title"></section>
       <section class="card umap" id="umap" aria-labelledby="umapT">
         <div class="uh">
           <div>
-            <h2 id="umapT">מה הכיתה יודעת לזהות</h2>
-            <p>אחוז ההחלטות הנכונות בכל סוג של סימן אזהרה, בכל המשחקים. הסימן החלש ביותר מופיע ראשון.</p>
+            <h2 id="umapT" data-i18n="dashboard.signs.title"></h2>
+            <p data-i18n="dashboard.signs.text"></p>
           </div>
           <span class="lock"
             ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
               <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg
-            >נתון של הכיתה כולה, בלי שמות. סימן מוצג רק אחרי 5 תלמידים לפחות.</span
-          >
+            ><span data-i18n="dashboard.signs.privacy" data-i18n-options='{"count":5}'></span
+          ></span>
         </div>
         <div id="signs" class="signs"></div>
       </section>
 
       <div class="grid">
-        <section class="card tbl" aria-label="התלמידים">
+        <section class="card tbl" data-i18n-aria-label="dashboard.table.title">
           <div class="tbar">
-            <h2>התלמידים</h2>
-            <div class="chips" id="filters" role="group" aria-label="סינון"></div>
-            <input class="search" id="q" type="search" placeholder="חיפוש שם" aria-label="חיפוש שם" />
+            <h2 data-i18n="dashboard.table.title"></h2>
+            <div class="chips" id="filters" role="group" data-i18n-aria-label="dashboard.filters.label"></div>
+            <input
+              class="search"
+              id="q"
+              type="search"
+              data-i18n-placeholder="dashboard.table.search"
+              data-i18n-aria-label="dashboard.table.search"
+            />
           </div>
           <div class="bulk" id="bulk">
             <span id="bulkN"></span
-            ><button type="button" class="btn" id="bulkSend">שליחת עידוד לנבחרים</button
-            ><button type="button" class="btn alt" id="bulkClear">ביטול</button>
+            ><button
+              type="button"
+              class="btn"
+              id="bulkSend"
+              data-i18n="dashboard.table.cheerSelected"
+            ></button
+            ><button type="button" class="btn alt" id="bulkClear" data-i18n="teacher.cancel"></button>
           </div>
           <table>
             <thead>
               <tr>
                 <th class="c-ck">
-                  <input type="checkbox" class="ck" id="all" aria-label="בחירת כל המוצגים" />
+                  <input
+                    type="checkbox"
+                    class="ck"
+                    id="all"
+                    data-i18n-aria-label="dashboard.table.selectAll"
+                  />
                 </th>
-                <th><button type="button" data-sort="name">שם</button></th>
-                <th><button type="button" data-sort="prog">התקדמות</button></th>
-                <th>מצב</th>
+                <th><button type="button" data-sort="name" data-i18n="dashboard.table.name"></button></th>
+                <th>
+                  <button type="button" data-sort="prog" data-i18n="dashboard.table.progressColumn"></button>
+                </th>
+                <th data-i18n="dashboard.table.status"></th>
                 <th class="num"><button type="button" data-sort="xp">XP</button></th>
-                <th><button type="button" data-sort="last">פעילות אחרונה</button></th>
-                <th><span class="visually-hidden">פעולות</span></th>
+                <th>
+                  <button type="button" data-sort="last" data-i18n="dashboard.table.lastActive"></button>
+                </th>
+                <th><span class="visually-hidden" data-i18n="dashboard.table.actions"></span></th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>
           </table>
         </section>
 
-        <aside class="side" aria-label="נתוני הכיתה">
+        <aside class="side" data-i18n-aria-label="dashboard.side.label">
           <div class="card">
-            <h3>איפה התלמידים במסלול</h3>
+            <h3 data-i18n="dashboard.side.funnel"></h3>
             <div class="funnel" id="funnel"></div>
           </div>
           <div class="card">
-            <h3>פעילות ב־14 הימים האחרונים</h3>
-            <div class="act" id="act" role="img" aria-label="מספר תלמידים פעילים בכל יום"></div>
-            <div class="axis"><span>היום</span><span>לפני שבוע</span><span>לפני שבועיים</span></div>
+            <h3 data-i18n="dashboard.activity.title" data-i18n-options='{"count":14}'></h3>
+            <div class="act" id="act" role="img"></div>
+            <div class="axis">
+              <span data-i18n="dashboard.lastSeen.today"></span
+              ><span data-i18n="dashboard.activity.weekAgo"></span
+              ><span data-i18n="dashboard.activity.twoWeeksAgo"></span>
+            </div>
           </div>
           <div class="card priv">
             <h3>
               <svg viewBox="0 0 24 24" fill="none" stroke="#2D2545" stroke-width="2.2">
                 <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
                 <path d="M9 12l2 2 4-4" /></svg
-              >מה את רואה, ומה לא
+              ><span data-i18n="dashboard.privacy.title"></span>
             </h3>
             <ul>
-              <li>איזה שלבים הושלמו ומתי</li>
-              <li>XP ופעילות אחרונה</li>
-              <li>אחוזי זיהוי של הכיתה כולה, בלי שמות</li>
-              <li class="no">מה כל תלמיד ענה במשחקים</li>
-              <li class="no">בחירות אישיות בתוך השיחות</li>
+              <li data-i18n="dashboard.privacy.stages"></li>
+              <li data-i18n="dashboard.privacy.activity"></li>
+              <li data-i18n="dashboard.privacy.signs"></li>
+              <li class="no" data-i18n="dashboard.privacy.answers"></li>
+              <li class="no" data-i18n="dashboard.privacy.choices"></li>
             </ul>
           </div>
         </aside>
@@ -192,46 +225,49 @@
     </main>
 
     <div class="scrim" id="scrim"></div>
-    <aside class="drawer" id="drawer" aria-label="פרטי תלמיד" aria-hidden="true">
-      <button type="button" class="x" id="dx" aria-label="סגירה">×</button>
+    <aside class="drawer" id="drawer" data-i18n-aria-label="dashboard.drawer.label" aria-hidden="true">
+      <button type="button" class="x" id="dx" data-i18n-aria-label="common.close">×</button>
       <div id="dbody"></div>
     </aside>
     <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
       <div class="card">
-        <h3 id="mt">הודעת עידוד</h3>
+        <h3 id="mt" data-i18n="dashboard.cheer.title"></h3>
         <div class="to" id="mto"></div>
         <div class="tpl" id="tpl"></div>
-        <textarea id="msg" aria-label="נוסח ההודעה" maxlength="200"></textarea>
-        <div class="hint">
-          {שם} ו־{שלב} מתחלפים אוטומטית לכל תלמיד. ההודעה תופיע אצלו במפה, ליד הדמות המלווה.
-        </div>
+        <textarea id="msg" data-i18n-aria-label="dashboard.cheer.text" maxlength="200"></textarea>
+        <div class="hint" id="cheerHint"></div>
         <div class="mrow">
-          <button type="button" class="btn alt" id="mcancel">ביטול</button
-          ><button type="button" class="btn" id="msend">שליחה</button>
+          <button type="button" class="btn alt" id="mcancel" data-i18n="teacher.cancel"></button
+          ><button type="button" class="btn" id="msend" data-i18n="dashboard.cheer.send"></button>
         </div>
       </div>
     </div>
     <div class="modal lesson" id="lesson" role="dialog" aria-modal="true" aria-labelledby="lt">
       <div class="card">
-        <h3 id="lt">שיעור של 10 דקות</h3>
+        <h3 id="lt" data-i18n="dashboard.lesson.title"></h3>
         <div class="src" id="lsrc"></div>
         <div class="lp" id="lbody"></div>
         <div class="mrow">
-          <button type="button" class="btn alt" id="lclose">סגירה</button
-          ><button type="button" class="btn alt" id="lagain">ניסוח אחר</button
-          ><button type="button" class="btn alt" id="lprint">הדפסה</button
-          ><button type="button" class="btn" id="lcopy">העתקה</button>
+          <button type="button" class="btn alt" id="lclose" data-i18n="common.close"></button
+          ><button type="button" class="btn alt" id="lagain" data-i18n="dashboard.lesson.again"></button
+          ><button type="button" class="btn alt" id="lprint" data-i18n="dashboard.lesson.print"></button
+          ><button type="button" class="btn" id="lcopy" data-i18n="dashboard.lesson.copy"></button>
         </div>
       </div>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <script src="../../assets/vendor/i18next.min.js"></script>
+    <script src="../../locales/he.js"></script>
+    <script src="../../js/shared/i18n.js"></script>
+    <script src="../../js/shared/content.js"></script>
     <script src="../../js/shared/utils.js"></script>
-    <script src="../../js/content/units.js"></script>
-    <script src="../../js/content/dashboard.js"></script>
+    <script src="../../js/content/he/units.js"></script>
+    <script src="../../js/content/he/dashboard.js"></script>
     <script src="../../js/shared/json-schema.js"></script>
     <script src="../../js/shared/unit-template.js"></script>
     <script src="../../js/shared/units.js"></script>
+    <script src="../../js/shared/page-text.js"></script>
     <script src="../../js/pages/dashboard.js"></script>
   </body>
 </html>

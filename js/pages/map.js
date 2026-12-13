@@ -4,7 +4,7 @@
   const IC = {
     done: '<svg viewBox="0 0 24 24" fill="none" stroke="#2D2545" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>',
     lock: '<svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>',
-    play: '<svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" stroke-width="2.2" stroke-linejoin="round"><path d="M18 5v14L6 12z"/></svg>',
+    play: '<svg class="icon-forward" viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" stroke-width="2.2" stroke-linejoin="round"><path d="M18 5v14L6 12z"/></svg>',
     cup: '<svg viewBox="0 0 24 24" fill="#FFD95A" stroke="#2D2545" stroke-width="1.8"><path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H3v2a4 4 0 0 0 4 4M17 5h4v2a4 4 0 0 1-4 4M12 13v4M8 21h8l-1-4H9z"/></svg>',
   };
   /* כמה כל שלב במסלול זז הצידה. התבנית חוזרת אם יש יותר שלבים */
@@ -36,6 +36,10 @@
     return s.streak || 1;
   }
   const UC = ['#E4DBFF', '#A2EADF', '#CFF5EE', '#FFD95A', '#E7D6FF'];
+  /* תאריך ההגשה בהקצאה לדוגמה */
+  const DEMO_DUE = new Date(2026, 11, 20);
+  const unitKind = (u) =>
+    u.mine ? I18n.t('map.unit.byTeacher') : u.demo ? I18n.t('map.unit.sample') : I18n.t('map.unit.topic');
   function render() {
     const s = readProgress();
     if (s.done && !s.prog) {
@@ -49,37 +53,46 @@
       ST = SQU.STAGES,
       cur = ST.findIndex((_, i) => !done[i + 1]),
       all = !!s.all;
-    const units = SQU.all(),
+    /* היחידה הפעילה תמיד במפה, גם כשהיא בשפה אחרת מהממשק */
+    const listed = SQU.listed(),
+      units = listed.some((u) => u.id === U.id) ? listed : [U, ...listed],
       ui = units.findIndex((u) => u.id === U.id);
     $('#ubig').textContent = ui + 1;
-    $('#uk').textContent =
-      `יחידה ${ui + 1} · ` + (U.mine ? 'נוצרה ע"י המחנכת' : U.demo ? 'יחידה לדוגמה' : 'מוגנות ברשת');
+    $('#uk').textContent = I18n.t('map.unit.label', { n: ui + 1, kind: unitKind(U) });
     $('#ut').textContent = U.title;
     $('#us').textContent = U.summary;
+    I18n.markLang($('#ut'), U.lang);
+    I18n.markLang($('#us'), U.lang);
     $('#ucard').style.background = U.rich ? '' : UC[ui % 5];
     $('#ucard').style.color = U.rich ? '' : '#2D2545';
     $('#uas').innerHTML =
       U.rich || U.mine
-        ? '<span class="assign"><svg viewBox="0 0 24 24" fill="none" stroke="#2D2545" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>הוקצה ע"י המחנכת של ח\'2 · עד 20.12</span> <span class="demo">דמו</span>'
-        : '<span class="demo">יחידה לדוגמה</span>';
-    $('#streak').textContent = streak(s);
+        ? `<span class="assign"><svg viewBox="0 0 24 24" fill="none" stroke="#2D2545" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>${esc(I18n.t('map.unit.assigned', { due: I18n.formatDate(DEMO_DUE, { day: 'numeric', month: 'numeric' }) }))}</span> <span class="demo">${esc(I18n.t('common.demo'))}</span>`
+        : `<span class="demo">${esc(I18n.t('map.unit.sample'))}</span>`;
+    const days = streak(s);
+    $('#streak').textContent = days;
+    $('#streakDays').textContent = I18n.t('common.stats.days', { count: days });
     const P = s.prog || {};
-    $('#total').textContent = Object.values(P).reduce(
-      (a, p) => a + Object.values(p).reduce((x, y) => x + y, 0),
-      0,
+    $('#total').textContent = I18n.formatNumber(
+      Object.values(P).reduce((a, p) => a + Object.values(p).reduce((x, y) => x + y, 0), 0),
     );
     $('#certs').textContent = Object.values(P).filter((p) => p[STAGE_COUNT]).length;
     const doneCount = Object.keys(done).length,
       bar = $('#ubar');
     bar.setAttribute('aria-valuenow', doneCount);
-    bar.setAttribute('aria-valuetext', `${doneCount} מתוך ${STAGE_COUNT} שלבים`);
+    bar.setAttribute('aria-valuetext', I18n.t('map.progress', { done: doneCount, total: STAGE_COUNT }));
     bar.firstElementChild.style.width = (doneCount / STAGE_COUNT) * 100 + '%';
     $('#all').setAttribute('aria-pressed', all);
     $('#others').innerHTML = units
       .map((u, i) => {
         if (u.id === U.id) return '';
         const p = Object.keys(P[u.id] || {}).length;
-        return `<button type="button" class="box unitbtn" data-unit="${esc(u.id)}"><span class="n" style="background:${UC[i % 5]}">${i + 1}</span><span><b>${esc(u.title)}${u.mine ? '<span class="tag">נוצרה ע"י המחנכת</span>' : u.demo ? '<span class="tag" style="background:#A2EADF">דוגמה</span>' : ''}</b><small>${esc(u.summary)}</small></span><span class="pr" style="${p ? '' : 'background:var(--card);color:var(--ink)'}">${p === STAGE_COUNT ? 'הושלמה' : `${p}/${STAGE_COUNT}`}</span></button>`;
+        const tag = u.mine
+          ? `<span class="tag">${esc(I18n.t('map.unit.byTeacher'))}</span>`
+          : u.demo
+            ? `<span class="tag" style="background:#A2EADF">${esc(I18n.t('map.unit.sampleTag'))}</span>`
+            : '';
+        return `<button type="button" class="box unitbtn" data-unit="${esc(u.id)}"><span class="n" style="background:${UC[i % 5]}">${i + 1}</span><span><b><span${I18n.langAttrs(u.lang)}>${esc(u.title)}</span>${tag}</b><small${I18n.langAttrs(u.lang)}>${esc(u.summary)}</small></span><span class="pr" style="${p ? '' : 'background:var(--card);color:var(--ink)'}">${p === STAGE_COUNT ? esc(I18n.t('map.unit.completed')) : `${p}/${STAGE_COUNT}`}</span></button>`;
       })
       .join('');
     const rows = ST.map((st, i) => {
@@ -93,7 +106,14 @@
         isCur || (cur === -1 && isLastStage(n))
           ? `<span class="buddy${offset(i) >= 30 ? ' side' : ''}"><span class="mascot qbm">${QB.svg({}, { expr: cur === -1 ? 'joy' : 'happy' })}</span><span class="say">${cur === -1 ? unitFinished : mapLines[i]}</span></span>`
           : '';
-      return `<div class="row" style="--o:${offset(i)}"><button type="button" class="node ${cls}" data-n="${n}" data-open="${open ? 1 : 0}" aria-label="${isCur ? 'התחילי · ' : ''}שלב ${n}: ${st.name}${isDone ? ' · הושלם' : open ? '' : ' · נעול'}">${isCur ? '<span class="go">התחילי</span>' : ''}<span class="disc">${ic}</span></button><span class="lab${open ? '' : ' lockd'}"><b>${n}. ${st.name}</b><small>${st.goal} · ${st.game}</small>${isDone ? `<span class="x" dir="ltr">+${done[n]} XP</span>` : ''}</span>${buddy}</div>`;
+      const label = [
+        isCur && I18n.t('map.stage.start'),
+        I18n.t('map.stage.label', { n, name: st.name }),
+        isDone ? I18n.t('map.stage.done') : !open && I18n.t('map.stage.locked'),
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return `<div class="row" style="--o:${offset(i)}"><button type="button" class="node ${cls}" data-n="${n}" data-open="${open ? 1 : 0}" aria-label="${esc(label)}">${isCur ? `<span class="go">${esc(I18n.t('map.stage.start'))}</span>` : ''}<span class="disc">${ic}</span></button><span class="lab${open ? '' : ' lockd'}"><b>${n}. ${st.name}</b><small>${st.goal} · ${st.game}</small>${isDone ? `<span class="x" dir="ltr">+${done[n]} XP</span>` : ''}</span>${buddy}</div>`;
     }).join('');
     $('#path').innerHTML = '<svg class="road" id="road" aria-hidden="true"></svg>' + rows;
     road();
@@ -125,19 +145,19 @@
     b.classList.remove('shake');
     void b.offsetWidth;
     b.classList.add('shake');
-    showToast('השלב הזה נפתח אחרי שמסיימים את השלב הקודם');
+    showToast(I18n.t('map.stage.lockedToast'));
   });
   $('#all').onclick = () => {
     const s = readProgress();
     s.all = !s.all;
     saveProgress(s);
     render();
-    showToast(s.all ? 'כל השלבים פתוחים להצגה' : 'השלבים נפתחים לפי הסדר');
+    showToast(s.all ? I18n.t('map.tools.allOpen') : I18n.t('map.tools.inOrder'));
   };
   $('#reset').onclick = () => {
     resetProgress();
     render();
-    showToast('ההתקדמות ביחידה אופסה');
+    showToast(I18n.t('map.tools.resetDone'));
   };
   $('#others').addEventListener('click', (e) => {
     const b = e.target.closest('[data-unit]');
@@ -163,7 +183,7 @@
       .filter((i) => !QB.unlocked(i, st) && i.req.xp != null)
       .sort((a, b) => a.req.xp - b.req.xp)[0];
     $('#closetc').innerHTML =
-      `<span class="cb">${QB.svg({}, { expr: 'wink' })}</span><span><b>הארון של QueenB${op > seen ? '<span class="newb">חדש!</span>' : ''}</b><small>${op} מתוך ${all.length} פריטים מיוחדים נפתחו${nxt ? ` · הבא ב־${nxt.req.xp} XP` : ''}</small></span><span class="go2">להלביש</span>`;
+      `<span class="cb">${QB.svg({}, { expr: 'wink' })}</span><span><b>${esc(I18n.t('common.closet'))}${op > seen ? `<span class="newb">${esc(I18n.t('map.closet.new'))}</span>` : ''}</b><small>${esc(nxt ? I18n.t('map.closet.openedNext', { open: op, total: all.length, xp: nxt.req.xp }) : I18n.t('map.closet.opened', { open: op, total: all.length }))}</small></span><span class="go2">${esc(I18n.t('map.closet.dress'))}</span>`;
   }
   hdr();
   document.addEventListener('queenb', hdr);
@@ -206,10 +226,9 @@
     }
     $('#obOpts').innerHTML = h;
     $('#obOpts').style.display = h ? '' : 'none';
-    $('#obHint').textContent =
-      S.kind && S.kind !== 'color' ? 'עוד פריטים נפתחים בארון של QueenB ככל שצוברים XP' : '';
+    $('#obHint').textContent = S.kind && S.kind !== 'color' ? I18n.t('map.onboarding.moreItems') : '';
     $('#obBack').style.visibility = step ? 'visible' : 'hidden';
-    $('#obNext').textContent = S.next || 'המשך';
+    $('#obNext').textContent = S.next || I18n.t('common.continue');
     drawBee(false);
   }
   $('#obOpts').addEventListener('click', (e) => {

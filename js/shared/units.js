@@ -1,4 +1,4 @@
-/* מאגר היחידות: היחידות המוכנות (js/content/units.js) והיחידות שהמורה יצרה, בדיקת התבנית ובחירת היחידה הפעילה.
+/* מאגר היחידות: היחידות המוכנות (js/content/he/units.js) והיחידות שהמורה יצרה, בדיקת התבנית ובחירת היחידה הפעילה.
    התבנית עצמה כתובה ב־js/shared/unit-template.js */
 (() => {
   const { units: READY_UNITS, demoTeacher } = Content;
@@ -88,28 +88,32 @@
   }
 
   /* סוגי הבעיות ש־problems מדווח. הקוד קבוע ומיועד לקוד (create-unit.js מחליט לפיו מה המורה יכולה לתקן),
-     והפונקציה כותבת מהפרמטרים הודעה בעברית לאנשים */
+     והפונקציה כותבת מהפרמטרים הודעה לאנשים, בשפת האתר */
   const TYPE_NAMES = {
-    boolean: 'true או false',
-    integer: 'מספר שלם',
-    string: 'טקסט',
-    object: 'חלק',
-    array: 'רשימה',
+    boolean: () => I18n.t('unitProblems.types.boolean'),
+    integer: () => I18n.t('unitProblems.types.integer'),
+    string: () => I18n.t('unitProblems.types.string'),
+    object: () => I18n.t('unitProblems.types.object'),
+    array: () => I18n.t('unitProblems.types.array'),
   };
   const PROBLEM_MESSAGES = {
-    'missing-unit': () => 'היחידה חסרה',
-    'missing-part': () => 'חסר החלק',
-    'missing-list': () => 'חסרה רשימה',
-    'missing-text': () => 'חסר טקסט',
-    'missing-value': () => 'חסר ערך',
-    'wrong-type': ({ expected }) => `צריך להיות ${TYPE_NAMES[expected] ?? expected}`,
-    'too-few': ({ min, count }) => `צריך לפחות ${min}, יש ${count}`,
-    'too-many': ({ max, count }) => `צריך לכל היותר ${max}, יש ${count}`,
-    'too-few-matching': ({ min, count, what }) => `צריך לפחות ${min} ${what}, יש ${count}`,
-    'too-long': ({ length, max }) => `טקסט ארוך מדי (${length} תווים, עד ${max})`,
-    'not-allowed': ({ allowed }) => `צריך להיות אחד מאלה: ${allowed.join(' / ')}`,
-    'not-in-text': () => 'המילים לא מופיעות בהודעה',
-    'unknown-field': ({ suggestion }) => `שדה לא מוכר${suggestion ? `, אולי ${suggestion}?` : ''}`,
+    'missing-unit': () => I18n.t('unitProblems.missingUnit'),
+    'missing-part': () => I18n.t('unitProblems.missingPart'),
+    'missing-list': () => I18n.t('unitProblems.missingList'),
+    'missing-text': () => I18n.t('unitProblems.missingText'),
+    'missing-value': () => I18n.t('unitProblems.missingValue'),
+    'wrong-type': ({ expected }) =>
+      I18n.t('unitProblems.wrongType', { type: TYPE_NAMES[expected]?.() ?? expected }),
+    'too-few': ({ min, count }) => I18n.t('unitProblems.tooFew', { min, count }),
+    'too-many': ({ max, count }) => I18n.t('unitProblems.tooMany', { max, count }),
+    'too-few-matching': ({ min, count, what }) => I18n.t('unitProblems.tooFewMatching', { min, count, what }),
+    'too-long': ({ length, max }) => I18n.t('unitProblems.tooLong', { length, max }),
+    'not-allowed': ({ allowed }) => I18n.t('unitProblems.notAllowed', { allowed: allowed.join(' / ') }),
+    'not-in-text': () => I18n.t('unitProblems.notInText'),
+    'unknown-field': ({ suggestion }) =>
+      suggestion
+        ? I18n.t('unitProblems.unknownFieldLike', { suggestion })
+        : I18n.t('unitProblems.unknownField'),
   };
   const PROBLEM_CODES = Object.keys(PROBLEM_MESSAGES);
   function problem(path, code, params = {}) {
@@ -207,6 +211,13 @@
   function all() {
     return [...READY, ...created()];
   }
+  /* היחידות שהמפה מציגה: אלה שכתובות בשפת הממשק (I18n.lang). אם אין אף אחת, היחידות בעברית */
+  function listed() {
+    const units = all(),
+      inLang = (lang) => units.filter((u) => u.lang === lang),
+      own = inLang(I18n.lang);
+    return own.length ? own : inLang(I18n.DEFAULT_LANG);
+  }
   function byId(id) {
     return all().find((u) => u.id === id);
   }
@@ -289,9 +300,9 @@
       who: demoTeacher.name,
       role: demoTeacher.role,
       col: '#FFD95A',
-      ago: 'עכשיו',
+      ago: I18n.t('units.feedPost.now'),
       grade: demoTeacher.grade,
-      tags: ['שלי'],
+      tags: [I18n.t('units.feedPost.mineTag')],
       classes,
       thx: 0,
       say,
@@ -309,6 +320,7 @@
     SCREENS,
     PROBLEM_CODES,
     all,
+    listed,
     byId,
     curId,
     cur,
@@ -327,8 +339,9 @@
   };
   /* היחידה הפעילה, כשהתוכן שלה בתבנית. null ביחידה rich, שהתוכן שלה בקובצי השלבים */
   window.UNIT = cur && !cur.rich ? cur : null;
+  /* כותרת הדף בשלבים (data-unit-heading): שם היחידה הפעילה */
   document.addEventListener('DOMContentLoaded', () => {
-    const h = document.querySelector('.top h1');
-    if (h && cur && /^יחידה:/.test(h.textContent)) h.textContent = 'יחידה: ' + cur.title;
+    for (const heading of document.querySelectorAll('[data-unit-heading]'))
+      heading.textContent = I18n.t('units.heading', { title: cur.title });
   });
 })();

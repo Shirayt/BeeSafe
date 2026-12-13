@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as prettier from 'prettier';
-import { loadBrowserScripts } from './load-browser-scripts.mjs';
+import { I18N_SCRIPTS, browserGlobals, loadBrowserScripts } from './load-browser-scripts.mjs';
 
 export const DOCS_FILE = fileURLToPath(new URL('../docs/unit-template.md', import.meta.url));
 
@@ -48,12 +48,11 @@ function requiredOf(field, parent, name) {
 }
 
 export async function renderDocs() {
-  /* the template builds its stage parts from the stage list in js/content/units.js */
-  const { UnitTemplate, JsonSchema } = loadBrowserScripts([
-    'js/content/units.js',
-    'js/shared/json-schema.js',
-    'js/shared/unit-template.js',
-  ]);
+  /* the template builds its stage parts from the stage list in js/content/he/units.js */
+  const { UnitTemplate, JsonSchema } = loadBrowserScripts(
+    [...I18N_SCRIPTS, 'js/content/he/units.js', 'js/shared/json-schema.js', 'js/shared/unit-template.js'],
+    browserGlobals(),
+  );
   const { schema, VERSION } = UnitTemplate;
   const asked = new Set(
     JsonSchema.fields(schema, (s) => !s.readOnly && s['x-askClaude'] !== false).map((f) => f.path),
@@ -80,7 +79,7 @@ export async function renderDocs() {
 
 # The unit template, version ${VERSION}
 
-Every unit except "stranger" is written in this template, so any topic plays in all five stages. The template is a JSON Schema in \`js/shared/unit-template.js\`; this page lists its fields in order. The demo units \`bully\`, \`share\` and \`feed\` in \`js/content/units.js\` are full examples.
+Every unit except "stranger" is written in this template, so any topic plays in all five stages. The template is a JSON Schema in \`js/shared/unit-template.js\`; this page lists its fields in order. The demo units \`bully\`, \`share\` and \`feed\` in \`js/content/he/units.js\` are full examples.
 
 - **Required**: without it the unit is not valid, and \`SQU.problems\` says where. "Set by the site" fields are filled in by the site, not by whoever writes the unit.
 - **Optional**: when it is missing, the game shows a general text from the stage's content file (\`otherUnits\`).
