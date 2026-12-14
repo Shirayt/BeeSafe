@@ -222,7 +222,7 @@ Content.add('he', 'stage1', {
 
   game: {
     server: 'שרת: גלקסיית הדרום',
-    player: { name: 'נועה_13 · רמה 24', detail: '412 כוכבים · 18 ניצחונות השבוע', visual: 'noa-profile.svg' },
+    player: { name: 'נועה_13 · רמה 24', detail: '412 כוכבים · 18 ניצחונות השבוע' },
     newFriend: 'דני נוסף לחברים · 16.11',
     gift: {
       label: '17.11 · היסטוריית מתנות',
@@ -231,7 +231,7 @@ Content.add('he', 'stage1', {
       key: 'gift',
     },
     friends: [
-      { name: 'טליה_13', detail: 'חברה במשחק · רמה 19', visual: 'talia-profile.svg' },
+      { name: 'טליה_13', detail: 'חברה במשחק · רמה 19' },
       { name: 'דני_15', detail: 'מחובר · שחקן מאז 14.11', visual: 'dani' },
       { name: 'ליה_מלכה', detail: 'לא מחוברת · שחקנית מאז 2025' },
     ],
@@ -243,7 +243,6 @@ Content.add('he', 'stage1', {
   myProfile: {
     name: 'נועה 🌸',
     detail: 'תמונת פרופיל ציבורית · 12.11',
-    visual: 'noa-profile.svg',
     key: 'profile',
   },
   profiles: {
@@ -251,7 +250,6 @@ Content.add('he', 'stage1', {
       name: 'טליה',
       title: 'טליה, 13',
       bio: 'אוהבת מוזיקה · חברות · צילום',
-      visual: 'talia-profile.svg',
       stats: { days: 240, friends: 38, posts: 1 },
       about: 'אוהבת לבלות עם חברות',
       posts: 'גלידה עם חברות 🍦',
@@ -270,7 +268,7 @@ Content.add('he', 'stage1', {
 
   instagram: {
     status: 'נועה · חשבון ציבורי',
-    account: { name: 'noa_13', detail: 'חשבון ציבורי', visual: 'noa-profile.svg' },
+    account: { name: 'noa_13', detail: 'חשבון ציבורי' },
     posts: [
       { title: 'סוף סוף בת 13! 🎂', detail: '14.03 · פוסט ציבורי', visual: 'birthday.svg', key: 'birthday' },
       { title: 'אימון כדורסל היום!', detail: '19.11 · פוסט ציבורי', visual: 'sport.svg', key: 'sport' },
@@ -409,8 +407,6 @@ Content.add('he', 'stage1', {
 
   /* קובצי תמונות מתוך assets/images, והתיאור שקורא מסך מקריא */
   images: {
-    'noa-profile.svg': 'נועה במדי בית ספר עם סמל בדיוני',
-    'talia-profile.svg': 'טליה',
     'birthday.svg': 'עוגת יום הולדת 13',
     'sport.svg': 'כדור ומגרש',
   },
