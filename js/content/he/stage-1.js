@@ -37,13 +37,14 @@ Content.add('he', 'stage1', {
   /* האפליקציות בשורה התחתונה, לפי id */
   dock: ['msgs', 'gallery', 'web', 'settings'],
 
-  /* הודעות. mine = הודעה שנועה כתבה */
+  /* הודעות. mine = הודעה שנועה כתבה · photo = תמונת הפרופיל: נתיב מתוך images, או 'dani' (בלי photo מוצגת האות initial) */
   threads: [
     {
       id: 'dani',
       name: 'דני',
       initial: 'ד',
       color: 'var(--avatar)',
+      photo: 'dani',
       status: 'מחובר עכשיו',
       preview: 'למה את לא עונה?',
       time: '21:40',
@@ -176,6 +177,7 @@ Content.add('he', 'stage1', {
       id: 'class',
       name: "הכיתה הכי טובה ח'2",
       initial: 'ח2',
+      photo: 'home/school-gate.jpg',
       color: '#CFF5EE',
       preview: 'ליה: אני!!',
       time: '15:20',
@@ -206,6 +208,7 @@ Content.add('he', 'stage1', {
       name: 'יואב (אח)',
       initial: 'י',
       color: '#A2EADF',
+      photo: 'family/itai-bike.jpg',
       preview: 'ואת האוזניות!',
       time: 'שני',
       days: [
@@ -322,10 +325,16 @@ Content.add('he', 'stage1', {
   ],
   /* התמונות של נועה שמוצעות בחיפוש תמונה (מיקום ב־photos) */
   searchablePhotos: [0, 1, 3, 6],
+  /* תמונת הפרופיל של דני (נתיב מתוך images) */
+  danisPhoto: 'stage-3/star-gamer12-headset.jpg',
   /* מה שמתגלה כשבודקים את תמונת הפרופיל של דני */
   danisPhotoMatches: {
     title: 'נמצאו 14 התאמות',
-    match: { source: 'תוצאה דומה · מקור לא מאומת', text: '"נער עם משקפי שמש, תמונה 4471"', key: 'stolen' },
+    match: {
+      source: 'תוצאה דומה · מקור לא מאומת',
+      text: '"Junior Headset | Summer Campaign", פרסומת של חברת אוזניות',
+      key: 'stolen',
+    },
     otherMatch: { source: 'אתר עיצוב', text: 'תמונה דומה בגלריית דוגמאות' },
   },
 

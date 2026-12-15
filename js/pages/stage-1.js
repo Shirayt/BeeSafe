@@ -99,8 +99,8 @@
     },
   };
 
-  const DANI_PHOTO =
-    '<svg viewBox="0 0 60 60" aria-hidden="true" data-visual="dani"><circle cx="30" cy="22" r="13" fill="#fff" stroke="#2D2545" stroke-width="3"/><path d="M8 58c2-14 11-20 22-20s20 6 22 20" fill="#fff" stroke="#2D2545" stroke-width="3"/><rect x="17" y="17" width="11" height="7" rx="3" fill="#2D2545"/><rect x="32" y="17" width="11" height="7" rx="3" fill="#2D2545"/><path d="M28 20h4" stroke="#2D2545" stroke-width="2"/></svg>';
+  /* התמונה של דני: נתיב בבאקט (STORY.danisPhoto), עם התיאור שלו מ־STORY.images */
+  const DANI_PHOTO = `<img class="photo-fill" src="${esc(imageUrl(STORY.danisPhoto))}" alt="${esc(STORY.images[STORY.danisPhoto])}" data-visual="dani">`;
   /* ===== הגדרות ===== */
   const LINKS_TO_WIN = 3;
   const XP_PER_LINK = 30;
@@ -176,8 +176,12 @@
   const tile = (content, key) => `<div class="tile" ${item(key)}>${content}</div>`;
   const tileLink = (label, go, arg = '') =>
     `<div class="tile tile-link" ${item()}><button type="button" data-go="${go}" data-arg="${arg}">${label} ›</button></div>`;
-  const avatarHtml = ({ color, initial }) =>
-    `<span class="ava" style="background:${color}">${initial}</span>`;
+  const avatarHtml = ({ color, initial, photo }) =>
+    photo === 'dani'
+      ? `<span class="ava">${DANI_PHOTO}</span>`
+      : Object.hasOwn(STORY.images, photo ?? '')
+        ? `<span class="ava">${visualHtml(photo, 'photo-fill')}</span>`
+        : `<span class="ava" style="background:${color}">${initial}</span>`;
 
   function lockScreen() {
     const { code, date, notices, hint } = STORY.lockScreen;
