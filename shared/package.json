@@ -1,0 +1,6 @@
+{
+  "name": "@beesafe/shared",
+  "private": true,
+  "type": "module",
+  "description": "The contracts between the units, the games, the frontend and the backend. Plain TypeScript, run as is by Node 24 and bundled by Vite."
+}

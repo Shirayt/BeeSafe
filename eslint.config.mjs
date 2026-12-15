@@ -4,8 +4,8 @@ import globals from 'globals';
 import noHardcodedText from './scripts/eslint-rules/no-hardcoded-text.mjs';
 
 export default defineConfig([
-  // app/ is TypeScript and React, checked by its own tsc and tests (npm --prefix app run check)
-  globalIgnores(['assets/vendor/', 'app/']),
+  // frontend/, backend/ and shared/ are TypeScript, checked by tsc and their own tests (npm run check in each)
+  globalIgnores(['assets/vendor/', 'frontend/', 'backend/', 'shared/']),
   {
     // Config files and tests run in Node
     files: ['**/*.mjs'],
