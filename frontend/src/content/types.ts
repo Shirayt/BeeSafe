@@ -37,8 +37,8 @@ export interface QueenBLines {
   otherUnits: { stageOpenings: Partial<Record<StageNumber, string>> };
 }
 
-/** Stage 1 for a unit in the template (stage-1-generic). The clues and the story come from the unit's s1 */
-export interface Stage1GenericText {
+/** Stage 1 for a unit in the template (pages/stage/phone-generic). The clues and the story come from the unit's s1 */
+export interface PhoneGenericText {
   brief: { tag: string };
   otherUnits: {
     /** The brief's second line */
@@ -50,7 +50,7 @@ export interface Stage1GenericText {
   };
 }
 
-/* ===== Stage 1 for the unit "feed" (stage-1-feed) ===== */
+/* ===== Stage 1 for the unit "feed" (pages/stage/phone-feed) ===== */
 
 export type FeedAppId = 'pixo' | 'msgs' | 'gallery' | 'notes' | 'web' | 'time' | 'notif' | 'settings';
 /** Pixo's tabs: the feed, Noa's profile and her activity */
@@ -138,7 +138,7 @@ export interface PreviewPost {
   color: string;
 }
 
-export interface Stage1FeedText {
+export interface PhoneFeedText {
   clues: Readonly<Record<string, FeedClue>>;
   clock: string;
   lockScreen: {
@@ -220,7 +220,7 @@ export interface Stage1FeedText {
   end: { title: string; key: string };
 }
 
-/* ===== Stage 1 for the unit "stranger" (stage-1) ===== */
+/* ===== Stage 1 for the unit "stranger" (pages/stage/phone-investigation) ===== */
 
 export type CaseAppId =
   | 'msgs'
@@ -318,7 +318,7 @@ export interface CaseWitness {
   answers: readonly { question: string; answer: string }[];
 }
 
-export interface Stage1Text {
+export interface PhoneInvestigationText {
   clock: string;
   lockScreen: {
     code: string;
@@ -405,7 +405,7 @@ export interface Stage1Text {
   end: { title: string };
 }
 
-/* ===== Stage 5, the summary and the certificate (stage-5) ===== */
+/* ===== Stage 5, the summary and the certificate (pages/stage/memory) ===== */
 
 /** A stage that teaches something: a pair says in which (stage 5 is the summary itself) */
 export type TeachingStage = 1 | 2 | 3 | 4;
@@ -422,7 +422,7 @@ export interface MemoryPair {
   hardOnly?: true;
 }
 
-export interface Stage5Text {
+export interface MemoryText {
   /** The pairs of the rich unit */
   pairs: readonly MemoryPair[];
   /** The four skills on the certificate */
@@ -473,7 +473,7 @@ export interface WarningSign {
   pattern: RegExp;
 }
 
-export interface Stage2Text {
+export interface BeeKingdomText {
   /** The garden, the city, the night and the boss; the boss has no messages of its own */
   worlds: readonly [KingdomWorld, KingdomWorld, KingdomWorld, KingdomWorld];
   warningSigns: readonly WarningSign[];
@@ -514,7 +514,7 @@ export interface ReachFriendText {
   text: string;
 }
 
-export interface Stage4Text {
+export interface SwarmText {
   /** Played when a unit has no s4, or not enough actions in it */
   generalSquad: Squad;
   /** The "why" of an action written without one */
@@ -534,10 +534,10 @@ export interface Stage4Text {
 export interface ContentSections {
   stages: readonly StageText[];
   queenb: QueenBLines;
-  stage1Generic: Stage1GenericText;
-  stage1Feed: Stage1FeedText;
-  stage1: Stage1Text;
-  stage2: Stage2Text;
-  stage4: Stage4Text;
-  stage5: Stage5Text;
+  phoneGeneric: PhoneGenericText;
+  phoneFeed: PhoneFeedText;
+  phoneInvestigation: PhoneInvestigationText;
+  beeKingdom: BeeKingdomText;
+  swarm: SwarmText;
+  memory: MemoryText;
 }

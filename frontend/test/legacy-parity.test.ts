@@ -6,15 +6,15 @@ import type { StageNumber, StoredUnit } from '@beesafe/shared';
 import { expect, test } from 'vitest';
 import { browserGlobals, loadBrowserScripts, plain } from '../../legacy/scripts/load-browser-scripts.mjs';
 import { queenb } from '../src/content/he/queenb.ts';
-import { stage1 } from '../src/content/he/stage-1.ts';
-import { stage1Feed } from '../src/content/he/stage-1-feed.ts';
-import { stage1Generic } from '../src/content/he/stage-1-generic.ts';
-import { stage2 } from '../src/content/he/stage-2.ts';
-import { stage4 } from '../src/content/he/stage-4.ts';
-import { stage5 } from '../src/content/he/stage-5.ts';
+import { phoneInvestigation } from '../src/content/he/phone-investigation.ts';
+import { phoneFeed } from '../src/content/he/phone-feed.ts';
+import { phoneGeneric } from '../src/content/he/phone-generic.ts';
+import { beeKingdom } from '../src/content/he/bee-kingdom.ts';
+import { swarm } from '../src/content/he/swarm.ts';
+import { memory } from '../src/content/he/memory.ts';
 import { stages } from '../src/content/he/stages.ts';
 import he from '../src/i18n/locales/he.json' with { type: 'json' };
-import { stagePageFor } from '../src/pages/stage/stage-pages.ts';
+import { stagePageFor, type StagePageId } from '../src/pages/stage/stage-pages.ts';
 import { normalizeCss } from './css.ts';
 
 const LEGACY = new URL('../../legacy/', import.meta.url);
@@ -74,6 +74,16 @@ test('the stage texts are the old site’s', () => {
 });
 
 test('each stage is played on the page the old site chose', () => {
+  /* The old site's page for each page here, which is named after its game */
+  const LEGACY_PAGE: Record<StagePageId, string> = {
+    'phone-investigation': 'stage-1.html',
+    'phone-feed': 'stage-1-feed.html',
+    'phone-generic': 'stage-1-generic.html',
+    'bee-kingdom': 'stage-2.html',
+    'time-machine': 'stage-3.html',
+    swarm: 'stage-4.html',
+    memory: 'stage-5.html',
+  };
   /* Only what the page choice reads: the ID, and whether the unit is rich */
   const units = [{ id: 'stranger', rich: true }, { id: 'feed' }, { id: 'u123' }] as const;
   legacy.Content.stages.forEach((stage, i) => {
@@ -84,7 +94,7 @@ test('each stage is played on the page the old site chose', () => {
           : stage.templatePages?.find((option) => !option.unit || option.unit === unit.id)?.page) ??
         stage.page;
       const n = (i + 1) as StageNumber;
-      expect(`${stagePageFor(n, unit as unknown as StoredUnit)}.html`).toBe(legacyPage);
+      expect(LEGACY_PAGE[stagePageFor(n, unit as unknown as StoredUnit)]).toBe(legacyPage);
     }
   });
 });
@@ -127,33 +137,33 @@ test('QueenB’s lines on the map, in the closet and in the stages are the old s
 
 test('the texts of stage 1 for a unit in the template are the old site’s', () => {
   const { brief, otherUnits } = plain(legacy.Content.stage1Generic);
-  expect(stage1Generic).toEqual({ brief: { tag: brief.tag }, otherUnits });
+  expect(phoneGeneric).toEqual({ brief: { tag: brief.tag }, otherUnits });
 });
 
 test('the story of stage 1 for the unit “feed” is the old site’s', () => {
-  expect(stage1Feed).toEqual(plain(legacy.Content.stage1Feed));
+  expect(phoneFeed).toEqual(plain(legacy.Content.stage1Feed));
 });
 
 test('the story of stage 1 for the unit “stranger” is the old site’s', () => {
-  expect(stage1).toEqual(plain(legacy.Content.stage1));
+  expect(phoneInvestigation).toEqual(plain(legacy.Content.stage1));
 });
 
 test('the worlds, the messages, the warning signs and the brief of stage 2 are the old site’s', () => {
   /* JSON has no regular expressions: the patterns are compared by their source */
   const withSources = (signs: readonly { sign: string; pattern: RegExp }[]) =>
     signs.map(({ sign, pattern }) => ({ sign, pattern: pattern.source, flags: pattern.flags }));
-  expect({ ...stage2, warningSigns: withSources(stage2.warningSigns) }).toEqual({
+  expect({ ...beeKingdom, warningSigns: withSources(beeKingdom.warningSigns) }).toEqual({
     ...plain(legacy.Content.stage2),
     warningSigns: withSources(legacy.Content.stage2.warningSigns),
   });
 });
 
 test('the actions, the brief and the end of stage 4 are the old site’s', () => {
-  expect(stage4).toEqual(plain(legacy.Content.stage4));
+  expect(swarm).toEqual(plain(legacy.Content.stage4));
 });
 
 test('the pairs, the skills and the brief of stage 5 are the old site’s', () => {
-  expect(stage5).toEqual(plain(legacy.Content.stage5));
+  expect(memory).toEqual(plain(legacy.Content.stage5));
 });
 
 test('QueenB’s styles in the stages are the old site’s, formatted', () => {
@@ -171,12 +181,12 @@ test('each ported page’s CSS is a copy of the old page’s', () => {
   for (const [copy, original] of [
     ['src/pages/map/map.css', 'css/pages/map.css'],
     ['src/pages/closet/closet.css', 'css/pages/closet.css'],
-    ['src/pages/stage/stage-1-generic/stage-1-generic.css', 'css/pages/stage-1-generic.css'],
-    ['src/pages/stage/stage-1-feed/stage-1-feed.css', 'css/pages/stage-1-feed.css'],
-    ['src/pages/stage/stage-1/stage-1.css', 'css/pages/stage-1.css'],
-    ['src/pages/stage/stage-2/stage-2.css', 'css/pages/stage-2.css'],
-    ['src/pages/stage/stage-4/stage-4.css', 'css/pages/stage-4.css'],
-    ['src/pages/stage/stage-5/stage-5.css', 'css/pages/stage-5.css'],
+    ['src/pages/stage/phone-generic/phone-generic.css', 'css/pages/stage-1-generic.css'],
+    ['src/pages/stage/phone-feed/phone-feed.css', 'css/pages/stage-1-feed.css'],
+    ['src/pages/stage/phone-investigation/phone-investigation.css', 'css/pages/stage-1.css'],
+    ['src/pages/stage/bee-kingdom/bee-kingdom.css', 'css/pages/stage-2.css'],
+    ['src/pages/stage/swarm/swarm.css', 'css/pages/stage-4.css'],
+    ['src/pages/stage/memory/memory.css', 'css/pages/stage-5.css'],
   ] as const) {
     expect(readFileSync(new URL(copy, CLIENT), 'utf8'), copy).toBe(
       readFileSync(new URL(original, LEGACY), 'utf8'),

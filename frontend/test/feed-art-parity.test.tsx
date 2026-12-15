@@ -6,8 +6,8 @@ import { runInNewContext } from 'node:vm';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import type { FeedAppId, FeedArtName } from '../src/content/types.ts';
-import { APP_ICONS } from '../src/pages/stage/stage-1-feed/feed-app-icons.tsx';
-import { FeedArt, GalleryPicture } from '../src/pages/stage/stage-1-feed/feed-art.tsx';
+import { APP_ICONS } from '../src/pages/stage/phone-feed/feed-app-icons.tsx';
+import { FeedArt, GalleryPicture } from '../src/pages/stage/phone-feed/feed-art.tsx';
 import { svgTree } from './svg-tree.ts';
 
 const source = readFileSync(new URL('../../legacy/js/pages/stage-1-feed.js', import.meta.url), 'utf8');

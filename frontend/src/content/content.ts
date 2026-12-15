@@ -8,17 +8,17 @@ import { useTranslation } from 'react-i18next';
 import { DEFAULT_LANG, PSEUDO_LANG } from '../i18n/languages.ts';
 import { pseudoLocalize } from '../i18n/pseudo.ts';
 import { queenb } from './he/queenb.ts';
-import { stage1 } from './he/stage-1.ts';
-import { stage1Feed } from './he/stage-1-feed.ts';
-import { stage1Generic } from './he/stage-1-generic.ts';
-import { stage2 } from './he/stage-2.ts';
-import { stage4 } from './he/stage-4.ts';
-import { stage5 } from './he/stage-5.ts';
+import { phoneInvestigation } from './he/phone-investigation.ts';
+import { phoneFeed } from './he/phone-feed.ts';
+import { phoneGeneric } from './he/phone-generic.ts';
+import { beeKingdom } from './he/bee-kingdom.ts';
+import { swarm } from './he/swarm.ts';
+import { memory } from './he/memory.ts';
 import { stages } from './he/stages.ts';
 import type { ContentSections } from './types.ts';
 
 const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: ContentSections } = {
-  [DEFAULT_LANG]: { stages, queenb, stage1Generic, stage1Feed, stage1, stage2, stage4, stage5 },
+  [DEFAULT_LANG]: { stages, queenb, phoneGeneric, phoneFeed, phoneInvestigation, beeKingdom, swarm, memory },
 };
 
 export interface ContentIn<T> {

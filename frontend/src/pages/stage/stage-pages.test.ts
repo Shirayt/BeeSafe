@@ -6,10 +6,10 @@ test('a rich unit plays every stage on its own page; a template unit can play st
   const rich = unit({ id: 'stranger', rich: true });
   const feed = unit({ id: 'feed' });
   const other = unit({ id: 'u123' });
-  expect(stagePageFor(1, rich)).toBe('stage-1');
-  expect(stagePageFor(1, feed)).toBe('stage-1-feed');
-  expect(stagePageFor(1, other)).toBe('stage-1-generic');
-  for (const each of [rich, feed, other]) expect(stagePageFor(2, each)).toBe('stage-2');
+  expect(stagePageFor(1, rich)).toBe('phone-investigation');
+  expect(stagePageFor(1, feed)).toBe('phone-feed');
+  expect(stagePageFor(1, other)).toBe('phone-generic');
+  for (const each of [rich, feed, other]) expect(stagePageFor(2, each)).toBe('bee-kingdom');
 });
 
 test('a stage number in a path is 1 to 5, written plainly', () => {

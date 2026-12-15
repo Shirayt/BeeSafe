@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { expect, test } from 'vitest';
-import { drawCertificate, type CertificateTexts } from '../src/pages/stage/stage-5/certificate.ts';
+import { drawCertificate, type CertificateTexts } from '../src/pages/stage/memory/certificate.ts';
 
 const source = readFileSync(new URL('../../legacy/js/pages/stage-5.js', import.meta.url), 'utf8');
 

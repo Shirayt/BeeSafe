@@ -8,7 +8,13 @@ import {
 
 /** The stage pages. A unit in the template can play a stage on a page of its own (stage 1) */
 export type StagePageId =
-  'stage-1' | 'stage-1-feed' | 'stage-1-generic' | 'stage-2' | 'stage-3' | 'stage-4' | 'stage-5';
+  | 'phone-investigation'
+  | 'phone-feed'
+  | 'phone-generic'
+  | 'bee-kingdom'
+  | 'time-machine'
+  | 'swarm'
+  | 'memory';
 
 interface StagePages {
   page: StagePageId;
@@ -19,18 +25,21 @@ interface StagePages {
 /* As legacy/js/content/he/units.js: page and templatePages of each stage */
 const STAGE_PAGES: Record<StageNumber, StagePages> = {
   1: {
-    page: 'stage-1',
-    templatePages: [{ unit: 'feed', page: 'stage-1-feed' }, { page: 'stage-1-generic' }],
+    page: 'phone-investigation',
+    templatePages: [{ unit: 'feed', page: 'phone-feed' }, { page: 'phone-generic' }],
   },
-  2: { page: 'stage-2' },
-  3: { page: 'stage-3' },
-  4: { page: 'stage-4' },
-  5: { page: 'stage-5' },
+  2: { page: 'bee-kingdom' },
+  3: { page: 'time-machine' },
+  4: { page: 'swarm' },
+  5: { page: 'memory' },
 };
 
 /** What a stage page saves beyond XP, under its key (/me/units/:unitId/state/:key); the stage route loads it with
     the unit, so the page does not wait for it after its code */
-const PAGE_STATE: Partial<Record<StagePageId, StageStateKey>> = { 'stage-1': 'case', 'stage-2': 'worlds' };
+const PAGE_STATE: Partial<Record<StagePageId, StageStateKey>> = {
+  'phone-investigation': 'case',
+  'bee-kingdom': 'worlds',
+};
 
 export const stageStateKeyOf = (page: StagePageId): StageStateKey | undefined => PAGE_STATE[page];
 

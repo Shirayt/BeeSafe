@@ -1,7 +1,7 @@
 // QueenB's moves for the tests of stage 2: put her and a creature in place, and make one decision in one step
 import type { KingdomMessage } from '../content/types.ts';
-import type { Creature, KingdomGame } from '../pages/stage/stage-2/kingdom-game.ts';
-import { TILE } from '../pages/stage/stage-2/worlds.ts';
+import type { Creature, KingdomGame } from '../pages/stage/bee-kingdom/kingdom-game.ts';
+import { TILE } from '../pages/stage/bee-kingdom/worlds.ts';
 
 /** QueenB standing on the roof at column `c` */
 export function standAt(game: KingdomGame, c: number) {

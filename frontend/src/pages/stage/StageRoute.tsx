@@ -12,24 +12,24 @@ const placeholder = lazy(async () => ({
 
 /* Each stage page is its own bundle, loaded when it is first played. Phase 7 gives each its own module */
 const STAGE_PAGES: Record<StagePageId, LazyExoticComponent<ComponentType<StagePageProps>>> = {
-  'stage-1': lazy(async () => ({
-    default: (await import('./stage-1/Stage1Page.tsx')).Stage1Page,
+  'phone-investigation': lazy(async () => ({
+    default: (await import('./phone-investigation/PhoneInvestigationPage.tsx')).PhoneInvestigationPage,
   })),
-  'stage-1-feed': lazy(async () => ({
-    default: (await import('./stage-1-feed/Stage1FeedPage.tsx')).Stage1FeedPage,
+  'phone-feed': lazy(async () => ({
+    default: (await import('./phone-feed/PhoneFeedPage.tsx')).PhoneFeedPage,
   })),
-  'stage-1-generic': lazy(async () => ({
-    default: (await import('./stage-1-generic/Stage1GenericPage.tsx')).Stage1GenericPage,
+  'phone-generic': lazy(async () => ({
+    default: (await import('./phone-generic/PhoneGenericPage.tsx')).PhoneGenericPage,
   })),
-  'stage-2': lazy(async () => ({
-    default: (await import('./stage-2/Stage2Page.tsx')).Stage2Page,
+  'bee-kingdom': lazy(async () => ({
+    default: (await import('./bee-kingdom/BeeKingdomPage.tsx')).BeeKingdomPage,
   })),
-  'stage-3': placeholder,
-  'stage-4': lazy(async () => ({
-    default: (await import('./stage-4/Stage4Page.tsx')).Stage4Page,
+  'time-machine': placeholder,
+  swarm: lazy(async () => ({
+    default: (await import('./swarm/SwarmPage.tsx')).SwarmPage,
   })),
-  'stage-5': lazy(async () => ({
-    default: (await import('./stage-5/Stage5Page.tsx')).Stage5Page,
+  memory: lazy(async () => ({
+    default: (await import('./memory/MemoryPage.tsx')).MemoryPage,
   })),
 };
 
