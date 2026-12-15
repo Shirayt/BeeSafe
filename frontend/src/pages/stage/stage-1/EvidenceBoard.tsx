@@ -1,7 +1,7 @@
 import { useEffect, useRef, type DragEvent, type SubmitEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CasePair, CaseImageName } from '../../../content/types.ts';
-import { Visual } from './art.tsx';
+import type { CasePair } from '../../../content/types.ts';
+import { Visual, type StoryPictures } from './art.tsx';
 import { isLinked, LINKS_TO_WIN, linkPair, type CaseBoard } from './case-board.ts';
 import type { CaseItem } from './case-items.ts';
 import { DRAG_TYPE } from './collect-context.ts';
@@ -26,7 +26,8 @@ export interface EvidenceBoardProps {
   board: CaseBoard;
   items: ReadonlyMap<string, CaseItem>;
   pairs: readonly CasePair[];
-  images: Readonly<Record<CaseImageName, string>>;
+  /** What the cards' pictures need from the story */
+  pictures: StoryPictures;
   /** The card picked first, waiting for a second */
   pending: string | null;
   editor: LinkEditor;
@@ -47,7 +48,7 @@ export function EvidenceBoard({
   board,
   items,
   pairs,
-  images,
+  pictures,
   pending,
   editor,
   question,
@@ -94,7 +95,7 @@ export function EvidenceBoard({
           cards.map(({ id, source, date, visual, text }) => (
             <div key={id} className={id === pending ? 'evidence selected' : 'evidence'}>
               <small>{`${source} ${date}`}</small>
-              {visual && <Visual name={visual} images={images} />}
+              <Visual name={visual} pictures={pictures} />
               <p>{text}</p>
               <button
                 type="button"

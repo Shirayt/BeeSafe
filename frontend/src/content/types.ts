@@ -253,10 +253,10 @@ export type CaseArtName =
   | 'notebook'
   | 'rain'
   | 'ball';
-/** The image files the story shows, in assets/images */
-export type CaseImageName = 'noa-profile.svg' | 'talia-profile.svg' | 'birthday.svg' | 'sport.svg';
-/** A picture: a drawing, an image file, or Dani's photo */
-export type CaseVisual = CaseArtName | CaseImageName | 'dani';
+/** A photo the story shows: its path in the phone images' bucket (phone-images.ts) */
+export type CaseImagePath = `${'family' | 'home' | 'places' | 'stage-3'}/${string}.jpg`;
+/** A picture: a drawing, a photo, or Dani's photo */
+export type CaseVisual = CaseArtName | CaseImagePath | 'dani';
 
 /** `key`: the item is part of one of the links in `pairs`. An item without one is an ordinary part of Noa's life */
 interface Keyed {
@@ -275,6 +275,8 @@ export interface CaseThread {
   name: string;
   initial: string;
   color: string;
+  /** The profile picture: a photo, or Dani's; without one, `initial` on `color` */
+  photo?: CaseImagePath | 'dani';
   status?: string;
   preview: string;
   time: string;
@@ -286,7 +288,7 @@ export interface CaseProfile {
   name: string;
   title: string;
   bio: string;
-  visual: CaseVisual;
+  visual?: CaseVisual;
   /** The key of the profile photo, when it is part of a link */
   photoKey?: string;
   stats: { days: number; friends: number; posts: number };
@@ -298,7 +300,7 @@ export interface CasePhoto {
   title: string;
   date: string;
   place: string;
-  art: CaseArtName;
+  art: CaseArtName | CaseImagePath;
   /** Nobody, when not given */
   sharedWith?: string;
 }
@@ -332,24 +334,26 @@ export interface Stage1Text {
   threads: readonly CaseThread[];
   game: {
     server: string;
-    player: { name: string; detail: string; visual: CaseVisual };
+    player: { name: string; detail: string; visual?: CaseVisual };
     newFriend: string;
     gift: { label: string; title: string; detail: string; key: string };
     friends: readonly { name: string; detail: string; visual?: CaseVisual }[];
     serverChat: string;
     achievement: string;
   };
-  myProfile: { name: string; detail: string; visual: CaseVisual; key: string };
+  myProfile: { name: string; detail: string; visual?: CaseVisual; key: string };
   profiles: Readonly<Record<CaseProfileId, CaseProfile>>;
   instagram: {
     status: string;
-    account: { name: string; detail: string; visual: CaseVisual };
-    posts: readonly (Keyed & { title: string; detail?: string; visual: CaseVisual })[];
+    account: { name: string; detail: string; visual?: CaseVisual };
+    posts: readonly (Keyed & { title: string; detail?: string; visual?: CaseVisual })[];
     stories: readonly string[];
   };
   photos: readonly CasePhoto[];
   /** Places in `photos` */
   searchablePhotos: readonly number[];
+  /** Dani's profile photo */
+  danisPhoto: CaseImagePath;
   danisPhotoMatches: {
     title: string;
     match: { source: string; text: string; key: string };
@@ -376,8 +380,8 @@ export interface Stage1Text {
     title: string;
     rows: readonly { title: string; detail: string; isOn?: boolean }[];
   }[];
-  /** What a screen reader reads for each image file */
-  images: Readonly<Record<CaseImageName, string>>;
+  /** What a screen reader reads for each photo */
+  images: Readonly<Record<CaseImagePath, string>>;
   pairs: readonly CasePair[];
   hints: {
     /** When one item of a pair is collected and not the other, by the pair's `a` */

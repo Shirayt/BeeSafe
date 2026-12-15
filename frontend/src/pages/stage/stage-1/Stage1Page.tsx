@@ -398,7 +398,7 @@ export function Stage1Page({ unit, stage }: StagePageProps) {
                 board={board}
                 items={items}
                 pairs={story.pairs}
-                images={story.images}
+                pictures={story}
                 pending={pending}
                 editor={editor}
                 question={question ?? t('stage1.board.beeQuestion')}

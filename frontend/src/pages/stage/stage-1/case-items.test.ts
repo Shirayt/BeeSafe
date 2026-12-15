@@ -56,6 +56,16 @@ test('the screen’s own labels are part of the text, and a picture goes with it
   expect(item(itemId.setting(0, 0)).text).toBe('חשבון פרטי\nרק חברים רואים פוסטים');
 });
 
+test('a chat with a profile photo has it as its card’s picture, without its initial; one without keeps the initial', () => {
+  expect(item(itemId.threadRow('dani'))).toMatchObject({
+    text: 'דני\nלמה את לא עונה?\n21:40\n3',
+    visual: 'dani',
+  });
+  expect(item(itemId.threadRow('class')).visual).toBe('home/school-gate.jpg');
+  expect(item(itemId.threadRow('mom'))).toMatchObject({ text: 'א\nאמא\nראיתי אור בחדר שלך בלילה\n08:10' });
+  expect(item(itemId.threadRow('mom')).visual).toBeUndefined();
+});
+
 test('a witness’s answer: the question and the answer, from the witness, with no date', () => {
   expect(item(itemId.witnessAnswer(0, 0))).toEqual({
     id: 'witness/0/0',

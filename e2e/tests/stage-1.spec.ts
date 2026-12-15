@@ -30,10 +30,15 @@ async function drag(item: Locator, target: Locator) {
         ),
     )
     .toBe(true);
+  /* Near the target's top, which is in view: its middle may be below the window, and scrolling to it in the middle
+     of the drag cancels it */
+  const box = await target.boundingBox();
+  if (!box) throw new Error('The target is not shown');
+  const near = { position: { x: box.width / 2, y: Math.min(box.height / 2, 40) } };
   await item.hover();
   await item.page().mouse.down();
-  await target.hover();
-  await target.hover();
+  await target.hover(near);
+  await target.hover(near);
   await item.page().mouse.up();
 }
 

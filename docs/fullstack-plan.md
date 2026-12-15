@@ -652,6 +652,11 @@ Decided after step 6 (2026-12-15):
 
 - **`client/` is now `frontend/`, and `server/` is now `backend/`** (packages `@beesafe/frontend` and `@beesafe/backend`; `npm run dev:frontend` and `dev:backend`), the names the team uses. Nothing inside them changed. The backend's `CLIENT_ORIGIN` setting keeps its name: it is the usual name for the origin CORS allows, and an `.env` already written keeps working.
 - **Stage 3 is the new time machine** (step 7 above), not a port of the old page.
+- **`main` is merged in, with PR #3** (`CLAUDE.md`, the team's decisions, the idle hint) **and PR #4** (stage 1's photos). Git paired some of the old site's files with their copies in `frontend/`, so #4's changes were put in both by hand, and the ported stage 1 follows it:
+  - The four drawings are gone. The phone's photos come from the public `phone-images` bucket of the team's Supabase project (`stage-1/phone-images.ts`, as `imageUrl()` on the old page); without a network the stage runs without them.
+  - A chat can have a profile photo (`photo`), on its row, its card and its title; Dani's photo is one of them (`danisPhoto`).
+  - The gallery has the bucket's photos, and the image search finds Dani's photo in an ad.
+  - The parity tests run the old `DANI_PHOTO` with `esc()` and `imageUrl()` from the old `utils.js`. The Playwright drag drops near the top of the board, which is in view: the board is now taller than the window, and scrolling to its middle cancelled the drag.
 
 ### Phase 8: finish (branch `fullstack-finish`)
 
@@ -675,7 +680,7 @@ npm run build         # the client for production, in frontend/dist
 ## Not in this plan
 
 - **AI (Claude).** Today create-unit (a draft unit), the dashboard (a lesson plan) and the buddy (QueenB's answers) ask Claude through `window.claude`, which exists only inside Claude artifacts. Outside them, each one already uses its sample text, and after this plan that is all they do. Bringing Claude back means a paid Claude API key on the server, `/api/ai/*` endpoints with a rate limit, and the prompts moved to the server. It gets its own plan, after login, so that only signed-in teachers can use what costs money.
-- **Supabase.** The first plan after this one. One free Supabase project, `BeeSafe` (in the cloud, so no Docker), already created with the Data API on, automatic API access off and RLS on by default. One project is enough at this size: there is no separate development database; SQL migrations in `supabase/migrations` made from the data model above, with Row Level Security on; Supabase implementations of the same repository interfaces, which must pass the same contract tests; then `DATA_STORE=supabase`. Services, controllers, routes and the frontend don't change.
+- **Supabase.** The first plan after this one. One Supabase project, the team's `beesafe` (in the cloud, so no Docker), which already serves stage 1's photos from its public `phone-images` bucket. One project is enough at this size: there is no separate development database; SQL migrations in `supabase/migrations` made from the data model above, with Row Level Security on; Supabase implementations of the same repository interfaces, which must pass the same contract tests; then `DATA_STORE=supabase`. Services, controllers, routes and the frontend don't change.
 - **Login** and **hosting**: after Supabase, above.
 
 ## Open questions (they don't block phase 1)

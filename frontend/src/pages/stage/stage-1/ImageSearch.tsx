@@ -71,7 +71,7 @@ export function ImageSearch({
         check(button, name);
       }}
     >
-      <Visual name={name} images={story.images} />
+      <Visual name={name} pictures={story} />
     </button>
   );
   return (
@@ -81,7 +81,7 @@ export function ImageSearch({
         <div className="scan-box" id="scanBox">
           {shown ? (
             <>
-              <Visual name={shown.name} images={story.images} />
+              <Visual name={shown.name} pictures={story} />
               {!shown.done && <div className="scan-line" />}
             </>
           ) : (
@@ -122,7 +122,7 @@ function ScanResults({ story, name }: { story: Stage1Text; name: CaseVisual }) {
       <h3 className="match-title">{title}</h3>
       <Collectible id={itemId.searchResult('match')} className="tile match">
         <span className="match-photo">
-          <DaniPhoto />
+          <DaniPhoto pictures={story} />
         </span>
         <span className="main">
           <small>{match.source}</small>

@@ -1,12 +1,9 @@
 /* The pictures of stage 1 for the unit "stranger", as ART, DANI_PHOTO and visualHtml() in
-   legacy/js/pages/stage-1.js: the gallery's drawings, Dani's photo, and the story's image files. A test draws each
+   legacy/js/pages/stage-1.js: the gallery's drawings, Dani's photo, and the story's photos. A test draws each
    with both and compares the trees (frontend/test/stage-1-art-parity.test.tsx) */
 import { useId, type ReactNode } from 'react';
-import birthday from '../../../assets/images/birthday.svg';
-import noaProfile from '../../../assets/images/noa-profile.svg';
-import sport from '../../../assets/images/sport.svg';
-import taliaProfile from '../../../assets/images/talia-profile.svg';
-import type { CaseArtName, CaseImageName, CaseVisual } from '../../../content/types.ts';
+import type { CaseArtName, CaseVisual, Stage1Text } from '../../../content/types.ts';
+import { phoneImageUrl } from './phone-images.ts';
 
 interface DrawingParts {
   /** The background's gradient, from top to bottom */
@@ -147,12 +144,8 @@ const ART: Record<CaseArtName, DrawingParts> = {
   },
 };
 
-const IMAGE_URLS: Record<CaseImageName, string> = {
-  'noa-profile.svg': noaProfile,
-  'talia-profile.svg': taliaProfile,
-  'birthday.svg': birthday,
-  'sport.svg': sport,
-};
+/** What the story says about its photos: what a screen reader reads for each, and which one is Dani's */
+export type StoryPictures = Pick<Stage1Text, 'images' | 'danisPhoto'>;
 
 /** A drawing of the gallery. Its gradient's id is the component's own: the same drawing can be in the phone and
     on the board at once */
@@ -173,32 +166,26 @@ export function CaseArt({ name }: { name: CaseArtName }) {
   );
 }
 
-/** Dani's profile photo: a boy in sunglasses, drawn */
-export function DaniPhoto() {
-  return (
-    <svg viewBox="0 0 60 60" aria-hidden="true">
-      <circle cx="30" cy="22" r="13" fill="#fff" stroke="#2D2545" strokeWidth="3" />
-      <path d="M8 58c2-14 11-20 22-20s20 6 22 20" fill="#fff" stroke="#2D2545" strokeWidth="3" />
-      <rect x="17" y="17" width="11" height="7" rx="3" fill="#2D2545" />
-      <rect x="32" y="17" width="11" height="7" rx="3" fill="#2D2545" />
-      <path d="M28 20h4" stroke="#2D2545" strokeWidth="2" />
-    </svg>
-  );
+/** Dani's profile photo, filling its frame */
+export function DaniPhoto({ pictures: { images, danisPhoto } }: { pictures: StoryPictures }) {
+  return <img className="photo-fill" src={phoneImageUrl(danisPhoto)} alt={images[danisPhoto]} />;
 }
 
 const isArt = (name: CaseVisual): name is CaseArtName => Object.hasOwn(ART, name);
 
 export interface VisualProps {
-  name: CaseVisual;
-  /** What a screen reader reads for each image file (the story's `images`) */
-  images: Readonly<Record<CaseImageName, string>>;
-  /** For an image file */
+  /** Nothing is drawn without one */
+  name?: CaseVisual | undefined;
+  pictures: StoryPictures;
+  /** For a photo */
   className?: string;
 }
 
-/** A picture of the story by its name: a drawing, Dani's photo, or an image file */
-export function Visual({ name, images, className }: VisualProps) {
-  if (name === 'dani') return <DaniPhoto />;
+/** A picture of the story by its name: a drawing, Dani's photo, or a photo the story describes */
+export function Visual({ name, pictures, className }: VisualProps) {
+  if (name === 'dani') return <DaniPhoto pictures={pictures} />;
+  if (name === undefined) return null;
   if (isArt(name)) return <CaseArt name={name} />;
-  return <img className={className} src={IMAGE_URLS[name]} alt={images[name]} />;
+  if (!Object.hasOwn(pictures.images, name)) return null;
+  return <img className={className} src={phoneImageUrl(name)} alt={pictures.images[name]} />;
 }

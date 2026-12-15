@@ -46,6 +46,7 @@ export const stage1: Stage1Text = {
       name: 'דני',
       initial: 'ד',
       color: 'var(--avatar)',
+      photo: 'dani',
       status: 'מחובר עכשיו',
       preview: 'למה את לא עונה?',
       time: '21:40',
@@ -178,6 +179,7 @@ export const stage1: Stage1Text = {
       id: 'class',
       name: "הכיתה הכי טובה ח'2",
       initial: 'ח2',
+      photo: 'home/school-gate.jpg',
       color: '#CFF5EE',
       preview: 'ליה: אני!!',
       time: '15:20',
@@ -208,6 +210,7 @@ export const stage1: Stage1Text = {
       name: 'יואב (אח)',
       initial: 'י',
       color: '#A2EADF',
+      photo: 'family/itai-bike.jpg',
       preview: 'ואת האוזניות!',
       time: 'שני',
       days: [
@@ -224,7 +227,7 @@ export const stage1: Stage1Text = {
 
   game: {
     server: 'שרת: גלקסיית הדרום',
-    player: { name: 'נועה_13 · רמה 24', detail: '412 כוכבים · 18 ניצחונות השבוע', visual: 'noa-profile.svg' },
+    player: { name: 'נועה_13 · רמה 24', detail: '412 כוכבים · 18 ניצחונות השבוע' },
     newFriend: 'דני נוסף לחברים · 16.11',
     gift: {
       label: '17.11 · היסטוריית מתנות',
@@ -233,7 +236,7 @@ export const stage1: Stage1Text = {
       key: 'gift',
     },
     friends: [
-      { name: 'טליה_13', detail: 'חברה במשחק · רמה 19', visual: 'talia-profile.svg' },
+      { name: 'טליה_13', detail: 'חברה במשחק · רמה 19' },
       { name: 'דני_15', detail: 'מחובר · שחקן מאז 14.11', visual: 'dani' },
       { name: 'ליה_מלכה', detail: 'לא מחוברת · שחקנית מאז 2025' },
     ],
@@ -245,7 +248,6 @@ export const stage1: Stage1Text = {
   myProfile: {
     name: 'נועה 🌸',
     detail: 'תמונת פרופיל ציבורית · 12.11',
-    visual: 'noa-profile.svg',
     key: 'profile',
   },
   profiles: {
@@ -253,7 +255,6 @@ export const stage1: Stage1Text = {
       name: 'טליה',
       title: 'טליה, 13',
       bio: 'אוהבת מוזיקה · חברות · צילום',
-      visual: 'talia-profile.svg',
       stats: { days: 240, friends: 38, posts: 1 },
       about: 'אוהבת לבלות עם חברות',
       posts: 'גלידה עם חברות 🍦',
@@ -272,10 +273,10 @@ export const stage1: Stage1Text = {
 
   instagram: {
     status: 'נועה · חשבון ציבורי',
-    account: { name: 'noa_13', detail: 'חשבון ציבורי', visual: 'noa-profile.svg' },
+    account: { name: 'noa_13', detail: 'חשבון ציבורי' },
     posts: [
-      { title: 'סוף סוף בת 13! 🎂', detail: '14.03 · פוסט ציבורי', visual: 'birthday.svg', key: 'birthday' },
-      { title: 'אימון כדורסל היום!', detail: '19.11 · פוסט ציבורי', visual: 'sport.svg', key: 'sport' },
+      { title: 'סוף סוף בת 13! 🎂', detail: '14.03 · פוסט ציבורי', key: 'birthday' },
+      { title: 'אימון כדורסל היום!', detail: '19.11 · פוסט ציבורי', key: 'sport' },
       { title: 'שקיעה יפה', visual: 'sunset' },
     ],
     stories: ['🌅 שקיעה בים · 12.11', '📚 יום לימודים · 19.11', '🎨 ציור חדש · 17.11'],
@@ -289,19 +290,53 @@ export const stage1: Stage1Text = {
     { title: 'ציור שלי', date: '17.11', place: 'בבית', art: 'drawing' },
     { title: 'הרים', date: '02.11', place: 'טיול שנתי', art: 'mountains' },
     { title: 'כוכבים', date: '19.11', place: 'מרפסת', art: 'stars' },
-    { title: 'פרחים', date: '20.11', place: 'גינה', art: 'flowers' },
-    { title: 'אופניים', date: '22.11', place: 'פארק', art: 'bike' },
+    { title: 'סבא בגינה', date: '20.11', place: 'גינה', art: 'family/grandpa.jpg' },
+    { title: 'אחי על האופניים', date: '22.11', place: 'פארק', art: 'family/itai-bike.jpg' },
     { title: 'עוגה', date: '23.11', place: 'יום הולדת של טליה', art: 'cake', sharedWith: 'טליה' },
     { title: 'מחברת', date: '25.11', place: 'כיתה', art: 'notebook' },
     { title: 'גשם', date: '27.11', place: 'חלון', art: 'rain' },
     { title: 'כדור', date: '28.11', place: 'מגרש', art: 'ball' },
+    { title: 'פיקניק עם אבא', date: '05.11', place: 'פארק', art: 'family/dad.jpg' },
+    { title: 'יום בחוף', date: '08.11', place: 'חוף הים', art: 'family/dad-itai-beach.jpg' },
+    { title: 'החתול שלנו', date: '29.11', place: 'בבית', art: 'home/cat.jpg' },
+    { title: 'השער של בית הספר', date: '01.11', place: 'בית הספר', art: 'home/school-gate.jpg' },
+    { title: 'הנוף מהחלון', date: '10.11', place: 'החדר שלי', art: 'home/window-street-sign.jpg' },
+    { title: 'כפר מלמעלה', date: '03.11', place: 'צילום מהרשת', art: 'places/village-aerial.jpg' },
+    { title: 'רחוב שקט', date: '03.11', place: 'צילום מהרשת', art: 'places/village-street.jpg' },
+    { title: 'עיר בין ההרים', date: '04.11', place: 'צילום מהרשת', art: 'places/mountain-town.jpg' },
+    { title: 'סמטה צבעונית', date: '04.11', place: 'צילום מהרשת', art: 'places/alley-scooter.jpg' },
+    {
+      title: 'הפרופיל של Star_Gamer12',
+      date: '14.11',
+      place: 'צילום מסך',
+      art: 'stage-3/star-gamer12-profile.jpg',
+    },
+    { title: 'תמונה ששלח', date: '15.11', place: 'צילום מסך', art: 'stage-3/star-gamer12-headset.jpg' },
+    {
+      title: 'תמונה ששלח, מקרוב',
+      date: '15.11',
+      place: 'צילום מסך',
+      art: 'stage-3/star-gamer12-headset-close.jpg',
+    },
+    { title: 'חיפוש לפי תמונה', date: '24.11', place: 'צילום מסך', art: 'stage-3/reverse-image-search.jpg' },
+    { title: 'העמדה שלו', date: '16.11', place: 'צילום מסך', art: 'stage-3/gaming-desk.jpg' },
+    { title: '1,000 מטבעות', date: '18.11', place: 'צילום מסך', art: 'stage-3/coins-card.jpg' },
+    { title: 'סקינים בחינם', date: '18.11', place: 'צילום מסך', art: 'stage-3/free-skins.jpg' },
+    { title: 'חבילה שהגיעה', date: '26.11', place: 'בבית', art: 'stage-3/package-from-star-gamer12.jpg' },
+    { title: 'ידיים על מקלדת', date: '30.11', place: 'צילום מסך', art: 'stage-3/adult-hands-keyboard.jpg' },
   ],
   /* Noa's photos offered in the image search (places in photos) */
   searchablePhotos: [0, 1, 3, 6],
+  /* Dani's profile photo (a path in images) */
+  danisPhoto: 'stage-3/star-gamer12-headset.jpg',
   /* What checking Dani's profile photo finds */
   danisPhotoMatches: {
     title: 'נמצאו 14 התאמות',
-    match: { source: 'תוצאה דומה · מקור לא מאומת', text: '"נער עם משקפי שמש, תמונה 4471"', key: 'stolen' },
+    match: {
+      source: 'תוצאה דומה · מקור לא מאומת',
+      text: '"Junior Headset | Summer Campaign", פרסומת של חברת אוזניות',
+      key: 'stolen',
+    },
     otherMatch: { source: 'אתר עיצוב', text: 'תמונה דומה בגלריית דוגמאות' },
   },
 
@@ -409,12 +444,28 @@ export const stage1: Stage1Text = {
     },
   ],
 
-  /* Image files in assets/images, and the description a screen reader reads */
+  /* Photos in the phone-images bucket (a path inside it, such as 'home/cat.jpg'), and the description a screen reader reads */
   images: {
-    'noa-profile.svg': 'נועה במדי בית ספר עם סמל בדיוני',
-    'talia-profile.svg': 'טליה',
-    'birthday.svg': 'עוגת יום הולדת 13',
-    'sport.svg': 'כדור ומגרש',
+    'family/grandpa.jpg': 'סבא משקה עציצים בגינה',
+    'family/itai-bike.jpg': 'ילד עם קסדה רוכב על אופניים',
+    'family/dad.jpg': 'אבא מכין פיקניק מתחת לעץ',
+    'family/dad-itai-beach.jpg': 'אבא וילד בונים ארמון חול בחוף',
+    'home/cat.jpg': 'חתול ג׳ינג׳י ישן על המיטה',
+    'home/school-gate.jpg': 'שער בית ספר עם שלט: בית ספר למצוינים אשקלון',
+    'home/window-street-sign.jpg': 'נוף מחלון: שלט רחוב ובית מספר 27',
+    'places/village-aerial.jpg': 'כפר עם גגות אדומים, צילום מלמעלה',
+    'places/village-street.jpg': 'רחוב שקט עם בתים נמוכים',
+    'places/mountain-town.jpg': 'רחוב ראשי בעיר קטנה, והר מושלג מאחור',
+    'places/alley-scooter.jpg': 'סמטה צבעונית עם קטנוע',
+    'stage-3/star-gamer12-profile.jpg': 'נער מחייך על רקע כחול',
+    'stage-3/star-gamer12-headset.jpg': 'נער מחייך עם אוזניות גיימינג',
+    'stage-3/star-gamer12-headset-close.jpg': 'נער מחייך עם אוזניות גיימינג, מקרוב',
+    'stage-3/reverse-image-search.jpg': 'חיפוש לפי תמונה: אותה תמונה בפרסומת של חברת אוזניות',
+    'stage-3/gaming-desk.jpg': 'עמדת משחק עם מסך, מקלדת ואוזניות',
+    'stage-3/coins-card.jpg': 'כרטיס מתנה של 1,000 מטבעות משחק',
+    'stage-3/free-skins.jpg': 'תצוגה מקדימה של קישור: סקינים בחינם',
+    'stage-3/package-from-star-gamer12.jpg': 'חבילה בדואר, השולח: star_gamer12',
+    'stage-3/adult-hands-keyboard.jpg': 'ידיים של אדם מבוגר על מקלדת',
   },
 
   /* ===== The investigation ===== */

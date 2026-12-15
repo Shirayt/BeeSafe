@@ -1,10 +1,16 @@
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CaseAppId, CaseProfileId, CaseRecordsId, Stage1Text } from '../../../content/types.ts';
+import type {
+  CaseAppId,
+  CaseProfileId,
+  CaseRecordsId,
+  CaseThread,
+  Stage1Text,
+} from '../../../content/types.ts';
 import { LOCK_KEYS, type LockKey } from '../kit/lock-keys.ts';
 import { APP_ICONS } from './app-icons.tsx';
-import { CaseArt, DaniPhoto, Visual } from './art.tsx';
-import { CHART_HOURS, itemId, PHOTO_YEAR } from './case-items.ts';
+import { DaniPhoto, Visual, type StoryPictures } from './art.tsx';
+import { CHART_HOURS, itemId, PHOTO_YEAR, threadPhoto } from './case-items.ts';
 import { Collectible } from './Collectible.tsx';
 import type { Screen } from './collect-context.ts';
 
@@ -28,7 +34,8 @@ export function AppBar({
   subtitle?: string | undefined;
   /** The screen "back" goes to: home, or the app's list */
   back?: Screen['app'];
-  avatar?: { initial: string; color: string } | undefined;
+  /** The profile picture by the title */
+  avatar?: ReactNode;
   go: (screen: Screen) => void;
 }) {
   const { t } = useTranslation();
@@ -45,7 +52,7 @@ export function AppBar({
       >
         ›
       </button>
-      {avatar && <Avatar {...avatar} />}
+      {avatar}
       <span>
         <b>{title}</b>
         {subtitle && <small>{subtitle}</small>}
@@ -54,11 +61,21 @@ export function AppBar({
   );
 }
 
-const Avatar = ({ initial, color }: { initial: string; color: string }) => (
-  <span className="ava" style={{ background: color }}>
-    {initial}
-  </span>
-);
+/** A chat's profile picture: its photo, or its initial on its colour, as avatarHtml() */
+function Avatar({ thread, pictures }: { thread: CaseThread; pictures: StoryPictures }) {
+  const photo = threadPhoto(pictures, thread);
+  if (photo)
+    return (
+      <span className="ava">
+        <Visual name={photo} pictures={pictures} className="photo-fill" />
+      </span>
+    );
+  return (
+    <span className="ava" style={{ background: thread.color }}>
+      {thread.initial}
+    </span>
+  );
+}
 
 /** A button that opens a screen; its data-go and data-arg are the old page's */
 function GoButton({
@@ -238,17 +255,17 @@ export function MessagesApp({ story, go, arg }: ScreenProps & { arg?: string | u
           go={go}
         />
         <div className="list">
-          {story.threads.map(({ id, initial, color, name, preview, time, unread }) => (
-            <Collectible key={id} id={itemId.threadRow(id)} className="list-row">
-              <GoButton to={{ app: 'msgs', arg: id }} go={go} className="list-link">
-                <Avatar initial={initial} color={color} />
+          {story.threads.map((row) => (
+            <Collectible key={row.id} id={itemId.threadRow(row.id)} className="list-row">
+              <GoButton to={{ app: 'msgs', arg: row.id }} go={go} className="list-link">
+                <Avatar thread={row} pictures={story} />
                 <span className="main">
-                  <b>{name}</b>
-                  <small>{preview}</small>
+                  <b>{row.name}</b>
+                  <small>{row.preview}</small>
                 </span>
                 <span className="side">
-                  <time>{time}</time>
-                  {unread !== undefined && <span className="unread">{unread}</span>}
+                  <time>{row.time}</time>
+                  {row.unread !== undefined && <span className="unread">{row.unread}</span>}
                 </span>
               </GoButton>
             </Collectible>
@@ -258,7 +275,13 @@ export function MessagesApp({ story, go, arg }: ScreenProps & { arg?: string | u
     );
   return (
     <>
-      <AppBar title={thread.name} subtitle={thread.status} back="msgs" avatar={thread} go={go} />
+      <AppBar
+        title={thread.name}
+        subtitle={thread.status}
+        back="msgs"
+        avatar={<Avatar thread={thread} pictures={story} />}
+        go={go}
+      />
       <div className="chat">
         {thread.days.map(({ date, messages }, day) => (
           <Fragment key={date}>
@@ -289,7 +312,7 @@ export function GameApp({ story, go }: ScreenProps) {
       <div className="pad">
         <Collectible id={itemId.game('player')} className="tile">
           <small>{t('stage1.phone.yourPlayer')}</small>
-          <Visual name={player.visual} images={story.images} className="thumb" />
+          <Visual name={player.visual} pictures={story} className="thumb" />
           <b>{player.name}</b>
           {player.detail}
         </Collectible>
@@ -306,10 +329,10 @@ export function GameApp({ story, go }: ScreenProps) {
           <Collectible key={name} id={itemId.gameFriend(index)} className="tile">
             {visual === 'dani' ? (
               <span className="thumb">
-                <DaniPhoto />
+                <DaniPhoto pictures={story} />
               </span>
             ) : (
-              visual && <Visual name={visual} images={story.images} className="thumb" />
+              <Visual name={visual} pictures={story} className="thumb" />
             )}
             <b>{name}</b>
             <small>{detail}</small>
@@ -341,7 +364,7 @@ export function PixoApp({ story, go, arg }: ScreenProps & { arg?: string | undef
         <AppBar title={pixo} subtitle={t('stage1.phone.myProfile')} go={go} />
         <div className="pad">
           <Collectible id={itemId.myProfile()} className="tile">
-            <Visual name={visual} images={story.images} className="post-image" />
+            <Visual name={visual} pictures={story} className="post-image" />
             <b>{name}</b>
             <small>{detail}</small>
           </Collectible>
@@ -372,7 +395,7 @@ export function PixoApp({ story, go, arg }: ScreenProps & { arg?: string | undef
       <div className="pad">
         <Collectible id={itemId.profile(arg, 'photo')} className="profile-photo">
           <span className="frame">
-            <Visual name={profile.visual} images={story.images} />
+            <Visual name={profile.visual} pictures={story} />
           </span>
         </Collectible>
         <div className="profile-name">
@@ -417,7 +440,7 @@ export function InstagramApp({ story, go }: ScreenProps) {
       <AppBar title={appName(story, 'instagram')} subtitle={status} go={go} />
       <div className="pad">
         <Collectible id={itemId.instagram('account')} className="tile">
-          <Visual name={account.visual} images={story.images} className="thumb" />
+          <Visual name={account.visual} pictures={story} className="thumb" />
           <b>{account.name}</b>
           <small>{account.detail}</small>
         </Collectible>
@@ -429,7 +452,7 @@ export function InstagramApp({ story, go }: ScreenProps) {
         />
         {posts.map(({ title, detail, visual }, index) => (
           <Collectible key={title} id={itemId.instagramPost(index)} className="tile">
-            <Visual name={visual} images={story.images} className="post-image" />
+            <Visual name={visual} pictures={story} className="post-image" />
             <b>{title}</b>
             {detail && <small>{detail}</small>}
           </Collectible>
@@ -492,7 +515,7 @@ export function GalleryApp({ story, go, arg }: ScreenProps & { arg?: string | un
           {story.photos.map(({ title, art }, each) => (
             <Collectible key={title} id={itemId.shot(each)} className="shot">
               <GoButton to={{ app: 'gallery', arg: String(each) }} go={go} label={title}>
-                <CaseArt name={art} />
+                <Visual name={art} pictures={story} />
               </GoButton>
             </Collectible>
           ))}
@@ -504,7 +527,7 @@ export function GalleryApp({ story, go, arg }: ScreenProps & { arg?: string | un
     <>
       <AppBar title={title} subtitle={date} back="gallery" go={go} />
       <Collectible id={itemId.photo(index, 'picture')} className="photo">
-        <CaseArt name={art} />
+        <Visual name={art} pictures={story} />
       </Collectible>
       <Collectible id={itemId.photo(index, 'details')} className="meta">
         <div>

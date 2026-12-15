@@ -164,7 +164,7 @@
     if (!stage) return;
     idleT = setTimeout(() => {
       const g = document.querySelector('.game.on,#game.on,.stage .on');
-      if (g && !$('.bdp.on')) hint();
+      if (g && !$('.bdp.on') && !document.body.dataset.noHint) hint();
     }, 45000);
   }
   ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, idle, { passive: true }));

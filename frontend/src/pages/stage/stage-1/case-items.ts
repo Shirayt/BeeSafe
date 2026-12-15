@@ -3,6 +3,7 @@ import type {
   CaseAppId,
   CaseProfileId,
   CaseRecordsId,
+  CaseThread,
   CaseVisual,
   Stage1Text,
 } from '../../../content/types.ts';
@@ -63,6 +64,13 @@ const DATE = /\b\d{1,2}\.\d{1,2}\b/;
 const lines = (...parts: readonly (string | number | false | undefined)[]) =>
   parts.filter((part) => part !== undefined && part !== false && part !== '').join('\n');
 
+/** A chat's profile photo, when it has one the story shows (Dani's, or one it describes); its initial otherwise */
+export const threadPhoto = (
+  story: Pick<Stage1Text, 'images'>,
+  { photo }: CaseThread,
+): CaseVisual | undefined =>
+  photo === 'dani' || (photo !== undefined && Object.hasOwn(story.images, photo)) ? photo : undefined;
+
 /**
  * Every item that can be put on the board, by ID. A card's text is the item's texts, one per line, as the old
  * page read it from the screen (innerText)
@@ -85,10 +93,12 @@ export function caseItems(story: Stage1Text, t: TFunction): ReadonlyMap<string, 
   const inApp = (app: CaseAppId, detail?: string) => (detail ? `${appName(app)} · ${detail}` : appName(app));
 
   for (const thread of story.threads) {
+    const photo = threadPhoto(story, thread);
     add(
       itemId.threadRow(thread.id),
       inApp('msgs'),
-      lines(thread.initial, thread.name, thread.preview, thread.time, thread.unread),
+      lines(photo ? undefined : thread.initial, thread.name, thread.preview, thread.time, thread.unread),
+      { visual: photo },
     );
     thread.days.forEach(({ date, messages }, day) => {
       messages.forEach(({ text, time, key }, message) => {

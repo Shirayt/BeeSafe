@@ -1,5 +1,7 @@
 # BeeSafe
 
+> The team's decisions are in [CLAUDE.md](CLAUDE.md) and [docs/decisions.md](docs/decisions.md).
+
 A learning site about online safety, in Hebrew (right to left) and ready for other languages. Students play five stages with QueenB, and teachers get a demo dashboard.
 
 The site is moving from plain HTML, CSS and JavaScript to a React frontend and a layered TypeScript backend. The steps and the decisions behind them are in [docs/fullstack-plan.md](docs/fullstack-plan.md). Until the move is done, the site that works is the one in `legacy/`.

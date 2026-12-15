@@ -267,7 +267,7 @@ test('the image search finds Dani’s photo elsewhere, once his profile was seen
   expect(dani).toHaveAttribute('aria-pressed', 'true');
   expect(document.querySelector('.scan-line')).toBeInTheDocument();
   expect(await screen.findByText('נמצאו 14 התאמות', {}, { timeout: 3000 })).toBeInTheDocument();
-  await user.click(addButton('"נער עם משקפי שמש, תמונה 4471"'));
+  await user.click(addButton('"Junior Headset | Summer Campaign", פרסומת של חברת אוזניות'));
   expect(card('תוצאה דומה')).toBeInTheDocument();
 
   /* Back in the search later, the matches are still there */
