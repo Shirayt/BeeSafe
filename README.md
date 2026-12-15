@@ -1,5 +1,7 @@
 # BeeSafe
 
+> The team's decisions, and the target the code is moving to, are in [CLAUDE.md](CLAUDE.md) and [docs/decisions.md](docs/decisions.md).
+
 A learning site about online safety, in Hebrew (right to left) and ready for other languages. Students play five stages with QueenB, and teachers get a demo dashboard. It is plain HTML, CSS and JavaScript: no build step, and nothing to install to run it.
 
 ## Run it
