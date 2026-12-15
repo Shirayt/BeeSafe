@@ -70,6 +70,28 @@ async function barsDrawn(page: Page): Promise<void> {
   );
 }
 
+/* The teacher dashboard: a sample class, so there is nothing to set up on either side */
+const DASHBOARD = {
+  path: '/teacher/dashboard',
+  legacyPath: '/pages/teacher/dashboard.html',
+  legacyStorage: {} as Record<string, unknown>,
+};
+
+/* The bars of the dashboard (the funnel, the signs, the activity) start at 0 and grow on the frame after the page
+   shows; a screenshot taken before has none. Two frames, and the screenshot then stops the growing */
+async function barsGrown(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            done();
+          });
+        });
+      }),
+  );
+}
+
 /* Stage 1 of a unit in the template, with QueenB chosen */
 const STAGE_1_GENERIC = {
   path: '/units/bully/stages/1',
@@ -455,6 +477,65 @@ const SCENARIOS: Scenario[] = [
     feedReacts: true,
     act: barsDrawn,
     ready: (page) => page.locator('#p1 .ty[aria-pressed="true"]'),
+  },
+  {
+    name: 'dashboard',
+    ...DASHBOARD,
+    act: barsGrown,
+    ready: (page) => page.locator('#rows tr').first(),
+  },
+  {
+    name: 'dashboard-filtered',
+    ...DASHBOARD,
+    /* The stuck students (the second chip), sorted by name, with one selected: the bar of the selected shows */
+    act: async (page) => {
+      await page.locator('#filters .chip').nth(1).click();
+      await page.locator('[data-sort="name"]').click();
+      await page.locator('#rows .ck').first().check();
+      await scrollToTop(page);
+      await barsGrown(page);
+    },
+    ready: (page) => page.locator('#bulk.on'),
+  },
+  {
+    name: 'dashboard-drawer',
+    ...DASHBOARD,
+    act: async (page) => {
+      await page.locator('#rows [data-open="0"]').click();
+      await expect(page.locator('#dx')).toBeFocused();
+      await scrollToTop(page);
+      await barsGrown(page);
+    },
+    ready: (page) => page.locator('#drawer.on .tl'),
+  },
+  {
+    name: 'dashboard-cheer',
+    ...DASHBOARD,
+    act: async (page) => {
+      await page.locator('#rows [data-cheer="0"]').click();
+      await expect(page.locator('#msg')).toBeFocused();
+      await scrollToTop(page);
+      await barsGrown(page);
+    },
+    ready: (page) => page.locator('#modal.on #msend'),
+  },
+  {
+    name: 'dashboard-lesson',
+    ...DASHBOARD,
+    /* The lesson on the weakest sign: after it is prepared, with its parts */
+    act: async (page) => {
+      await page.locator('#signs .mini').first().click();
+      await page.locator('#lbody .take').waitFor({ timeout: 10_000 });
+      await expect(page.locator('#lclose')).toBeFocused();
+      /* The old page's focus on "close" scrolls the lesson down to its buttons once it is there; the new one has the
+         focus there already, and the lesson stays at its title. Both start from the top */
+      await page.locator('#lesson .card').evaluate((card) => {
+        card.scrollTop = 0;
+      });
+      await scrollToTop(page);
+      await barsGrown(page);
+    },
+    ready: (page) => page.locator('#lesson.on #lbody .board'),
   },
   { name: 'stage-1-generic-brief', ...STAGE_1_GENERIC, ready: (page) => page.locator('#brief .qbb svg') },
   {

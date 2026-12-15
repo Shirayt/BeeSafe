@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { unitsQuery } from '../../../api/units.ts';
 import { DEFAULT_LANG } from '../../../i18n/languages.ts';
-import { Modal } from './Modal.tsx';
+import { Modal } from '../../../components/Modal.tsx';
 
 /** The longest a teacher's line about her unit can be */
 const SAY_MAX_LENGTH = 180;

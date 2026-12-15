@@ -69,6 +69,11 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
         },
         {
           path: 'teacher/dashboard',
+          /* The dashboard names the unit of its sample class, so the unit is loaded with the page's code */
+          loader: async () => {
+            await queryClient.query(unitQuery('stranger')).catch(ignore);
+            return null;
+          },
           lazy: { Component: async () => (await import('../pages/teacher/DashboardPage.tsx')).DashboardPage },
         },
         {

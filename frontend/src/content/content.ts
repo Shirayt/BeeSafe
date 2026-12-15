@@ -17,6 +17,7 @@ import { timeMachine } from './he/time-machine.ts';
 import { memory } from './he/memory.ts';
 import { createUnit } from './he/create-unit.ts';
 import { educatorFeed } from './he/educator-feed.ts';
+import { dashboard } from './he/dashboard.ts';
 import { stages } from './he/stages.ts';
 import type { ContentSections } from './types.ts';
 
@@ -33,6 +34,7 @@ const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: Cont
     memory,
     createUnit,
     educatorFeed,
+    dashboard,
   },
 };
 

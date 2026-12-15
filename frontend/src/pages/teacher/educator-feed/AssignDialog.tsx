@@ -2,7 +2,7 @@ import type { FeedPostView } from '@beesafe/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DEMO_CLASSES } from '../demo-classes.ts';
-import { Modal } from './Modal.tsx';
+import { Modal } from '../../../components/Modal.tsx';
 
 export interface AssignDialogProps {
   post: FeedPostView;

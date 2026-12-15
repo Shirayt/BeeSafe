@@ -652,6 +652,46 @@ export interface EducatorFeedText {
   myClass: { sign: string; correctPercent: number };
 }
 
+/** One warning sign on the dashboard's signs map. `correctPercent` is null for a sign that too few students met */
+export interface DashboardSign {
+  name: string;
+  /** How many students met it */
+  students: number;
+  correctPercent: number | null;
+  /** The message from the game, who sent it, what those who got it wrong did, and why it is a sign */
+  example: string;
+  from: string;
+  mistake: string;
+  why: string;
+}
+
+/** The sample lesson: its parts, with the signs' names and messages filled in (`{sign}`, `{secondSign}`, `{secondExample}`) */
+export interface SampleLesson {
+  title: { oneSign: string; twoSigns: string };
+  goal: { oneSign: string; twoSigns: string };
+  opening: { title: string; minutes: number; text: string };
+  discussion: {
+    title: string;
+    minutes: number;
+    text: string;
+    whyReply: string;
+    howToCheck: { impersonation: string; general: string };
+    lastQuestion: { oneSign: string; twoSigns: string };
+  };
+  closing: { title: string; minutes: number; text: string };
+}
+
+/** The teacher dashboard (pages/teacher/dashboard): a sample class, until there is login */
+export interface DashboardText {
+  students: readonly string[];
+  /** Ready-made cheers; `{שם}` and `{שלב}` are replaced for each student */
+  cheers: readonly { label: string; text: string }[];
+  signs: readonly DashboardSign[];
+  sampleLesson: SampleLesson;
+  /** The sign whose lesson asks how to check who is really writing */
+  impersonationSign: string;
+}
+
 export interface ContentSections {
   stages: readonly StageText[];
   queenb: QueenBLines;
@@ -664,4 +704,5 @@ export interface ContentSections {
   memory: MemoryText;
   createUnit: CreateUnitText;
   educatorFeed: EducatorFeedText;
+  dashboard: DashboardText;
 }
