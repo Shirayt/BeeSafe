@@ -13,8 +13,9 @@ const SERVER_PORT = 3100;
 const CLIENT_PORT = 5174;
 const CLIENT_URL = `http://localhost:${String(CLIENT_PORT)}`;
 const CI = Boolean(process.env.CI);
-/* The tag of the tests that draw with WebGL */
+/* The tags of the tests that draw with WebGL, and of those of them that compare 3D with the old site */
 const WEBGL = /@webgl/;
+const WEBGL_COMPARE = /@webgl-compare/;
 
 export default defineConfig({
   testDir: './tests',
@@ -31,7 +32,16 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] }, grepInvert: WEBGL },
     /* The 3D of stage 2, drawn by the browser's WebGL in software: several at once starve each other until a
        canvas comes out black, so these run one at a time, beside the rest */
-    { name: 'chromium-webgl', use: { ...devices['Desktop Chrome'] }, grep: WEBGL, workers: 1 },
+    {
+      name: 'chromium-webgl',
+      use: { ...devices['Desktop Chrome'] },
+      grep: WEBGL,
+      workers: 1,
+      /* GitHub's machines have no graphics card either, and draw slower still: there the tests get more time, and
+         the comparisons of the 3D with the old site (about half an hour) are left to a run on a computer before each
+         commit. They are deleted with legacy/ in phase 8 */
+      ...(CI && { timeout: 120_000, grepInvert: WEBGL_COMPARE }),
+    },
   ],
   webServer: [
     {

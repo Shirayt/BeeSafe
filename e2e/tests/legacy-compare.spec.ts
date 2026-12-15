@@ -30,7 +30,7 @@ interface Scenario {
   frames?: true;
   /** A long act (a whole stage, on both pages): three times Playwright's usual time limit */
   slow?: true;
-  /** A 3D scene drawn with WebGL (stage 2): tagged, so it runs one at a time (playwright.config.ts) */
+  /** A 3D scene drawn with WebGL (stage 2): tagged, so it runs one at a time, and not on GitHub (playwright.config.ts) */
   webgl?: true;
 }
 
@@ -480,7 +480,7 @@ async function fixTimeAndChance(page: Page, { fixedChance, frames }: Scenario) {
 
 for (const lang of ['he', 'en-XA'] as const) {
   for (const scenario of SCENARIOS) {
-    const tag = scenario.webgl ? ['@webgl'] : [];
+    const tag = scenario.webgl ? ['@webgl-compare'] : [];
     test(
       `${scenario.name} (${lang}) looks as on the old site`,
       { tag },

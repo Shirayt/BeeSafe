@@ -36,7 +36,8 @@ jobs:
   e2e:
     # The whole app in a browser (Playwright): the client and the server together
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # One test at a time on GitHub's machine, and the 3D of stage 2 drawn in software
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

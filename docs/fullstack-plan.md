@@ -643,6 +643,7 @@ Decided along the way (step 6):
   - The browser draws it in software, slowly, and several pages drawing at once starve each other until a canvas comes out black.
   - So the tests that draw it are tagged `@webgl` and run in a Playwright project of their own, one at a time, beside the rest.
   - They are marked slow, and `stage-2.spec.ts` uses a small screen.
+  - On GitHub (CI), which has no graphics card either and runs one test at a time, the WebGL tests get 6 minutes (`timeout` 120 s, marked slow), and the 3D comparisons with the old site are tagged `@webgl-compare` and left out: there they took over half an hour. They run on a computer before each commit, and go with `legacy/` in phase 8.
   - The paused clock now stops 5 s after it starts, not 1 s: on a busy machine more than a second could pass between the two, and Playwright refused to go back.
   - Both pages are lined up on the moment their brief shows, found 4 ms at a time, well under a frame: found a frame at a time, a world could come out one frame apart.
 - **The screenshot comparisons are 56 now**: also stage 2's brief, the world map, and the garden, the night and the boss after a few seconds, in Hebrew and in the test language. The worlds match the old page pixel for pixel, lens included, on three.js 0.128.
