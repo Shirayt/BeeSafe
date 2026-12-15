@@ -5,6 +5,7 @@ import type { QueenBLines } from '../../../content/types.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import type { Expression } from '../../../queenb/drawing.ts';
 import { QueenB } from '../../../queenb/QueenB.tsx';
+import { useBuddyReport } from '../../../queenb/buddy/use-buddy.ts';
 import { useBee } from '../../../queenb/use-bee.ts';
 
 /* She speaks at the end a moment after it appears, as stage-progress.js did */
@@ -44,6 +45,11 @@ export function QueenBEnding({ stars = 0 }: { stars?: number }) {
   const langAttributes = useLangAttributes(lang);
   const { look } = useBee();
   const tier = tierOf(stars);
+  const report = useBuddyReport();
+  /* The bee says the stage is finished, as the old page's qb-end event told her */
+  useEffect(() => {
+    report({ type: 'finished' });
+  }, [report]);
   const [pick] = useState(() => Math.random());
   const [shown, setShown] = useState(false);
   useEffect(() => {

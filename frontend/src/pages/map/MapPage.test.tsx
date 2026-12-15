@@ -72,7 +72,7 @@ test('a locked stage shakes and says why; an open one opens its stage', async ()
   const locked = await stageButton(/שלב 2: ממלכת הדבורה · נעול/);
   await user.click(locked);
   expect(locked).toHaveClass('shake');
-  expect(screen.getByRole('status')).toHaveTextContent('השלב הזה נפתח אחרי שמסיימים את השלב הקודם');
+  expect(document.querySelector('#toast')).toHaveTextContent('השלב הזה נפתח אחרי שמסיימים את השלב הקודם');
   expect(router.state.location.pathname).toBe('/');
 
   await user.click(screen.getByRole('button', { name: /שלב 1: תיק החקירה/ }));
@@ -87,7 +87,7 @@ test('the tools open every stage, start the unit again, and bring QueenB back', 
   renderApp('/');
   await user.click(await screen.findByRole('button', { name: 'פתיחת כל השלבים' }));
   expect(screen.getByRole('button', { name: 'פתיחת כל השלבים' })).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('status')).toHaveTextContent('כל השלבים פתוחים להצגה');
+  expect(document.querySelector('#toast')).toHaveTextContent('כל השלבים פתוחים להצגה');
   expect(screen.getByRole('button', { name: /שלב 4: נחיל העזרה$/ })).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'איפוס התקדמות' }));

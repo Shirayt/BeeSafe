@@ -5,6 +5,7 @@ import { StudentHeader } from '../../components/StudentHeader.tsx';
 import { useDailyVisit } from '../../hooks/use-daily-visit.ts';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
 import { DEFAULT_LANG } from '../../i18n/languages.ts';
+import { useBuddyPlace } from '../../queenb/buddy/use-buddy.ts';
 import { useBee } from '../../queenb/use-bee.ts';
 import { STUDENT_PAGE } from '../../styles/sheets.ts';
 import { ClosetCard } from './ClosetCard.tsx';
@@ -24,6 +25,7 @@ export function MapPage() {
   const { t, i18n } = useTranslation();
   usePageStyles(SHEETS);
   useDailyVisit();
+  useBuddyPlace('map');
   const bee = useBee();
   const { player } = bee;
   const [{ data: listed }, { data: current }] = useSuspenseQueries({

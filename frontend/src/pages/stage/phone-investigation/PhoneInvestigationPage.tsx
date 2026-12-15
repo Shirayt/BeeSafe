@@ -11,6 +11,7 @@ import { useStageProgress } from '../../../hooks/use-stage-progress.ts';
 import { useTimeouts } from '../../../hooks/use-timeouts.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import { shuffle } from '../../../lib/shuffle.ts';
+import { useBuddyReport } from '../../../queenb/buddy/use-buddy.ts';
 import { useSound } from '../../../sound/sound-context.ts';
 import { MapLink, NextStageLink } from '../kit/EndLinks.tsx';
 import { LevelButtons, type Level } from '../kit/LevelButtons.tsx';
@@ -75,6 +76,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
   const { saveXp, unlocked, closeUnlocked } = useStageProgress(unit.id, stage);
   const { data: saved } = useSuspenseQuery(stageStateQuery(unit.id, 'case'));
   const { board, load: loadBoard, change: changeBoard } = useCaseBoard(unit.id);
+  const report = useBuddyReport();
   const items = useMemo(() => caseItems(story, t), [story, t]);
 
   const [phase, setPhase] = useState<Phase>('brief');
@@ -203,6 +205,13 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
   }, []);
 
   /* ---- The board ---- */
+
+  /** QueenB's guiding question, in the board and in the bee's bubble (askBee in the old page) */
+  const askBee = () => {
+    const asked = guidingQuestion(board, items, story);
+    setQuestion(asked);
+    report({ type: 'say', text: asked, expression: 'think' });
+  };
 
   const collect = (id: string) => {
     if (items.has(id)) changeBoard((current) => withCard(current, id));
@@ -346,14 +355,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                     ))}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  className="btn btn-hint"
-                  id="hintBtn"
-                  onClick={() => {
-                    setQuestion(guidingQuestion(board, items, story));
-                  }}
-                >
+                <button type="button" className="btn btn-hint" id="hintBtn" onClick={askBee}>
                   {t('stage1.game.hint')}
                 </button>
                 <button
@@ -403,9 +405,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                 editor={editor}
                 question={question ?? t('stage1.board.beeQuestion')}
                 boardRef={boardRef}
-                onAsk={() => {
-                  setQuestion(guidingQuestion(board, items, story));
-                }}
+                onAsk={askBee}
                 onDrop={collect}
                 onPick={pick}
                 onRemove={remove}

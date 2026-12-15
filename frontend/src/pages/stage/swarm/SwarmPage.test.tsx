@@ -138,6 +138,37 @@ test('a pause: from its button, P, Escape and a hidden tab; the time stands whil
   expect(screen.getByRole('dialog', { name: 'הפסקה' })).toBeInTheDocument();
 });
 
+test('QueenB’s bee: out of the way while flying; pressing it pauses the game, and the pause stays when the chat closes', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  await open();
+  expect(document.body).not.toHaveClass('playing');
+  const bee = await screen.findByRole('button', { name: 'לדבר עם QueenB' });
+  await user.click(screen.getByRole('button', { name: 'לעוף עם QueenB' }));
+  const ready = await screen.findByRole('dialog', { name: 'מוכנה?' });
+  expect(document.body).not.toHaveClass('playing');
+  await user.click(within(ready).getByRole('button', { name: 'לעוף!' }));
+  await run(2000);
+  expect(document.body).toHaveClass('playing');
+
+  await user.click(bee);
+  expect(document.body).not.toHaveClass('playing');
+  const paused = screen.getByRole('dialog', { name: 'הפסקה' });
+  const before = timeLeft();
+  await run(4000);
+  expect(timeLeft()).toBe(before);
+  /* Typing to her does not move QueenB or pause again: P is a letter in her field */
+  const field = screen.getByRole('textbox', { name: 'הודעה ל־QueenB' });
+  await user.type(field, 'pa');
+  expect(field).toHaveValue('pa');
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog', { name: "צ'אט עם QueenB" })).not.toBeInTheDocument();
+  expect(paused).toBeInTheDocument();
+  expect(document.body).not.toHaveClass('playing');
+  await user.click(within(paused).getByRole('button', { name: 'להמשיך' }));
+  expect(document.body).toHaveClass('playing');
+});
+
 test('honey with no bubble near says so', async () => {
   mockStudentApi({ player: { beeChosen: true } });
   const user = userEvent.setup();

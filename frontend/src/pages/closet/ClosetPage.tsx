@@ -7,6 +7,7 @@ import { StudentHeader } from '../../components/StudentHeader.tsx';
 import { useToast } from '../../components/toast-context.ts';
 import { useContent } from '../../content/content.ts';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
+import { useBuddyPlace } from '../../queenb/buddy/use-buddy.ts';
 import { isCropSlot, type Expression } from '../../queenb/drawing.ts';
 import { CLOSET_ITEMS, itemNameKey, type ClosetItem } from '../../queenb/items.ts';
 import { QueenB } from '../../queenb/QueenB.tsx';
@@ -52,6 +53,7 @@ interface Mirror {
 export function ClosetPage() {
   const { t } = useTranslation();
   usePageStyles(SHEETS);
+  useBuddyPlace('closet');
   const toast = useToast();
   const unlockText = useUnlockText();
   const { data: lines } = useContent('queenb');

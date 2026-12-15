@@ -9,12 +9,20 @@ import { PNG } from 'pngjs';
 export const LEGACY_PORT = 5175;
 export const LEGACY_URL = `http://127.0.0.1:${String(LEGACY_PORT)}`;
 
-/* Until <Buddy> is ported (step 11 of phase 7), the old pages' chat button and its bubbles are not compared */
-const NOT_PORTED_YET = '.bd, .bd-say, .bdp { display: none !important; }';
+/* QueenB's bubble comes and goes by timers (a greeting after 0.9 s, for 4.8 s), so it is out of every screenshot, on both
+   pages. Her bee and her chat are compared */
+const TIMED_BUBBLE = '.bd-say { display: none !important; }';
 
 /** A whole page, still: no animation, no caret, and the fonts and pictures loaded */
-export async function screenshot(page: Page, { legacy = false } = {}): Promise<Buffer> {
-  if (legacy) await page.addStyleTag({ content: NOT_PORTED_YET });
+export async function screenshot(page: Page): Promise<Buffer> {
+  /* QueenB's bee is loaded after the page, so the new app may not have drawn her yet. A page without her waits the
+     few seconds out */
+  await page
+    .locator('.bd .qb')
+    .first()
+    .waitFor({ timeout: 4000 })
+    .catch(() => undefined);
+  await page.addStyleTag({ content: TIMED_BUBBLE });
   await page.evaluate(async () => {
     await document.fonts.ready;
     /* A picture that loads late moves what is under it */

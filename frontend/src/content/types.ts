@@ -33,8 +33,43 @@ export interface QueenBLines {
   stageOpenings: Record<StageNumber, string>;
   /** At the end of a stage, by its stars: one of these, at random. A stage without stars uses twoStars */
   stageEndings: { threeStars: readonly string[]; twoStars: readonly string[]; oneStar: readonly string[] };
-  /** For a unit in the template, where a stage's own line is about the ready-made story */
-  otherUnits: { stageOpenings: Partial<Record<StageNumber, string>> };
+  /** For a unit in the template: a stage's own line is about the ready-made story, and hints when the unit has none */
+  otherUnits: {
+    stageOpenings: Partial<Record<StageNumber, string>>;
+    hints: Record<StageNumber, readonly string[]>;
+  };
+  /** When she enters a page. {greeting} is the greeting of the hour, {days} the days in a row */
+  greetings: {
+    morning: string;
+    afternoon: string;
+    evening: string;
+    night: string;
+    inStage: readonly string[];
+    onStreak: readonly string[];
+    other: readonly string[];
+  };
+  /** When a stage is finished, and after a right answer now and then */
+  stageFinished: string;
+  praise: readonly string[];
+  /** The hints, by stage; 'stage-4' is the page of that game and comes before the one of its number */
+  hints: Record<StageNumber | 'stage-4', readonly string[]>;
+  /** The first thing she says in the chat */
+  welcome: { inStage: string; other: string };
+  suggestedQuestions: {
+    inStage: readonly string[];
+    closet: readonly string[];
+    other: readonly string[];
+    afterSafetyReply: readonly string[];
+  };
+  /** Ready-made answers, in the order they are tried */
+  answers: readonly { pattern: RegExp; answer?: string; useStageHint?: true }[];
+  noStageHint: string;
+  noAnswer: string;
+  safety: {
+    selfHarm: { words: readonly string[]; reply: string };
+    danger: { words: readonly string[]; reply: string };
+    personalInfo: { patterns: readonly RegExp[]; reply: string };
+  };
 }
 
 /** Stage 1 for a unit in the template (pages/stage/phone-generic). The clues and the story come from the unit's s1 */

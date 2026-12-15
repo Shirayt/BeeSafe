@@ -47,15 +47,7 @@ const legacy = loadBrowserScripts(
 ) as {
   Locales: { he: unknown };
   Content: {
-    queenb: {
-      mapLines: string[];
-      unitFinished: string;
-      onboarding: { say: string; kind?: string; expr?: string; next?: string }[];
-      closet: Record<string, string[]>;
-      stageOpenings: Record<string, string>;
-      stageEndings: Record<string, string[]>;
-      otherUnits: { stageOpenings: Record<string, string> };
-    };
+    queenb: unknown;
     stage1Generic: { brief: { tag: string }; otherUnits: Record<string, string> };
     stage1Feed: unknown;
     stage1: unknown;
@@ -133,19 +125,33 @@ test('the shared CSS is the same, but for where the fonts are', () => {
   }
 });
 
-test('QueenB’s lines on the map, in the closet and in the stages are the old site’s', () => {
-  const { mapLines, unitFinished, onboarding, closet, stageOpenings, stageEndings, otherUnits } = plain(
-    legacy.Content.queenb,
+/* JSON has no regular expressions: they are compared by their source and flags. The old ones were made in another
+   realm, so they are told by their type and not by instanceof */
+const withPatterns = (value: unknown): unknown =>
+  JSON.parse(
+    JSON.stringify(value, (_key, item: unknown) =>
+      Object.prototype.toString.call(item) === '[object RegExp]'
+        ? { pattern: (item as RegExp).source, flags: (item as RegExp).flags }
+        : item,
+    ),
   );
-  expect(queenb).toEqual({
-    mapLines,
-    unitFinished,
-    onboarding: onboarding.map(({ expr, ...step }) => ({ ...step, ...(expr && { expression: expr }) })),
-    closet,
-    stageOpenings,
-    stageEndings,
-    otherUnits: { stageOpenings: otherUnits.stageOpenings },
-  });
+
+test('everything QueenB says, on the map, in the closet, in the stages and in the chat, is the old site’s', () => {
+  const old = legacy.Content.queenb as { onboarding: { expr?: string }[] };
+  const expected = {
+    ...(withPatterns(old) as object),
+    onboarding: old.onboarding.map(({ expr, ...step }) => ({ ...step, ...(expr && { expression: expr }) })),
+  };
+  expect(withPatterns(queenb)).toEqual(expected);
+});
+
+test('the chat’s styles are the old site’s, formatted', () => {
+  const original =
+    /const css = `([\s\S]*?)`;/.exec(readFileSync(new URL('js/shared/buddy.js', LEGACY), 'utf8'))?.[1] ?? '';
+  expect(original).not.toBe('');
+  expect(normalizeCss(readFileSync(new URL('src/queenb/buddy/buddy.css', CLIENT), 'utf8'))).toBe(
+    normalizeCss(original),
+  );
 });
 
 test('the texts of stage 1 for a unit in the template are the old site’s', () => {

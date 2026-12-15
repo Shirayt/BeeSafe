@@ -44,7 +44,7 @@ test('the same markup as the old <stage-header>, so its CSS styles it unchanged'
     [...(header?.children ?? [])].map(
       (child) => child.tagName.toLowerCase() + (child.id ? `#${child.id}` : ''),
     ),
-  ).toEqual(['a', 'div', 'div', 'div#xp', 'button#extra', 'button#snd']);
+  ).toEqual(['a', 'div', 'div', 'div', 'div#xp', 'button#extra', 'button#snd']);
   expect(within(header as HTMLElement).getByText('נחיל העזרה')).toBeInTheDocument();
 });
 

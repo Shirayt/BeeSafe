@@ -1,3 +1,8 @@
+/* Where the chat bee sits in the header on a phone; empty, it makes no box, so the header is as it was */
+.bd-slot {
+  display: contents;
+}
+
 /* The unlock dialog (.qbu) is a native <dialog>, opened with showModal(): without the browser's own dialog box,
    so it looks as the old page's <div> did */
 dialog.qbu {

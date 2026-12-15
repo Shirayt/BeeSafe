@@ -6,6 +6,7 @@ import { throwConfetti } from '../../../effects/confetti.ts';
 import { usePageStyles } from '../../../hooks/use-page-styles.ts';
 import { useStageProgress } from '../../../hooks/use-stage-progress.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
+import { useBuddyListener, useFlying } from '../../../queenb/buddy/use-buddy.ts';
 import { useBee } from '../../../queenb/use-bee.ts';
 import { useSound } from '../../../sound/sound-context.ts';
 import { GameCard } from '../kit/GameCard.tsx';
@@ -226,6 +227,12 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
     if (game?.state === 'play') pause();
     else if (game?.state === 'pause') resume();
   };
+
+  /* While she flies, the bee is out of the way on a narrow screen; pressing the bee pauses the game, as before */
+  useFlying(phase === 'game' && card === null);
+  useBuddyListener((event) => {
+    if (event.type === 'engaged') pause();
+  });
 
   return (
     <>

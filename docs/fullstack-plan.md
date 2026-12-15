@@ -40,7 +40,7 @@ Since phase 1 the current site is in `legacy/`, so every path on the "today" sid
 | The educator feed's posts    | `educator-feed.js`, `sqFeed.mine` | `feed_posts` (the sample posts seeded) |
 | Thanks and saves on posts    | `sqFeed.thx`, `sqFeed.save`       | `feed_reactions`                       |
 
-Stays in the browser: the language choice (`sqLang`) and the buddy chat of the current visit (`sessionStorage`). They are settings of this device, not data.
+Stays in the browser: the language choice (`sqLang`). It is a setting of this device, not data. The buddy chat of the current visit is not kept at all, only in memory (step 11).
 
 Progress saved in a browser today is not moved to the server; it is demo data.
 
@@ -408,7 +408,7 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
      - **The drawings** (`ART`, Dani's photo, the apps' icons) become components, with gradient ids from `useId()`, and a test against the old page's, as for the feed. The images (`noa-profile.svg`…) are imported through Vite.
      - **The link's explanations** are a form with radio buttons, as today, shuffled once for each pair tried. `shuffle()` moves to `frontend/src/lib/shuffle.ts`.
      - **Focus:** a screen that changes takes focus when the old one had it, as today, since the button pressed is gone with it. The witnesses close with their button, Escape, or the home bar.
-     - QueenB's guiding question shows in the board's QueenB panel. `<Buddy>` saying it too waits for step 11.
+     - QueenB's guiding question shows in the board's QueenB panel, and `<Buddy>` says it too (step 11).
      - The content (`legacy/js/content/he/stage-1.js`) goes whole to `frontend/src/content/he/stage-1.ts`, typed, with a parity test. The page's CSS is a copy of the old one.
      - **Tests:**
        - `case-items` and `case-board` unit tests.
@@ -459,7 +459,7 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
    - **QueenB and the friend as pictures** (`sprites.ts`, drawn by `SpriteSheet.tsx`): the canvas draws pictures, not React. Each one is `<QueenB>` drawn in a hidden element, read as SVG, its floor shadow taken out, and drawn into a small canvas, two wing positions each, again when her look or the size changes. QueenB wears the player's look; the friend wears the default look in another colour, with worried brows, as on the old page.
    - **The ready and pause cards** keep the old markup (`.over .card`). Each is a non-modal dialog: focus goes to its button, and P or Escape still work.
    - **The theme button** in the header (its slot is ready in `StageHeader`) sets `data-theme` on `<html>` while the page is open and takes it away when it closes. It is not saved, as before. The canvas reads the colours again when the theme changes.
-   - **Not yet:** the old page hid the chat bee while flying (`body.playing`) and paused when it was opened. Both come with `<Buddy>` (step 11). The `?tune` helper (`window.__squad`) is not ported: tests fix chance and time instead.
+   - **Done in step 11:** the chat bee is hidden while flying on a narrow screen (`body.playing`), and pausing when it is pressed. **Not ported:** the `?tune` helper (`window.__squad`) is not ported: tests fix chance and time instead.
    - The content (`legacy/js/content/he/stage-4.js`) goes to `frontend/src/content/he/stage-4.ts`, typed, with a parity test; the CSS is copied whole.
    - **Tests:**
      - `squad` and `swarm-game` unit tests: the cleaning and its fallbacks, the levels, a bubble that appears and fades, the touches, the honey, the deck, the friend, the circle, the end, the XP and the jars.
@@ -485,7 +485,7 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
    - **The arena** (`KingdomArena.tsx`): the canvas and its size, the loop, the keys, the pointer for the lens, and the touch pad, all started in effects and stopped when the page closes. Without WebGL it says so, as the old page did.
    - **On top of the arena, in React:** the message bubble, the lens ring, the HUD, the boss's bar, the world map's bar, the lines, and the cards. The bubble and the ring move on every frame, so the loop places them through refs; what they show changes only when the creature or the lens changes, and that goes through state. The HUD changes only when its numbers do.
    - **The cards** ("try again", a world finished) keep the old markup (`.over .card`), each a non-modal dialog with focus on its first button. Stage 4's card moves to the kit for this (`kit/GameCard.tsx`).
-   - **Not yet:** the chat bee (`<Buddy>`, step 11) and its hints (`s2.hints`). The `?tune` helper (`window.__bee`) is not ported.
+   - **Done in step 11:** the chat bee (`<Buddy>`) and its hints (`s2.hints`). **Not ported:** the `?tune` helper (`window.__bee`) is not ported.
    - The content (`legacy/js/content/he/stage-2.js`) goes to `frontend/src/content/he/stage-2.ts`, typed, with a parity test; the CSS is copied whole.
    - **Tests:**
      - Unit tests: the messages, the lens, the fixed step, and the game (moving, jumping, gliding, falling, the four decisions, the hive, the checkpoint, jars, platforms, mushrooms, the boss's phases, lightning and end).
@@ -554,7 +554,67 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
       - **The lesson dialog** has its focus on "close" from the moment it opens, so the card stays at its title when the lesson appears. The old page moved the focus there after the lesson was drawn, which scrolled the card down to its buttons. The comparison scrolls both cards to the top first.
       - **Nothing was added to the Hebrew texts.**
       - **Tests:** `demo-class` (checked against the numbers the old page's own code makes), `dashboard-state` and `lesson` in Vitest; `DashboardPage.test.tsx` (18 tests with MSW); `e2e/tests/dashboard.spec.ts` (4 tests, with the real server, one at 390 px); and 10 comparisons with the old page (the page, filtered with one selected, the drawer, the cheer dialog, the lesson, each in Hebrew and the test language). The comparisons scroll both pages to the top before the screenshot, as the feed's do.
-11. `<Buddy>` (the QueenB chat, with her ready-made lines), on the pages that have it
+11. [x] `<Buddy>`, the QueenB chat bee: her ready-made lines, hints and the safe chat. On the map, in the closet and in every stage page (the old stages loaded it through `stage-progress.js`), and not on the teacher pages.
+    - **Plan (approved):**
+      - **The files**, in `frontend/src/queenb/buddy/`:
+        - `answers.ts`: the rules, no React. The safety check, the ready-made answer to a question, the suggested questions, the greeting, and a stage's hints. Chance and the hour come in as arguments.
+        - `conversation.ts`: the conversation as a reducer. A message has an ID, who said it, its text, and for a safety reply which one it is. The old page kept the reply's buttons as an HTML string.
+        - `buddy-context.ts` and `BuddyProvider.tsx`: how a page talks to her (below), and the conversation of this visit. In `RootLayout`, and light: no drawing and no CSS.
+        - `Buddy.tsx` (the floating bee, what she says, the idle hint), `BuddyChat.tsx` (the panel) and `LazyBuddy.tsx`. She is loaded after the page, as a bundle of her own, and a page works without her when that bundle fails to load.
+        - `buddy.css`: the CSS string of `buddy.js`, the same rules, with a parity test against the string as for `stage-queenb.css`. Anything new goes in `buddy-extra.css`.
+      - **The content:** the rest of `queenb-lines.js` (`greetings`, `hints`, `otherUnits.hints`, `stageFinished`, `praise`, `welcome`, `suggestedQuestions`, `answers`, `noStageHint`, `noAnswer`, `safety`) goes to `content/he/queenb.ts`, typed, and the parity test then covers the whole section.
+      - **Where she is:** the map, the closet and `StageRoute` render `<LazyBuddy>` with the place, and a stage with its unit. On a phone, in stages 2 to 4, she sits in the header as before (`bd-docked`): `StageHeader` gets an empty slot after the title (`display: contents`, so it takes no room), and she is drawn into it with a portal.
+      - **Pages tell her what happened; she does not watch the DOM.** The old one read the page's classes with two `MutationObserver`s on the whole `<body>`. Instead:
+        - `GameMessage` (stage 2) and `Feedback` (stage 4) report a right or wrong line. She changes her face, praises one right line in four, and gives a hint after two wrong ones, at most one every 20 seconds.
+        - `<QueenBEnding>`, which every stage's end already has, reports that the stage is finished.
+        - The hint after 45 seconds without a touch or a key: only while a game is on, the chat is closed and the tab is visible, so no timer runs otherwise. Stage 3 turns it off, as before.
+      - **The safe chat:**
+        - Each message goes through the safety check before anything else: self-harm, then danger, then personal details. The words are always checked in Hebrew as well as in the page's language. On the old page the test language also turned the safety words into pseudo text, so a Hebrew message was not recognised there.
+        - Nothing in `queenb/buddy/` imports `api/`, and no message is logged or put in an address. The call buttons are `tel:` links.
+        - The AI prompts and `window.claude` are not ported. The `buddy.prompt.*` texts stay unused in `he.json` until phase 8, since the parity test compares the whole file.
+      - **Keyboard and screen readers:**
+        - The bee is a button. The panel is a dialog named `buddy.chat.label`, without a dark backdrop, as before, so `Modal` does not fit; Tab stays inside with `focus-trap.ts`.
+        - Focus goes to the text field, and back to the bee on closing. Escape closes only the chat, not a drawer or a pause card behind it.
+        - Keys pressed in the chat do not reach the games. Without this, stages 2 and 3 would take the space key, and stage 2 letters such as "a", while she types.
+        - New messages are in a polite live region (`role="log"`).
+      - **The waiting items this step closes:**
+        - Stage 4: `body.playing` is set while flying, which hides her on narrow screens (the CSS is already in `swarm.css`). Opening the chat pauses the game; it stays paused, with its card, when the chat closes.
+        - Stage 2: her hints, from the unit's `s2.hints` or the general ones. The other stages get theirs the same way (`s1.hints`…).
+        - Stage 1: the hint button and "ask QueenB" on the board also make `<Buddy>` say the guiding question.
+        - The comparisons: the rule that hides `.bd`, `.bd-say` and `.bdp` in the old pages goes, so every student comparison includes the bee. Only her bubble, which comes and goes by timers, stays hidden on both sides, except in her own scenarios.
+      - **Differences from the old page:** the `.dot` on the bee is not drawn (nothing ever turned it on; its CSS stays, for the parity test). Other games do not pause when the chat opens, as before.
+      - **Tests:**
+        - Vitest: the rules (every safety word and pattern, the order, each answer, the hints of a rich unit and of one in the template), the reducer, and the component: the safety replies, no request while chatting (MSW records them all), nothing written to storage or the address, the focus, Escape and Tab, the lines on the map, in the closet and in a stage, the idle hint and its timer with the tab hidden. On the pages: stage 4 pauses, stage 1 says the question, two misses in stage 2 give a hint.
+        - Playwright (`e2e/tests/buddy.spec.ts`): the map, the closet and stage 4, at 1280 and at 390, with no request to the API from the chat; typing with spaces in stages 2 and 3; and at 390, that she does not cover the controls of any stage. No shared state changes, so no new project in the Playwright config.
+        - Comparisons, in Hebrew and in the test language: the map closed, open and after a safety reply, stage 1 closed and open, and stage 4 at 390 px with the bee in the header. 12 more.
+    - **Decided before building (the team's answers to the plan's four questions):**
+      1. **The chat is kept in memory only**, not in `sessionStorage`: a reload starts a new chat, and what a child writes is never stored by the browser.
+      2. **Both lines on both safety replies:** 1201 and 105, the one that fits the message first, then "how do I tell an adult?".
+      3. **The old safety list as it is, plus seven phrases of the team's** (`אני מפחד`, `אני פוחדת`, `מרביצים לי`, `הרביצו לי`, `פגעו בי`, `מאיימים עליי`, `מכים אותי`), in a file of their own (`content/he/safety-words-unreviewed.ts`) for the 105 reply. **They have not been reviewed: the chat must not go to children before Sara and a professional approve this list and the old one** (open item in `docs/todo.md`). Each phrase has a test that it gets the safety reply.
+      4. **The note under the chat ("QueenB is an AI character") stays for this step**, although her answers are ready-made. A human writes a correct one (open item in `docs/todo.md`).
+    - **Done, and how it differs from the plan above and from the old page:**
+      - **Files** (`frontend/src/queenb/buddy/`): `answers.ts` (the safety check, her answers, the greeting and the hints), `conversation.ts` (the reducer), `buddy-bus.ts` (how a page and the bee talk), `buddy-context.ts`, `BuddyProvider.tsx`, `use-buddy.ts` (the hooks pages use), `LazyBuddy.tsx`, `Buddy.tsx` (the bee, her bubble, the hints), `BuddyChat.tsx` (the panel), `use-phone.ts`, and `buddy.css`, a copy of the old CSS (the parity test compares it with the string in `buddy.js`; there is no extra file). The rest of `queenb-lines.js` is in `content/he/queenb.ts`, and the parity test now covers the whole section, regular expressions included.
+      - **Loaded after the page.** `RootLayout` has the provider and `<LazyBuddy>`, which loads her bundle (drawing, chat and CSS) when the first page that has her says it is there. The first page never waits for her, a bundle that fails to load leaves the page as it is, and the teacher pages never load her.
+      - **Pages say where they are:** the map and the closet (`useBuddyPlace`), and `StageRoute` for every stage (`useBuddyStagePlace(unit, stage)`), so no stage page has it. The idle hint is off in the time machine.
+      - **Pages tell her what happened, with events:** `GameMessage` (stage 2) and `Feedback` (stage 4) say a right or a wrong line, `<QueenBEnding>` says the stage is over, and stage 1 says its guiding question (on "hint" and on "ask QueenB"). She no longer reads the page's classes with `MutationObserver`s. The stage 3 `.cap` observer is not ported: the new time machine has no such captions.
+      - **The waiting items are done:**
+        - Stage 4 sets `body.playing` while flying (the CSS was already in `swarm.css`), and pressing her bee or her bubble pauses the game, which stays paused when the chat closes.
+        - Stage 2 and the other stages have her hints (the unit's own or the general ones).
+        - Stage 1's question is in her bubble too.
+        - The comparisons with the old pages no longer hide her.
+      - **On a phone** in stages 2 to 4 her bee is in the header: `StageHeader` has an empty `<div class="bd-slot">` (`display: contents`, so it takes no room) and she is drawn into it with a portal; `html.bd-docked` is set while she is there, as before.
+      - **Safe by design, checked by tests:** nothing in `queenb/buddy/` imports the API; a Vitest test counts every request while the chat is used (none), and that nothing is written to `localStorage`, `sessionStorage` or the address; a Playwright test does the same in a real browser. The call buttons are `tel:` links.
+      - **The safety words are always Hebrew.** On the old site the test language made them pseudo too, so a Hebrew message was not recognised there. The replies are in the page's language.
+      - **Keyboard and screen readers:** the bee is a button (`aria-haspopup="dialog"`); the chat is a dialog with a label, Tab stays inside, focus goes to the field and Escape closes it and gives the focus back to the bee; messages are in `role="log"`. Keys typed in the chat (and on the bee) do not reach the page: stage 2's keys and the space key of stage 3 are not taken while she types.
+      - **No timer runs unless it can matter:** her face, bubble and hint timers exist only while there is something to show; the 45-second hint timer is armed only in a stage with a game on, with the chat closed and the tab visible, and is cleared when the tab is hidden. QueenB's drawing changes only when her face does.
+      - **Differences from the old page:**
+        - The chat is in memory (decision 1), and both lines are offered on a safety reply (decision 2).
+        - The `.dot` on the bee is not drawn: nothing ever turned it on. Its CSS stays, for the parity test.
+        - The bubble that comes with her greeting is a `role="status"` element, as before, so the tests find the toasts by their id.
+        - The old page started the chat's focus after 60 ms; the new one after the next frame.
+        - The page's stage 3 does not give an idle hint.
+      - **No new Hebrew text.** The `buddy.prompt.*` texts stay in `he.json` (the parity test compares the whole file) and are deleted with the old site in phase 8.
+      - **Tests:** the rules and the reducer in Vitest (`answers.test.ts`, `conversation.test.ts`); the component with MSW (`Buddy.test.tsx`: the chat on the map, in the closet and in a stage, the safety replies and each added phrase, no request and nothing saved, focus, Tab and Escape, keys not leaking, the greeting, the idle hint with a fake clock and with the tab hidden), her reactions (`Buddy.reactions.test.tsx`), the pages (`Buddy.pages.test.tsx`, plus stage 1's question and stage 4's pause in their own tests); Playwright against the real server (`e2e/tests/buddy.spec.ts`: the map, 1280 and 390, the safety reply and no request, the keyboard, the closet, stage 4 pausing, stages 3 and 4 on a phone with the bee in the header, and at the bottom of four pages that the bee covers no button); and 14 comparisons with the old page, in Hebrew and the test language (the map with the chat open, after an answer, and on a phone; the closet and stage 1 with it open; stage 4 on a phone, with her bee in the header and with the chat open). The bubble is out of every comparison, on both pages, as it comes and goes by timers.
 
 **For each page:**
 
@@ -601,7 +661,7 @@ Decided along the way (steps 0 to 2):
 - **The screenshot comparisons:**
   - 8 in steps 0 to 2: the map on the first visit, for a new player and with progress, and the closet, each in Hebrew and in the test language.
   - Up to 0.2% of the pixels may differ, for anti-aliasing; all pass well under that.
-  - The old pages' QueenB chat button is hidden in them until `<Buddy>` is ported (step 11).
+  - The old pages' QueenB chat button was hidden in them until `<Buddy>` was ported (step 11); they include her now.
 - **Test helpers:**
   - `mockStudentApi()` is a small stateful fake of the player's API for MSW, and records what a page sends. It keeps the best score of a stage, as the server does.
   - jsdom gets a `ResizeObserver` and the scrolling functions it lacks.
@@ -722,6 +782,7 @@ Decided after step 6 (2026-12-15):
 
 1. Delete `legacy/` and its tests.
    - The text keys get the games' names too (`stage2.*` → `beeKingdom.*`), once no old page reads them.
+   - The `buddy.prompt.*` texts (prompts to Claude, not used) are deleted from `he.json`.
 2. README: the architecture, how to run, how to add a page, an endpoint or a repository; the `docs/` plans get their status.
 3. Check: no `localStorage` except the language, no `window.claude`, no `any` in the code, no secret in git (`git grep` for key names).
 

@@ -75,7 +75,7 @@ test('the demo switch opens every item', async () => {
   await user.click(await screen.findByRole('button', { name: /לפתוח את כל הפריטים/ }));
   /* Open now: marked special, and no longer saying what opens it */
   expect(await screen.findByRole('button', { name: /^מיוחד\s*אלמוג$/ })).toBeInTheDocument();
-  expect(screen.getByRole('status')).toHaveTextContent('מצב הצגה: כל הפריטים פתוחים');
+  expect(document.querySelector('#toast')).toHaveTextContent('מצב הצגה: כל הפריטים פתוחים');
   await waitFor(() => {
     expect(api.player.closetSeen).toBe(68);
   });

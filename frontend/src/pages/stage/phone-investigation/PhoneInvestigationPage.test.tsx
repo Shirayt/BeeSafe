@@ -100,7 +100,7 @@ test('the lock screen: a wrong code shakes and clears, the birthday opens the ph
   await start(user, 'hard');
   for (const key of '1111') await user.click(button(key));
   expect(document.querySelector('#pin')).toHaveClass('bad');
-  expect(screen.getByRole('status')).toHaveTextContent('קוד שגוי');
+  expect(document.querySelector('#toast')).toHaveTextContent('קוד שגוי');
   await waitFor(() => {
     expect(document.querySelectorAll('#pin i.on')).toHaveLength(0);
   });
@@ -108,7 +108,8 @@ test('the lock screen: a wrong code shakes and clears, the birthday opens the ph
   await user.click(button('מחיקה'));
   expect(document.querySelectorAll('#pin i.on')).toHaveLength(0);
   for (const key of '1403') await user.click(button(key));
-  expect(screen.getByRole('status')).toHaveTextContent('הטלפון נפתח!');
+  /* QueenB's greeting is a status too, so the toast is found by its own id */
+  expect(document.querySelector('#toast')).toHaveTextContent('הטלפון נפתח!');
   expect(xp()).toBe('30 XP');
   expect(await screen.findAllByRole('button', { name: /^הודעות/ })).not.toHaveLength(0);
 });
@@ -219,6 +220,18 @@ test('QueenB asks about a pair with one item on the board', async () => {
   await user.click(addButton('נועה 🌸'));
   await user.click(button('שאלה מנחה'));
   expect(document.querySelector('#beeQuestion')).toHaveTextContent('מה אפשר ללמוד מתמונה תמימה?');
+});
+
+test('the guiding question is also said by QueenB’s bee, in a bubble with the hint look', async () => {
+  await open();
+  const user = userEvent.setup();
+  await start(user);
+  await screen.findByRole('button', { name: 'לדבר עם QueenB' });
+  await user.click(button('רמז'));
+  const bubble = await screen.findByText('נסי לחבר שני פריטים ולחשוב מה הם מלמדים יחד.', {
+    selector: '.bd-say',
+  });
+  expect(bubble).toHaveClass('hint');
 });
 
 test('the witnesses: an answer goes on the board, and Escape brings focus back to the phone’s buttons', async () => {

@@ -37,6 +37,8 @@ interface Scenario {
    * the pages that read the feed and one at a time (playwright.config.ts), and it takes its reactions back
    */
   feedReacts?: true;
+  /** A screen of another size than the desktop's (a phone), the same on both pages */
+  viewport?: { width: number; height: number };
   /** What to undo through the API after the comparison */
   tearDown?: (player: TestPlayer) => Promise<void>;
 }
@@ -336,6 +338,25 @@ async function toCertificate(page: Page) {
   });
 }
 
+/** Opens QueenB's chat, once her bee is drawn: the bee is a button, and the field has the focus when it is open */
+async function openChat(page: Page) {
+  await page.locator('.bd .qb').waitFor();
+  await page.locator('.bd').click();
+  await page.locator('.bdp.on').waitFor();
+  await expect(page.locator('.bdp input')).toBeFocused();
+}
+
+/** Asks her the first question offered, and waits for her answer: three bubbles (her welcome, the question and the answer) */
+async function askFirstQuestion(page: Page) {
+  await openChat(page);
+  await page.locator('.bdp-c button').first().click();
+  await expect(page.locator('.bdp-m .bm')).toHaveCount(3);
+  await expect(page.locator('.typing')).toHaveCount(0);
+}
+
+/* A phone: the chat covers the screen, and in stages 2 to 4 her bee sits in the header */
+const PHONE = { width: 390, height: 844 };
+
 const SCENARIOS: Scenario[] = [
   {
     name: 'map-first-visit',
@@ -374,6 +395,68 @@ const SCENARIOS: Scenario[] = [
     legacyStorage: { sqBee: { done: true }, sq: { prog: PROGRESS } },
     setUp: withProgress,
     ready: (page) => page.locator('.cell').first(),
+  },
+  {
+    name: 'map-chat-open',
+    path: '/',
+    legacyPath: '/index.html',
+    legacyStorage: { sqBee: { done: true } },
+    setUp: async (player) => {
+      await player.update({ beeChosen: true });
+    },
+    act: openChat,
+    ready: (page) => page.locator('.bdp.on'),
+  },
+  {
+    name: 'map-chat-answer',
+    path: '/',
+    legacyPath: '/index.html',
+    legacyStorage: { sqBee: { done: true } },
+    setUp: async (player) => {
+      await player.update({ beeChosen: true });
+    },
+    act: askFirstQuestion,
+    ready: (page) => page.locator('.bdp.on'),
+  },
+  {
+    name: 'map-chat-open-phone',
+    path: '/',
+    legacyPath: '/index.html',
+    legacyStorage: { sqBee: { done: true } },
+    setUp: async (player) => {
+      await player.update({ beeChosen: true });
+    },
+    viewport: PHONE,
+    act: openChat,
+    ready: (page) => page.locator('.bdp.on'),
+  },
+  {
+    name: 'closet-chat-open',
+    path: '/closet',
+    legacyPath: '/pages/student/closet.html',
+    legacyStorage: { sqBee: { done: true }, sq: { prog: PROGRESS } },
+    setUp: withProgress,
+    act: openChat,
+    ready: (page) => page.locator('.bdp.on'),
+  },
+  {
+    name: 'stage-1-chat-open',
+    ...STAGE_1,
+    act: openChat,
+    ready: (page) => page.locator('.bdp.on'),
+  },
+  {
+    name: 'stage-4-bee-in-header-phone',
+    ...STAGE_4,
+    viewport: PHONE,
+    ready: (page) => page.locator('.top .bd'),
+  },
+  {
+    name: 'stage-4-chat-open-phone',
+    ...STAGE_4,
+    viewport: PHONE,
+    act: openChat,
+    ready: (page) => page.locator('.bdp.on'),
   },
   {
     name: 'create-unit-details',
@@ -710,6 +793,7 @@ for (const lang of ['he', 'en-XA'] as const) {
           ? await browser.newPage({ ...devices['Desktop Chrome'], locale: 'he-IL' })
           : page;
         await fixTimeAndChance(legacyPage, scenario);
+        if (scenario.viewport) await legacyPage.setViewportSize(scenario.viewport);
         await legacyPage.addInitScript((storage) => {
           for (const [key, value] of Object.entries(storage))
             localStorage.setItem(key, JSON.stringify(value));
@@ -717,11 +801,12 @@ for (const lang of ['he', 'en-XA'] as const) {
         await legacyPage.goto(`${LEGACY_URL}${scenario.legacyPath}${query}`);
         await scenario.act?.(legacyPage);
         await expect(scenario.ready(legacyPage)).toBeVisible();
-        const legacy = await screenshot(legacyPage, { legacy: true });
+        const legacy = await screenshot(legacyPage);
         if (scenario.frames) {
           await legacyPage.close();
           await fixTimeAndChance(page, scenario);
         }
+        if (scenario.viewport) await page.setViewportSize(scenario.viewport);
 
         const player = await newPlayer(page, request);
         try {

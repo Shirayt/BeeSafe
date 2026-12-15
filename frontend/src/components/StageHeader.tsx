@@ -94,6 +94,8 @@ export function StageHeader({
           <span {...stageLang}>{stageText?.goal}</span> <span className="demo">{t('stage.demoContent')}</span>
         </div>
       </div>
+      {/* Where QueenB's bee sits on a phone, in stages 2 to 4 (queenb/buddy). Empty it takes no room */}
+      <div className="bd-slot" />
       <ProgressDots stage={stage} done={done} />
       <div className="xp" id="xp" dir="ltr" data-xp={xp} ref={badgeRef}>
         {t('common.xp', { xp })}

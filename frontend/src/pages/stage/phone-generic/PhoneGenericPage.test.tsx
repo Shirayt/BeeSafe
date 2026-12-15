@@ -55,7 +55,9 @@ test('the phone: three apps, the clues among ordinary messages; an ordinary one 
     'הודעה חשודה 2',
   ]);
   await user.click(screen.getByRole('button', { name: /הודעה רגילה 1/ }));
-  expect(await screen.findByRole('status')).toHaveTextContent('זה נראה תקין. הסבר 1');
+  await waitFor(() => {
+    expect(document.querySelector('#toast')).toHaveTextContent('זה נראה תקין. הסבר 1');
+  });
   expect(xp()).toBe('0 XP');
   expect(screen.getByRole('button', { name: 'רמז' })).toBeEnabled();
 });
@@ -70,7 +72,7 @@ test('a clue is stamped, counted and put on the board, with 20 XP; tapped again 
   expect(clue).toHaveClass('got');
   expect(within(clue).getByText('ראיה')).toBeInTheDocument();
   expect(screen.getByText('1 / 6 ראיות')).toBeInTheDocument();
-  expect(screen.getByRole('status')).toHaveTextContent('ראיה! ראיה 1כי 1');
+  expect(document.querySelector('#toast')).toHaveTextContent('ראיה! ראיה 1כי 1');
   expect(xp()).toBe('20 XP');
   await waitFor(() => {
     expect(document.querySelector('.slot.full')).toHaveTextContent('ראיה 1כי 1');
@@ -101,7 +103,7 @@ test('the challenging level: no hint, and an ordinary message takes 5 XP', async
   await user.click(screen.getByRole('button', { name: /הודעה חשודה 1/ }));
   await user.click(screen.getByRole('button', { name: /הודעה רגילה 1/ }));
   expect(xp()).toBe('15 XP');
-  expect(screen.getByRole('status')).toHaveTextContent('לא ראיה');
+  expect(document.querySelector('#toast')).toHaveTextContent('לא ראיה');
 });
 
 test('the hint lights up the app of the next clue, then the clue itself', async () => {

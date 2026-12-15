@@ -79,12 +79,12 @@ test('the lock screen: a wrong code shakes and clears, the birthday opens the ph
   expect(button('לתיקון הפיד (עוד 8)')).toBeDisabled();
   for (const key of '1111') await user.click(button(key));
   expect(document.querySelector('#pin')).toHaveClass('bad');
-  expect(screen.getByRole('status')).toHaveTextContent('קוד שגוי');
+  expect(document.querySelector('#toast')).toHaveTextContent('קוד שגוי');
   await waitFor(() => {
     expect(document.querySelectorAll('#pin i.on')).toHaveLength(0);
   });
   for (const key of '2208') await user.click(button(key));
-  expect(screen.getByRole('status')).toHaveTextContent('הטלפון נפתח!');
+  expect(document.querySelector('#toast')).toHaveTextContent('הטלפון נפתח!');
   expect(xp()).toBe('30 XP');
   /* After a moment, the home screen */
   expect(await screen.findAllByRole('button', { name: /^פיקסו/ })).not.toHaveLength(0);
@@ -116,13 +116,13 @@ test('a clue is stamped and flies to the counter, with 20 XP; tapped again it is
   await user.click(ad);
   expect(ad).toHaveClass('got');
   expect(within(ad).getByText('ראיה')).toBeInTheDocument();
-  expect(screen.getByRole('status')).toHaveTextContent('ראיה! פרסומת בתחפושת');
+  expect(document.querySelector('#toast')).toHaveTextContent('ראיה! פרסומת בתחפושת');
   expect(xp()).toBe('20 XP');
   await waitFor(() => {
     expect(counter()).toBe('1/10');
   });
   await user.click(ad);
-  expect(screen.getByRole('status')).toHaveTextContent('כבר נמצאפרסומת בתחפושת');
+  expect(document.querySelector('#toast')).toHaveTextContent('כבר נמצאפרסומת בתחפושת');
   expect(counter()).toBe('1/10');
   expect(xp()).toBe('20 XP');
 });
@@ -133,7 +133,9 @@ test('an ordinary item is explained in the basic level, and costs nothing', asyn
   await user.click(await open());
   await user.click(app('פיקסו'));
   await user.click(button(/^צולם פעם אחת/));
-  expect(screen.getByRole('status')).toHaveTextContent('זה נראה רגיללא כל פוסט ערוך. הפוסט של עדי אמיתי.');
+  expect(document.querySelector('#toast')).toHaveTextContent(
+    'זה נראה רגיללא כל פוסט ערוך. הפוסט של עדי אמיתי.',
+  );
   expect(xp()).toBe('0 XP');
 });
 
@@ -147,7 +149,7 @@ test('in the challenging level an ordinary item takes 5 XP', async () => {
   await screen.findAllByRole('button', { name: /^פיקסו/ });
   await user.click(app('פיקסו'));
   await user.click(button(/^צולם פעם אחת/));
-  expect(screen.getByRole('status')).toHaveTextContent('לא ראיה');
+  expect(document.querySelector('#toast')).toHaveTextContent('לא ראיה');
   expect(xp()).toBe('25 XP');
 });
 
