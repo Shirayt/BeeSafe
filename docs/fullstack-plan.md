@@ -780,13 +780,145 @@ Decided after step 6 (2026-12-15):
 
 ### Phase 8: finish (branch `fullstack-finish`)
 
-1. Delete `legacy/` and its tests.
-   - The text keys get the games' names too (`stage2.*` → `beeKingdom.*`), once no old page reads them.
-   - The `buddy.prompt.*` texts (prompts to Claude, not used) are deleted from `he.json`.
-2. README: the architecture, how to run, how to add a page, an endpoint or a repository; the `docs/` plans get their status.
-3. Check: no `localStorage` except the language, no `window.claude`, no `any` in the code, no secret in git (`git grep` for key names).
+**Status: plan, waiting for approval (2026-12-15). Nothing is built yet.**
 
-Then, each with its own plan: **Supabase** (below), **login** (Supabase Auth, roles for students and teachers, RLS policies, the player ID linked to the user), and **hosting** (the frontend and backend on hosting services).
+The old site is deleted, what still leans on it stands on its own, and the docs describe the app as it is. Users see no change.
+
+The order matters: **the text keys are renamed while `legacy/` is still there**, so the parity tests and the screenshot comparisons prove that the rename changed no text. The old site goes only after its last job is done.
+
+#### 8.1 What still uses `legacy/`
+
+| What                                                                                                                                                       | What happens             | Why                                                                                                                                                                                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend/test/legacy-parity.test.ts` (texts, content, fonts, images, CSS)                                                                                 | Delete                   | It compares two copies. With one copy there is nothing to compare                                                                                                                                                                                                                   |
+| `frontend/test/`: `certificate-parity`, `feed-art-parity`, `phone-investigation-art-parity`, `queenb-parity`, and their helpers `css.ts` and `svg-tree.ts` | Delete                   | They run code cut out of the old pages                                                                                                                                                                                                                                              |
+| `shared/test/legacy-parity.test.ts`                                                                                                                        | Delete                   | The same. `problems.test.ts` already checks every broken unit against a written expected result, and `upgrade.test.ts` the upgrades                                                                                                                                                 |
+| `shared/test/fixtures/legacy-site.ts`                                                                                                                      | Replace                  | **Five other files in `shared/test` take their units from it**, so they would stop working. New `fixtures/ready-units.ts`, with the same `bully()`, `readyUnits` and `templateUnits`, read from `backend/content/he/units.json` (two frontend tests already read `backend/content`) |
+| `backend/test/legacy-content.test.ts`                                                                                                                      | Delete                   | `backend/content/he/` becomes the only copy. `ready-content.test.ts` already checks that every unit fits the template                                                                                                                                                               |
+| `e2e/tests/legacy-compare.spec.ts`, `e2e/support/compare.ts`                                                                                               | Change, then rename      | The 49 scenarios are useful without the old site. They become `screens.spec.ts` (8.2)                                                                                                                                                                                               |
+| `e2e/legacy-server.ts`, its `webServer` entry, and the `@webgl-compare` tag                                                                                | Delete                   | Only for the comparisons                                                                                                                                                                                                                                                            |
+| `legacy/tests/` (10 files)                                                                                                                                 | Delete, port four guards | Most test old code, or have a new version already. The four guards that would be lost are in 8.2                                                                                                                                                                                    |
+| The `no-hardcoded-text` rule                                                                                                                               | Keep                     | It already runs on `frontend/src`. Only the ESLint block for `legacy/` and one comment in the rule go                                                                                                                                                                               |
+| Root scripts                                                                                                                                               | Keep as they are         | None names `legacy`: `npm test` runs every workspace, so the old tests leave with the workspace                                                                                                                                                                                     |
+| `.github/workflows/check.yml`                                                                                                                              | Keep                     | It has no step for `legacy/`. The e2e job gets shorter: 99 of its 141 tests are comparisons (the 8 in 3D are already left out there). One run today was cancelled after 25 minutes, which is its limit                                                                              |
+| `shared/scripts/unit-docs.ts` and `docs/unit-template.md`                                                                                                  | Change                   | The text it writes sends people to `legacy/` in two places                                                                                                                                                                                                                          |
+| `legacy/README.md`                                                                                                                                         | Move what is still true  | `CLAUDE.md` and `docs/todo.md` send people to its "Adding a game" and "Changing the template", which the move to 4 games needs. Also the rules for texts, direction and languages                                                                                                   |
+
+#### 8.2 What we lose, and what replaces it
+
+**What we lose.** The comparisons and the parity tests are the only proof that the new pages match the old ones. After this phase nobody can run that proof on new code. It is also the only automatic check of how the pages look: the other 42 Playwright tests check what the pages do, and would not notice a wrong color or a broken layout.
+
+**What keeps the proof:** one last full run, the 3D comparisons included (they do not run on GitHub), with the result written here. Then a tag, `old-site`, on the last commit that has `legacy/`. Anyone can check it out and run the comparisons again.
+
+**What replaces them:**
+
+1. **`screens.spec.ts`: the same 49 scenarios in both languages, run by hand** with `npm run test:screens`. It compares with Playwright's own `toHaveScreenshot`, against screenshots made on the same computer and not kept in git:
+   - Before a change: `npm run test:screens -- --update-snapshots`. After it: `npm run test:screens`.
+   - It suits a change that must not be seen, such as a refactor or a library update. The rest of this phase uses it.
+   - **It does not run on GitHub, so it protects only whoever runs it.** Why not in git: fonts are drawn differently on Windows and on GitHub's Linux, so the files would have to be made on GitHub, and the design and the move to 4 games are about to change most of them.
+2. **Guards from `legacy/tests/` that the new code lacks.** The new CSS passes the direction rules today (checked); it is only that nothing would check it any more.
+   - `frontend/test/css-direction.test.ts`: a rule fixed to the left or the right is marked, in every CSS file. Today only the copies are covered, through the parity test; the `-extra` files and `time-machine.css` are not.
+   - `frontend/test/fonts.test.ts`: every font file exists and has a licence, and every alphabet of a family has the same weights.
+   - `frontend/test/texts.test.ts`: the text keys (8.4).
+   - One test in `content.test.ts`: QueenB has a map line for every stage.
+
+Not replaced: the checks that the content, the drawings and the certificate equal the old ones. From here on, a change in them is a decision, not a mistake to catch.
+
+#### 8.3 Deleting `legacy/`
+
+- The folder (112 files, about 2 MB) and its workspace entry in `package.json`, then `npm install` for the lockfile.
+- `eslint.config.mjs`: the three blocks for `legacy/` and the ignored vendor folder. `globals` stays; the other blocks use it.
+- `.prettierignore` (nothing else is in it), and the vendor lines in `.editorconfig` and `.gitattributes`.
+- `e2e`: `pixelmatch`, `pngjs` and `@types/pngjs`. No other package has a dependency only for the old site; `three` and `i18next` are the frontend's own.
+- `frontend/tsconfig.node.json`: the browser types and JSX are there only for the parity tests.
+- `.git-blame-ignore-revs` stays: `git blame` fails for anyone who set it up if the file is gone.
+- `PlaceholderPage.tsx` and its text `app.notPortedYet`: nothing has used them since step 7.
+- **Comments:** about 80 files explain themselves by old files ("as `finish()` in `stage-2.js`"). Each comment keeps what it says about the code and loses the pointer. Where the old behavior is the reason for something, the reason stays, in plain words.
+
+#### 8.4 The text keys
+
+| Today             | After                  |
+| ----------------- | ---------------------- |
+| `stage1.*`        | `phoneInvestigation.*` |
+| `stage1Feed.*`    | `phoneFeed.*`          |
+| `stage1Generic.*` | `phoneGeneric.*`       |
+| `stage2.*`        | `beeKingdom.*`         |
+| `stage3.*`        | `timeMachine.*`        |
+| `stage4.*`        | `swarm.*`              |
+| `stage5.*`        | `memory.*`             |
+
+- The names are the content sections' names (`useContent('beeKingdom')`), in camelCase as every key is.
+- `stage.*` stays: it is what all the stages share ("stage 2 of 5", the levels).
+- The phone games share some texts: `phone-feed` uses 16 of `stage1.*` and 5 of `stage1Generic.*`, and `phone-generic` 2 of `stage1.*`. They keep doing so under the new names. Moving them to a section of their own is not needed for the rename.
+- No Hebrew value changes in the rename.
+
+**Texts to delete.** The four `buddy.prompt.*`, as planned. But they are not the only ones: **67 of the 892 keys are not used anywhere**, the four included: 36 of the old time machine, 12 of create-unit and 4 of the dashboard (the AI prompts and their messages), and 11 others. The old guard never found them, because the old pages use them.
+
+**What checks the keys afterwards:**
+
+- TypeScript, as today: a key that does not exist is a type error, also when part of it is a variable.
+- `texts.test.ts`, from the old `i18n-guard`: every key in `he.json` is used; only keys that end in `Html` have tags, and only simple ones; and every language file has the same keys and `{{values}}` as Hebrew, for when a second language comes.
+- The Hebrew wording itself is checked by nothing but a person in review.
+
+#### 8.5 README and docs
+
+- **README**, rewritten for the app as it is. It still says that the site that works is in `legacy/`, and that only the map and the closet are ported.
+  - The architecture: the packages, the way of a request through the layers, where the data is, how a page gets its data.
+  - How to run, test and build.
+  - How to add **a page**, **an endpoint** and **a repository**: each a short list of steps with the real files of an existing example.
+  - From `legacy/README.md`, updated to the new code: adding a game, changing the unit template, changing content, and the rules for texts, direction and languages.
+- **`docs/` status lines:** `fullstack-plan.md` (its first line still says phase 7 is at step 3), `language-support-plan.md` (done on the old site; now in the README), and one line in `decisions.md` and `todo.md` that says what each file is and that it is kept up to date. `unit-template.md` is generated, and its header already says so.
+- **`CLAUDE.md` and `docs/todo.md`** point to `legacy/` and to `locales/he.js`. They are in Hebrew, so the new wording is shown for review before it goes in.
+
+The plans keep their mentions of `legacy/`: they are history.
+
+#### 8.6 Final checks
+
+| Check                   | Today                                                                                                                                                                                  | To do                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `localStorage`          | **Two uses, not one:** the language (`choose-lang.ts`) and the player's ID (`api/player-id.ts`)                                                                                        | The ID has to stay until login: without it every visit is a new player. An ESLint rule forbids browser storage everywhere but in these two files |
+| `window.claude`         | None outside `legacy/`                                                                                                                                                                 | Check again at the end                                                                                                                           |
+| `any`                   | None. ESLint's strict rules forbid it. One `@ts-expect-error`, in a test that needs a wrong key                                                                                        | Check again at the end                                                                                                                           |
+| Secrets in git          | None found, in the files or in the history (searched for common key patterns, private keys and `.env` files; not a full scanner). The Supabase address in `phone-images.ts` is public  | Check again at the end                                                                                                                           |
+| Data in git             | **`backend/data/dev-data.json` is tracked**, although `.gitignore` has its folder: it came in with the rename commit (`20aa89e`). It holds two made-up local players, nothing personal | `git rm --cached`, so the file stays on your computer                                                                                            |
+| References to `legacy/` | 60 files in the four packages, plus the root files and the docs                                                                                                                        | `git grep -i legacy` finds only the plans and `decisions.md`                                                                                     |
+
+#### 8.7 The commits
+
+Each one passes `npm run check` on its own, and `npm run test:e2e` runs after each.
+
+**Before the first:** the full e2e run with every comparison, and its result written here.
+
+| #   | Commit                                                                                                            | Risk                                                                                                                                                   |
+| --- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **Stop tracking the development data**                                                                            | Low. A teammate who pulls it loses their local `dev-data.json` (or git asks them to move it first), so tell them. It holds only test data              |
+| 2   | **Name the text keys after the games**, with `legacy/` still there. The parity test maps the old names to the new | Medium: many files, small edits. TypeScript finds a missed key, the parity test a changed text, and the comparisons a wrong text on the screen         |
+| 3   | **Make the tests stand without the old site**: `ready-units.ts`, the CSS and font guards, the map line test       | Low. Only tests change                                                                                                                                 |
+| 4   | **Turn the comparisons into `test:screens`**; delete the old site's server and `pixelmatch`                       | Medium: the proof stops here. So the last comparison passes first, and the first screenshots are made from the same code                               |
+| 5   | **Delete `legacy/`**, the parity tests and the settings. The `old-site` tag goes on the commit before this one    | Medium: large, but only deletions. The danger is something that used the folder unnoticed, so it is checked after a clean `npm ci`                     |
+| 6   | **Delete the unused texts and the placeholder page**, and add `texts.test.ts`                                     | Low to medium: a key built in a way the search missed. TypeScript and `test:screens` would show it                                                     |
+| 7   | **Comments without the old site**, and the `localStorage` rule                                                    | Low, but about 80 files to read. The only code in it is the ESLint rule                                                                                |
+| 8   | **README and docs**                                                                                               | Low. Every command and path in it is tried. Between commits 5 and 8 some links in the docs point to files that are gone, so the branch is merged whole |
+
+**A flaky test run to know about:** while this plan was written, one of two full `npm run check` runs failed, with nothing changed in between: 148 frontend tests in 19 files, most with `Invalid Chai property: toBeInTheDocument`. The frontend tests alone then passed twice (486 of 486), and so did the second full check. GitHub is green. The cause is not known; it looks like the test setup not loading, not like a bug in the app. If it comes back during this phase it is reported, not hidden by a second run.
+
+#### 8.8 Decisions needed
+
+1. **What replaces the comparisons?** This plan first said that their screenshots become the baseline of ordinary tests. **Recommended: run by hand, not in git** (8.2). The other way: about 15 screenshots in git, checked on GitHub. Better once the design has settled.
+2. **Delete all 67 unused texts, or only the four `buddy.prompt.*`?** **Recommended: all.** They stay in git history for the AI plan, and the test for unused keys needs a clean start. With only the four, that test would carry a list of 63 exceptions. Shira should know about the 36 of the time machine.
+3. **The player's ID stays in `localStorage` until login?** **Recommended: yes**, and the rule becomes "only the language and the player's ID".
+4. **Change `CLAUDE.md`, `docs/todo.md` and one Hebrew description in the unit schema** (it names `SQU.upgrade`, which goes)? **Recommended: yes**, after you review the Hebrew. `CLAUDE.md` changes only where it describes the move and links to `legacy/`.
+5. **The `old-site` tag: will you make and push it?** **Recommended: yes**, before commit 5 is pushed. Without it the old site is still in git history, only harder to find.
+
+#### 8.9 Not in this phase
+
+- The move from 5 games to 4, and any renaming of `s1`–`s5`, the stage numbers in addresses, or saved data.
+- The safety words, the chat's behavior and its note. **Nothing in the code keeps the chat from children yet** (`docs/todo.md`), so merging this is not permission to put the app online.
+- Any change to the look: no Tailwind, no merging of the `-extra.css` files into the copies, no CSS Modules.
+- New versions of three.js, TypeScript or other packages.
+- Supabase, login, hosting and AI. Each gets its own plan: **Supabase** (below), **login** (Supabase Auth, roles for students and teachers, RLS policies, the player ID linked to the user), and **hosting** (the frontend and backend on hosting services).
+- Renaming the `stage-3/` folder of the photos: it is an address in the Supabase bucket.
+- Rewriting git history to take `dev-data.json` out of it.
 
 ## How to run it (after phase 6)
 
