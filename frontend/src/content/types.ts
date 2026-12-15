@@ -629,6 +629,22 @@ export interface SwarmText {
 }
 
 /** The content of the site, by section. Each language has some of the sections; Hebrew has them all */
+/** A topic suggested on the unit creation page */
+export interface UnitTopic {
+  label: string;
+  /** The ready-made unit that answers this topic; without it the topic has no ready unit */
+  unitId?: string;
+  /** Words in a topic a teacher wrote that lead to that unit */
+  words?: RegExp;
+}
+
+/** The unit creation page (pages/teacher/create-unit) */
+export interface CreateUnitText {
+  topics: readonly UnitTopic[];
+  /** Who appears as the author when the teacher shares a unit in the educator feed (until there is login) */
+  demoTeacher: { name: string; role: string; grade: string };
+}
+
 export interface ContentSections {
   stages: readonly StageText[];
   queenb: QueenBLines;
@@ -639,4 +655,5 @@ export interface ContentSections {
   timeMachine: TimeMachineText;
   swarm: SwarmText;
   memory: MemoryText;
+  createUnit: CreateUnitText;
 }

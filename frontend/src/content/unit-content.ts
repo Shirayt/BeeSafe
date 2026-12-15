@@ -5,11 +5,16 @@ import { PSEUDO_LANG } from '../i18n/languages.ts';
 import { pseudoLocalize } from '../i18n/pseudo.ts';
 
 /**
- * A unit as the page shows it. In the test language a ready-made unit is made pseudo whole, as the old site's
- * Content made it; a unit a teacher wrote is shown as written, as there
+ * A unit as a page shows it in `lang`. In the test language a ready-made unit is made pseudo whole, as the old
+ * site's Content made it; a unit a teacher wrote is shown as written, as there
  */
-export function useUnitContent({ unit, mine }: UnitView): StoredUnit {
+export const unitInLanguage = ({ unit, mine }: UnitView, lang: string | undefined): StoredUnit =>
+  lang === PSEUDO_LANG && !mine ? pseudoLocalize(unit) : unit;
+
+/** The unit in the language of the interface (see unitInLanguage) */
+export function useUnitContent(view: UnitView): StoredUnit {
   const { i18n } = useTranslation();
-  const pseudo = i18n.resolvedLanguage === PSEUDO_LANG && !mine;
-  return useMemo(() => (pseudo ? pseudoLocalize(unit) : unit), [pseudo, unit]);
+  const lang = i18n.resolvedLanguage;
+  const { unit, mine } = view;
+  return useMemo(() => unitInLanguage({ unit, mine }, lang), [unit, mine, lang]);
 }

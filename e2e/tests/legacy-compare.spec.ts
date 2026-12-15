@@ -15,8 +15,8 @@ interface Scenario {
   legacyPath: string;
   /** What the old site keeps in localStorage */
   legacyStorage: Record<string, unknown>;
-  /** The same, through the API */
-  setUp: (player: TestPlayer) => Promise<void>;
+  /** The same, through the API; a page that needs no player has none */
+  setUp?: (player: TestPlayer) => Promise<void>;
   /** Something on the page that says it is ready */
   ready: (page: Page) => ReturnType<Page['locator']>;
   /** What the player does before the screenshot, the same on both pages */
@@ -324,6 +324,41 @@ const SCENARIOS: Scenario[] = [
     setUp: withProgress,
     ready: (page) => page.locator('.cell').first(),
   },
+  {
+    name: 'create-unit-details',
+    path: '/teacher/create-unit',
+    legacyPath: '/pages/teacher/create-unit.html',
+    legacyStorage: {},
+    ready: (page) => page.locator('#topic'),
+  },
+  {
+    name: 'create-unit-details-filled',
+    path: '/teacher/create-unit',
+    legacyPath: '/pages/teacher/create-unit.html',
+    legacyStorage: {},
+    /* A suggested topic, and another grade */
+    act: async (page) => {
+      await page.locator('.sugg button').nth(1).click();
+      await page.locator('.seg button').nth(2).click();
+    },
+    ready: (page) => page.locator('#topic'),
+  },
+  {
+    name: 'create-unit-review',
+    path: '/teacher/create-unit',
+    legacyPath: '/pages/teacher/create-unit.html',
+    legacyStorage: {},
+    /* A ready-made unit is made in about four seconds, as the templates fill in; then the review opens */
+    act: async (page) => {
+      await page.locator('#topic').fill('בריונות ברשת');
+      await page.locator('.form button[type="submit"]').click();
+      await page.locator('.rhead').waitFor({ timeout: 15_000 });
+      /* Both pages scroll to the top smoothly when the step changes: the screenshot waits for the scroll to end */
+      await page.waitForFunction(() => window.scrollY === 0);
+    },
+    ready: (page) => page.locator('.rv').first(),
+    slow: true,
+  },
   { name: 'stage-1-generic-brief', ...STAGE_1_GENERIC, ready: (page) => page.locator('#brief .qbb svg') },
   {
     name: 'stage-1-generic-phone',
@@ -508,7 +543,7 @@ for (const lang of ['he', 'en-XA'] as const) {
         }
 
         const player = await newPlayer(page, request);
-        await scenario.setUp(player);
+        await scenario.setUp?.(player);
         await page.goto(`${scenario.path}${query}`);
         await scenario.act?.(page);
         await expect(scenario.ready(page)).toBeVisible();

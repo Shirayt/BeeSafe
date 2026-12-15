@@ -12,6 +12,7 @@ import { phoneGeneric } from '../src/content/he/phone-generic.ts';
 import { beeKingdom } from '../src/content/he/bee-kingdom.ts';
 import { swarm } from '../src/content/he/swarm.ts';
 import { timeMachine } from '../src/content/he/time-machine.ts';
+import { createUnit } from '../src/content/he/create-unit.ts';
 import { memory } from '../src/content/he/memory.ts';
 import { stages } from '../src/content/he/stages.ts';
 import he from '../src/i18n/locales/he.json' with { type: 'json' };
@@ -57,6 +58,8 @@ const legacy = loadBrowserScripts(
     stage3: unknown;
     stage4: unknown;
     stage5: unknown;
+    unitTopics: { label: string; unitId?: string; words?: RegExp }[];
+    demoTeacher: { name: string; role: string; grade: string };
     stages: {
       name: string;
       game: string;
@@ -173,6 +176,16 @@ test('the pairs, the skills and the brief of stage 5 are the old site’s', () =
   expect(memory).toEqual(plain(legacy.Content.stage5));
 });
 
+test('the topics of the unit creation page, and the author of a shared unit, are the old site’s', () => {
+  expect(createUnit.demoTeacher).toEqual(plain(legacy.Content.demoTeacher));
+  /* A pattern is compared by what it matches: its source and flags */
+  const topic = (item: { label: string; unitId?: string; words?: RegExp }) => ({
+    ...item,
+    words: item.words && [item.words.source, item.words.flags],
+  });
+  expect(createUnit.topics.map(topic)).toEqual(legacy.Content.unitTopics.map(topic));
+});
+
 test('QueenB’s styles in the stages are the old site’s, formatted', () => {
   const original =
     /const qbCss = `([\s\S]*?)`;/.exec(
@@ -194,6 +207,7 @@ test('each ported page’s CSS is a copy of the old page’s', () => {
     ['src/pages/stage/bee-kingdom/bee-kingdom.css', 'css/pages/stage-2.css'],
     ['src/pages/stage/swarm/swarm.css', 'css/pages/stage-4.css'],
     ['src/pages/stage/memory/memory.css', 'css/pages/stage-5.css'],
+    ['src/pages/teacher/create-unit/create-unit.css', 'css/pages/create-unit.css'],
   ] as const) {
     expect(readFileSync(new URL(copy, CLIENT), 'utf8'), copy).toBe(
       readFileSync(new URL(original, LEGACY), 'utf8'),
