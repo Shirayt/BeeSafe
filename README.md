@@ -42,18 +42,19 @@ npm ci
 
 Then, at the root:
 
-| Command              | What it does                                                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run check`      | Formatting, lint, types and every test, in every package. Run it before every commit                                                                                     |
-| `npm test`           | Every package's tests                                                                                                                                                    |
-| `npm run test:e2e`   | The whole app in a browser (Playwright). Once before: `npx playwright install chromium` in `e2e/`                                                                        |
-| `npm run typecheck`  | Checks the TypeScript in `shared/`, `backend/`, `frontend/` and `e2e/`                                                                                                   |
-| `npm run lint:fix`   | Fixes the ESLint problems that can be fixed automatically                                                                                                                |
-| `npm run format`     | Formats every file with Prettier                                                                                                                                         |
-| `npm run generate`   | Writes the files made from the unit template: its docs and its TypeScript types                                                                                          |
-| `npm run dev`        | Starts the server (http://127.0.0.1:3000/api) and the client (http://localhost:5173); each restarts or reloads on every change. `dev:backend` / `dev:frontend` start one |
-| `npm run build`      | Builds the client for production, in `frontend/dist/`                                                                                                                    |
-| `npm run data:reset` | Deletes the server's development data, leaving only the ready-made content                                                                                               |
+| Command                | What it does                                                                                                                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`        | Formatting, lint, types and every test, in every package. Run it before every commit                                                                                                                |
+| `npm test`             | Every package's tests                                                                                                                                                                               |
+| `npm run test:e2e`     | The whole app in a browser (Playwright). Once before: `npx playwright install chromium` in `e2e/`                                                                                                   |
+| `npm run test:screens` | Every page against a screenshot made earlier on this computer, for a change that must not be seen. Make them before the change with `npm run test:screens -- --update-snapshots`. Not run by GitHub |
+| `npm run typecheck`    | Checks the TypeScript in `shared/`, `backend/`, `frontend/` and `e2e/`                                                                                                                              |
+| `npm run lint:fix`     | Fixes the ESLint problems that can be fixed automatically                                                                                                                                           |
+| `npm run format`       | Formats every file with Prettier                                                                                                                                                                    |
+| `npm run generate`     | Writes the files made from the unit template: its docs and its TypeScript types                                                                                                                     |
+| `npm run dev`          | Starts the server (http://127.0.0.1:3000/api) and the client (http://localhost:5173); each restarts or reloads on every change. `dev:backend` / `dev:frontend` start one                            |
+| `npm run build`        | Builds the client for production, in `frontend/dist/`                                                                                                                                               |
+| `npm run data:reset`   | Deletes the server's development data, leaving only the ready-made content                                                                                                                          |
 
 To run one package's script, name the package: `npm test -w @beesafe/legacy`. To add a dependency to one package: `npm install <name> -w @beesafe/backend`; a tool for every package goes at the root with `npm install -D <name>`.
 

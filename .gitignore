@@ -34,3 +34,5 @@ coverage/
 e2e/test-results/
 e2e/playwright-report/
 e2e/blob-report/
+# The screens looked at by hand (npm run test:screens): made on each computer
+e2e/.screens/

@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --project tsconfig.json",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:screens": "playwright test --config playwright.screens.config.ts"
   },
   "devDependencies": {
     "@beesafe/shared": "^0.1.0",
