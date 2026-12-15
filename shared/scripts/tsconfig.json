@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Runs in Node, so it has Node's types; the library in ../src does not
+    "types": ["node"]
+  },
+  "include": [".", "../src"]
+}

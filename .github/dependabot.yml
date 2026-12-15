@@ -1,0 +1,21 @@
+# Proposes dependency updates as pull requests, once a week. The check workflow runs on each one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # One pull request for all the development tools, one for everything else
+    groups:
+      dev-tools:
+        dependency-type: development
+      runtime:
+        dependency-type: production
+    # TypeScript stays on 6.0 until typescript-eslint supports 7 (README, TypeScript)
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

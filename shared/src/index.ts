@@ -1,0 +1,82 @@
+// The public entry point of @beesafe/shared: what the client and the server may use. Anything not exported here
+// is internal to the package.
+
+export { DEFAULT_LANG } from './languages.ts';
+export { STAGES, STAGE_COUNT, stageOfKey, type GameId, type Stage, type StageKey } from './stages.ts';
+export { deepFreeze, isRecord, type JsonRecord } from './records.ts';
+
+export type { SchemaNode } from './json-schema/schema-node.ts';
+export { at, example, fieldAt, fields, type FieldFilter, type SchemaField } from './json-schema/fields.ts';
+
+export { games, MATCHING_GROUPS, SCREENS, unitSchema, VERSION, type MatchingGroup } from './unit/schema.ts';
+export type { Unit } from './unit/unit.generated.ts';
+export { LIMITS } from './unit/limits.ts';
+export { migrations } from './unit/migrations.ts';
+export { upgrade, withoutUnknownFields } from './unit/upgrade.ts';
+export {
+  parseRichUnit,
+  parseUnit,
+  type ParseResult,
+  type ParseUnitResult,
+  type RichUnit,
+} from './unit/parse-unit.ts';
+export {
+  PROBLEM_CODES,
+  problems,
+  type ProblemCode,
+  type ProblemParams,
+  type UnitProblem,
+} from './unit/problems.ts';
+
+export {
+  BEE_SLOTS,
+  type BeeLook,
+  type BeeLookPatch,
+  type BeeSlot,
+  type Player,
+  type PlayerChanges,
+} from './model/player.ts';
+export {
+  STAGE_STATE_KEYS,
+  type JsonValue,
+  type StageNumber,
+  type StageScore,
+  type StageState,
+  type StageStateKey,
+} from './model/progress.ts';
+export {
+  POST_KINDS,
+  REACTION_KINDS,
+  type FeedPost,
+  type FeedReaction,
+  type NewFeedPost,
+  type PostKind,
+  type ReactionKind,
+} from './model/feed.ts';
+export {
+  DEFAULT_UNIT_ID,
+  isRichUnit,
+  type NewUnit,
+  type StoredUnit,
+  type UnitRecord,
+} from './model/unit-record.ts';
+
+export type { ErrorBody, ErrorCode, RequestIssue } from './api/errors.ts';
+export type {
+  CreateUnitRequest,
+  ListUnitsQuery,
+  ListUnitsResponse,
+  UnitResponse,
+  UnitView,
+} from './api/units.ts';
+export type { PlayerResponse, RecordVisitRequest, UpdatePlayerRequest } from './api/me.ts';
+export type {
+  SaveScoreRequest,
+  SaveStageStateRequest,
+  ScoreResponse,
+  ScoresResponse,
+  ScoreView,
+  StageStateResponse,
+  StageStateView,
+} from './api/progress.ts';
+export type { FeedPostView, FeedResponse, PostResponse, PublishPostRequest } from './api/feed.ts';

@@ -1,0 +1,166 @@
+// A small stateful fake of the API a student page talks to, for MSW: the player, their scores and the units. It
+// keeps what the page saves, so a test sees the page as it would be after the change, and records every request
+// that changes something, so a test can check what was sent.
+import type {
+  JsonValue,
+  Player,
+  SaveScoreRequest,
+  SaveStageStateRequest,
+  ScoreView,
+  StageStateView,
+  UnitView,
+  UpdatePlayerRequest,
+} from '@beesafe/shared';
+import { http, HttpResponse } from 'msw';
+import { applyChanges } from '../api/me.ts';
+import { player as makePlayer, unitView } from './fixtures.ts';
+import { server } from './server.ts';
+
+export interface StudentApiOptions {
+  player?: Partial<Player>;
+  scores?: ScoreView[];
+  units?: UnitView[];
+  /** What the stages saved, by "unitId/key" */
+  stageState?: Record<string, JsonValue>;
+}
+
+export interface StudentApi {
+  readonly player: Player;
+  readonly scores: ScoreView[];
+  /** What the stages saved, by "unitId/key" */
+  readonly stageState: Record<string, JsonValue>;
+  /** Every request that changes something, as "METHOD /path body" */
+  readonly changes: string[];
+}
+
+/** Stages 1, 2, 4 and 5 of a unit in the template: six clues, the safe messages among them, a friend to help, and
+    eight pairs */
+export const TEMPLATE_STAGES = {
+  s1: {
+    case: 'מה קרה לרון?',
+    intro: 'רון מקבל הודעות פוגעות בקבוצת הכיתה.',
+    clues: [1, 2, 3, 4, 5, 6].map((n) => ({
+      title: `ראיה ${String(n)}`,
+      text: `הודעה חשודה ${String(n)}`,
+      why: `כי ${String(n)}`,
+      ...(n === 1 && { step: 'לעג' }),
+    })),
+    lesson: 'מילים יכולות לפגוע.',
+  },
+  s2: {
+    messages: [1, 2, 3, 4, 5, 6].map((n) => ({
+      from: 'חבר',
+      text: `הודעה רגילה ${String(n)}`,
+      flag: n > 4,
+      why: `הסבר ${String(n)}`,
+    })),
+  },
+  /* A friend who is a boy, six actions that help him, four that don't, and a lesson of its own */
+  s4: {
+    friend: 'יואב',
+    scenario: 'יואב מקבל הודעות פוגעות בקבוצה. מה יעזור לו?',
+    helpful: [1, 2, 3, 4, 5, 6].map((n) => ({ text: `לעזור ${String(n)}`, why: `עוזר כי ${String(n)}` })),
+    harmful: [1, 2, 3, 4].map((n) => ({ text: `לפגוע ${String(n)}`, why: `פוגע כי ${String(n)}` })),
+    lesson: 'שיעור על עזרה',
+  },
+  /* Eight pairs, the first with its own lesson and stage; no skills, so the certificate has the general ones */
+  s5: {
+    pairs: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
+      situation: `מצב ${String(n)}`,
+      response: `תגובה ${String(n)}`,
+      ...(n === 1 && { lesson: 'שיעור ראשון', stage: 2 }),
+    })),
+  },
+};
+
+/** The ready-made units, as the map lists them: the default unit first */
+export const READY_UNITS: UnitView[] = [
+  unitView({ id: 'stranger', title: 'הזר ברשת', summary: 'מי באמת מאחורי ההודעה?', rich: true }),
+  unitView({ id: 'bully', title: 'בריונות ברשת', summary: 'כשמילים פוגעות', ...TEMPLATE_STAGES }),
+  unitView({ id: 'feed', title: 'הפיד', summary: 'מה רואים ומה לא', demo: true }),
+];
+
+export const score = (unitId: string, stage: ScoreView['stage'], bestXp: number): ScoreView => ({
+  unitId,
+  stage,
+  bestXp,
+  updatedAt: '2026-12-14T10:00:00.000Z',
+});
+
+/** Installs the fake API for this test and returns its state */
+export function mockStudentApi({
+  player: fields = {},
+  scores = [],
+  units = READY_UNITS,
+  stageState = {},
+}: StudentApiOptions = {}): StudentApi {
+  const state = {
+    player: makePlayer(fields),
+    scores: [...scores],
+    stageState: { ...stageState },
+    changes: [] as string[],
+  };
+  const find = (id: string | readonly string[] | undefined) => units.find((view) => view.unit.id === id);
+  const stateView = (key: string, value: JsonValue | undefined): StageStateView | null =>
+    value === undefined
+      ? null
+      : { key: key as StageStateView['key'], value, updatedAt: '2026-12-14T10:00:00.000Z' };
+  server.use(
+    http.get('/api/me', () => HttpResponse.json({ player: state.player })),
+    http.patch('/api/me', async ({ request }) => {
+      const body = (await request.json()) as UpdatePlayerRequest;
+      state.changes.push(`PATCH /api/me ${JSON.stringify(body)}`);
+      state.player = applyChanges(state.player, body);
+      return HttpResponse.json({ player: state.player });
+    }),
+    http.post('/api/me/visits', async ({ request }) => {
+      const { today } = (await request.json()) as { today: string };
+      if (state.player.lastVisit !== today)
+        state.player = { ...state.player, streak: state.player.streak + 1, lastVisit: today };
+      return HttpResponse.json({ player: state.player });
+    }),
+    http.get('/api/me/scores', () => HttpResponse.json({ scores: state.scores })),
+    /* The server keeps the best score of a stage */
+    http.put('/api/me/scores/:unitId/:stage', async ({ params, request }) => {
+      const { xp } = (await request.json()) as SaveScoreRequest;
+      const unitId = String(params.unitId);
+      const stage = Number(params.stage) as ScoreView['stage'];
+      state.changes.push(`PUT /api/me/scores/${unitId}/${String(stage)} ${JSON.stringify({ xp })}`);
+      const before = state.scores.find((each) => each.unitId === unitId && each.stage === stage);
+      const kept = score(unitId, stage, Math.max(before?.bestXp ?? 0, xp));
+      state.scores = [...state.scores.filter((each) => each !== before), kept];
+      return HttpResponse.json({ score: kept });
+    }),
+    http.delete('/api/me/units/:unitId/progress', ({ params }) => {
+      const unitId = String(params.unitId);
+      state.changes.push(`DELETE /api/me/units/${unitId}/progress`);
+      state.scores = state.scores.filter((each) => each.unitId !== unitId);
+      state.stageState = Object.fromEntries(
+        Object.entries(state.stageState).filter(([saved]) => !saved.startsWith(`${unitId}/`)),
+      );
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.get('/api/me/units/:unitId/state/:key', ({ params }) => {
+      const key = String(params.key);
+      return HttpResponse.json({
+        state: stateView(key, state.stageState[`${String(params.unitId)}/${key}`]),
+      });
+    }),
+    http.put('/api/me/units/:unitId/state/:key', async ({ params, request }) => {
+      const { value } = (await request.json()) as SaveStageStateRequest;
+      const unitId = String(params.unitId);
+      const key = String(params.key);
+      state.changes.push(`PUT /api/me/units/${unitId}/state/${key} ${JSON.stringify({ value })}`);
+      state.stageState[`${unitId}/${key}`] = value;
+      return HttpResponse.json({ state: stateView(key, value) });
+    }),
+    http.get('/api/units', () => HttpResponse.json({ units })),
+    http.get('/api/units/:unitId', ({ params }) => {
+      const view = find(params.unitId);
+      return view
+        ? HttpResponse.json({ unit: view })
+        : HttpResponse.json({ error: { code: 'unit_not_found', message: 'No unit' } }, { status: 404 });
+    }),
+  );
+  return state;
+}

@@ -1,0 +1,539 @@
+import type { BeeSlot, StageNumber } from '@beesafe/shared';
+import type { Expression } from '../queenb/drawing.ts';
+
+/** What people see about a stage. Its number is its place in the list; the rest is in @beesafe/shared STAGES */
+export interface StageText {
+  name: string;
+  /** The kind of game, as the map shows it */
+  game: string;
+  /** What the stage teaches */
+  goal: string;
+}
+
+/** One step of QueenB's first-visit onboarding on the map */
+export interface OnboardingStep {
+  say: string;
+  /** The slot chosen in this step; none = she only talks */
+  kind?: 'color' | 'head' | 'neck';
+  expression?: Expression;
+  /** The text of the button that goes on; without it, "continue" */
+  next?: string;
+}
+
+/** What QueenB says */
+export interface QueenBLines {
+  /** Next to the next stage on the map, one per stage */
+  mapLines: readonly string[];
+  /** On the map, when every stage is done */
+  unitFinished: string;
+  onboarding: readonly OnboardingStep[];
+  /** When she is dressed in an item: one of these, at random, by slot */
+  closet: Record<BeeSlot, readonly string[]>;
+  /** At the top of each stage's brief */
+  stageOpenings: Record<StageNumber, string>;
+  /** At the end of a stage, by its stars: one of these, at random. A stage without stars uses twoStars */
+  stageEndings: { threeStars: readonly string[]; twoStars: readonly string[]; oneStar: readonly string[] };
+  /** For a unit in the template, where a stage's own line is about the ready-made story */
+  otherUnits: { stageOpenings: Partial<Record<StageNumber, string>> };
+}
+
+/** Stage 1 for a unit in the template (stage-1-generic). The clues and the story come from the unit's s1 */
+export interface Stage1GenericText {
+  brief: { tag: string };
+  otherUnits: {
+    /** The brief's second line */
+    instructions: string;
+    /** Next to the number of clues */
+    mission: string;
+    endingTitle: string;
+    endingText: string;
+  };
+}
+
+/* ===== Stage 1 for the unit "feed" (stage-1-feed) ===== */
+
+export type FeedAppId = 'pixo' | 'msgs' | 'gallery' | 'notes' | 'web' | 'time' | 'notif' | 'settings';
+/** Pixo's tabs: the feed, Noa's profile and her activity */
+export type FeedTab = 'feed' | 'me' | 'act';
+/** The drawings of the posts (FeedArt) */
+export type FeedArtName =
+  'desk' | 'deskRaw' | 'beach' | 'beachRaw' | 'bottle' | 'cat' | 'drawing' | 'cake' | 'cakeRaw' | 'coffee';
+export type FeedActionId =
+  'mute' | 'hobby' | 'more' | 'likes' | 'del' | 'break' | 'night' | 'filter' | 'talk';
+/** The kinds of ordinary item, each with its general explanation */
+export type FeedOrdinaryKind =
+  | 'post'
+  | 'reason'
+  | 'profilePhoto'
+  | 'activity'
+  | 'photo'
+  | 'note'
+  | 'search'
+  | 'notification'
+  | 'dailyAverage'
+  | 'setting';
+
+/** An item of the phone a tap can find: a clue (a key of `clues`), or an ordinary item and why it is one */
+export interface FeedItem {
+  clue?: string;
+  ordinary?: string;
+}
+
+export interface FeedClue {
+  app: FeedAppId;
+  /** Its tab in Pixo; the feed when not given */
+  tab?: Exclude<FeedTab, 'feed'>;
+  title: string;
+  why: string;
+}
+
+export interface FeedPost {
+  account: string;
+  initial: string;
+  color: string;
+  detail: string;
+  sponsored?: boolean;
+  image: FeedArtName;
+  rawImage: FeedArtName;
+  caption: string;
+  likes: string;
+  behindTheScenes: FeedItem & { text: string };
+  reason: FeedItem & { text: string };
+}
+
+export interface FeedMessage extends FeedItem {
+  text: string;
+  time: string;
+  /** Noa wrote it */
+  mine?: boolean;
+}
+
+export interface FeedThread {
+  id: string;
+  name: string;
+  initial: string;
+  color: string;
+  preview: string;
+  time: string;
+  unread?: number;
+  days: readonly { date: string; messages: readonly FeedMessage[] }[];
+}
+
+export interface FeedAction {
+  id: FeedActionId;
+  title: string;
+  detail?: string;
+  /** How much it moves the meter */
+  effect: number;
+  /** It makes the feed worse; `why` says why */
+  harmful?: boolean;
+  why?: string;
+}
+
+/** A post in the preview of the fixed feed */
+export interface PreviewPost {
+  name: string;
+  text: string;
+  likes?: string;
+  color: string;
+}
+
+export interface Stage1FeedText {
+  clues: Readonly<Record<string, FeedClue>>;
+  clock: string;
+  lockScreen: {
+    code: string;
+    date: string;
+    notices: readonly { from: string; text: string }[];
+    hint: string;
+    wrongCode: string;
+    opened: string;
+  };
+  homeScreen: { date: string; screenTime: string };
+  apps: readonly { id: FeedAppId; name: string; color: string; badge?: number }[];
+  dock: readonly FeedAppId[];
+  posts: readonly FeedPost[];
+  profile: {
+    name: string;
+    initial: string;
+    stats: { posts: number; followers: number; following: number };
+    /** Places in `photos` */
+    photos: readonly number[];
+    archive: { title: string; detail: string; clue: string };
+  };
+  activity: {
+    items: readonly { text: string; time: string }[];
+    checks: { title: string; detail: string; clue: string };
+  };
+  threads: readonly FeedThread[];
+  photos: readonly { title: string; date: string; place: string }[];
+  photoBurst: {
+    title: string;
+    date: string;
+    count: number;
+    taken: string;
+    posted: string;
+    deleted: number;
+    clue: string;
+  };
+  notes: readonly {
+    id: string;
+    name: string;
+    preview: string;
+    entries: readonly (FeedItem & { date?: string; text: string })[];
+  }[];
+  searches: readonly (FeedItem & { query: string; time: string })[];
+  notifications: readonly (FeedItem & { from: string; text: string; time: string })[];
+  screenTime: {
+    dailyAverage: string;
+    detail: string;
+    hourlyUse: readonly number[];
+    nightHours: number;
+    clue: string;
+  };
+  settings: readonly {
+    title: string;
+    rows: readonly (FeedItem & { title: string; detail: string; isOn: boolean })[];
+  }[];
+  ordinary: Record<FeedOrdinaryKind, string>;
+  actions: readonly FeedAction[];
+  preview: {
+    friendReply: PreviewPost;
+    breakReminder: string;
+    sleepMode: string;
+    hobbies: readonly PreviewPost[];
+    perfectAccounts: readonly PreviewPost[];
+    morePerfect: PreviewPost;
+    friendPost: PreviewPost;
+  };
+  /** When the meter is high enough */
+  feedIsGood: string;
+  fix: { title: string; intro: string; meter: string; done: string };
+  conclusion: string;
+  brief: {
+    tag: string;
+    title: string;
+    story: readonly string[];
+    file: readonly { label: string; text: string }[];
+    mission: string;
+  };
+  end: { title: string; key: string };
+}
+
+/* ===== Stage 1 for the unit "stranger" (stage-1) ===== */
+
+export type CaseAppId =
+  | 'msgs'
+  | 'game'
+  | 'pixo'
+  | 'gallery'
+  | 'search'
+  | 'notes'
+  | 'web'
+  | 'time'
+  | 'notif'
+  | 'settings'
+  | 'instagram'
+  | 'calendar'
+  | 'mail'
+  | 'calls';
+/** The apps that are a list of dated records */
+export type CaseRecordsId = 'calendar' | 'mail' | 'calls';
+export type CaseProfileId = 'talia' | 'dani';
+/** The drawings of the gallery and the posts (CaseArt) */
+export type CaseArtName =
+  | 'sunset'
+  | 'pizza'
+  | 'drawing'
+  | 'mountains'
+  | 'stars'
+  | 'flowers'
+  | 'bike'
+  | 'cake'
+  | 'notebook'
+  | 'rain'
+  | 'ball';
+/** The image files the story shows, in assets/images */
+export type CaseImageName = 'noa-profile.svg' | 'talia-profile.svg' | 'birthday.svg' | 'sport.svg';
+/** A picture: a drawing, an image file, or Dani's photo */
+export type CaseVisual = CaseArtName | CaseImageName | 'dani';
+
+/** `key`: the item is part of one of the links in `pairs`. An item without one is an ordinary part of Noa's life */
+interface Keyed {
+  key?: string;
+}
+
+export interface CaseMessage extends Keyed {
+  text: string;
+  time: string;
+  /** Noa wrote it */
+  mine?: boolean;
+}
+
+export interface CaseThread {
+  id: string;
+  name: string;
+  initial: string;
+  color: string;
+  status?: string;
+  preview: string;
+  time: string;
+  unread?: number;
+  days: readonly { date: string; messages: readonly CaseMessage[] }[];
+}
+
+export interface CaseProfile {
+  name: string;
+  title: string;
+  bio: string;
+  visual: CaseVisual;
+  /** The key of the profile photo, when it is part of a link */
+  photoKey?: string;
+  stats: { days: number; friends: number; posts: number };
+  about: string;
+  posts: string;
+}
+
+export interface CasePhoto {
+  title: string;
+  date: string;
+  place: string;
+  art: CaseArtName;
+  /** Nobody, when not given */
+  sharedWith?: string;
+}
+
+/** A true link: `a` and `b` are the keys of its two items */
+export interface CasePair {
+  a: string;
+  b: string;
+  answer: string;
+  wrong: readonly string[];
+}
+
+export interface CaseWitness {
+  name: string;
+  answers: readonly { question: string; answer: string }[];
+}
+
+export interface Stage1Text {
+  clock: string;
+  lockScreen: {
+    code: string;
+    date: string;
+    notices: readonly { from: string; text: string }[];
+    hint: string;
+    wrongCode: string;
+    opened: string;
+  };
+  homeScreen: { date: string; temperature: string; weather: string };
+  apps: readonly { id: CaseAppId; name: string; color: string; badge?: number }[];
+  dock: readonly CaseAppId[];
+  threads: readonly CaseThread[];
+  game: {
+    server: string;
+    player: { name: string; detail: string; visual: CaseVisual };
+    newFriend: string;
+    gift: { label: string; title: string; detail: string; key: string };
+    friends: readonly { name: string; detail: string; visual?: CaseVisual }[];
+    serverChat: string;
+    achievement: string;
+  };
+  myProfile: { name: string; detail: string; visual: CaseVisual; key: string };
+  profiles: Readonly<Record<CaseProfileId, CaseProfile>>;
+  instagram: {
+    status: string;
+    account: { name: string; detail: string; visual: CaseVisual };
+    posts: readonly (Keyed & { title: string; detail?: string; visual: CaseVisual })[];
+    stories: readonly string[];
+  };
+  photos: readonly CasePhoto[];
+  /** Places in `photos` */
+  searchablePhotos: readonly number[];
+  danisPhotoMatches: {
+    title: string;
+    match: { source: string; text: string; key: string };
+    otherMatch: { source: string; text: string };
+  };
+  notes: readonly {
+    id: string;
+    name: string;
+    preview: string;
+    entries: readonly (Keyed & { date?: string; text: string })[];
+  }[];
+  webHistory: readonly { query: string; time: string }[];
+  notifications: readonly (Keyed & { from: string; text: string; time: string })[];
+  records: Readonly<Record<CaseRecordsId, readonly (Keyed & { date: string; text: string })[]>>;
+  screenTime: {
+    dailyAverage: string;
+    change: string;
+    hourlyUse: readonly number[];
+    nightHours: number;
+    key: string;
+    mostUsed: string;
+  };
+  settings: readonly {
+    title: string;
+    rows: readonly { title: string; detail: string; isOn?: boolean }[];
+  }[];
+  /** What a screen reader reads for each image file */
+  images: Readonly<Record<CaseImageName, string>>;
+  pairs: readonly CasePair[];
+  hints: {
+    /** When one item of a pair is collected and not the other, by the pair's `a` */
+    byPair: Readonly<Record<string, string>>;
+    otherPair: string;
+    noPair: string;
+  };
+  witnesses: readonly CaseWitness[];
+  conclusion: string;
+  brief: {
+    tag: string;
+    title: string;
+    messageFrom: string;
+    message: readonly string[];
+    file: readonly { label: string; text: string }[];
+    steps: readonly string[];
+    goal: string;
+    notes: readonly string[];
+    ready: string;
+  };
+  end: { title: string };
+}
+
+/* ===== Stage 5, the summary and the certificate (stage-5) ===== */
+
+/** A stage that teaches something: a pair says in which (stage 5 is the summary itself) */
+export type TeachingStage = 1 | 2 | 3 | 4;
+
+/** Two cards of the memory game: a situation and the right response */
+export interface MemoryPair {
+  situation: string;
+  response: string;
+  /** Added to "what we learned" when the pair is found */
+  lesson: string;
+  /** The stage where it was learned */
+  stage?: TeachingStage;
+  /** Dealt in the challenging level only */
+  hardOnly?: true;
+}
+
+export interface Stage5Text {
+  /** The pairs of the rich unit */
+  pairs: readonly MemoryPair[];
+  /** The four skills on the certificate */
+  skills: readonly string[];
+  /** For a unit in the template without skills of its own */
+  otherUnits: { skills: readonly string[] };
+  brief: { tag: string; title: string; text: string };
+}
+
+/* ===== Stage 2, The Bee Kingdom ===== */
+
+/** A message a creature brings in stage 2 */
+export interface KingdomMessage {
+  /** Who it says wrote it */
+  from: string;
+  text: string;
+  /** true = a red flag, false = a safe message */
+  flag: boolean;
+  /** Why, shown after the decision */
+  why: string;
+  /** Who is really behind the account; the lens shows it */
+  realSender?: string;
+  /** Only in the challenging level */
+  hardOnly?: boolean;
+  /** A unit's own message (s2): the red flag's sign, and the words of the text that show it */
+  sign?: string;
+  words?: string;
+}
+
+/** A line with a title, as the game shows it over the arena */
+export interface TitledText {
+  title: string;
+  text: string;
+}
+
+export interface KingdomWorld {
+  name: string;
+  /** The line on entering the world */
+  intro: TitledText;
+  /** The title when it is finished */
+  completed: string;
+  messages: readonly KingdomMessage[];
+}
+
+/** A warning sign the lens marks where its pattern matches */
+export interface WarningSign {
+  sign: string;
+  pattern: RegExp;
+}
+
+export interface Stage2Text {
+  /** The garden, the city, the night and the boss; the boss has no messages of its own */
+  worlds: readonly [KingdomWorld, KingdomWorld, KingdomWorld, KingdomWorld];
+  warningSigns: readonly WarningSign[];
+  /** The sign of a red flag whose account pretends to be someone else */
+  impersonationSign: string;
+  boss: { stronger: TitledText; secondPhase: TitledText; lastPhase: TitledText };
+  brief: { tag: string; title: string; text: string };
+  end: { key: string };
+  /** For a unit in the template: the city's opening when none of its messages pretends */
+  otherUnits: { cityIntro: TitledText };
+}
+
+/* ===== Stage 4, Bee Squad ===== */
+
+/** An action on a bubble of stage 4, and why it helps or does not */
+export interface SquadAction {
+  text: string;
+  why: string;
+}
+
+/** What stage 4 plays: the friend, what happened to her, and the actions that help her and those that don't */
+export interface Squad {
+  scenario: string;
+  friend: string;
+  helpful: readonly SquadAction[];
+  harmful: readonly SquadAction[];
+}
+
+/** One of the brief's two parts. {friend} stands for the friend's name */
+export interface HowToPlayPart {
+  title: string;
+  text: string;
+}
+
+/** The line shown when the friend appears. {friend} stands for her name */
+export interface ReachFriendText {
+  title: string;
+  text: string;
+}
+
+export interface Stage4Text {
+  /** Played when a unit has no s4, or not enough actions in it */
+  generalSquad: Squad;
+  /** The "why" of an action written without one */
+  defaultWhy: { helpful: string; harmful: string };
+  brief: { tag: string; title: string; text: string; howToPlay: readonly [HowToPlayPart, HowToPlayPart] };
+  end: { key: string };
+  reachFriend: ReachFriendText;
+  /** For a unit in the template, whose friend may be a boy or a girl; its own s4.lesson replaces `lesson` */
+  otherUnits: {
+    howToPlay: readonly [HowToPlayPart, HowToPlayPart];
+    reachFriend: ReachFriendText;
+    lesson: string;
+  };
+}
+
+/** The content of the site, by section. Each language has some of the sections; Hebrew has them all */
+export interface ContentSections {
+  stages: readonly StageText[];
+  queenb: QueenBLines;
+  stage1Generic: Stage1GenericText;
+  stage1Feed: Stage1FeedText;
+  stage1: Stage1Text;
+  stage2: Stage2Text;
+  stage4: Stage4Text;
+  stage5: Stage5Text;
+}

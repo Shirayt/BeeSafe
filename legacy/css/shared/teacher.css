@@ -1,0 +1,73 @@
+/* Shared by the teacher pages. Loaded after base.css. */
+:root {
+  color-scheme: light dark;
+  --card: light-dark(#fff, #231f36);
+  --ink: light-dark(#2d2545, #f6f3ff);
+  --soft: light-dark(#5f5a78, #bfadfb);
+  --pink: #8a6ee8;
+  --blue: #26a396;
+  --mint: #3fc0b2;
+  --yel: #ffd95a;
+  --pinkL: #ece6ff;
+  --mintL: #cff5ee;
+  --blueL: #cff5ee;
+  --yelL: #fff3c4;
+}
+h1,
+h2,
+h3 {
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--pop);
+}
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--pop);
+}
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--pop);
+}
+.btn.alt {
+  background: var(--card);
+  color: var(--ink);
+}
+.btn[disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.demo {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--deep);
+  color: var(--yel);
+  padding: 1px 9px;
+  border-radius: 99px;
+  vertical-align: middle;
+}

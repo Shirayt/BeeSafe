@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // No DOM and no Node types: code here runs in the browser and on the server, so it can use neither
+    "types": []
+  },
+  "include": ["src"]
+}

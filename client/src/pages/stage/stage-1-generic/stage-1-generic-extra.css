@@ -1,0 +1,10 @@
+/* What the old page wrote as inline styles: the colour of each app's icon */
+.app .ic.ic-chat {
+  background: #8a6ee8;
+}
+.app .ic.ic-group {
+  background: #3fc0b2;
+}
+.app .ic.ic-alerts {
+  background: #ffd95a;
+}

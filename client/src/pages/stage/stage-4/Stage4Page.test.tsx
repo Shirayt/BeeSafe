@@ -1,0 +1,198 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { renderApp } from '../../../test/render.tsx';
+import { mockStudentApi } from '../../../test/student-api.ts';
+import { resetMeasureTextForTests } from './measure-text.ts';
+import { LEVELS, SwarmGame } from './swarm-game.ts';
+
+/* The unit `stranger` is rich and has no s4: it plays the content's general set, with "החברה". The test unit
+   `bully` is in the template and brings its own friend, actions and lesson.
+   The game runs on the screen's frames: here they are fake (16 ms each), and the chance is always 0.42 */
+
+type User = ReturnType<typeof userEvent.setup>;
+
+const ARENA = { width: 1000, height: 700 };
+
+beforeEach(() => {
+  /* jsdom has no canvas: a context that draws nothing, and every text 100 px wide */
+  const context = new Proxy(
+    {},
+    {
+      get: (_, key) => (key === 'measureText' ? () => ({ width: 100 }) : () => undefined),
+      set: () => true,
+    },
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => context as never);
+  /* Nor layout: the arena is 1000 × 700 */
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(ARENA.width);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(ARENA.height);
+  vi.spyOn(Math, 'random').mockReturnValue(0.42);
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  resetMeasureTextForTests();
+});
+
+/** Lets the game run for `ms` of frames */
+const run = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+const open = async (unitId = 'stranger') => {
+  renderApp(`/units/${unitId}/stages/4`);
+  return screen.findByRole('button', { name: 'לעוף עם QueenB' });
+};
+
+/** The game the page plays now: the one that was last told to fly */
+function currentGame(fly: { mock: { contexts: unknown[] } }): SwarmGame {
+  const game = fly.mock.contexts.at(-1);
+  if (!(game instanceof SwarmGame)) throw new Error('No game flies');
+  return game;
+}
+
+/** From the brief to the flight: the level, "fly with QueenB", and "fly!" on the ready card */
+async function startFlight(user: User, { unitId = 'stranger', hard = false } = {}) {
+  const go = vi.spyOn(SwarmGame.prototype, 'go');
+  await open(unitId);
+  if (hard) await user.click(screen.getByRole('button', { name: /רמה מאתגרת/ }));
+  await user.click(screen.getByRole('button', { name: 'לעוף עם QueenB' }));
+  const ready = await screen.findByRole('dialog', { name: 'מוכנה?' });
+  await user.click(within(ready).getByRole('button', { name: 'לעוף!' }));
+  return () => currentGame(go);
+}
+
+const timeLeft = () => document.querySelector('#hTime')?.textContent;
+
+/** Plays until the time to collect is over, then flies to the friend and waits for the end */
+async function flyToFriend(game: () => SwarmGame, seconds: number) {
+  await run(seconds * 1000 + 500);
+  const friend = game().f;
+  if (!friend) throw new Error('The friend did not come');
+  /* jsdom has no layout: the arena starts at 0, 0 of the page */
+  fireEvent.pointerDown(screen.getByRole('img', { name: /זירת המשחק/ }), {
+    clientX: friend.x,
+    clientY: friend.y,
+    pointerId: 1,
+  });
+  await run(10_000);
+  return screen.findByRole('heading', { level: 2, name: /לא לבד|נחיל שלם/ });
+}
+
+test('the brief: the scenario, the two parts with the friend, and the levels', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  await open();
+  expect(screen.getByRole('heading', { level: 2, name: 'יחד זה חזק יותר' })).toBeInTheDocument();
+  expect(document.querySelector('#brief .qbb')).toBeInTheDocument();
+  expect(document.querySelector('#scen')).toHaveTextContent('חברה מהכיתה עוברת תקופה קשה ברשת');
+  expect(document.querySelector('#partA')).toHaveTextContent('נגעי בבועות שעוזרות להחברה');
+  expect(document.querySelector('#partB')).toHaveTextContent('2. להגיע אל החברה');
+  expect(screen.getByRole('button', { name: /רמה בסיסית/ })).toHaveTextContent(
+    `בועות איטיות · פחות בועות שלא עוזרות · ${String(LEVELS.easy.seconds)} שניות`,
+  );
+  expect(screen.getByRole('button', { name: /רמה מאתגרת/ })).toHaveTextContent('הן נעלמות מהר');
+  expect(screen.getByRole('button', { name: /מעבר לתצוגה כהה/ })).toBeInTheDocument();
+});
+
+test('the ready card waits: nothing moves until "fly!"', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  await open();
+  await user.click(screen.getByRole('button', { name: 'לעוף עם QueenB' }));
+  const ready = await screen.findByRole('dialog', { name: 'מוכנה?' });
+  expect(within(ready).getByRole('button', { name: 'לעוף!' })).toHaveFocus();
+  expect(timeLeft()).toBe('זמן 1:20');
+  await run(3000);
+  expect(timeLeft()).toBe('זמן 1:20');
+  await user.click(within(ready).getByRole('button', { name: 'לעוף!' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await run(3500);
+  expect(timeLeft()).toBe('זמן 1:17');
+  expect(document.querySelector('#hSwarm')).toHaveTextContent('נחיל 0');
+});
+
+test('a pause: from its button, P, Escape and a hidden tab; the time stands while it lasts', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  await startFlight(user);
+  await run(2000);
+
+  await user.click(screen.getByRole('button', { name: 'הפסקה' }));
+  const paused = screen.getByRole('dialog', { name: 'הפסקה' });
+  const before = timeLeft();
+  await run(5000);
+  expect(timeLeft()).toBe(before);
+  await user.click(within(paused).getByRole('button', { name: 'להמשיך' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+  await user.keyboard('p');
+  expect(screen.getByRole('dialog', { name: 'הפסקה' })).toBeInTheDocument();
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(screen.getByRole('dialog', { name: 'הפסקה' })).toBeInTheDocument();
+});
+
+test('honey with no bubble near says so', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  await startFlight(user);
+  await user.click(screen.getByRole('button', { name: 'לירות דבש לעבר הבועה הקרובה' }));
+  expect(document.querySelector('#fbBox')).toHaveTextContent('אין בועה קרובה');
+});
+
+test('the end: the friend comes when the time is over, QueenB flies to her, and the XP is saved', async () => {
+  const api = mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  const game = await startFlight(user, { hard: true });
+  await run(LEVELS.hard.seconds * 1000 + 500);
+  expect(timeLeft()).toBe('אל החברה');
+  expect(document.querySelector('#honeyBtn')).not.toBeVisible();
+
+  await flyToFriend(game, 0);
+  const end = document.querySelector<HTMLElement>('#end');
+  if (!end) throw new Error('No end');
+  expect(within(end).getByRole('img', { name: /דירוג/ })).toBeInTheDocument();
+  expect(end.querySelector('.key')).toHaveTextContent('עזרה היא עבודת צוות');
+  expect(within(end).getByRole('link', { name: /שלב 5/ })).toHaveAttribute(
+    'href',
+    '/units/stranger/stages/5',
+  );
+  const xp = /\d+/.exec(end.querySelector('#xpEnd')?.textContent ?? '')?.[0];
+  await waitFor(() => {
+    expect(api.changes).toContain(`PUT /api/me/scores/stranger/4 {"xp":${String(xp)}}`);
+  });
+});
+
+test('play again: back to the ready card, with the time full and no bees', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  const game = await startFlight(user, { hard: true });
+  await flyToFriend(game, LEVELS.hard.seconds);
+  await user.click(screen.getByRole('button', { name: 'לשחק שוב' }));
+  expect(await screen.findByRole('dialog', { name: 'מוכנה?' })).toBeInTheDocument();
+  expect(timeLeft()).toBe('זמן 1:00');
+  expect(document.querySelector('#hSwarm')).toHaveTextContent('נחיל 0');
+});
+
+test('a unit in the template plays its own friend, actions and lesson', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  await open('bully');
+  expect(document.querySelector('#scen')).toHaveTextContent('יואב מקבל הודעות פוגעות בקבוצה');
+  expect(document.querySelector('#partB')).toHaveTextContent('יואב');
+  await user.click(screen.getByRole('button', { name: 'לעוף עם QueenB' }));
+  const go = vi.spyOn(SwarmGame.prototype, 'go');
+  await user.click(
+    within(await screen.findByRole('dialog', { name: 'מוכנה?' })).getByRole('button', { name: 'לעוף!' }),
+  );
+  await flyToFriend(() => currentGame(go), LEVELS.easy.seconds);
+  const end = document.querySelector<HTMLElement>('#end');
+  expect(end?.querySelector('.key')).toHaveTextContent('שיעור על עזרה');
+  expect(end?.querySelector('#lMore')).toHaveTextContent('לעזור');
+});

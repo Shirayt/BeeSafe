@@ -1,0 +1,7 @@
+{
+  // Two projects, as in Vite's own template: the app, which runs in the browser, and the files that run in Node
+  // (Vite's config, the tests that read files). This file only points at them, so editors and ESLint find both
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+}

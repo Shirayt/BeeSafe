@@ -1,0 +1,168 @@
+/* QueenB in the stages: her line in the brief and at the end (.qbb), and the dialog of the items a stage opened
+   (.qbu). The old site's qbCss, in legacy/js/shared/stage-progress.js, formatted */
+.qbb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.qbb-bee {
+  width: 86px;
+  flex: none;
+}
+.qbb-say {
+  position: relative;
+  background: #fffbea;
+  color: #2d2545;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 8px 14px;
+  font-weight: 800;
+  font-size: 16px;
+  box-shadow: 0 3px 0 var(--pop);
+  text-align: start;
+  animation: qbSay 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.qbb-say::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline-start: -10px;
+  width: 14px;
+  height: 14px;
+  background: #fffbea;
+  border-bottom: 1.5px solid var(--line);
+  border-inline-start: 1.5px solid var(--line);
+  transform: translateY(-50%) rotate(45deg);
+}
+.qbb.qbe {
+  justify-content: center;
+}
+.qbb.qbe .qbb-bee {
+  width: 104px;
+}
+@keyframes qbSay {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+.qbu {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(20, 20, 20, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  animation: qbF 0.25s;
+}
+@keyframes qbF {
+  from {
+    opacity: 0;
+  }
+}
+.qbu .card {
+  position: relative;
+  width: min(400px, 100%);
+  background: #fff;
+  color: #2d2545;
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--lift);
+  padding: 20px 18px 18px;
+  text-align: center;
+  animation: qbP 0.5s cubic-bezier(0.2, 1.5, 0.4, 1);
+  overflow: hidden;
+}
+@keyframes qbP {
+  from {
+    transform: scale(0.7) rotate(-4deg);
+    opacity: 0;
+  }
+}
+.qbu .rays {
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(#ffd95a 0 10deg, #fffbea 10deg 20deg);
+  opacity: 0.35;
+  animation: qbR 12s linear infinite;
+  z-index: 0;
+}
+@keyframes qbR {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.qbu .card > *:not(.rays) {
+  position: relative;
+  z-index: 1;
+}
+.qbu .k {
+  display: inline-block;
+  background: var(--pink-strong);
+  color: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  padding: 1px 12px;
+  font-weight: 800;
+  font-size: 13px;
+}
+.qbu h3 {
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 30px;
+  margin: 8px 0 2px;
+}
+.qbu .nm {
+  font-weight: 800;
+  font-size: 18px;
+}
+.qbu .pv {
+  width: 170px;
+  margin: 4px auto;
+}
+.qbu .more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 6px 0 2px;
+}
+.qbu .more span {
+  font-size: 13px;
+  font-weight: 700;
+  background: #fffbea;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  padding: 0 10px;
+}
+.qbu .row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.qbu .b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  font:
+    800 16px Rubik,
+    Nunito,
+    sans-serif;
+  box-shadow: 0 3px 0 var(--pop);
+  text-decoration: none;
+  cursor: pointer;
+  background: #fff;
+  color: #2d2545;
+}
+.qbu .b.p {
+  background: var(--pink-strong);
+  color: #fff;
+}

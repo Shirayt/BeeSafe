@@ -1,0 +1,37 @@
+import type { ListUnitsResponse, UnitResponse } from '@beesafe/shared';
+import type { RequestHandler } from 'express';
+import { parseRequest } from '../http/parse-request.ts';
+import { playerIdOf } from '../middleware/player-id.ts';
+import { createUnitBody, listUnitsQuery, unitParams } from '../schemas/requests.ts';
+import type { UnitsService } from '../services/units.service.ts';
+
+/* The handlers are arrow functions, so a route can be given one without losing `this` */
+export class UnitsController {
+  readonly #units: UnitsService;
+
+  constructor(units: UnitsService) {
+    this.#units = units;
+  }
+
+  /** GET /api/units?lang= */
+  list: RequestHandler = async (req, res) => {
+    const { query } = parseRequest(req, { query: listUnitsQuery });
+    res.json({ units: await this.#units.list(playerIdOf(res), query.lang) } satisfies ListUnitsResponse);
+  };
+
+  /** GET /api/units/:unitId */
+  get: RequestHandler = async (req, res) => {
+    const { params } = parseRequest(req, { params: unitParams });
+    res.json({ unit: await this.#units.get(playerIdOf(res), params.unitId) } satisfies UnitResponse);
+  };
+
+  /** POST /api/units → 201, with the new unit's address in Location */
+  create: RequestHandler = async (req, res) => {
+    const { body } = parseRequest(req, { body: createUnitBody });
+    const unit = await this.#units.create(playerIdOf(res), body.unit);
+    res
+      .status(201)
+      .location(`/api/units/${encodeURIComponent(unit.unit.id)}`)
+      .json({ unit } satisfies UnitResponse);
+  };
+}

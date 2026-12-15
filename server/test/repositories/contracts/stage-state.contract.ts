@@ -1,0 +1,49 @@
+import { describe, expect, test } from 'vitest';
+import { ISO_DATE_TIME, type SetUp } from './setup.ts';
+
+const key = { playerId: 'player-1', unitId: 'bully', key: 'case' } as const;
+const board = { cards: [{ id: 'c1', x: 10, y: 20 }], links: [['c1', 'c2']], open: true, note: null };
+
+export function stageStateRepositoryContract(setUp: SetUp): void {
+  describe('StageStateRepository', () => {
+    test('what was not saved is null', async () => {
+      const { stageState } = await setUp();
+      expect(await stageState.find(key)).toBeNull();
+    });
+
+    test('saves any JSON value and reads it back, keeping only the last one per player, unit and key', async () => {
+      const { stageState } = await setUp();
+      await stageState.save({ ...key, value: 1 });
+      const saved = await stageState.save({ ...key, value: board });
+      expect(saved).toEqual({
+        ...key,
+        value: board,
+        updatedAt: expect.stringMatching(ISO_DATE_TIME) as unknown,
+      });
+      expect(await stageState.find(key)).toEqual(saved);
+      expect(await stageState.find({ ...key, key: 'worlds' })).toBeNull();
+    });
+
+    test('deleteByUnit deletes every key of the player in that unit only, and says how many', async () => {
+      const { stageState } = await setUp();
+      await stageState.save({ ...key, value: board });
+      await stageState.save({ ...key, key: 'worlds', value: 3 });
+      const otherUnit = await stageState.save({ ...key, unitId: 'share', value: 2 });
+      const otherPlayer = await stageState.save({ ...key, playerId: 'player-2', value: 4 });
+      expect(await stageState.deleteByUnit('player-1', 'bully')).toBe(2);
+      expect(await stageState.find(key)).toBeNull();
+      expect(await stageState.find({ ...key, unitId: 'share' })).toEqual(otherUnit);
+      expect(await stageState.find({ ...key, playerId: 'player-2' })).toEqual(otherPlayer);
+    });
+
+    test('gives copies: changing the value it was given, or returned, changes nothing stored', async () => {
+      const { stageState } = await setUp();
+      const value = structuredClone(board);
+      const saved = await stageState.save({ ...key, value });
+      value.open = false;
+      if (typeof saved.value === 'object' && saved.value !== null && !Array.isArray(saved.value))
+        saved.value.open = false;
+      expect((await stageState.find(key))?.value).toEqual(board);
+    });
+  });
+}
