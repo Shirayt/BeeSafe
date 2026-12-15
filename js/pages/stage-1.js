@@ -7,7 +7,8 @@
   /* כל הטקסטים של הסיפור: js/content/he/stage-1.js */
   const STORY = Content.stage1;
 
-  const IMAGE_DIR = '../../assets/images/'; /* יחסי לדף, לא לקובץ הזה */
+  /* תמונות הטלפון בבאקט phone-images בפרויקט Supabase של beesafe (ציבורי, לקריאה בלבד) */
+  const IMAGE_DIR = 'https://uzqhvcmexrfgzkeggygg.supabase.co/storage/v1/object/public/phone-images/';
 
   const ICONS = {
     msgs: '<svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>',

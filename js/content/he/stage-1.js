@@ -270,8 +270,8 @@ Content.add('he', 'stage1', {
     status: 'נועה · חשבון ציבורי',
     account: { name: 'noa_13', detail: 'חשבון ציבורי' },
     posts: [
-      { title: 'סוף סוף בת 13! 🎂', detail: '14.03 · פוסט ציבורי', visual: 'birthday.svg', key: 'birthday' },
-      { title: 'אימון כדורסל היום!', detail: '19.11 · פוסט ציבורי', visual: 'sport.svg', key: 'sport' },
+      { title: 'סוף סוף בת 13! 🎂', detail: '14.03 · פוסט ציבורי', key: 'birthday' },
+      { title: 'אימון כדורסל היום!', detail: '19.11 · פוסט ציבורי', key: 'sport' },
       { title: 'שקיעה יפה', visual: 'sunset' },
     ],
     stories: ['🌅 שקיעה בים · 12.11', '📚 יום לימודים · 19.11', '🎨 ציור חדש · 17.11'],
@@ -405,11 +405,8 @@ Content.add('he', 'stage1', {
     },
   ],
 
-  /* קובצי תמונות מתוך assets/images, והתיאור שקורא מסך מקריא */
-  images: {
-    'birthday.svg': 'עוגת יום הולדת 13',
-    'sport.svg': 'כדור ומגרש',
-  },
+  /* קובצי תמונות מהבאקט phone-images (נתיב בתוך הבאקט, למשל 'home/cat.jpg'), והתיאור שקורא מסך מקריא */
+  images: {},
 
   /* ===== החקירה ===== */
   /* קשר נכון: a ו־b = ה־key של שני הפריטים · answer = ההסבר הנכון · wrong = הסברים שגויים */
