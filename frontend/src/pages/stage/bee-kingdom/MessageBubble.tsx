@@ -70,14 +70,14 @@ export function MessageBubble({ bubble, scan, lang, ref }: MessageBubbleProps) {
             {scan.signs.length ? (
               scan.signs.map((sign) => <i key={sign}>{sign}</i>)
             ) : (
-              <i className="none">{t('stage2.lens.nothingFound')}</i>
+              <i className="none">{t('beeKingdom.lens.nothingFound')}</i>
             )}
           </span>
         </>
       ) : (
         <>
           <span className="tx">{message.text}</span>
-          <span className="hint">{t('stage2.lens.readHint')}</span>
+          <span className="hint">{t('beeKingdom.lens.readHint')}</span>
         </>
       )}
     </div>

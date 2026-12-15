@@ -45,6 +45,8 @@ function recordingContext() {
 
 /* The page's translations, as their keys and options, so both versions are seen to ask for the same texts */
 const t = (key: string, options?: object) => `${key}${options ? JSON.stringify(options) : ''}`;
+/* The old page's keys are under stage5; here they are named after the game */
+const oldT = (key: string, options?: object) => t(key.replace(/^stage5\./, 'memory.'), options);
 const NAME = 'נועה';
 const UNIT_TITLE = 'הזר ברשת';
 const SKILLS = ['א', 'ב', 'ג', 'ד'];
@@ -56,7 +58,7 @@ async function drawLegacy(dir: 'rtl' | 'ltr') {
   const page = {
     $: () => ({ getContext: () => context }),
     document: { fonts: { ready: Promise.resolve(), load: () => Promise.resolve() } },
-    I18n: { dir, t, formatDate: () => DATE },
+    I18n: { dir, t: oldT, formatDate: () => DATE },
     SQU: { STAGE_COUNT: 5 },
     S: { xp: XP },
     APP: 'BeeSafe',
@@ -76,13 +78,13 @@ async function drawLegacy(dir: 'rtl' | 'ltr') {
 function drawPorted(dir: 'rtl' | 'ltr') {
   const { calls, context } = recordingContext();
   const texts: CertificateTexts = {
-    title: t('stage5.cert.title'),
-    certify: t('stage5.cert.certify'),
-    completed: t('stage5.cert.completed', { count: 5, unit: UNIT_TITLE }),
-    stages: t('stage5.cert.stages'),
-    date: t('stage5.cert.date', { date: DATE }),
-    xp: t('stage5.cert.xp', { xp: XP }),
-    demo: t('stage5.cert.demo'),
+    title: t('memory.cert.title'),
+    certify: t('memory.cert.certify'),
+    completed: t('memory.cert.completed', { count: 5, unit: UNIT_TITLE }),
+    stages: t('memory.cert.stages'),
+    date: t('memory.cert.date', { date: DATE }),
+    xp: t('memory.cert.xp', { xp: XP }),
+    demo: t('memory.cert.demo'),
   };
   drawCertificate(context, { name: NAME, skills: SKILLS, stageCount: 5, texts, dir });
   return calls;

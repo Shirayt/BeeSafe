@@ -46,8 +46,8 @@ export function KingdomBrief({ unit, stage, text, lang, level, onLevel, onStart 
             <path d="M44 9v18M52 9v18" stroke="#2D2545" strokeWidth="3" />
           </svg>
           <span>
-            <b>{t('stage2.brief.landTitle')}</b>
-            <span>{t('stage2.brief.landText')}</span>
+            <b>{t('beeKingdom.brief.landTitle')}</b>
+            <span>{t('beeKingdom.brief.landText')}</span>
           </span>
         </div>
         <div className="act">
@@ -62,22 +62,22 @@ export function KingdomBrief({ unit, stage, text, lang, level, onLevel, onStart 
             <path d="M46 44h4M48 42v4" stroke="#8A6EE8" strokeWidth="3" strokeLinecap="round" />
           </svg>
           <span>
-            <b>{t('stage2.brief.touchTitle')}</b>
-            <span>{t('stage2.brief.touchText')}</span>
+            <b>{t('beeKingdom.brief.touchTitle')}</b>
+            <span>{t('beeKingdom.brief.touchText')}</span>
           </span>
         </div>
       </div>
-      <p className="keys">{t('stage2.brief.keys')}</p>
+      <p className="keys">{t('beeKingdom.brief.keys')}</p>
       <LevelButtons
         level={level}
         onChange={onLevel}
         hints={{
-          easy: t('stage2.brief.easy', { count: LEVEL_RULES.easy.hearts }),
-          hard: t('stage2.brief.hard', { count: LEVEL_RULES.hard.hearts }),
+          easy: t('beeKingdom.brief.easy', { count: LEVEL_RULES.easy.hearts }),
+          hard: t('beeKingdom.brief.hard', { count: LEVEL_RULES.hard.hearts }),
         }}
       />
       <button type="button" className="btn" id="go" onClick={onStart}>
-        {t('stage2.brief.start')}
+        {t('beeKingdom.brief.start')}
       </button>
     </section>
   );

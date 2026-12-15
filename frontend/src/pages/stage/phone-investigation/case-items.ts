@@ -114,7 +114,7 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
   add(
     itemId.game('player'),
     inApp('game'),
-    lines(t('stage1.phone.yourPlayer'), game.player.name, game.player.detail),
+    lines(t('phoneInvestigation.phone.yourPlayer'), game.player.name, game.player.detail),
     {
       visual: game.player.visual,
     },
@@ -126,8 +126,16 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
   game.friends.forEach(({ name, detail, visual }, index) => {
     add(itemId.gameFriend(index), inApp('game'), lines(name, detail), { visual });
   });
-  add(itemId.game('serverChat'), inApp('game'), lines(t('stage1.phone.serverChat'), game.serverChat));
-  add(itemId.game('achievement'), inApp('game'), lines(t('stage1.phone.newAchievement'), game.achievement));
+  add(
+    itemId.game('serverChat'),
+    inApp('game'),
+    lines(t('phoneInvestigation.phone.serverChat'), game.serverChat),
+  );
+  add(
+    itemId.game('achievement'),
+    inApp('game'),
+    lines(t('phoneInvestigation.phone.newAchievement'), game.achievement),
+  );
 
   const { myProfile } = story;
   add(itemId.myProfile(), inApp('pixo'), lines(myProfile.name, myProfile.detail), {
@@ -139,9 +147,9 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
     PhoneInvestigationText['profiles'][CaseProfileId],
   ][]) {
     const { name, stats } = profile;
-    add(itemId.profileLink(id), inApp('pixo'), `${t('stage1.phone.profileOf', { name })} ›`);
+    add(itemId.profileLink(id), inApp('pixo'), `${t('phoneInvestigation.phone.profileOf', { name })} ›`);
     const source = inApp('pixo', name);
-    add(itemId.profile(id, 'photo'), source, t('stage1.phone.profilePhotoOf', { name }), {
+    add(itemId.profile(id, 'photo'), source, t('phoneInvestigation.phone.profilePhotoOf', { name }), {
       key: profile.photoKey,
       visual: profile.visual,
     });
@@ -149,17 +157,17 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
       itemId.profile(id, 'account'),
       source,
       lines(
-        t('stage1.phone.account'),
+        t('phoneInvestigation.phone.account'),
         stats.days,
-        t('stage1.phone.daysOnApp', { app: appName('pixo') }),
+        t('phoneInvestigation.phone.daysOnApp', { app: appName('pixo') }),
         stats.friends,
-        t('stage1.phone.friends'),
+        t('phoneInvestigation.phone.friends'),
         stats.posts,
-        t('stage1.phone.posts'),
+        t('phoneInvestigation.phone.posts'),
       ),
     );
-    add(itemId.profile(id, 'about'), source, lines(t('stage1.phone.about'), profile.about));
-    add(itemId.profile(id, 'posts'), source, lines(t('stage1.phone.posts'), profile.posts));
+    add(itemId.profile(id, 'about'), source, lines(t('phoneInvestigation.phone.about'), profile.about));
+    add(itemId.profile(id, 'posts'), source, lines(t('phoneInvestigation.phone.posts'), profile.posts));
   }
 
   const { instagram } = story;
@@ -171,12 +179,12 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
       visual: instagram.account.visual,
     },
   );
-  add(itemId.instagram('archive'), inApp('instagram'), `${t('stage1.phone.storyArchive')} ›`);
+  add(itemId.instagram('archive'), inApp('instagram'), `${t('phoneInvestigation.phone.storyArchive')} ›`);
   instagram.posts.forEach(({ title, detail, visual, key }, index) => {
     add(itemId.instagramPost(index), inApp('instagram'), lines(title, detail), { key, visual });
   });
   instagram.stories.forEach((text, index) => {
-    add(itemId.story(index), inApp('instagram', t('stage1.phone.storyArchive')), text);
+    add(itemId.story(index), inApp('instagram', t('phoneInvestigation.phone.storyArchive')), text);
   });
 
   for (const app of ['calendar', 'mail', 'calls'] as const)
@@ -191,12 +199,12 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
       itemId.photo(index, 'details'),
       inApp('gallery', title),
       lines(
-        t('stage1.phone.taken'),
+        t('phoneInvestigation.phone.taken'),
         `${date}.${PHOTO_YEAR}`,
-        t('stage1.phone.place'),
+        t('phoneInvestigation.phone.place'),
         place,
-        t('stage1.phone.sharedWith'),
-        sharedWith ?? t('stage1.phone.sharedWithNobody'),
+        t('phoneInvestigation.phone.sharedWith'),
+        sharedWith ?? t('phoneInvestigation.phone.sharedWithNobody'),
       ),
     );
   });
@@ -210,7 +218,7 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
   add(
     itemId.searchResult('noMatch'),
     inApp('search'),
-    lines(t('stage1.search.noMatches'), t('stage1.search.original')),
+    lines(t('phoneInvestigation.search.noMatches'), t('phoneInvestigation.search.original')),
   );
 
   for (const note of story.notes) {
@@ -221,7 +229,7 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
   }
 
   story.webHistory.forEach(({ query, time }, index) => {
-    add(itemId.search(index), inApp('web'), lines(query, t('stage1.phone.searchSource'), time));
+    add(itemId.search(index), inApp('web'), lines(query, t('phoneInvestigation.phone.searchSource'), time));
   });
   story.notifications.forEach(({ from, text, time, key }, index) => {
     add(itemId.notification(index), inApp('notif'), lines(from, text, time), { key });
@@ -231,12 +239,21 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
   add(
     itemId.screenTime('average'),
     inApp('time'),
-    lines(t('stage1.phone.dailyAverage'), screenTime.dailyAverage, screenTime.change),
+    lines(t('phoneInvestigation.phone.dailyAverage'), screenTime.dailyAverage, screenTime.change),
   );
-  add(itemId.screenTime('chart'), inApp('time'), lines(t('stage1.phone.useByHour'), ...CHART_HOURS), {
-    key: screenTime.key,
-  });
-  add(itemId.screenTime('mostUsed'), inApp('time'), lines(t('stage1.phone.mostUsed'), screenTime.mostUsed));
+  add(
+    itemId.screenTime('chart'),
+    inApp('time'),
+    lines(t('phoneInvestigation.phone.useByHour'), ...CHART_HOURS),
+    {
+      key: screenTime.key,
+    },
+  );
+  add(
+    itemId.screenTime('mostUsed'),
+    inApp('time'),
+    lines(t('phoneInvestigation.phone.mostUsed'), screenTime.mostUsed),
+  );
 
   story.settings.forEach(({ rows }, section) => {
     rows.forEach(({ title, detail, isOn }, row) => {
@@ -248,7 +265,7 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
     answers.forEach(({ question, answer }, index) => {
       add(
         itemId.witnessAnswer(witness, index),
-        t('stage1.witness.source', { name }),
+        t('phoneInvestigation.witness.source', { name }),
         `${question}\n${answer}`,
         {
           date: '',

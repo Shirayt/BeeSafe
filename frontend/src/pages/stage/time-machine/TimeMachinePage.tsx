@@ -35,7 +35,7 @@ export function TimeMachinePage({ unit, stage }: StagePageProps) {
 
   const plan = useMemo(() => planFor(unit, content), [unit, content]);
   const dayName = useCallback(
-    (day: number) => dayNameOf(contentLang, day, (other) => t('stage3.room.dayNumber', { day: other })),
+    (day: number) => dayNameOf(contentLang, day, (other) => t('timeMachine.room.dayNumber', { day: other })),
     [contentLang, t],
   );
   const formatList = useCallback(
@@ -105,7 +105,7 @@ export function TimeMachinePage({ unit, stage }: StagePageProps) {
 
   return (
     <>
-      <title>{t('stage3.pageTitle')}</title>
+      <title>{t('timeMachine.pageTitle')}</title>
       <StageHeader unit={unit} stage={stage} xp={xp} done={phase === 'end'} />
       <main className="stage">
         {phase === 'end' && result ? (
@@ -123,7 +123,7 @@ export function TimeMachinePage({ unit, stage }: StagePageProps) {
           />
         ) : (
           <div className="machine">
-            <Screen view={game.view} label={t('stage3.machine.name')} />
+            <Screen view={game.view} label={t('timeMachine.machine.name')} />
             {/* The canvas has no text: what is on it now is here, for a screen reader */}
             <div className="visually-hidden" role="status" {...lang}>
               {game.onScreen}
@@ -131,7 +131,7 @@ export function TimeMachinePage({ unit, stage }: StagePageProps) {
 
             <aside className="side">
               <div className="guide box" aria-live="polite">
-                <small>{t('stage3.guide.from')}</small>
+                <small>{t('timeMachine.guide.from')}</small>
                 <p {...lang}>{game.guide}</p>
               </div>
 
@@ -148,28 +148,32 @@ export function TimeMachinePage({ unit, stage }: StagePageProps) {
                         setUseMic(event.target.checked);
                       }}
                     />
-                    <span>{mic.supported ? t('stage3.power.useMic') : t('stage3.power.noMicSupport')}</span>
+                    <span>
+                      {mic.supported ? t('timeMachine.power.useMic') : t('timeMachine.power.noMicSupport')}
+                    </span>
                   </label>
-                  {useMic && mic.supported && <p className="note">{t('stage3.power.micNote')}</p>}
+                  {useMic && mic.supported && <p className="note">{t('timeMachine.power.micNote')}</p>}
                   <button type="button" className="btn" id="go" onClick={play}>
-                    {t('stage3.power.start')}
+                    {t('timeMachine.power.start')}
                   </button>
                 </div>
               )}
 
               {phase === 'plea' && (
                 <button type="button" className="btn" id="willHelp" onClick={game.next}>
-                  {t('stage3.story.willHelp')}
+                  {t('timeMachine.story.willHelp')}
                 </button>
               )}
 
               {phase === 'tour' && tourStep && (
                 <div className="panel box">
-                  <small>{t('stage3.tour.label')}</small>
+                  <small>{t('timeMachine.tour.label')}</small>
                   <h3 {...lang}>{tourStep.title}</h3>
                   <p {...lang}>{tourStep.text}</p>
                   <button type="button" className="btn" id="tourNext" onClick={game.next}>
-                    {game.tourStep < content.tour.length - 1 ? t('stage3.tour.next') : t('stage3.tour.done')}
+                    {game.tourStep < content.tour.length - 1
+                      ? t('timeMachine.tour.next')
+                      : t('timeMachine.tour.done')}
                   </button>
                 </div>
               )}
@@ -177,7 +181,7 @@ export function TimeMachinePage({ unit, stage }: StagePageProps) {
               {phase === 'play' && (
                 <div className="controls">
                   <button type="button" className="stop" id="stop" onClick={game.stop}>
-                    {t('stage3.mic.stop')}
+                    {t('timeMachine.mic.stop')}
                   </button>
                   {mic.supported && (
                     <button
@@ -186,15 +190,15 @@ export function TimeMachinePage({ unit, stage }: StagePageProps) {
                       aria-pressed={mic.status !== 'off'}
                       onClick={mic.status === 'off' ? mic.start : mic.stop}
                     >
-                      {t('stage3.mic.label')} ·{' '}
+                      {t('timeMachine.mic.label')} ·{' '}
                       {mic.status === 'off'
-                        ? t('stage3.mic.off')
+                        ? t('timeMachine.mic.off')
                         : mic.status === 'waiting'
-                          ? t('stage3.mic.waiting')
-                          : t('stage3.mic.listening')}
+                          ? t('timeMachine.mic.waiting')
+                          : t('timeMachine.mic.listening')}
                     </button>
                   )}
-                  {mic.errorKey && <p className="note">{t(`stage3.mic.${mic.errorKey}`)}</p>}
+                  {mic.errorKey && <p className="note">{t(`timeMachine.mic.${mic.errorKey}`)}</p>}
                   <p className="lamps" id="lamps" dir="ltr">
                     {game.caughtCount}/{game.totalSigns}
                   </p>
@@ -203,24 +207,24 @@ export function TimeMachinePage({ unit, stage }: StagePageProps) {
 
               {phase === 'whyBack' && (
                 <div className="panel box">
-                  <small>{t('stage3.story.whyBackLabel')}</small>
+                  <small>{t('timeMachine.story.whyBackLabel')}</small>
                   <h3 {...lang}>{content.whySendBack.title}</h3>
                   <p {...lang}>{content.whySendBack.text}</p>
                   <button type="button" className="btn" id="whyNext" onClick={game.next}>
-                    {t('stage3.story.whyBackGo')}
+                    {t('timeMachine.story.whyBackGo')}
                   </button>
                 </div>
               )}
 
               {phase === 'send' && (
                 <button type="button" className="btn send" id="send" onClick={game.next}>
-                  {t('stage3.controls.sendToPast')}
+                  {t('timeMachine.controls.sendToPast')}
                 </button>
               )}
 
               {phase === 'thanks' && (
                 <button type="button" className="btn" id="toSummary" onClick={game.next}>
-                  {t('stage3.story.toSummary')}
+                  {t('timeMachine.story.toSummary')}
                 </button>
               )}
             </aside>

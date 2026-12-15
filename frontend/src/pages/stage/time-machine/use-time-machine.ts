@@ -83,7 +83,7 @@ export function useTimeMachine({
     ...emptyView,
     clock: `${dayName(firstDay)} · ${clockOf(firstMinute - BEFORE_FIRST_MESSAGE_MINUTES)}`,
   }));
-  const [guide, setGuide] = useState(() => t('stage3.guide.waiting'));
+  const [guide, setGuide] = useState(() => t('timeMachine.guide.waiting'));
   const [tourStep, setTourStep] = useState(0);
   const [caughtCount, setCaughtCount] = useState(0);
   /* What is on the screen now, for a screen reader: the canvas has no text of its own */
@@ -180,8 +180,8 @@ export function useTimeMachine({
       onCatch();
       pausedRef.current = true;
       if (id !== undefined) mark(id, 'caught');
-      stamp(t('stage3.story.stampCaught'));
-      setGuide(t('stage3.guide.praise', { why: verdict.sign.why }));
+      stamp(t('timeMachine.story.stampCaught'));
+      setGuide(t('timeMachine.guide.praise', { why: verdict.sign.why }));
       setTimeout(() => {
         pausedRef.current = false;
       }, EXPLAIN_MS);
@@ -193,7 +193,9 @@ export function useTimeMachine({
         if (feedRef.current.find((item) => item.id === id)?.state === 'nope') mark(id, 'live');
       }, WRONG_STOP_MS);
       setGuide(
-        verdict.msg.f === undefined && verdict.msg.dwhy ? verdict.msg.dwhy : t('stage3.guide.normalMessage'),
+        verdict.msg.f === undefined && verdict.msg.dwhy
+          ? verdict.msg.dwhy
+          : t('timeMachine.guide.normalMessage'),
       );
     }
   }, [mark, onCatch, stamp, t]);
@@ -250,14 +252,14 @@ export function useTimeMachine({
         (msg): msg is WarningMessage => isSign(msg) && !caughtRef.current.has(msg.f),
       );
       if (missed.length) {
-        setGuide(t('stage3.guide.missed', { count: missed.length }));
+        setGuide(t('timeMachine.guide.missed', { count: missed.length }));
         show({ rewinding: true });
         await sleep(REWIND_MS);
         show({ rewinding: false });
         for (const msg of missed) {
           const id = await showMessage(msg, MISSED_DWELL_MS);
           mark(id, 'caught');
-          setGuide(t('stage3.guide.theSignWas', { label: msg.label, why: msg.why }));
+          setGuide(t('timeMachine.guide.theSignWas', { label: msg.label, why: msg.why }));
           await sleep(SHOW_MISSED_MS);
         }
       }
@@ -268,24 +270,26 @@ export function useTimeMachine({
 
   /* The new past: for each sign, QueenB answers it herself */
   const replay = useCallback(async () => {
-    setGuide(t('stage3.machine.signsToPast'));
+    setGuide(t('timeMachine.machine.signsToPast'));
     show({ mode: 'room', feed: [], alerts: [], rewinding: true });
     await sleep(REPLAY_REWIND_MS);
     show({ rewinding: false });
     for (const level of levels) {
       show({ dayCard: { clock: clockOf(level.min), day: dayName(level.day), id: nextIdRef.current++ } });
       await sleep(REPLAY_DAY_CARD_MS);
-      show({ dayCard: null, ...levelView(level), sub: t('stage3.machine.camNewPast') });
+      show({ dayCard: null, ...levelView(level), sub: t('timeMachine.machine.camNewPast') });
       feedRef.current = [];
       for (const sign of level.msgs.filter(isSign)) {
         push(sign, 'caught');
         await sleep(REPLAY_SIGN_MS);
         push(
-          level.type === 'notify' ? { t: sign.me, app: t('stage3.story.queenbReplies') } : { t: sign.me },
+          level.type === 'notify'
+            ? { t: sign.me, app: t('timeMachine.story.queenbReplies') }
+            : { t: sign.me },
           'plain',
           true,
         );
-        stamp(t('stage3.story.stampSpotted'));
+        stamp(t('timeMachine.story.stampSpotted'));
         await sleep(REPLAY_ANSWER_MS);
       }
       await sleep(REPLAY_LEVEL_MS);
@@ -315,7 +319,7 @@ export function useTimeMachine({
         show({ alerts: story.alerts });
         setGuide(story.plea);
         await waitForClick();
-        setGuide(t('stage3.guide.thanks'));
+        setGuide(t('timeMachine.guide.thanks'));
         setTourStep(0);
         setPhase('tour');
         for (let step = 0; step < tourLength; step++) {
@@ -323,23 +327,23 @@ export function useTimeMachine({
           await waitForClick();
         }
         setPhase('play');
-        setGuide(t('stage3.machine.toWeekStart'));
+        setGuide(t('timeMachine.machine.toWeekStart'));
         show({ alerts: [], rewinding: true });
         await sleep(TO_WEEK_START_MS);
         show({ rewinding: false });
-        setGuide(useMic ? t('stage3.mic.hintOn') : t('stage3.mic.hintOff'));
+        setGuide(useMic ? t('timeMachine.mic.hintOn') : t('timeMachine.mic.hintOff'));
         if (useMic) mic.start();
         for (const level of levels) await playLevel(level);
         mic.stop();
         show({ mode: 'room', feed: [], alerts: [] });
         setGuide(
           caughtRef.current.size === signs.length
-            ? t('stage3.guide.caughtAll')
-            : t('stage3.guide.caughtSome', { caught: caughtRef.current.size, total: signs.length }),
+            ? t('timeMachine.guide.caughtAll')
+            : t('timeMachine.guide.caughtSome', { caught: caughtRef.current.size, total: signs.length }),
         );
         setPhase('whyBack');
         await waitForClick();
-        setGuide(t('stage3.guide.allReady'));
+        setGuide(t('timeMachine.guide.allReady'));
         setPhase('send');
         await waitForClick();
         setPhase('replay');

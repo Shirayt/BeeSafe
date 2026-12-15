@@ -56,7 +56,7 @@ export interface MemoryCard {
 
 /** The key of the label of a card's kind: "situation" or "what to do" */
 export const kindLabelKey = (kind: CardKind) =>
-  kind === 's' ? ('stage5.card.situation' as const) : ('stage5.card.response' as const);
+  kind === 's' ? ('memory.card.situation' as const) : ('memory.card.response' as const);
 
 /** Both cards of every pair, shuffled */
 export const deal = (pairs: readonly MemoryPair[], random: () => number = Math.random): MemoryCard[] =>

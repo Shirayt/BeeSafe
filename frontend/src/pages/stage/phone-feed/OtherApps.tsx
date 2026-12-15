@@ -51,7 +51,11 @@ export function MessagesApp({ story, name, arg, go }: AppProps) {
     );
   return (
     <>
-      <AppBar title={name} subtitle={t('stage1.phone.threads', { count: story.threads.length })} go={go} />
+      <AppBar
+        title={name}
+        subtitle={t('phoneInvestigation.phone.threads', { count: story.threads.length })}
+        go={go}
+      />
       <div className="list">
         {story.threads.map((each) => (
           <button
@@ -94,15 +98,15 @@ export function GalleryApp({ story, name, arg, go }: AppProps) {
           <FeedArt name="coffee" />
           <Tap className="meta" item={{ clue }}>
             <div>
-              <span>{t('stage1Feed.gallery.taken')}</span>
+              <span>{t('phoneFeed.gallery.taken')}</span>
               <b>{taken}</b>
             </div>
             <div>
-              <span>{t('stage1Feed.gallery.posted', { app: pixoName(story) })}</span>
+              <span>{t('phoneFeed.gallery.posted', { app: pixoName(story) })}</span>
               <b>{posted}</b>
             </div>
             <div>
-              <span>{t('stage1Feed.gallery.deleted')}</span>
+              <span>{t('phoneFeed.gallery.deleted')}</span>
               <b>{deleted}</b>
             </div>
           </Tap>
@@ -120,11 +124,11 @@ export function GalleryApp({ story, name, arg, go }: AppProps) {
           <GalleryPicture index={index} />
           <Tap className="meta" item={{}} general={story.ordinary.photo}>
             <div>
-              <span>{t('stage1.phone.taken')}</span>
+              <span>{t('phoneInvestigation.phone.taken')}</span>
               <b dir="ltr">{photo.date}.2026</b>
             </div>
             <div>
-              <span>{t('stage1.phone.place')}</span>
+              <span>{t('phoneInvestigation.phone.place')}</span>
               <b>{photo.place}</b>
             </div>
           </Tap>
@@ -135,7 +139,9 @@ export function GalleryApp({ story, name, arg, go }: AppProps) {
     <>
       <AppBar
         title={name}
-        subtitle={t('stage1.phone.photos', { count: story.photos.length + story.photoBurst.count })}
+        subtitle={t('phoneInvestigation.phone.photos', {
+          count: story.photos.length + story.photoBurst.count,
+        })}
         go={go}
       />
       <div className="gal">
@@ -143,7 +149,7 @@ export function GalleryApp({ story, name, arg, go }: AppProps) {
           type="button"
           data-go="gallery"
           data-arg={BURST}
-          aria-label={t('stage1Feed.gallery.burst')}
+          aria-label={t('phoneFeed.gallery.burst')}
           onClick={() => {
             go({ app: 'gallery', arg: BURST });
           }}
@@ -191,7 +197,11 @@ export function NotesApp({ story, name, arg, go }: AppProps) {
     );
   return (
     <>
-      <AppBar title={name} subtitle={t('stage1.phone.notes', { count: story.notes.length })} go={go} />
+      <AppBar
+        title={name}
+        subtitle={t('phoneInvestigation.phone.notes', { count: story.notes.length })}
+        go={go}
+      />
       <div className="list">
         {story.notes.map((each) => (
           <button
@@ -219,13 +229,13 @@ export function BrowserApp({ story, name, go }: AppProps) {
   const { t } = useTranslation();
   return (
     <>
-      <AppBar title={name} subtitle={t('stage1.phone.searchHistory')} go={go} />
+      <AppBar title={name} subtitle={t('phoneInvestigation.phone.searchHistory')} go={go} />
       <div className="list">
         {story.searches.map((search) => (
           <Tap key={search.query} className="row" item={search} general={story.ordinary.search}>
             <span className="m">
               <b>{search.query}</b>
-              <small>{t('stage1Feed.search')}</small>
+              <small>{t('phoneFeed.search')}</small>
             </span>
             <time>{search.time}</time>
           </Tap>
@@ -241,15 +251,15 @@ export function ScreenTimeApp({ story, name, go }: AppProps) {
   const peak = Math.max(...hourlyUse);
   return (
     <>
-      <AppBar title={name} subtitle={t('stage1.phone.thisWeek')} go={go} />
+      <AppBar title={name} subtitle={t('phoneInvestigation.phone.thisWeek')} go={go} />
       <div className="pad">
         <Tap className="cardx" item={{}} general={story.ordinary.dailyAverage}>
-          <small>{t('stage1.phone.dailyAverage')}</small>
+          <small>{t('phoneInvestigation.phone.dailyAverage')}</small>
           <b className="average">{dailyAverage}</b>
           <small>{detail}</small>
         </Tap>
         <Tap className="cardx hours" item={{ clue }}>
-          <small>{t('stage1.phone.useByHour')}</small>
+          <small>{t('phoneInvestigation.phone.useByHour')}</small>
           <div className="chart">
             {hourlyUse.map((use, hour) => (
               <i
@@ -276,7 +286,7 @@ export function NotificationsApp({ story, name, go }: AppProps) {
   const { t } = useTranslation();
   return (
     <>
-      <AppBar title={name} subtitle={t('stage1Generic.today')} go={go} />
+      <AppBar title={name} subtitle={t('phoneGeneric.today')} go={go} />
       <div className="list">
         {story.notifications.map((notification) => (
           <Tap

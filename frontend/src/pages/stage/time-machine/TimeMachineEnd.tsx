@@ -43,7 +43,7 @@ export function TimeMachineEnd({
     <section className="end box" id="end">
       <QueenBEnding stars={stars} />
       <span className="demo">{t('stage.completed', { n: stage, total: STAGE_COUNT })}</span>
-      <h2 id="endTitle">{t(`stage3.end.title${String(stars) as '1' | '2' | '3'}`)}</h2>
+      <h2 id="endTitle">{t(`timeMachine.end.title${String(stars) as '1' | '2' | '3'}`)}</h2>
       <p className="stars" role="img" aria-label={t('stage.stars', { count: stars, total: STARS.length })}>
         {STARS.map((star) => (
           <span key={star} className={star <= stars ? 'on' : ''} aria-hidden="true">
@@ -55,13 +55,13 @@ export function TimeMachineEnd({
         {days.map(({ level, caught, total, labels }) => (
           <li key={level.day} className={caught === total ? 'ok' : ''}>
             <Trans
-              i18nKey="stage3.end.dayHtml"
+              i18nKey="timeMachine.end.dayHtml"
               values={{ day: dayName(level.day), caught, total, signs: formatList(labels) }}
               components={{ b: <b /> }}
             />
           </li>
         ))}
-        {wrongStops > 0 && <li>{t('stage3.end.wrongStops', { count: wrongStops })}</li>}
+        {wrongStops > 0 && <li>{t('timeMachine.end.wrongStops', { count: wrongStops })}</li>}
       </ul>
       <p className="key" {...contentLang}>
         {lesson}

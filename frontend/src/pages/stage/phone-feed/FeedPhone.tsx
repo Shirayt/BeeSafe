@@ -86,8 +86,8 @@ export function FeedPhone({
           type="button"
           className="homebar"
           id="homebar"
-          title={t('stage1.phone.home')}
-          aria-label={t('stage1.phone.home')}
+          title={t('phoneInvestigation.phone.home')}
+          aria-label={t('phoneInvestigation.phone.home')}
           onClick={() => {
             if (screen.app !== 'lock') navigation.go({ app: 'home' });
           }}
@@ -197,7 +197,7 @@ function HomeScreen({
           <small>{story.homeScreen.date}</small>
         </div>
         <div className="widget-end">
-          <b>{t('stage1Feed.home.screenTimeToday')}</b>
+          <b>{t('phoneFeed.home.screenTimeToday')}</b>
           <br />
           <small>{story.homeScreen.screenTime}</small>
         </div>

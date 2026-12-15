@@ -30,7 +30,7 @@ const recognitionClass = (): RecognitionClass | undefined => {
 
 export type MicStatus = 'off' | 'waiting' | 'listening';
 
-/** The key in `stage3.mic.*` that explains why the microphone is not listening */
+/** The key in `timeMachine.mic.*` that explains why the microphone is not listening */
 export type MicErrorKey =
   'notAllowed' | 'noMicrophone' | 'languageNotSupported' | 'network' | 'failed' | 'tabHidden';
 

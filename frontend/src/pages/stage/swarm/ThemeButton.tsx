@@ -13,10 +13,10 @@ export function ThemeButton({ dark, onToggle }: ThemeButtonProps) {
       className="theme-btn"
       id="themeBtn"
       type="button"
-      aria-label={dark ? t('stage4.theme.toLight') : t('stage4.theme.toDark')}
+      aria-label={dark ? t('swarm.theme.toLight') : t('swarm.theme.toDark')}
       onClick={onToggle}
     >
-      {dark ? t('stage4.theme.light') : t('stage4.theme.dark')}
+      {dark ? t('swarm.theme.light') : t('swarm.theme.dark')}
     </button>
   );
 }

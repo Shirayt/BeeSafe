@@ -177,7 +177,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
         tone(frequency, 0.12);
       });
       awardXp(XP_UNLOCK);
-      titledToast(t('stage1.lock.opened'), opened, true);
+      titledToast(t('phoneInvestigation.lock.opened'), opened, true);
       timeouts.after(() => {
         setScreen({ app: 'home' });
       }, UNLOCKED_DELAY_MS);
@@ -185,7 +185,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     }
     setWrongCode(true);
     tone(200, 0.3, 'sawtooth');
-    titledToast(t('stage1.lock.wrongCode'), tryAgain);
+    titledToast(t('phoneInvestigation.lock.wrongCode'), tryAgain);
     timeouts.after(() => {
       setWrongCode(false);
       setPin('');
@@ -228,10 +228,10 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     const second = items.get(secondId);
     const pair = pairOf(first, second, story.pairs);
     if (!first || !second || !pair) {
-      setEditor({ kind: 'status', message: t('stage1.board.noLink'), bad: true });
+      setEditor({ kind: 'status', message: t('phoneInvestigation.board.noLink'), bad: true });
       tone(220, 0.15);
     } else if (hasLink(board, pair, items, story.pairs)) {
-      setEditor({ kind: 'status', message: t('stage1.board.alreadyFound') });
+      setEditor({ kind: 'status', message: t('phoneInvestigation.board.alreadyFound') });
     } else {
       setEditor({
         kind: 'question',
@@ -248,8 +248,8 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
   const pick = (id: string) => {
     const first = pending;
     setPending(first ? null : id);
-    if (!first) setEditor({ kind: 'status', message: t('stage1.board.pickSecond') });
-    else if (first === id) setEditor({ kind: 'status', message: t('stage1.board.cancelled') });
+    if (!first) setEditor({ kind: 'status', message: t('phoneInvestigation.board.pickSecond') });
+    else if (first === id) setEditor({ kind: 'status', message: t('phoneInvestigation.board.cancelled') });
     else tryToLink(first, id);
   };
 
@@ -268,7 +268,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     }
     const next = changeBoard((current) => withLink(current, { a: first.id, b: second.id }));
     awardXp(XP_PER_LINK);
-    setEditor({ kind: 'status', message: t('stage1.board.wellDone', { answer: pair.answer }) });
+    setEditor({ kind: 'status', message: t('phoneInvestigation.board.wellDone', { answer: pair.answer }) });
     tone(880, 0.2);
     if (!solvedLinks && next.links.length >= LINKS_TO_WIN) solve(next.links);
   };
@@ -282,7 +282,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
 
   return (
     <>
-      <title>{t('stage1.pageTitle')}</title>
+      <title>{t('phoneInvestigation.pageTitle')}</title>
       <StageHeader unit={unit} stage={stage} xp={xp} />
       <main className="stage" id="stage">
         {phase === 'brief' && (
@@ -307,7 +307,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
               ))}
             </div>
             <div className="mission">
-              <h3>{t('stage1.brief.mission')}</h3>
+              <h3>{t('phoneInvestigation.brief.mission')}</h3>
               <ol {...lang}>
                 {story.brief.steps.map((step) => (
                   <li key={step}>{step}</li>
@@ -329,24 +329,24 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                 setLevel(picked);
                 tone(600, 0.06);
               }}
-              hints={{ easy: t('stage1.brief.easy'), hard: t('stage1.brief.hard') }}
+              hints={{ easy: t('phoneInvestigation.brief.easy'), hard: t('phoneInvestigation.brief.hard') }}
             />
             <button type="button" className="btn" id="startBtn" onClick={start}>
-              {t('stage1.brief.start')}
+              {t('phoneInvestigation.brief.start')}
             </button>
           </section>
         )}
 
         {phase === 'game' && (
           <CollectContext value={collectValue}>
-            <section className="game on" id="game" aria-label={t('stage1.game.label')}>
+            <section className="game on" id="game" aria-label={t('phoneInvestigation.game.label')}>
               <div className="hud">
                 <span className="count">
                   <span id="linkCount">
                     {/* After the case is solved the search can go on, and then "5/3" would be wrong */}
                     {linkCount > LINKS_TO_WIN
-                      ? t('stage1.board.links', { count: linkCount })
-                      : t('stage1.board.linksOf', { found: linkCount, total: LINKS_TO_WIN })}
+                      ? t('phoneInvestigation.board.links', { count: linkCount })
+                      : t('phoneInvestigation.board.linksOf', { found: linkCount, total: LINKS_TO_WIN })}
                   </span>
                   <span className="dots" id="linkDots">
                     {Array.from({ length: LINKS_TO_WIN }, (_, i) => (
@@ -356,7 +356,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                   </span>
                 </span>
                 <button type="button" className="btn btn-hint" id="hintBtn" onClick={askBee}>
-                  {t('stage1.game.hint')}
+                  {t('phoneInvestigation.game.hint')}
                 </button>
                 <button
                   type="button"
@@ -366,7 +366,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                     boardRef.current?.scrollIntoView({ block: 'nearest' });
                   }}
                 >
-                  {t('stage1.game.board')}
+                  {t('phoneInvestigation.game.board')}
                 </button>
                 <button
                   ref={witnessButtonRef}
@@ -377,7 +377,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                     setWitnessOpen(true);
                   }}
                 >
-                  {t('stage1.witness.title')}
+                  {t('phoneInvestigation.witness.title')}
                 </button>
               </div>
               <Phone
@@ -403,7 +403,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                 pictures={story}
                 pending={pending}
                 editor={editor}
-                question={question ?? t('stage1.board.beeQuestion')}
+                question={question ?? t('phoneInvestigation.board.beeQuestion')}
                 boardRef={boardRef}
                 onAsk={askBee}
                 onDrop={collect}
@@ -434,7 +434,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
               ))}
             </div>
             <p className="lead" id="lead">
-              {t('stage1.end.lead', { count: solvedLinks.length })}
+              {t('phoneInvestigation.end.lead', { count: solvedLinks.length })}
             </p>
             <div className="findings" id="findings" {...lang}>
               {solvedLinks.map((link) => (

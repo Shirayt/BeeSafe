@@ -69,14 +69,14 @@ export function EvidenceBoard({
   const textOf = (id: string) => items.get(id)?.text ?? '';
   return (
     <section className="board box" id="board" aria-labelledby="boardTitle" ref={boardRef}>
-      <h2 id="boardTitle">{t('stage1.board.title')}</h2>
-      <div className="sub">{t('stage1.board.drag')}</div>
-      <div>{t('stage1.board.goal', { count: LINKS_TO_WIN })}</div>
+      <h2 id="boardTitle">{t('phoneInvestigation.board.title')}</h2>
+      <div className="sub">{t('phoneInvestigation.board.drag')}</div>
+      <div>{t('phoneInvestigation.board.goal', { count: LINKS_TO_WIN })}</div>
       <div className="bee-panel">
         <b>🐝 QueenB</b>
         <p id="beeQuestion">{question}</p>
         <button type="button" className="btn-small" id="beeBtn" onClick={onAsk}>
-          {t('stage1.board.beeButton')}
+          {t('phoneInvestigation.board.beeButton')}
         </button>
       </div>
       <div
@@ -105,7 +105,7 @@ export function EvidenceBoard({
                   onPick(id);
                 }}
               >
-                {t('stage1.board.link')}
+                {t('phoneInvestigation.board.link')}
               </button>
               <button
                 type="button"
@@ -116,23 +116,23 @@ export function EvidenceBoard({
                   onRemove(id);
                 }}
               >
-                {t('stage1.board.remove')}
+                {t('phoneInvestigation.board.remove')}
               </button>
             </div>
           ))
         ) : (
-          <div className="cards-empty">{t('stage1.board.empty')}</div>
+          <div className="cards-empty">{t('phoneInvestigation.board.empty')}</div>
         )}
       </div>
-      <h2>{t('stage1.board.linksTitle')}</h2>
-      <p>{t('stage1.board.pickTwo')}</p>
+      <h2>{t('phoneInvestigation.board.linksTitle')}</h2>
+      <p>{t('phoneInvestigation.board.pickTwo')}</p>
       <div id="linkEditor" ref={editorRef}>
         <LinkEditorView key={questionId} editor={editor} onExplain={onExplain} />
       </div>
       <div className="links" id="links">
         {board.links.map((link) => (
           <div key={`${link.a}+${link.b}`} className="evidence linked">
-            <b>✓ {t('stage1.board.correctLink')}</b>
+            <b>✓ {t('phoneInvestigation.board.correctLink')}</b>
             <p>{textOf(link.a)}</p>
             <div>↕</div>
             <p>{textOf(link.b)}</p>
@@ -167,17 +167,17 @@ function LinkEditorView({ editor, onExplain }: { editor: LinkEditor; onExplain: 
         <b>{second.text}</b>
       </div>
       <form onSubmit={submit}>
-        <h3>{t('stage1.board.whatLink')}</h3>
+        <h3>{t('phoneInvestigation.board.whatLink')}</h3>
         {options.map((option, index) => (
           <label key={option} className="link-option">
             <input type="radio" name="relation" value={index} required /> {option}
           </label>
         ))}
         <button type="submit" className="btn">
-          {t('stage1.board.check')}
+          {t('phoneInvestigation.board.check')}
         </button>
         <p className="link-feedback" role="status">
-          {wrong ? t('stage1.board.wrongReason') : ''}
+          {wrong ? t('phoneInvestigation.board.wrongReason') : ''}
         </p>
       </form>
     </>

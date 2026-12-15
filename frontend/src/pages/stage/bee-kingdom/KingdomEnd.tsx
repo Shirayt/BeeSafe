@@ -39,15 +39,15 @@ export function KingdomEnd({
   const { t } = useTranslation();
   const { mistakes } = result;
   const stats = [
-    [result.nectar, t('stage2.end.nectar')],
-    [result.blocked, t('stage2.end.blocked')],
-    [result.accepted, t('stage2.end.safe')],
-    [mistakes.length, t('stage2.end.mistakes')],
+    [result.nectar, t('beeKingdom.end.nectar')],
+    [result.blocked, t('beeKingdom.end.blocked')],
+    [result.accepted, t('beeKingdom.end.safe')],
+    [mistakes.length, t('beeKingdom.end.mistakes')],
   ] as const;
   return (
     <section className="end box on" id="end">
       <QueenBEnding />
-      <h2 id="endT">{mistakes.length ? t('stage2.end.done') : t('stage2.end.perfect')}</h2>
+      <h2 id="endT">{mistakes.length ? t('beeKingdom.end.done') : t('beeKingdom.end.perfect')}</h2>
       <div className="stats" id="stats">
         {stats.map(([count, label]) => (
           <div key={label} className="stat">
@@ -57,14 +57,14 @@ export function KingdomEnd({
         ))}
       </div>
       <h3 id="missT" hidden={!mistakes.length}>
-        {t('stage2.end.remember')}
+        {t('beeKingdom.end.remember')}
       </h3>
       <ul className="miss" id="miss">
         {mistakes.map(({ id, message, decision }) => (
           <li key={id}>
             <q {...messagesLang}>{message.text}</q>
             <span>
-              {t(`stage2.mistake.${decision}`)} · <span {...messagesLang}>{message.why}</span>
+              {t(`beeKingdom.mistake.${decision}`)} · <span {...messagesLang}>{message.why}</span>
             </span>
           </li>
         ))}

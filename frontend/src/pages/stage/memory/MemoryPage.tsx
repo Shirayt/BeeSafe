@@ -179,7 +179,7 @@ export function MemoryPage({ unit, stage }: StagePageProps) {
           tone(frequency, 0.12);
         });
         if (matched.streak > 1) setCombo({ count: matched.streak, on: true });
-        setAnnouncement(t('stage5.announce.match', { card: cardText(place), lesson: pair?.lesson ?? '' }));
+        setAnnouncement(t('memory.announce.match', { card: cardText(place), lesson: pair?.lesson ?? '' }));
         if (matched.found.length === pairs.length) timeouts.after(win, END_MS);
       }, MATCH_MS);
       return;
@@ -187,7 +187,7 @@ export function MemoryPage({ unit, stage }: StagePageProps) {
     setCombo((shown) => shown && { ...shown, on: false });
     timeouts.after(() => {
       dispatch({ type: 'miss' });
-      setAnnouncement(t('stage5.announce.noMatch', { card: cardText(place) }));
+      setAnnouncement(t('memory.announce.noMatch', { card: cardText(place) }));
       tone(220, 0.18, 'sawtooth');
     }, MISS_MS);
     timeouts.after(() => {
@@ -206,7 +206,7 @@ export function MemoryPage({ unit, stage }: StagePageProps) {
 
   return (
     <>
-      <title>{t('stage5.pageTitle')}</title>
+      <title>{t('memory.pageTitle')}</title>
       <StageHeader unit={unit} stage={stage} xp={xp} done={phase === 'cert'} />
       <main className="stage">
         {phase === 'brief' && (
@@ -219,12 +219,12 @@ export function MemoryPage({ unit, stage }: StagePageProps) {
             <p {...lang}>{content.brief.text}</p>
             <div className="legend">
               <span className="s">
-                <b>{t('stage5.legend.situation')}</b>
-                <span>{t('stage5.legend.situationText')}</span>
+                <b>{t('memory.legend.situation')}</b>
+                <span>{t('memory.legend.situationText')}</span>
               </span>
               <span className="r">
-                <b>{t('stage5.legend.response')}</b>
-                <span>{t('stage5.card.response')}</span>
+                <b>{t('memory.legend.response')}</b>
+                <span>{t('memory.card.response')}</span>
               </span>
             </div>
             <LevelButtons
@@ -234,18 +234,18 @@ export function MemoryPage({ unit, stage }: StagePageProps) {
                 tone(600, 0.06);
               }}
               hints={{
-                easy: t('stage5.brief.easy', {
+                easy: t('memory.brief.easy', {
                   pairs: pairsIn(deck, 'easy').length,
                   seconds: LEVELS.easy.seconds,
                 }),
-                hard: t('stage5.brief.hard', {
+                hard: t('memory.brief.hard', {
                   pairs: pairsIn(deck, 'hard').length,
                   seconds: LEVELS.hard.seconds,
                 }),
               }}
             />
             <button type="button" className="btn" id="go" onClick={start}>
-              {t('stage5.brief.start')}
+              {t('memory.brief.start')}
             </button>
           </section>
         )}
@@ -257,10 +257,10 @@ export function MemoryPage({ unit, stage }: StagePageProps) {
                 <Clock seconds={rules.seconds} clock={clock} onTimeUp={onTimeUp} />
                 {/* A new streak replaces the badge, so its animation plays again */}
                 <span key={combo?.count} className={combo?.on ? 'combo on' : 'combo'} id="combo">
-                  {combo ? t('stage5.hud.streak', { count: combo.count }) : t('stage5.hud.combo')}
+                  {combo ? t('memory.hud.streak', { count: combo.count }) : t('memory.hud.combo')}
                 </span>
                 <span className="pairs" id="pairs">
-                  {t('stage5.hud.pairs', { found: board.found.length, total: pairs.length })}
+                  {t('memory.hud.pairs', { found: board.found.length, total: pairs.length })}
                 </span>
               </div>
               <div className="grid" id="grid">
@@ -284,13 +284,13 @@ export function MemoryPage({ unit, stage }: StagePageProps) {
               </div>
             </div>
             <aside className="side box">
-              <h2>{t('stage5.learn.title')}</h2>
+              <h2>{t('memory.learn.title')}</h2>
               <ul className="learn" id="learn">
                 {pairs.map((_, i) => {
                   const pair = pairs[board.found[i] ?? -1];
                   return pair ? (
                     <li key={pair.situation} className="full">
-                      {pair.stage !== undefined && <em>{t('stage5.learn.stage', { n: pair.stage })}</em>}
+                      {pair.stage !== undefined && <em>{t('memory.learn.stage', { n: pair.stage })}</em>}
                       <span {...pairsLang}>{pair.lesson}</span>
                     </li>
                   ) : (

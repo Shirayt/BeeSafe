@@ -25,7 +25,7 @@ export function meterOf(chosen: ReadonlySet<FeedActionId>, actions: PhoneFeedTex
   return Math.max(0, Math.min(100, METER_START + moved));
 }
 
-/** What the meter says: `stage1Feed.meter.<level>` */
+/** What the meter says: `phoneFeed.meter.<level>` */
 export const meterLevel = (meter: number): MeterLevel =>
   meter < 45 ? 'tiring' : meter < 65 ? 'better' : meter < METER_GOOD ? 'almost' : 'good';
 

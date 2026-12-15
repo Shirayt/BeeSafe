@@ -38,12 +38,12 @@ export function WitnessPanel({ witnesses, witness, onWitness, onClose }: Witness
   return (
     <>
       <div className="witness-head">
-        <h2>{t('stage1.witness.title')}</h2>
+        <h2>{t('phoneInvestigation.witness.title')}</h2>
         <button type="button" data-close onClick={onClose}>
-          {t('stage1.witness.backToPhone')}
+          {t('phoneInvestigation.witness.backToPhone')}
         </button>
       </div>
-      <p>{t('stage1.witness.intro')}</p>
+      <p>{t('phoneInvestigation.witness.intro')}</p>
       <div className="witness-people">
         {witnesses.map(({ name }, index) => (
           <button
@@ -84,7 +84,7 @@ export function WitnessPanel({ witnesses, witness, onWitness, onClose }: Witness
       >
         {answer && (
           <>
-            <small>{t('stage1.witness.notFact')}</small>
+            <small>{t('phoneInvestigation.witness.notFact')}</small>
             <p>{answer.answer}</p>
             <button
               type="button"
@@ -94,7 +94,7 @@ export function WitnessPanel({ witnesses, witness, onWitness, onClose }: Witness
                 collect(answerId);
               }}
             >
-              {added ? `✓ ${t('stage1.board.added')}` : `＋ ${t('stage1.board.add')}`}
+              {added ? `✓ ${t('phoneInvestigation.board.added')}` : `＋ ${t('phoneInvestigation.board.add')}`}
             </button>
           </>
         )}

@@ -47,7 +47,7 @@ export function Tap({ item, general, element = 'div', className, hidden, childre
   const content = (
     <>
       {children}
-      {got && <span className="stamp">{t('stage1Generic.clue')}</span>}
+      {got && <span className="stamp">{t('phoneGeneric.clue')}</span>}
     </>
   );
   const marks = clue === undefined ? {} : { 'data-clue': clue };

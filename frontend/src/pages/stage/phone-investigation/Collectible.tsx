@@ -20,7 +20,7 @@ export function Collectible({
   const item = items.get(id);
   if (!item) throw new Error(`No item ${id} in the story`);
   const added = onBoard.has(id);
-  const label = added ? t('stage1.board.added') : t('stage1.board.add');
+  const label = added ? t('phoneInvestigation.board.added') : t('phoneInvestigation.board.add');
   return (
     <div className={className} data-item={item.key} draggable onDragStart={dragItem(id)}>
       {children}

@@ -87,21 +87,17 @@ export function SwarmEnd({
       <QueenBEnding stars={jars} />
       <span className="demo">{t('stage.completed', { n: stage, total: STAGE_COUNT })}</span>
       <figure className="end-scene">
-        <EndScene
-          bees={bees}
-          happyFriend={happyFriend}
-          label={t('stage4.end.sceneLabel', { name: friend })}
-        />
-        <figcaption>{t('stage4.end.caption')}</figcaption>
+        <EndScene bees={bees} happyFriend={happyFriend} label={t('swarm.end.sceneLabel', { name: friend })} />
+        <figcaption>{t('swarm.end.caption')}</figcaption>
       </figure>
       <h2 id="endTitle">
-        {jars === JARS ? t('stage4.end.fullSwarm') : t('stage4.end.notAlone', { name: friend })}
+        {jars === JARS ? t('swarm.end.fullSwarm') : t('swarm.end.notAlone', { name: friend })}
       </h2>
       <div
         className="jars"
         id="stars"
         role="img"
-        aria-label={t('stage4.end.rating', { count: jars, total: JARS })}
+        aria-label={t('swarm.end.rating', { count: jars, total: JARS })}
       >
         {Array.from({ length: JARS }, (_, place) => (
           <Jar key={place} full={place < jars} place={place} />
@@ -110,35 +106,35 @@ export function SwarmEnd({
       <div className="stats" id="stats">
         <div className="stat">
           <b dir="ltr">{bees}</b>
-          {t('stage4.end.bees', { max: maxSwarm })}
+          {t('swarm.end.bees', { max: maxSwarm })}
         </div>
         <div className="stat">
           <b dir="ltr">{`${String(got.length)}/${String(helpful.length)}`}</b>
-          {t('stage4.end.collected')}
+          {t('swarm.end.collected')}
         </div>
         <div className="stat">
           <b dir="ltr">{avoid.length}</b>
-          {t('stage4.end.avoided')}
+          {t('swarm.end.avoided')}
         </div>
       </div>
       <div className="learn" id="lGood">
-        <h3>{t('stage4.end.helped')}</h3>
+        <h3>{t('swarm.end.helped')}</h3>
         <ul>
           {got.length ? (
             <Actions actions={got} lang={actionsLang} />
           ) : (
-            <li className="none">{t('stage4.end.noneCollected')}</li>
+            <li className="none">{t('swarm.end.noneCollected')}</li>
           )}
         </ul>
       </div>
       <div className="learn more" id="lMore" hidden={!more.length}>
-        <h3>{t('stage4.end.moreWays')}</h3>
+        <h3>{t('swarm.end.moreWays')}</h3>
         <ul>
           <Actions actions={more} lang={actionsLang} />
         </ul>
       </div>
       <div className="learn avoid" id="lAvoid" hidden={!avoid.length}>
-        <h3>{t('stage4.end.avoidTitle')}</h3>
+        <h3>{t('swarm.end.avoidTitle')}</h3>
         <ul>
           <Actions actions={avoid} lang={actionsLang} />
         </ul>

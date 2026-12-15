@@ -57,10 +57,10 @@ export function Clock({ seconds, clock, onTimeUp }: ClockProps) {
         className={secondsLeft <= LOW_SECONDS ? 'clock low' : 'clock'}
         id="clock"
         role="progressbar"
-        aria-label={t('stage5.hud.timeLeft')}
+        aria-label={t('memory.hud.timeLeft')}
         aria-valuemin={0}
         aria-valuemax={seconds}
-        {...(off ? { 'aria-valuetext': t('stage5.hud.noClock') } : { 'aria-valuenow': secondsLeft })}
+        {...(off ? { 'aria-valuetext': t('memory.hud.noClock') } : { 'aria-valuenow': secondsLeft })}
       >
         <i id="clockFill" style={{ transform: `scaleX(${String(left / total)})` }} />
       </div>

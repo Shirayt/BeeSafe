@@ -43,7 +43,7 @@ export function FixFeed({ story, storyLang, chosen, onToggle, message, ended, on
             <i id="mfill" className={meterColour(meter)} style={{ width: `${String(meter)}%` }} />
           </div>
           <div className="mlab" id="mlab">
-            {t(`stage1Feed.meter.${meterLevel(meter)}`)}
+            {t(`phoneFeed.meter.${meterLevel(meter)}`)}
           </div>
           <div className="mini" id="mini" {...lang}>
             {previewOf(chosen, story.preview).map((entry, i) =>

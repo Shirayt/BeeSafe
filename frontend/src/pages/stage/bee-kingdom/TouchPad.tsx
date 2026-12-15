@@ -38,15 +38,15 @@ export function TouchPad({ game }: { game: KingdomGame }) {
   return (
     <div className="pad" id="pad">
       <div className="lr">
-        <button type="button" aria-label={t('stage2.game.left')} {...button('L')}>
+        <button type="button" aria-label={t('beeKingdom.game.left')} {...button('L')}>
           ◀
         </button>
-        <button type="button" aria-label={t('stage2.game.right')} {...button('R')}>
+        <button type="button" aria-label={t('beeKingdom.game.right')} {...button('R')}>
           ▶
         </button>
       </div>
       <button type="button" {...button('J', 'jump')}>
-        {t('stage2.game.jump')}
+        {t('beeKingdom.game.jump')}
       </button>
     </div>
   );

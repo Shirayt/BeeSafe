@@ -184,7 +184,7 @@ export function LockScreen({ story, lock }: { story: PhoneInvestigationText; loc
               key={key}
               type="button"
               data-key={key}
-              aria-label={key === '⌫' ? t('stage1.phone.delete') : undefined}
+              aria-label={key === '⌫' ? t('phoneInvestigation.phone.delete') : undefined}
               onClick={() => {
                 lock.onKey(key);
               }}
@@ -252,7 +252,7 @@ export function MessagesApp({ story, go, arg }: ScreenProps & { arg?: string | u
       <>
         <AppBar
           title={appName(story, 'msgs')}
-          subtitle={t('stage1.phone.threads', { count: story.threads.length })}
+          subtitle={t('phoneInvestigation.phone.threads', { count: story.threads.length })}
           go={go}
         />
         <div className="list">
@@ -312,7 +312,7 @@ export function GameApp({ story, go }: ScreenProps) {
       <AppBar title={appName(story, 'game')} subtitle={server} go={go} />
       <div className="pad">
         <Collectible id={itemId.game('player')} className="tile">
-          <small>{t('stage1.phone.yourPlayer')}</small>
+          <small>{t('phoneInvestigation.phone.yourPlayer')}</small>
           <Visual name={player.visual} pictures={story} className="thumb" />
           <b>{player.name}</b>
           {player.detail}
@@ -325,7 +325,7 @@ export function GameApp({ story, go }: ScreenProps) {
           <b>{gift.title}</b>
           {gift.detail}
         </Collectible>
-        <div className="section-title">{t('stage1.phone.gameFriends')}</div>
+        <div className="section-title">{t('phoneInvestigation.phone.gameFriends')}</div>
         {friends.map(({ name, detail, visual }, index) => (
           <Collectible key={name} id={itemId.gameFriend(index)} className="tile">
             {visual === 'dani' ? (
@@ -340,11 +340,11 @@ export function GameApp({ story, go }: ScreenProps) {
           </Collectible>
         ))}
         <Collectible id={itemId.game('serverChat')} className="tile">
-          <small>{t('stage1.phone.serverChat')}</small>
+          <small>{t('phoneInvestigation.phone.serverChat')}</small>
           <b>{serverChat}</b>
         </Collectible>
         <Collectible id={itemId.game('achievement')} className="tile">
-          <small>{t('stage1.phone.newAchievement')}</small>
+          <small>{t('phoneInvestigation.phone.newAchievement')}</small>
           <b>{achievement}</b>
         </Collectible>
       </div>
@@ -362,7 +362,7 @@ export function PixoApp({ story, go, arg }: ScreenProps & { arg?: string | undef
     const { name, detail, visual } = story.myProfile;
     return (
       <>
-        <AppBar title={pixo} subtitle={t('stage1.phone.myProfile')} go={go} />
+        <AppBar title={pixo} subtitle={t('phoneInvestigation.phone.myProfile')} go={go} />
         <div className="pad">
           <Collectible id={itemId.myProfile()} className="tile">
             <Visual name={visual} pictures={story} className="post-image" />
@@ -373,7 +373,7 @@ export function PixoApp({ story, go, arg }: ScreenProps & { arg?: string | undef
             <TileLink
               key={id}
               id={itemId.profileLink(id)}
-              label={t('stage1.phone.profileOf', { name: story.profiles[id].name })}
+              label={t('phoneInvestigation.phone.profileOf', { name: story.profiles[id].name })}
               to={{ app: 'pixo', arg: id }}
               go={go}
             />
@@ -388,7 +388,7 @@ export function PixoApp({ story, go, arg }: ScreenProps & { arg?: string | undef
     <>
       <AppBar
         title={pixo}
-        subtitle={t('stage1.phone.profileOf', { name: profile.name })}
+        subtitle={t('phoneInvestigation.phone.profileOf', { name: profile.name })}
         back="pixo"
         go={go}
       />
@@ -404,28 +404,28 @@ export function PixoApp({ story, go, arg }: ScreenProps & { arg?: string | undef
           <small>{profile.bio}</small>
         </div>
         <Collectible id={itemId.profile(arg, 'account')} className="tile">
-          <small>{t('stage1.phone.account')}</small>
+          <small>{t('phoneInvestigation.phone.account')}</small>
           <div className="stats">
             <span>
               <b>{days}</b>
-              {t('stage1.phone.daysOnApp', { app: pixo })}
+              {t('phoneInvestigation.phone.daysOnApp', { app: pixo })}
             </span>
             <span>
               <b>{friends}</b>
-              {t('stage1.phone.friends')}
+              {t('phoneInvestigation.phone.friends')}
             </span>
             <span>
               <b>{posts}</b>
-              {t('stage1.phone.posts')}
+              {t('phoneInvestigation.phone.posts')}
             </span>
           </div>
         </Collectible>
         <Collectible id={itemId.profile(arg, 'about')} className="tile">
-          <small>{t('stage1.phone.about')}</small>
+          <small>{t('phoneInvestigation.phone.about')}</small>
           {profile.about}
         </Collectible>
         <Collectible id={itemId.profile(arg, 'posts')} className="tile">
-          <small>{t('stage1.phone.posts')}</small>
+          <small>{t('phoneInvestigation.phone.posts')}</small>
           {profile.posts}
         </Collectible>
       </div>
@@ -447,7 +447,7 @@ export function InstagramApp({ story, go }: ScreenProps) {
         </Collectible>
         <TileLink
           id={itemId.instagram('archive')}
-          label={t('stage1.phone.storyArchive')}
+          label={t('phoneInvestigation.phone.storyArchive')}
           to={{ app: 'stories' }}
           go={go}
         />
@@ -468,7 +468,7 @@ export function StoriesScreen({ story, go }: ScreenProps) {
   return (
     <>
       <AppBar
-        title={t('stage1.phone.storyArchive')}
+        title={t('phoneInvestigation.phone.storyArchive')}
         subtitle={appName(story, 'instagram')}
         back="instagram"
         go={go}
@@ -509,7 +509,7 @@ export function GalleryApp({ story, go, arg }: ScreenProps & { arg?: string | un
       <>
         <AppBar
           title={appName(story, 'gallery')}
-          subtitle={t('stage1.phone.photos', { count: story.photos.length })}
+          subtitle={t('phoneInvestigation.phone.photos', { count: story.photos.length })}
           go={go}
         />
         <div className="gallery">
@@ -523,7 +523,7 @@ export function GalleryApp({ story, go, arg }: ScreenProps & { arg?: string | un
         </div>
       </>
     );
-  const { title, date, place, art, sharedWith = t('stage1.phone.sharedWithNobody') } = photo;
+  const { title, date, place, art, sharedWith = t('phoneInvestigation.phone.sharedWithNobody') } = photo;
   return (
     <>
       <AppBar title={title} subtitle={date} back="gallery" go={go} />
@@ -532,15 +532,15 @@ export function GalleryApp({ story, go, arg }: ScreenProps & { arg?: string | un
       </Collectible>
       <Collectible id={itemId.photo(index, 'details')} className="meta">
         <div>
-          <span>{t('stage1.phone.taken')}</span>
+          <span>{t('phoneInvestigation.phone.taken')}</span>
           <b dir="ltr">{`${date}.${PHOTO_YEAR}`}</b>
         </div>
         <div>
-          <span>{t('stage1.phone.place')}</span>
+          <span>{t('phoneInvestigation.phone.place')}</span>
           <b>{place}</b>
         </div>
         <div>
-          <span>{t('stage1.phone.sharedWith')}</span>
+          <span>{t('phoneInvestigation.phone.sharedWith')}</span>
           <b>{sharedWith}</b>
         </div>
       </Collectible>
@@ -556,7 +556,7 @@ export function NotesApp({ story, go, arg }: ScreenProps & { arg?: string | unde
       <>
         <AppBar
           title={appName(story, 'notes')}
-          subtitle={t('stage1.phone.notes', { count: story.notes.length })}
+          subtitle={t('phoneInvestigation.phone.notes', { count: story.notes.length })}
           go={go}
         />
         <div className="list">
@@ -592,14 +592,14 @@ export function BrowserApp({ story, go }: ScreenProps) {
   const { t } = useTranslation();
   return (
     <>
-      <AppBar title={appName(story, 'web')} subtitle={t('stage1.phone.searchHistory')} go={go} />
+      <AppBar title={appName(story, 'web')} subtitle={t('phoneInvestigation.phone.searchHistory')} go={go} />
       <div className="list">
         {story.webHistory.map(({ query, time }, index) => (
           <ListRow
             key={query}
             id={itemId.search(index)}
             title={query}
-            subtitle={t('stage1.phone.searchSource')}
+            subtitle={t('phoneInvestigation.phone.searchSource')}
             time={time}
           />
         ))}
@@ -612,7 +612,11 @@ export function NotificationsApp({ story, go }: ScreenProps) {
   const { t } = useTranslation();
   return (
     <>
-      <AppBar title={appName(story, 'notif')} subtitle={t('stage1.phone.notificationHistory')} go={go} />
+      <AppBar
+        title={appName(story, 'notif')}
+        subtitle={t('phoneInvestigation.phone.notificationHistory')}
+        go={go}
+      />
       <div className="list">
         {story.notifications.map(({ from, text, time }, index) => (
           <ListRow
@@ -634,15 +638,15 @@ export function ScreenTimeApp({ story, go }: ScreenProps) {
   const peak = Math.max(...hourlyUse);
   return (
     <>
-      <AppBar title={appName(story, 'time')} subtitle={t('stage1.phone.thisWeek')} go={go} />
+      <AppBar title={appName(story, 'time')} subtitle={t('phoneInvestigation.phone.thisWeek')} go={go} />
       <div className="pad">
         <Collectible id={itemId.screenTime('average')} className="tile">
-          <small>{t('stage1.phone.dailyAverage')}</small>
+          <small>{t('phoneInvestigation.phone.dailyAverage')}</small>
           <b className="big-number">{dailyAverage}</b>
           <small>{change}</small>
         </Collectible>
         <Collectible id={itemId.screenTime('chart')} className="tile">
-          <small>{t('stage1.phone.useByHour')}</small>
+          <small>{t('phoneInvestigation.phone.useByHour')}</small>
           <div className="chart">
             {hourlyUse.map((use, hour) => (
               <i
@@ -661,7 +665,7 @@ export function ScreenTimeApp({ story, go }: ScreenProps) {
           </div>
         </Collectible>
         <Collectible id={itemId.screenTime('mostUsed')} className="tile">
-          <small>{t('stage1.phone.mostUsed')}</small>
+          <small>{t('phoneInvestigation.phone.mostUsed')}</small>
           <b>{mostUsed}</b>
         </Collectible>
       </div>
@@ -673,7 +677,7 @@ export function SettingsApp({ story, go }: ScreenProps) {
   const { t } = useTranslation();
   return (
     <>
-      <AppBar title={appName(story, 'settings')} subtitle={t('stage1.phone.privacy')} go={go} />
+      <AppBar title={appName(story, 'settings')} subtitle={t('phoneInvestigation.phone.privacy')} go={go} />
       <div className="list">
         {story.settings.map(({ title, rows }, section) => (
           <Fragment key={title}>

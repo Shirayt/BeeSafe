@@ -268,16 +268,16 @@ export function KingdomArena({
         ref={hostRef}
         id="host"
         role="img"
-        aria-label={t('stage2.game.label')}
+        aria-label={t('beeKingdom.game.label')}
         style={{ position: 'relative', touchAction: 'none' }}
         onPointerMove={pointLens}
         onPointerDown={pointLens}
       >
         {!supported ? (
-          <p style={{ padding: 20, textAlign: 'center' }}>{t('stage2.no3d.unsupported')}</p>
+          <p style={{ padding: 20, textAlign: 'center' }}>{t('beeKingdom.no3d.unsupported')}</p>
         ) : (
           <div ref={ringRef} className="lensRing" style={{ display: 'none' }}>
-            <span>{t('stage2.lens.name')}</span>
+            <span>{t('beeKingdom.lens.name')}</span>
           </div>
         )}
       </div>

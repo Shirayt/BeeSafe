@@ -30,9 +30,9 @@ export function MemoryCardButton({
 }: MemoryCardButtonProps) {
   const { t } = useTranslation();
   const kindLabel = t(kindLabelKey(card.kind));
-  const label = t('stage5.card.label', { n: place + 1 });
+  const label = t('memory.card.label', { n: place + 1 });
   const text = `${kindLabel}: ${card.text}`;
-  const extra = matched ? t('stage5.card.matched', { text }) : up ? text : null;
+  const extra = matched ? t('memory.card.matched', { text }) : up ? text : null;
   const classes = ['mc', (up || matched) && 'up', matched && 'got', wrong && 'no'].filter(Boolean).join(' ');
   return (
     <button
@@ -40,7 +40,7 @@ export function MemoryCardButton({
       className={classes}
       data-id={card.pair}
       data-n={place}
-      aria-label={extra === null ? label : t('stage5.card.labelWith', { label, extra })}
+      aria-label={extra === null ? label : t('memory.card.labelWith', { label, extra })}
       onClick={() => {
         onTurn(place);
       }}

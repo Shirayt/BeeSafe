@@ -130,18 +130,18 @@ export function PhoneGenericPage({ unit, stage }: StagePageProps) {
     timeouts.after(() => {
       setLanded((count) => count + 1);
     }, FLIGHT_MS);
-    titledToast(t('stage1Generic.found', { title: clue.title }), clue.why, true);
+    titledToast(t('phoneGeneric.found', { title: clue.title }), clue.why, true);
     if (nowFound.length === total) timeouts.after(end, END_DELAY_MS);
   };
 
   const tapOrdinary = (why: string, element: HTMLElement) => {
     replayAnimation(element, 'shake');
     tone(220, 0.18, 'sawtooth');
-    const body = t('stage1Generic.looksFineWhy', { why });
+    const body = t('phoneGeneric.looksFineWhy', { why });
     if (level === 'hard') {
       addXp(WRONG_XP);
-      titledToast(t('stage1Generic.notClue', { xp: '\u200e−5' }), body);
-    } else titledToast(t('stage1Generic.looksFine'), body);
+      titledToast(t('phoneGeneric.notClue', { xp: '\u200e−5' }), body);
+    } else titledToast(t('phoneGeneric.looksFine'), body);
   };
 
   const tap = (message: PhoneMessage, element: HTMLElement) => {
@@ -167,7 +167,7 @@ export function PhoneGenericPage({ unit, stage }: StagePageProps) {
 
   return (
     <>
-      <title>{t('stage1.pageTitle')}</title>
+      <title>{t('phoneInvestigation.pageTitle')}</title>
       <StageHeader unit={unit} stage={stage} xp={xp} />
       <main className="stage" id="stage">
         {phase === 'brief' && (
@@ -189,10 +189,10 @@ export function PhoneGenericPage({ unit, stage }: StagePageProps) {
                 setLevel(picked);
                 tone(600, 0.06);
               }}
-              hints={{ easy: t('stage1Generic.brief.easy'), hard: t('stage1Generic.brief.hard') }}
+              hints={{ easy: t('phoneGeneric.brief.easy'), hard: t('phoneGeneric.brief.hard') }}
             />
             <button type="button" className="btn" id="go" onClick={start}>
-              {t('stage1Generic.brief.start')}
+              {t('phoneGeneric.brief.start')}
             </button>
           </section>
         )}
@@ -210,8 +210,8 @@ export function PhoneGenericPage({ unit, stage }: StagePageProps) {
             />
             <div className="side">
               <div className="board box">
-                <h2>{t('stage1Generic.board.title')}</h2>
-                <p className="hint-line">{t('stage1Generic.board.intro')}</p>
+                <h2>{t('phoneGeneric.board.title')}</h2>
+                <p className="hint-line">{t('phoneGeneric.board.intro')}</p>
                 <div className="slots" id="slots" ref={slotsRef}>
                   {clues.map((_, i) => {
                     const clue = i < landed ? clues.find((each) => each.key === found[i]) : undefined;
@@ -232,7 +232,7 @@ export function PhoneGenericPage({ unit, stage }: StagePageProps) {
               </div>
               <div className="tools">
                 <span className="count" id="count">
-                  {t('stage1Generic.count', { found: found.length, total })}
+                  {t('phoneGeneric.count', { found: found.length, total })}
                 </span>
                 <button
                   type="button"
@@ -241,7 +241,7 @@ export function PhoneGenericPage({ unit, stage }: StagePageProps) {
                   disabled={level === 'hard' || found.length === total}
                   onClick={hint}
                 >
-                  {t('stage1.game.hint')}
+                  {t('phoneInvestigation.game.hint')}
                 </button>
               </div>
             </div>

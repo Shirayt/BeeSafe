@@ -156,15 +156,15 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
         if (decision === 'blockedFlag') {
           addXp(RIGHT_XP);
           sfx.flag();
-          say(t('stage2.toast.blockedFlag'), message.why, 'good');
+          say(t('beeKingdom.toast.blockedFlag'), message.why, 'good');
         } else if (decision === 'acceptedSafe') {
           addXp(RIGHT_XP);
           sfx.good();
-          say(t('stage2.toast.acceptedSafe'), message.why, 'good', SHORT_LINE_MS);
+          say(t('beeKingdom.toast.acceptedSafe'), message.why, 'good', SHORT_LINE_MS);
         } else {
           sfx.bad();
           say(
-            t(decision === 'blockedSafe' ? 'stage2.toast.wasSafe' : 'stage2.toast.wasFlag'),
+            t(decision === 'blockedSafe' ? 'beeKingdom.toast.wasSafe' : 'beeKingdom.toast.wasFlag'),
             message.why,
             'bad',
           );
@@ -189,20 +189,20 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
         break;
       case 'jar':
         sfx.good();
-        say(t('stage2.toast.honey'), t('stage2.toast.honeyText'), 'good', NOTE_MS);
+        say(t('beeKingdom.toast.honey'), t('beeKingdom.toast.honeyText'), 'good', NOTE_MS);
         break;
       case 'checkpoint':
         sfx.flag();
-        say(t('stage2.toast.checkpoint'), t('stage2.toast.checkpointText'), 'good', NOTE_MS);
+        say(t('beeKingdom.toast.checkpoint'), t('beeKingdom.toast.checkpointText'), 'good', NOTE_MS);
         break;
       case 'fell':
         sfx.hurt();
-        if (!event.out) say(t('stage2.toast.fell'), t('stage2.toast.fellText'), 'bad', FELL_MS);
+        if (!event.out) say(t('beeKingdom.toast.fell'), t('beeKingdom.toast.fellText'), 'bad', FELL_MS);
         break;
       case 'hiveClosed':
         say(
-          t('stage2.toast.hiveClosed'),
-          t('stage2.toast.hiveClosedText', { count: event.needed, done: event.done }),
+          t('beeKingdom.toast.hiveClosed'),
+          t('beeKingdom.toast.hiveClosedText', { count: event.needed, done: event.done }),
           'bad',
         );
         sfx.hurt();
@@ -300,7 +300,7 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
     setResult(null);
     setPhase('game');
     toMap();
-    if (!supported) say(t('stage2.no3d.title'), t('stage2.no3d.text'), 'bad', NO_3D_MS);
+    if (!supported) say(t('beeKingdom.no3d.title'), t('beeKingdom.no3d.text'), 'bad', NO_3D_MS);
     requestAnimationFrame(() => {
       const top = gameRef.current?.getBoundingClientRect().top ?? 0;
       window.scrollTo({
@@ -327,7 +327,7 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
 
   return (
     <>
-      <title>{t('stage2.pageTitle')}</title>
+      <title>{t('beeKingdom.pageTitle')}</title>
       <StageHeader unit={unit} stage={stage} xp={xp} />
       <main className="stage">
         {phase === 'brief' && (
@@ -371,7 +371,7 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
                 aria-pressed={lensOn}
                 onClick={toggleLens}
               >
-                {lensOn ? t('stage2.lens.on') : t('stage2.lens.off')}
+                {lensOn ? t('beeKingdom.lens.on') : t('beeKingdom.lens.off')}
               </button>
             )}
             {phase === 'game' && screen.kind === 'map' && (
@@ -386,8 +386,8 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
               />
             )}
             {screen.kind === 'over' && (
-              <GameCard title={t('stage2.over.title')}>
-                <p>{t('stage2.over.text')}</p>
+              <GameCard title={t('beeKingdom.over.title')}>
+                <p>{t('beeKingdom.over.text')}</p>
                 <button
                   type="button"
                   className="btn"
@@ -396,17 +396,19 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
                     play(game.world);
                   }}
                 >
-                  {t('stage2.over.retry')}
+                  {t('beeKingdom.over.retry')}
                 </button>
               </GameCard>
             )}
             {cleared && (
               <GameCard title={content.worlds[cleared.world].completed}>
                 <div className="row">
-                  <span>{t('stage2.hud.nectar', { count: cleared.nectar })}</span>
-                  <span>{t('stage2.world.correct', { good: cleared.correct, total: cleared.total })}</span>
+                  <span>{t('beeKingdom.hud.nectar', { count: cleared.nectar })}</span>
+                  <span>
+                    {t('beeKingdom.world.correct', { good: cleared.correct, total: cleared.total })}
+                  </span>
                 </div>
-                {nextWorld && <p>{t('stage2.world.newWorld', { name: nextWorld.name })}</p>}
+                {nextWorld && <p>{t('beeKingdom.world.newWorld', { name: nextWorld.name })}</p>}
                 <div className="row">
                   {nextWorld && (
                     <button
@@ -418,7 +420,7 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
                         if (next !== null) play(next);
                       }}
                     >
-                      {t('stage2.world.next')}
+                      {t('beeKingdom.world.next')}
                     </button>
                   )}
                   <button
@@ -428,7 +430,7 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
                     style={nextWorld ? { background: '#fff', color: '#2D2545' } : undefined}
                     onClick={finish}
                   >
-                    {t('stage2.world.summary')}
+                    {t('beeKingdom.world.summary')}
                   </button>
                 </div>
               </GameCard>

@@ -204,7 +204,7 @@ export function SwarmArena({ game, sprites, dark, onSpriteWidth, onPauseKey, onA
       ref={canvasRef}
       id="arena"
       role="img"
-      aria-label={t('stage4.game.label')}
+      aria-label={t('swarm.game.label')}
       onPointerMove={(event) => {
         /* A finger moves QueenB only while it touches */
         if (event.pointerType !== 'mouse' && event.buttons === 0) return;

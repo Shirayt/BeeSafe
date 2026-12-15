@@ -69,9 +69,23 @@ const legacy = loadBrowserScripts(
   };
 };
 
+/* The sections named after a game here, which the old site named after its stage */
+const GAME_SECTIONS: Record<string, string> = {
+  stage1: 'phoneInvestigation',
+  stage1Feed: 'phoneFeed',
+  stage1Generic: 'phoneGeneric',
+  stage2: 'beeKingdom',
+  stage3: 'timeMachine',
+  stage4: 'swarm',
+  stage5: 'memory',
+};
+
 test('the interface texts are the old site’s, and the new app’s own are under app.*', () => {
   const { app: _app, ...shared } = he;
-  expect(shared).toEqual(plain(legacy.Locales.he));
+  const old = Object.entries(plain(legacy.Locales.he) as Record<string, unknown>);
+  expect(shared).toEqual(
+    Object.fromEntries(old.map(([section, texts]) => [GAME_SECTIONS[section] ?? section, texts])),
+  );
 });
 
 test('the stage texts are the old site’s', () => {

@@ -311,7 +311,7 @@
       "byXp": "הפריטים נפתחים לפי XP"
     }
   },
-  "stage1": {
+  "phoneInvestigation": {
     "pageTitle": "שלב 1 · תיק החקירה",
     "brief": {
       "mission": "המשימה שלכם",
@@ -436,7 +436,7 @@
     "rating_two": "דירוג: {{count}} מתוך {{total}} כוכבים",
     "rating_other": "דירוג: {{count}} מתוך {{total}} כוכבים"
   },
-  "stage1Generic": {
+  "phoneGeneric": {
     "brief": {
       "easy": "כפתור רמז זמין · בלי ניקוד שלילי",
       "hard": "בלי רמזים · לחיצה שגויה מורידה 5 XP",
@@ -471,7 +471,7 @@
     "looksFine": "זה נראה תקין",
     "looksFineWhy": "זה נראה תקין. {{why}}"
   },
-  "stage1Feed": {
+  "phoneFeed": {
     "brief": {
       "easy_one": "הטלפון פתוח · כפתור רמז · צריך ראיה אחת",
       "easy_two": "הטלפון פתוח · כפתור רמז · צריך {{count}} ראיות",
@@ -530,7 +530,7 @@
       "lead": "מצאת {{found}} מתוך {{total}} ראיות. {{conclusion}}"
     }
   },
-  "stage2": {
+  "beeKingdom": {
     "pageTitle": "שלב 2 · ממלכת הדבורה",
     "brief": {
       "landTitle": "לנחות מלמעלה",
@@ -615,7 +615,7 @@
       "unsupported": "הדפדפן הזה לא תומך בתלת־ממד."
     }
   },
-  "stage3": {
+  "timeMachine": {
     "pageTitle": "שלב 3 · מכונת הזמן",
     "machine": {
       "name": "מכונת הזמן",
@@ -728,7 +728,7 @@
       "wrongStops_other": "עצרת {{count}} פעמים על הודעה רגילה. זה בסדר, ככה לומדים להבדיל."
     }
   },
-  "stage4": {
+  "swarm": {
     "pageTitle": "שלב 4 · נחיל העזרה",
     "theme": {
       "light": "☀ בהיר",
@@ -795,7 +795,7 @@
       "avoidTitle": "כדאי להימנע"
     }
   },
-  "stage5": {
+  "memory": {
     "pageTitle": "שלב 5 · סיכום ותעודה",
     "legend": {
       "situation": "קלף מצב",

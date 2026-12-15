@@ -24,8 +24,8 @@ export function TimeUpDialog({ onContinue }: { onContinue: () => void }) {
       onClose={onContinue}
     >
       <div className="card box">
-        <h2 id="timeupTitle">{t('stage5.timeUp.title')}</h2>
-        <p>{t('stage5.timeUp.text')}</p>
+        <h2 id="timeupTitle">{t('memory.timeUp.title')}</h2>
+        <p>{t('memory.timeUp.text')}</p>
         <button
           ref={continueRef}
           type="button"
@@ -35,7 +35,7 @@ export function TimeUpDialog({ onContinue }: { onContinue: () => void }) {
             dialogRef.current?.close();
           }}
         >
-          {t('stage5.timeUp.continue')}
+          {t('memory.timeUp.continue')}
         </button>
       </div>
     </dialog>

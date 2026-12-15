@@ -138,7 +138,7 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
     const clue = story.clues[key];
     if (!clue) return;
     if (found.includes(key)) {
-      titledToast(t('stage1Feed.alreadyFound'), clue.title);
+      titledToast(t('phoneFeed.alreadyFound'), clue.title);
       return;
     }
     const nowFound = [...found, key];
@@ -160,10 +160,10 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
         count.classList.remove('bump');
       }, BUMP_MS);
     }, FLIGHT_MS);
-    titledToast(t('stage1Generic.found', { title: clue.title }), clue.why, true);
+    titledToast(t('phoneGeneric.found', { title: clue.title }), clue.why, true);
     if (nowFound.length === need)
       timeouts.after(() => {
-        titledToast(t('stage1Feed.enough.title'), t('stage1Feed.enough.text'), true);
+        titledToast(t('phoneFeed.enough.title'), t('phoneFeed.enough.text'), true);
         tone(1046, 0.2);
       }, ENOUGH_DELAY_MS);
   };
@@ -173,8 +173,8 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
     tone(220, 0.18, 'sawtooth');
     if (level === 'hard') {
       addXp(WRONG_XP);
-      titledToast(t('stage1Generic.notClue', { xp: '\u200e−5' }), explanation);
-    } else titledToast(t('stage1Feed.looksNormal'), explanation);
+      titledToast(t('phoneGeneric.notClue', { xp: '\u200e−5' }), explanation);
+    } else titledToast(t('phoneFeed.looksNormal'), explanation);
   };
 
   /* A new value each time the page draws, and that is right: the phone under it draws again with the page anyway,
@@ -198,7 +198,7 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
         tone(frequency, 0.12);
       });
       addXp(UNLOCK_XP);
-      titledToast(t('stage1.lock.opened'), story.lockScreen.opened, true);
+      titledToast(t('phoneInvestigation.lock.opened'), story.lockScreen.opened, true);
       timeouts.after(() => {
         setScreen({ app: 'home' });
       }, UNLOCKED_DELAY_MS);
@@ -209,7 +209,7 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
         setWrongCode(false);
         setPin('');
       }, WRONG_CODE_MS);
-      titledToast(t('stage1.lock.wrongCode'), story.lockScreen.wrongCode);
+      titledToast(t('phoneInvestigation.lock.wrongCode'), story.lockScreen.wrongCode);
     }
   };
 
@@ -278,7 +278,7 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
     if (action.harmful && on) {
       replayAnimation(button, 'shake');
       tone(200, 0.25, 'sawtooth');
-      setFixMessage(t('stage1Feed.fix.worse', { why: action.why ?? '' }));
+      setFixMessage(t('phoneFeed.fix.worse', { why: action.why ?? '' }));
     } else if (on) {
       tone(700 + meter * 3, 0.12);
       setFixMessage(meter >= METER_GOOD ? story.feedIsGood : '');
@@ -308,7 +308,7 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
 
   return (
     <>
-      <title>{t('stage1.pageTitle')}</title>
+      <title>{t('phoneInvestigation.pageTitle')}</title>
       <StageHeader unit={unit} stage={stage} xp={xp} />
       <main className="stage" id="stage">
         {phase === 'brief' && (
@@ -342,12 +342,12 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
                 tone(600, 0.06);
               }}
               hints={{
-                easy: t('stage1Feed.brief.easy', { count: NEEDED.easy }),
-                hard: t('stage1Feed.brief.hard', { count: NEEDED.hard }),
+                easy: t('phoneFeed.brief.easy', { count: NEEDED.easy }),
+                hard: t('phoneFeed.brief.hard', { count: NEEDED.hard }),
               }}
             />
             <button type="button" className="btn" id="go" onClick={start}>
-              {t('stage1Feed.brief.start')}
+              {t('phoneFeed.brief.start')}
             </button>
           </section>
         )}
@@ -370,7 +370,7 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
               </span>
               {level === 'easy' && (
                 <button type="button" className="btn b2" id="hint" onClick={hint}>
-                  {t('stage1.game.hint')}
+                  {t('phoneInvestigation.game.hint')}
                 </button>
               )}
               <button
@@ -381,10 +381,10 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
                   setDrawerOpen(true);
                 }}
               >
-                {t('stage1Generic.board.title')}
+                {t('phoneGeneric.board.title')}
               </button>
               <button type="button" className="btn" id="finish" disabled={!enough} onClick={toFix}>
-                {enough ? t('stage1Feed.toFix') : t('stage1Feed.toFixLeft', { count: need - landed })}
+                {enough ? t('phoneFeed.toFix') : t('phoneFeed.toFixLeft', { count: need - landed })}
               </button>
             </div>
             <TapContext value={tapValue}>
@@ -446,7 +446,7 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
               ))}
             </div>
             <p className="lead" id="lead">
-              {t('stage1Feed.end.lead', { found: found.length, total, conclusion: story.conclusion })}
+              {t('phoneFeed.end.lead', { found: found.length, total, conclusion: story.conclusion })}
             </p>
             <div className="key" {...lang}>
               {story.end.key}

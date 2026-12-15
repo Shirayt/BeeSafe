@@ -76,7 +76,7 @@ export function ImageSearch({
   );
   return (
     <>
-      <AppBar title={appName} subtitle={t('stage1.search.subtitle')} go={go} />
+      <AppBar title={appName} subtitle={t('phoneInvestigation.search.subtitle')} go={go} />
       <div className="pad">
         <div className="scan-box" id="scanBox">
           {shown ? (
@@ -85,7 +85,7 @@ export function ImageSearch({
               {!shown.done && <div className="scan-line" />}
             </>
           ) : (
-            <span>{t('stage1.search.pick')}</span>
+            <span>{t('phoneInvestigation.search.pick')}</span>
           )}
         </div>
         <div className="pick">
@@ -93,14 +93,14 @@ export function ImageSearch({
             pickButton(
               DANI_BUTTON,
               'dani',
-              t('stage1.phone.profilePhotoOf', { name: story.profiles.dani.name }),
+              t('phoneInvestigation.phone.profilePhotoOf', { name: story.profiles.dani.name }),
             )}
           {story.searchablePhotos.map((index) => {
             const photo = story.photos[index];
             return photo && pickButton(`photo-${String(index)}`, photo.art, photo.title);
           })}
         </div>
-        {!seenDaniProfile && <small className="tip">{t('stage1.search.tip')}</small>}
+        {!seenDaniProfile && <small className="tip">{t('phoneInvestigation.search.tip')}</small>}
         <div id="scanResults">{shown?.done && <ScanResults story={story} name={shown.name} />}</div>
       </div>
     </>
@@ -112,8 +112,8 @@ function ScanResults({ story, name }: { story: PhoneInvestigationText; name: Cas
   if (name !== 'dani')
     return (
       <Collectible id={itemId.searchResult('noMatch')} className="tile">
-        <b>{t('stage1.search.noMatches')}</b>
-        <small>{t('stage1.search.original')}</small>
+        <b>{t('phoneInvestigation.search.noMatches')}</b>
+        <small>{t('phoneInvestigation.search.original')}</small>
       </Collectible>
     );
   const { title, match, otherMatch } = story.danisPhotoMatches;

@@ -81,7 +81,7 @@ export function Phone({ story, storyLang, screen, go, lock, search, witnesses, o
         <section
           className="witness"
           id="witnessPanel"
-          aria-label={t('stage1.witness.title')}
+          aria-label={t('phoneInvestigation.witness.title')}
           hidden={!witnesses.open}
         >
           {witnesses.open && (
@@ -97,7 +97,7 @@ export function Phone({ story, storyLang, screen, go, lock, search, witnesses, o
           type="button"
           className="home-btn"
           id="homeBtn"
-          aria-label={t('stage1.phone.home')}
+          aria-label={t('phoneInvestigation.phone.home')}
           onClick={onHome}
         >
           <i />

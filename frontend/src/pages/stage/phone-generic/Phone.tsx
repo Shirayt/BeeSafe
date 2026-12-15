@@ -8,14 +8,14 @@ export type Screen = 'home' | App;
 
 /* The name of each app on the home screen, and at its top */
 const APP_NAMES = {
-  chat: 'stage1Generic.apps.chat',
-  group: 'stage1Generic.apps.group',
-  alerts: 'stage1Generic.apps.alerts',
+  chat: 'phoneGeneric.apps.chat',
+  group: 'phoneGeneric.apps.group',
+  alerts: 'phoneGeneric.apps.alerts',
 } as const;
 const TITLES = {
-  chat: 'stage1Generic.apps.chat',
-  group: 'stage1Generic.apps.classGroup',
-  alerts: 'stage1Generic.apps.alerts',
+  chat: 'phoneGeneric.apps.chat',
+  group: 'phoneGeneric.apps.classGroup',
+  alerts: 'phoneGeneric.apps.alerts',
 } as const;
 
 interface Handlers {
@@ -68,7 +68,7 @@ function HomeScreen({ onOpen }: Pick<Handlers, 'onOpen'>) {
   return (
     <div className="home">
       <div className="clock">21:47</div>
-      <div className="date">{t('stage1Generic.homeDate', { owner: t('stage1Generic.checkedPhone') })}</div>
+      <div className="date">{t('phoneGeneric.homeDate', { owner: t('phoneGeneric.checkedPhone') })}</div>
       <div className="apps">
         {APPS.map((app) => (
           <button
@@ -115,7 +115,7 @@ function AppScreen({ app, messages, found, unitLang, onOpen, onTap }: AppScreenP
           type="button"
           className="back"
           data-home=""
-          aria-label={t('stage1Generic.backHome')}
+          aria-label={t('phoneGeneric.backHome')}
           onClick={() => {
             onOpen('home');
           }}
@@ -125,11 +125,11 @@ function AppScreen({ app, messages, found, unitLang, onOpen, onTap }: AppScreenP
         <span className="ava">{title[0]}</span>
         <span>
           <b>{title}</b>
-          <small>{app === 'alerts' ? t('stage1Generic.recentAlerts') : t('stage1Generic.today')}</small>
+          <small>{app === 'alerts' ? t('phoneGeneric.recentAlerts') : t('phoneGeneric.today')}</small>
         </span>
       </div>
       <div className="chat">
-        <span className="day">{t('stage1Generic.today')}</span>
+        <span className="day">{t('phoneGeneric.today')}</span>
         {messages.map((message) => {
           const got = message.kind === 'clue' && found.has(message.key);
           const tap = (element: HTMLElement) => {
@@ -151,7 +151,7 @@ function AppScreen({ app, messages, found, unitLang, onOpen, onTap }: AppScreenP
             >
               {'lang' in lang ? <span {...lang}>{message.text}</span> : message.text}
               <time>{message.time}</time>
-              {got && <span className="stamp">{t('stage1Generic.clue')}</span>}
+              {got && <span className="stamp">{t('phoneGeneric.clue')}</span>}
             </div>
           );
         })}

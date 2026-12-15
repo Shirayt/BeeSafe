@@ -31,15 +31,15 @@ export function KingdomHud({ store }: { store: FrameStore<HudView | null> }) {
                 ))}
               </span>
             </span>
-            <span className="pill">{t('stage2.hud.nectar', { count: hud.nectar })}</span>
+            <span className="pill">{t('beeKingdom.hud.nectar', { count: hud.nectar })}</span>
             {hud.boss ? (
               <span className="pill">
-                {t('stage2.hud.cloudHits', { hits: hud.boss.hits, total: hud.boss.total })}
+                {t('beeKingdom.hud.cloudHits', { hits: hud.boss.hits, total: hud.boss.total })}
               </span>
             ) : (
               <>
                 <span className="pill">
-                  {t('stage2.hud.messages', { done: hud.decided, total: hud.creatures })}
+                  {t('beeKingdom.hud.messages', { done: hud.decided, total: hud.creatures })}
                 </span>
                 <span className="prog">
                   <b style={{ width: `${String(hud.progress)}%` }} />
@@ -51,7 +51,7 @@ export function KingdomHud({ store }: { store: FrameStore<HudView | null> }) {
       </div>
       {hud?.boss && (
         <div id="bossbar" className="bossbar">
-          <b>{t('stage2.boss.name')}</b>
+          <b>{t('beeKingdom.boss.name')}</b>
           <span>
             <i style={{ width: `${String(hud.boss.left)}%` }} />
           </span>

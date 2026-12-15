@@ -44,7 +44,7 @@ export function EvidenceDrawer({ story, open, onClose, found, total, need }: Evi
       <aside
         className={open ? 'drawer on' : 'drawer'}
         id="drawer"
-        aria-label={t('stage1Generic.board.title')}
+        aria-label={t('phoneGeneric.board.title')}
         aria-hidden={!open}
       >
         <button
@@ -57,9 +57,9 @@ export function EvidenceDrawer({ story, open, onClose, found, total, need }: Evi
         >
           ×
         </button>
-        <h2>{t('stage1Generic.board.title')}</h2>
+        <h2>{t('phoneGeneric.board.title')}</h2>
         <div className="dsub" id="dsub">
-          {t('stage1Feed.board.count', { found: found.length, total, need })}
+          {t('phoneFeed.board.count', { found: found.length, total, need })}
         </div>
         <div className="ev" id="ev">
           {found.length ? (
@@ -76,7 +76,7 @@ export function EvidenceDrawer({ story, open, onClose, found, total, need }: Evi
               );
             })
           ) : (
-            <div className="evempty">{t('stage1Feed.board.empty')}</div>
+            <div className="evempty">{t('phoneFeed.board.empty')}</div>
           )}
         </div>
       </aside>

@@ -30,7 +30,7 @@ export function WorldMapBar({ chosen, name, open, onChoose, onPlay }: WorldMapBa
         type="button"
         className="mnav"
         id="mprev"
-        aria-label={t('stage2.map.previous')}
+        aria-label={t('beeKingdom.map.previous')}
         onClick={() => {
           choose(chosen - 1);
         }}
@@ -38,14 +38,14 @@ export function WorldMapBar({ chosen, name, open, onChoose, onPlay }: WorldMapBa
         {arrows.backTriangle}
       </button>
       <span className="mtx">
-        <b id="mname">{t('stage2.map.world', { n: chosen + 1, name })}</b>
-        <small id="mnote">{open ? '' : t('stage2.map.afterPrevious')}</small>
+        <b id="mname">{t('beeKingdom.map.world', { n: chosen + 1, name })}</b>
+        <small id="mnote">{open ? '' : t('beeKingdom.map.afterPrevious')}</small>
       </span>
       <button
         type="button"
         className="mnav"
         id="mnext"
-        aria-label={t('stage2.map.next')}
+        aria-label={t('beeKingdom.map.next')}
         onClick={() => {
           choose(chosen + 1);
         }}
@@ -53,7 +53,7 @@ export function WorldMapBar({ chosen, name, open, onChoose, onPlay }: WorldMapBa
         {arrows.nextTriangle}
       </button>
       <button ref={playRef} type="button" className="btn" id="play" disabled={!open} onClick={onPlay}>
-        {t('stage2.map.play')}
+        {t('beeKingdom.map.play')}
       </button>
     </div>
   );

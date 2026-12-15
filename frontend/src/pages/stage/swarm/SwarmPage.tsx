@@ -133,13 +133,13 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
   const onEvent = (event: SwarmEvent) => {
     switch (event.type) {
       case 'collected':
-        say('good', t('stage4.feedback.helps', { text: event.action.text }), event.action.why);
+        say('good', t('swarm.feedback.helps', { text: event.action.text }), event.action.why);
         goodSound();
         setXp(collectXp(event.count, squad.helpful.length));
         setCollected(event.count);
         break;
       case 'touchedHarmful':
-        say('bad', t('stage4.feedback.avoid', { text: event.action.text }), event.action.why);
+        say('bad', t('swarm.feedback.avoid', { text: event.action.text }), event.action.why);
         badSound();
         break;
       case 'honeyShot':
@@ -147,15 +147,15 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
         break;
       case 'honeyLanded':
         if (event.right) {
-          say('good', t('stage4.feedback.rightAvoid', { text: event.action.text }), event.action.why);
+          say('good', t('swarm.feedback.rightAvoid', { text: event.action.text }), event.action.why);
           goodSound();
         } else {
-          say('bad', t('stage4.feedback.actuallyHelps', { text: event.action.text }), event.action.why);
+          say('bad', t('swarm.feedback.actuallyHelps', { text: event.action.text }), event.action.why);
           badSound();
         }
         break;
       case 'noBubble':
-        say('', t('stage4.feedback.noBubble'), t('stage4.feedback.noBubbleText'));
+        say('', t('swarm.feedback.noBubble'), t('swarm.feedback.noBubbleText'));
         break;
       case 'friendAppears':
         say('good', friendText(plan.reachFriend.title), friendText(plan.reachFriend.text), FRIEND_LINE_MS);
@@ -165,9 +165,9 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
         say(
           'good',
           event.bees
-            ? t('stage4.arrive.swarm', { count: event.bees, name: squad.friend })
-            : t('stage4.arrive.alone', { name: squad.friend }),
-          event.bees ? t('stage4.arrive.swarmText') : t('stage4.arrive.aloneText'),
+            ? t('swarm.arrive.swarm', { count: event.bees, name: squad.friend })
+            : t('swarm.arrive.alone', { name: squad.friend }),
+          event.bees ? t('swarm.arrive.swarmText') : t('swarm.arrive.aloneText'),
           FRIEND_LINE_MS,
         );
         melody([784, 988, 1175, 1568], 90, 0.14);
@@ -236,7 +236,7 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
 
   return (
     <>
-      <title>{t('stage4.pageTitle')}</title>
+      <title>{t('swarm.pageTitle')}</title>
       <StageHeader unit={unit} stage={stage} xp={xp} withStageName>
         <ThemeButton dark={theme.dark} onToggle={theme.toggle} />
       </StageHeader>
@@ -264,7 +264,7 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
                   );
                 })}
               </div>
-              <p className="keys">{t('stage4.brief.keys')}</p>
+              <p className="keys">{t('swarm.brief.keys')}</p>
               <LevelButtons
                 level={level}
                 onChange={(picked) => {
@@ -272,12 +272,12 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
                   tap();
                 }}
                 hints={{
-                  easy: t('stage4.brief.easy', { seconds: LEVELS.easy.seconds }),
-                  hard: t('stage4.brief.hard'),
+                  easy: t('swarm.brief.easy', { seconds: LEVELS.easy.seconds }),
+                  hard: t('swarm.brief.hard'),
                 }}
               />
               <button type="button" className="btn" id="go" onClick={start}>
-                {t('stage4.brief.start')}
+                {t('swarm.brief.start')}
               </button>
             </section>
           </div>
@@ -298,17 +298,17 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
               <div className="hud">
                 <span className="pill" id="hTime">
                   {hud.collecting
-                    ? t('stage4.hud.time', { time: minutes(hud.seconds) })
-                    : t('stage4.hud.toFriend', { name: squad.friend })}
+                    ? t('swarm.hud.time', { time: minutes(hud.seconds) })
+                    : t('swarm.hud.toFriend', { name: squad.friend })}
                 </span>
                 <span className="pill" id="hSwarm">
-                  {t('stage4.hud.swarm', { count: hud.bees })}
+                  {t('swarm.hud.swarm', { count: hud.bees })}
                 </span>
                 <button
                   type="button"
                   className="pause"
                   id="pauseBtn"
-                  aria-label={t('stage4.pause.title')}
+                  aria-label={t('swarm.pause.title')}
                   onClick={togglePause}
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -320,29 +320,29 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
                   type="button"
                   className="shoot"
                   id="honeyBtn"
-                  aria-label={t('stage4.game.honeyLabel')}
+                  aria-label={t('swarm.game.honeyLabel')}
                   hidden={!hud.collecting}
                   onClick={() => {
                     game.shootHoney();
                   }}
                 >
-                  <span>{t('stage4.game.honey')}</span> ✦
+                  <span>{t('swarm.game.honey')}</span> ✦
                 </button>
               </div>
               <Feedback line={line} />
               {card === 'ready' && (
-                <GameCard title={t('stage4.ready.title')}>
-                  <p>{t('stage4.ready.text')}</p>
+                <GameCard title={t('swarm.ready.title')}>
+                  <p>{t('swarm.ready.text')}</p>
                   <button type="button" className="btn" onClick={fly}>
-                    {t('stage4.ready.go')}
+                    {t('swarm.ready.go')}
                   </button>
                 </GameCard>
               )}
               {card === 'pause' && (
-                <GameCard title={t('stage4.pause.title')}>
-                  <p>{t('stage4.pause.text')}</p>
+                <GameCard title={t('swarm.pause.title')}>
+                  <p>{t('swarm.pause.text')}</p>
                   <button type="button" className="btn" onClick={resume}>
-                    {t('stage4.pause.resume')}
+                    {t('swarm.pause.resume')}
                   </button>
                 </GameCard>
               )}

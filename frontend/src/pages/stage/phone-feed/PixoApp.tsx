@@ -19,9 +19,9 @@ export interface PixoAppProps {
 export function PixoApp({ story, name, pixo, navigation }: PixoAppProps) {
   const { t } = useTranslation();
   const tabs: readonly [FeedTab, string][] = [
-    ['feed', t('stage1Feed.tabs.home')],
-    ['me', t('stage1.phone.myProfile')],
-    ['act', t('stage1Feed.tabs.activity')],
+    ['feed', t('phoneFeed.tabs.home')],
+    ['me', t('phoneInvestigation.phone.myProfile')],
+    ['act', t('phoneFeed.tabs.activity')],
   ];
   return (
     <>
@@ -70,7 +70,7 @@ function Feed({ story, pixo, navigation }: Omit<PixoAppProps, 'name'>) {
               </span>
               {post.sponsored && (
                 <Tap element="span" className="adtag" item={{ clue: AD_CLUE }}>
-                  {t('stage1Feed.post.sponsored')}
+                  {t('phoneFeed.post.sponsored')}
                 </Tap>
               )}
             </div>
@@ -96,7 +96,7 @@ function Feed({ story, pixo, navigation }: Omit<PixoAppProps, 'name'>) {
                   navigation.toggleFlipped(i);
                 }}
               >
-                {flipped ? t('stage1Feed.post.backToPost') : t('stage1Feed.post.behind')}
+                {flipped ? t('phoneFeed.post.backToPost') : t('phoneFeed.post.behind')}
               </button>
               <button
                 type="button"
@@ -106,7 +106,7 @@ function Feed({ story, pixo, navigation }: Omit<PixoAppProps, 'name'>) {
                   navigation.toggleWhy(i);
                 }}
               >
-                {t('stage1Feed.post.why')}
+                {t('phoneFeed.post.why')}
               </button>
               <span className="lk">♥ {post.likes}</span>
             </div>
@@ -120,7 +120,7 @@ function Feed({ story, pixo, navigation }: Omit<PixoAppProps, 'name'>) {
               general={story.ordinary.reason}
               hidden={!pixo.whys.has(i)}
             >
-              <b className="why-label">{t('stage1Feed.post.why')}</b>
+              <b className="why-label">{t('phoneFeed.post.why')}</b>
               {post.reason.text}
             </Tap>
           </div>
@@ -142,15 +142,15 @@ function Profile({ story }: { story: PhoneFeedText }) {
           <div className="stats me-stats">
             <span>
               <b>{stats.posts}</b>
-              {t('stage1.phone.posts')}
+              {t('phoneInvestigation.phone.posts')}
             </span>
             <span>
               <b>{stats.followers}</b>
-              {t('stage1Feed.profile.followers')}
+              {t('phoneFeed.profile.followers')}
             </span>
             <span>
               <b>{stats.following}</b>
-              {t('stage1Feed.profile.following')}
+              {t('phoneFeed.profile.following')}
             </span>
           </div>
         </div>
@@ -163,7 +163,7 @@ function Profile({ story }: { story: PhoneFeedText }) {
         ))}
       </div>
       <Tap className="cardx" item={{ clue: archive.clue }}>
-        <small>{t('stage1Feed.profile.archive')}</small>
+        <small>{t('phoneFeed.profile.archive')}</small>
         <b>{archive.title}</b>
         {archive.detail}
       </Tap>
@@ -189,7 +189,7 @@ function Activity({ story }: { story: PhoneFeedText }) {
           <b>{checks.title}</b>
           <small>{checks.detail}</small>
         </span>
-        <time>{t('stage1Generic.today')}</time>
+        <time>{t('phoneGeneric.today')}</time>
       </Tap>
     </div>
   );
