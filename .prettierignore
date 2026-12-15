@@ -1,2 +1,5 @@
 # Third-party code
 assets/vendor/
+
+# The React version builds here (app/, npm run build)
+app/dist/

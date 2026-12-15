@@ -8,7 +8,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test",
+    "test": "node --test \"tests/**/*.test.mjs\"",
     "docs": "node scripts/unit-template-docs.mjs",
     "check": "npm run format:check && npm run lint && npm test"
   },
