@@ -432,6 +432,104 @@ export interface MemoryText {
   brief: { tag: string; title: string; text: string };
 }
 
+/* ===== Stage 3, the time machine (pages/stage/time-machine) ===== */
+
+/** Where a message of the week appears: a private chat, a group, or the notifications of several apps */
+export type TimeMachineScreen = 'dm' | 'group' | 'notify';
+
+interface MessageBase {
+  /** What is written */
+  t: string;
+  /** Who sent it (in a group and in the notifications) */
+  from?: string;
+  /** The app (in the notifications) */
+  app?: string;
+  /** A picture inside the message, a path in the images bucket */
+  img?: CaseImagePath;
+}
+
+/** A message that sounds suspicious but is fine: stopping on it costs a little, and says why it is fine */
+export interface PlainMessage extends MessageBase {
+  f?: undefined;
+  d?: 1;
+  dwhy?: string;
+}
+
+/** A message with a warning sign: stopping on it catches the sign */
+export interface WarningMessage extends MessageBase {
+  /** A fixed name of the sign, in English */
+  f: string;
+  /** The sign's name, as the player sees it */
+  label: string;
+  /** Why it is a sign, said when it is caught */
+  why: string;
+  /** What QueenB answers in the new past */
+  me: string;
+}
+
+export type TimeMachineMessage = PlainMessage | WarningMessage;
+
+/** One screen of the week: its messages in order, each on the screen for `dwell` ms */
+export interface TimeMachineLevel {
+  type: TimeMachineScreen;
+  /** The kind of screen, for the day card and for tests */
+  title: string;
+  /** The header of the phone, and under it */
+  name: string;
+  sub: string;
+  avatar?: CaseImagePath;
+  /** The day of the week, 1 is Sunday, and the time in minutes from the start of the day */
+  day: number;
+  min: number;
+  dwell: number;
+  msgs: readonly TimeMachineMessage[];
+}
+
+/** The words QueenB says around the game, in a unit's own story or the content's */
+export interface TimeMachineStory {
+  /** The notifications on the screen while she asks for help */
+  alerts: readonly string[];
+  plea: string;
+  thanks: string;
+  afterReplay: string;
+}
+
+export interface TimeMachineText {
+  brief: { title: string; text: string };
+  end: { key: string };
+  openingAlerts: readonly string[];
+  plea: string;
+  thanks: string;
+  whySendBack: { title: string; text: string };
+  afterReplay: string;
+  photoCaptions: readonly string[];
+  /** The three steps of the tour; `target` is a part of the old machine, and is not used any more */
+  tour: readonly { target: string; title: string; text: string }[];
+  /** The language the browser's speech recognition listens in, and the words that stop the time */
+  speechLang: string;
+  stopWords: readonly string[];
+  levels: readonly TimeMachineLevel[];
+  /** The alt text of each picture the messages use */
+  images: Readonly<Record<string, string>>;
+  /** For a unit in the template: what its own warning signs are played among */
+  otherUnits: {
+    defaults: { from: string; app: string };
+    chatName: string;
+    groupName: string;
+    story: Pick<TimeMachineStory, 'alerts' | 'afterReplay'> & { captions: readonly string[] };
+    lesson: string;
+    chat: { before: readonly string[]; after: readonly string[] };
+    group: {
+      before: readonly { from: string; t: string }[];
+      after: readonly { from: string; t: string }[];
+    };
+    alerts: {
+      before: readonly { app: string; from: string; t: string }[];
+      after: readonly { app: string; from: string; t: string }[];
+    };
+  };
+}
+
 /* ===== Stage 2, The Bee Kingdom ===== */
 
 /** A message a creature brings in stage 2 */
@@ -538,6 +636,7 @@ export interface ContentSections {
   phoneFeed: PhoneFeedText;
   phoneInvestigation: PhoneInvestigationText;
   beeKingdom: BeeKingdomText;
+  timeMachine: TimeMachineText;
   swarm: SwarmText;
   memory: MemoryText;
 }

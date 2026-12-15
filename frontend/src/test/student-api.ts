@@ -55,6 +55,25 @@ export const TEMPLATE_STAGES = {
       why: `הסבר ${String(n)}`,
     })),
   },
+  /* Three warning signs (the third with no screen: it goes to the notifications) and a message that only sounds
+     suspicious, with a story and a lesson of its own */
+  s3: {
+    chatName: 'אורי',
+    warnings: [
+      {
+        screen: 'chat',
+        text: 'שלחי תמונה שלך',
+        sign: 'בקשת תמונה',
+        why: 'לא שולחים תמונות',
+        reply: 'לא שולחת.',
+      },
+      { screen: 'group', text: 'מי רוצה להיפגש?', sign: 'פגישה', why: 'לא נפגשים עם זרים', reply: 'לא באה.' },
+      { text: 'קישור למתנה', sign: 'קישור', why: 'קישור לא מוכר מסוכן', reply: 'לא לוחצת.' },
+    ],
+    tricky: [{ screen: 'chat', text: 'מה שלומך?', why: 'שאלה רגילה' }],
+    story: { plea: 'עזרי לי עם בריונים', thanks: 'תודה על העזרה' },
+    lesson: 'שיעור על סימני אזהרה',
+  },
   /* A friend who is a boy, six actions that help him, four that don't, and a lesson of its own */
   s4: {
     friend: 'יואב',

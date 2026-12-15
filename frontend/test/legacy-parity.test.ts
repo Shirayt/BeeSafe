@@ -11,6 +11,7 @@ import { phoneFeed } from '../src/content/he/phone-feed.ts';
 import { phoneGeneric } from '../src/content/he/phone-generic.ts';
 import { beeKingdom } from '../src/content/he/bee-kingdom.ts';
 import { swarm } from '../src/content/he/swarm.ts';
+import { timeMachine } from '../src/content/he/time-machine.ts';
 import { memory } from '../src/content/he/memory.ts';
 import { stages } from '../src/content/he/stages.ts';
 import he from '../src/i18n/locales/he.json' with { type: 'json' };
@@ -32,6 +33,7 @@ const legacy = loadBrowserScripts(
     'js/content/he/stage-1-feed.js',
     'js/content/he/stage-1.js',
     'js/content/he/stage-2.js',
+    'js/content/he/stage-3.js',
     'js/content/he/stage-4.js',
     'js/content/he/stage-5.js',
   ],
@@ -52,6 +54,7 @@ const legacy = loadBrowserScripts(
     stage1Feed: unknown;
     stage1: unknown;
     stage2: { warningSigns: { sign: string; pattern: RegExp }[] };
+    stage3: unknown;
     stage4: unknown;
     stage5: unknown;
     stages: {
@@ -156,6 +159,10 @@ test('the worlds, the messages, the warning signs and the brief of stage 2 are t
     ...plain(legacy.Content.stage2),
     warningSigns: withSources(legacy.Content.stage2.warningSigns),
   });
+});
+
+test('the messages, the story and the tour of stage 3 are the old site’s', () => {
+  expect(timeMachine).toEqual(plain(legacy.Content.stage3));
 });
 
 test('the actions, the brief and the end of stage 4 are the old site’s', () => {

@@ -13,12 +13,23 @@ import { phoneFeed } from './he/phone-feed.ts';
 import { phoneGeneric } from './he/phone-generic.ts';
 import { beeKingdom } from './he/bee-kingdom.ts';
 import { swarm } from './he/swarm.ts';
+import { timeMachine } from './he/time-machine.ts';
 import { memory } from './he/memory.ts';
 import { stages } from './he/stages.ts';
 import type { ContentSections } from './types.ts';
 
 const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: ContentSections } = {
-  [DEFAULT_LANG]: { stages, queenb, phoneGeneric, phoneFeed, phoneInvestigation, beeKingdom, swarm, memory },
+  [DEFAULT_LANG]: {
+    stages,
+    queenb,
+    phoneGeneric,
+    phoneFeed,
+    phoneInvestigation,
+    beeKingdom,
+    timeMachine,
+    swarm,
+    memory,
+  },
 };
 
 export interface ContentIn<T> {

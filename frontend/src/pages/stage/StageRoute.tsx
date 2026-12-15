@@ -6,11 +6,7 @@ import { useUnitContent } from '../../content/unit-content.ts';
 import { parseStageNumber, stagePageFor, type StagePageId } from './stage-pages.ts';
 import type { StagePageProps } from './stage-page-props.ts';
 
-const placeholder = lazy(async () => ({
-  default: (await import('./StagePlaceholder.tsx')).StagePlaceholder,
-}));
-
-/* Each stage page is its own bundle, loaded when it is first played. Phase 7 gives each its own module */
+/* Each stage page is its own bundle, loaded when it is first played */
 const STAGE_PAGES: Record<StagePageId, LazyExoticComponent<ComponentType<StagePageProps>>> = {
   'phone-investigation': lazy(async () => ({
     default: (await import('./phone-investigation/PhoneInvestigationPage.tsx')).PhoneInvestigationPage,
@@ -24,7 +20,9 @@ const STAGE_PAGES: Record<StagePageId, LazyExoticComponent<ComponentType<StagePa
   'bee-kingdom': lazy(async () => ({
     default: (await import('./bee-kingdom/BeeKingdomPage.tsx')).BeeKingdomPage,
   })),
-  'time-machine': placeholder,
+  'time-machine': lazy(async () => ({
+    default: (await import('./time-machine/TimeMachinePage.tsx')).TimeMachinePage,
+  })),
   swarm: lazy(async () => ({
     default: (await import('./swarm/SwarmPage.tsx')).SwarmPage,
   })),

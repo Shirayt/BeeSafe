@@ -13,5 +13,4 @@ export const sheets = { base, effects, stageHeader, student, teacher, theme };
 
 /* The usual sets. A page adds its own sheet at the end, which may change the shared look */
 export const STUDENT_PAGE = [base, student, theme] as const;
-export const STAGE_PAGE = [base, student, theme, stageHeader] as const;
 export const TEACHER_PAGE = [base, teacher, theme] as const;
