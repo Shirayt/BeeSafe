@@ -32,14 +32,19 @@ async function expectFits(page: Page) {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  const box = await page.getByRole('dialog', CHAT).boundingBox();
+  const chat = page.getByRole('dialog', CHAT);
+  /* The panel slides in: measure it once it has settled, however slow the machine is */
+  await chat.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  );
+  const box = await chat.boundingBox();
   const viewport = page.viewportSize();
   expect(box).not.toBeNull();
   expect(viewport).not.toBeNull();
   if (box && viewport) {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.y).toBeGreaterThanOrEqual(0);
-    /* A pixel of leeway: the panel slides in, and a measure taken as it settles is a fraction over */
+    /* A pixel of leeway for rounding */
     expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1);
     expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1);
   }
