@@ -129,9 +129,15 @@
     }
   }
 
+  /* תמונות הטלפון: הבאקט הציבורי phone-images בפרויקט Supabase של beesafe (קריאה בלבד).
+     path = הנתיב בתוך הבאקט, למשל 'home/cat.jpg' */
+  const IMAGE_BASE = 'https://uzqhvcmexrfgzkeggygg.supabase.co/storage/v1/object/public/phone-images/';
+  const imageUrl = (path) => IMAGE_BASE + path.split('/').map(encodeURIComponent).join('/');
+
   window.Utils = {
     $,
     esc,
+    imageUrl,
     shuffle,
     connectClaude,
     readSaved,
