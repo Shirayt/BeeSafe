@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "players": [
+    {
+      "id": "a78f3a9b-2aab-4c19-b618-8535fd90ac36",
+      "currentUnitId": null,
+      "streak": 1,
+      "lastVisit": "2026-12-15",
+      "beeLook": {},
+      "beeChosen": false,
+      "allBeeItemsOpen": false,
+      "allStagesOpen": false,
+      "closetSeen": 0,
+      "createdAt": "2026-12-15T11:29:35.310Z"
+    },
+    {
+      "id": "906c8a06-bc3c-495c-9ce4-c3374997a169",
+      "currentUnitId": null,
+      "streak": 1,
+      "lastVisit": "2026-12-15",
+      "beeLook": {
+        "color": "sky",
+        "eyes": "round",
+        "lashes": "none",
+        "cheeks": "pink",
+        "head": "crown",
+        "face": "none",
+        "ear": "none",
+        "neck": "scarf",
+        "wings": "classic",
+        "tips": "balls",
+        "stripes": "navy",
+        "shoes": "feet"
+      },
+      "beeChosen": true,
+      "allBeeItemsOpen": false,
+      "allStagesOpen": true,
+      "closetSeen": 0,
+      "createdAt": "2026-12-15T11:29:39.909Z"
+    }
+  ],
+  "units": [],
+  "stageScores": [],
+  "stageState": [],
+  "feedPosts": [],
+  "feedReactions": []
+}

@@ -1,5 +1,5 @@
 // ESLint rule: no Hebrew text written in the code, JSX included. Text the user sees comes from the locales and is
-// read with t('key') (client/) or I18n.t('key') (legacy/); learning content goes in the content files, which the
+// read with t('key') (frontend/) or I18n.t('key') (legacy/); learning content goes in the content files, which the
 // rule does not check. Comments are not checked.
 // For text that is not shown to users (developer documentation), turn the rule off for those lines with
 // a reason: /* eslint-disable beesafe/no-hardcoded-text -- why */

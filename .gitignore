@@ -23,7 +23,7 @@ Thumbs.db
 desktop.ini
 
 # The server's development data (npm run data:reset deletes it)
-server/data/
+backend/data/
 
 # Build output and test coverage
 dist/

@@ -8,19 +8,19 @@ Move BeeSafe from a static site that saves to the browser to a standard full-sta
 
 ## Decisions
 
-| Question            | Decision                                                                                                                         | Why                                                                                                                                                                                |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language            | TypeScript everywhere, `strict: true`                                                                                            | The industry default for this stack; types are shared between frontend and backend                                                                                                 |
-| Repository          | One repository, npm workspaces: `client`, `server`, `shared`                                                                     | One pull request can change the API and the page that uses it; no extra tools                                                                                                      |
-| Frontend            | React + Vite + React Router                                                                                                      | The most used React setup                                                                                                                                                          |
-| Data in the browser | TanStack Query for everything read from the backend                                                                              | The standard for loading, caching and refreshing server data in React                                                                                                              |
-| Backend             | Node + Express, in layers: routes → controllers → services → repositories                                                        | The layered architecture we chose; each layer only calls the one below it                                                                                                          |
-| Data storage        | In this plan: a JSON file on the server (`server/data/dev-data.json`, git-ignored), behind repository interfaces. Supabase later | The repository pattern: services depend on interfaces, so the storage is swapped later without touching services, controllers or the frontend. No account and no Docker needed now |
-| Validation          | The unit schema stays JSON Schema and the server checks units with it (Ajv). zod checks the small request bodies                 | The unit schema already exists, has tests and generates `docs/unit-template.md`                                                                                                    |
-| AI (Claude)         | Not in this plan. The three AI features use their sample texts, and the code that calls Claude is removed                        | `window.claude` exists only inside Claude artifacts; calling Claude from our own server needs a paid API key. Added later as its own plan                                          |
-| Styles              | The current CSS files, each page with its own, in `<head>` only while it is shown (phase 6). No Tailwind, no CSS Modules for now | The look must not change; restyling is a separate decision                                                                                                                         |
-| Tests               | Vitest (both sides), Supertest (API), React Testing Library, Playwright (whole pages)                                            | The standard tools for this stack; Playwright replaces the screenshot scripts outside the project                                                                                  |
-| The current site    | Moves to `legacy/` and keeps working until the last page is ported                                                               | Every phase can be compared with the old site                                                                                                                                      |
+| Question            | Decision                                                                                                                          | Why                                                                                                                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language            | TypeScript everywhere, `strict: true`                                                                                             | The industry default for this stack; types are shared between frontend and backend                                                                                                 |
+| Repository          | One repository, npm workspaces: `client`, `server`, `shared`                                                                      | One pull request can change the API and the page that uses it; no extra tools                                                                                                      |
+| Frontend            | React + Vite + React Router                                                                                                       | The most used React setup                                                                                                                                                          |
+| Data in the browser | TanStack Query for everything read from the backend                                                                               | The standard for loading, caching and refreshing server data in React                                                                                                              |
+| Backend             | Node + Express, in layers: routes → controllers → services → repositories                                                         | The layered architecture we chose; each layer only calls the one below it                                                                                                          |
+| Data storage        | In this plan: a JSON file on the server (`backend/data/dev-data.json`, git-ignored), behind repository interfaces. Supabase later | The repository pattern: services depend on interfaces, so the storage is swapped later without touching services, controllers or the frontend. No account and no Docker needed now |
+| Validation          | The unit schema stays JSON Schema and the server checks units with it (Ajv). zod checks the small request bodies                  | The unit schema already exists, has tests and generates `docs/unit-template.md`                                                                                                    |
+| AI (Claude)         | Not in this plan. The three AI features use their sample texts, and the code that calls Claude is removed                         | `window.claude` exists only inside Claude artifacts; calling Claude from our own server needs a paid API key. Added later as its own plan                                          |
+| Styles              | The current CSS files, each page with its own, in `<head>` only while it is shown (phase 6). No Tailwind, no CSS Modules for now  | The look must not change; restyling is a separate decision                                                                                                                         |
+| Tests               | Vitest (both sides), Supertest (API), React Testing Library, Playwright (whole pages)                                             | The standard tools for this stack; Playwright replaces the screenshot scripts outside the project                                                                                  |
+| The current site    | Moves to `legacy/` and keeps working until the last page is ported                                                                | Every phase can be compared with the old site                                                                                                                                      |
 
 ## What moves where
 
@@ -46,22 +46,22 @@ Progress saved in a browser today is not moved to the server; it is demo data.
 
 ### Texts and content
 
-- Interface texts: `locales/he.js` → `client/src/i18n/locales/he.json`, read with react-i18next. The keys stay the same.
-- Stage content (`js/content/he/stage-*.js`, `queenb-lines.js`, `dashboard.js`) → `client/src/content/he/*.ts`, typed. It moves to the database in a later plan, with an editor for it.
+- Interface texts: `locales/he.js` → `frontend/src/i18n/locales/he.json`, read with react-i18next. The keys stay the same.
+- Stage content (`js/content/he/stage-*.js`, `queenb-lines.js`, `dashboard.js`) → `frontend/src/content/he/*.ts`, typed. It moves to the database in a later plan, with an editor for it.
 - The prompts sent to Claude (`buddy.prompt.*` and the unit and lesson prompts) are not ported. They stay in git history for the AI plan.
 
 ### Code
 
 | Today                                               | After                                                                                                              |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `pages/**/*.html` + `js/pages/*.js`                 | `client/src/pages/*Page.tsx`                                                                                       |
+| `pages/**/*.html` + `js/pages/*.js`                 | `frontend/src/pages/*Page.tsx`                                                                                     |
 | `<stage-header>` (`js/shared/stage-header.js`)      | `<StageHeader>` component, same markup                                                                             |
 | `page-text.js` (`data-i18n` hooks)                  | `t()` in JSX                                                                                                       |
-| `Utils` (`$`, `esc`, toast, confetti, shuffle)      | React renders, and escapes on its own; `<Toast>`, `useConfetti`, `shuffle()` in `client/src/lib`                   |
+| `Utils` (`$`, `esc`, toast, confetti, shuffle)      | React renders, and escapes on its own; `<Toast>`, `useConfetti`, `shuffle()` in `frontend/src/lib`                 |
 | `Sound`                                             | `useSound()` and a `SoundProvider` (the mute state)                                                                |
 | `StageProgress`                                     | `useStageProgress()` (saves through the API)                                                                       |
 | `QB` (QueenB), `Buddy`                              | `QueenBProvider`, `<QueenB>`, `<Buddy>`                                                                            |
-| `SQU` (units): list, choose, save, feed             | `server/src/services/units.service.ts` + `client/src/api/units.ts`                                                 |
+| `SQU` (units): list, choose, save, feed             | `backend/src/services/units.service.ts` + `frontend/src/api/units.ts`                                              |
 | `unit-template.js`, `json-schema.js`                | `shared/src/unit/` (schema, types, `upgrade`, `problems`)                                                          |
 | `stage-route.js`, `SQU.stagePage`                   | React Router routes (`/units/:unitId/stages/:n`)                                                                   |
 | `connectClaude('sample')`                           | removed: create-unit, the dashboard and the buddy use their sample texts, as they do today without `window.claude` |
@@ -73,7 +73,7 @@ Progress saved in a browser today is not moved to the server; it is demo data.
 ```
 BeeSafe/
   package.json              workspaces + scripts that run both sides
-  client/
+  frontend/
     index.html
     vite.config.ts          the build, the dev server's /api proxy, the test projects
     public/                 favicon
@@ -93,7 +93,7 @@ BeeSafe/
     test/                   the tests that read files (parity with legacy/)
   e2e/                      Playwright: the client and the server together
   eslint-rules/             the project's own ESLint rules
-  server/
+  backend/
     src/
       index.ts              starts the server
       app.ts                builds the Express app (used by the tests too)
@@ -172,7 +172,7 @@ feedReactions  playerId, postId → feedPosts, kind ('thanks' | 'save'), created
 
 ## Security from the start
 
-- There are no secrets in this plan. `server/.env` (git-ignored) holds only settings; `server/.env.example` lists them. When Supabase comes, its keys go there and only there.
+- There are no secrets in this plan. `backend/.env` (git-ignored) holds only settings; `backend/.env.example` lists them. When Supabase comes, its keys go there and only there.
 - `helmet` (security headers, CSP), CORS only for the client's address, a body size limit.
 - Until login, anyone who knows the address can call the teacher endpoints. **The app is not put on the internet until login is done**; phases 1–8 run on the computer only.
 - Before it is on the internet, with login: a rate limit (per player and per IP, stricter on the endpoints that write), and pages in `GET /feed` (a limit and a cursor) once it can grow without end.
@@ -230,29 +230,29 @@ Decided along the way:
 
 ### Phase 3: the data layer (branch `fullstack-data`) ✓
 
-1. [x] The record types in `shared/src/model/` (`Player`, `UnitRecord`, `StageScore`, `StageState`, `FeedPost`, `FeedReaction`), and one interface per resource in `server/src/repositories/` (`*.repository.ts`). Every method returns a `Promise`.
-2. [x] Contract tests (`server/test/repositories/contracts/`): one suite per interface that every implementation must pass: what is saved can be read back, deleting removes only what it should, a missing record gives null, what comes back is a copy. Rules such as "best XP wins" are not tested here; they belong to the services. Later the Supabase repositories must pass the same suites.
+1. [x] The record types in `shared/src/model/` (`Player`, `UnitRecord`, `StageScore`, `StageState`, `FeedPost`, `FeedReaction`), and one interface per resource in `backend/src/repositories/` (`*.repository.ts`). Every method returns a `Promise`.
+2. [x] Contract tests (`backend/test/repositories/contracts/`): one suite per interface that every implementation must pass: what is saved can be read back, deleting removes only what it should, a missing record gives null, what comes back is a copy. Rules such as "best XP wins" are not tested here; they belong to the services. Later the Supabase repositories must pass the same suites.
 3. [x] The local repositories (`repositories/local/`), on two stores: `MemoryStore` (tests) and `FileStore` (development). Both pass every contract test.
-4. [x] `FileStore`: reads `server/data/dev-data.json` once and checks it with zod, writes after each change (to a temporary file, then renamed, so a crash never leaves half a file), one write at a time. A change that fails changes nothing.
-5. [x] The ready-made units and the sample feed posts in `server/content/he/` (JSON), read and checked when the server starts (`src/content/ready-content.ts`), and merged with what was saved. Every ready-made unit passes the template.
+4. [x] `FileStore`: reads `backend/data/dev-data.json` once and checks it with zod, writes after each change (to a temporary file, then renamed, so a crash never leaves half a file), one write at a time. A change that fails changes nothing.
+5. [x] The ready-made units and the sample feed posts in `backend/content/he/` (JSON), read and checked when the server starts (`src/content/ready-content.ts`), and merged with what was saved. Every ready-made unit passes the template.
 6. [x] `npm run data:reset` deletes `dev-data.json`, leaving only the ready-made content.
 
 Decided along the way:
 
 - **One set of local repositories on two stores, not a memory copy and a file copy of each.** Two copies of every repository would drift. Only the store differs: `Store` has `read` and `write`, and a write is all or nothing in both. Supabase gets its own repositories, which pass the same contracts.
-- **The content is JSON in `server/content/`, not the old site's script files.** Those are browser scripts; the server should not run them. `server/test/legacy-content.test.ts` checks that both copies are the same until phase 8.
+- **The content is JSON in `backend/content/`, not the old site's script files.** Those are browser scripts; the server should not run them. `backend/test/legacy-content.test.ts` checks that both copies are the same until phase 8.
 - **A sample post has `daysAgo` in place of the old site's "two days ago" text**, turned into `createdAt` when the content is read, so the samples keep their age and the client can write the time in any language.
 - **Three player fields the old site saves were missing from the data model**: `allStagesOpen` (`sq.all`), `closetSeen` (`sqSeen`) and `beeChosen` (`sqBee.done`).
 - **A rich unit has its own type, `RichUnit`.** Its stage content is in the client's stage files, so it does not fit the template; the old site never checked it either. `parseRichUnit` checks everything else, and `UnitRecord.unit` is `Unit | RichUnit`, so code must check `rich` before it reads a stage part.
 - **`parseUnit` in `shared/`** (upgrade, then check) is the one way to read a unit from outside the code: the content files, the data file, and in phase 5 a request.
 - **A saved unit that no longer fits the template is left out and reported once**, as the old site did, so one broken unit does not break the list. A broken content file or data file stops the server instead: those are mistakes to fix, not data to skip.
-- **The zod schemas of the records are in `server/src/schemas/records.ts`**, for every place the server reads records from outside: the data file and the content now, the database rows later.
+- **The zod schemas of the records are in `backend/src/schemas/records.ts`**, for every place the server reads records from outside: the data file and the content now, the database rows later.
 - **Both stores check the data before every save**, with the same zod schema that checks the file when it opens. A bug in a repository then fails its request, and never writes a file the server can no longer open. The file store also flushes the temporary file to the disk before the rename, as npm's `write-file-atomic` does, so a power cut cannot leave an empty file.
 - **Resetting a unit is two deletes (scores, then stage state), not one transaction.** The local store and Supabase's API have no transaction across tables; when it matters, it becomes one database function.
 
 ### Phase 4: the backend skeleton (branch `fullstack-server`) ✓
 
-1. [x] `config/env.ts`: reads and checks `NODE_ENV`, `HOST`, `PORT`, `CLIENT_ORIGIN`, `DATA_STORE` (`file` or `memory`), `DATA_FILE` and `LOG_LEVEL`; stops with every wrong one listed. Plus `server/.env.example`.
+1. [x] `config/env.ts`: reads and checks `NODE_ENV`, `HOST`, `PORT`, `CLIENT_ORIGIN`, `DATA_STORE` (`file` or `memory`), `DATA_FILE` and `LOG_LEVEL`; stops with every wrong one listed. Plus `backend/.env.example`.
 2. [x] `app.ts` / `index.ts`: Express 5, `helmet`, CORS for the client only, a 100 kB JSON body limit, request logs (`pino-http`, with a request ID sent back in `X-Request-Id`), `/api/health`, and a clean stop on Ctrl+C or SIGTERM.
 3. [x] The errors: `AppError`, `NotFoundError` and `ValidationError`, `notFound` and `errorHandler`, in one response shape. Bad JSON is a 400, a body over the limit a 413, and anything else a 500 that is logged and hides its message. Tests for each.
 4. [x] `parseRequest(req, schemas)` (zod) for the controllers, and the `playerId` middleware (checks that `X-Player-Id` is a UUID).
@@ -261,7 +261,7 @@ Decided along the way:
 Decided along the way:
 
 - **Node runs the TypeScript itself, with no build and no runner** (`npm run dev` = `node --watch`). Node 22.18 and 24 strip the types; the code uses only TypeScript that can be stripped (`erasableSyntaxOnly`). So the minimum Node was 22.18 (22.22 since phase 6, for React Router).
-- **No `dotenv`**: Node reads `server/.env` itself (`--env-file-if-exists`). `loadConfig(env)` only checks the values, so the tests give their own.
+- **No `dotenv`**: Node reads `backend/.env` itself (`--env-file-if-exists`). `loadConfig(env)` only checks the values, so the tests give their own.
 - **`parseRequest` instead of a `validate()` middleware.** Express 5 does not let a middleware replace `req.query`, and a middleware cannot give the controller the types of what it checked. The controller calls `parseRequest` and gets typed values, or a 400 with every problem, each at its place (`body.title`).
 - **The `playerId` middleware does not create the player.** That would be data access below the controllers, and a write on every request. The services create the player when they first need it (phase 5: `GET /me` and every save).
 - **The server listens on `127.0.0.1` by default** (`HOST`): until there is login, it is not reachable from other computers on the network either.
@@ -303,11 +303,11 @@ Decided along the way:
 
 The app around the pages: build, styles, languages, the API client, the router and the shared parts every stage uses. No page is ported yet (phase 7); each route shows a placeholder until its page comes.
 
-1. [x] **Vite + React + TypeScript in `client/`.** React 19, Vite 8 (`@vitejs/plugin-react`), `strictPort` 5173. The dev server sends `/api` to the server (`API_PROXY_TARGET`, default `http://127.0.0.1:3000`), so the browser calls its own origin and needs no CORS. Two TypeScript projects, as Vite's own template: `tsconfig.app.json` (the browser code: DOM, `vite/client`, JSX) and `tsconfig.node.json` (`vite.config.ts`: Node), under a `tsconfig.json` that only references them. `npm run dev` at the root starts both sides (`concurrently`).
-2. [x] **Assets and styles.** Fonts and images go to `client/src/assets/` and are imported, so Vite gives them hashed names that can be cached forever; only the favicon is in `client/public/`. The shared CSS (`base`, `theme`, `effects`, `student`, `teacher`, `stage-header`) goes to `client/src/styles/`. The old site keeps its copies until phase 8; a test checks that the copies are the same (the font paths aside).
+1. [x] **Vite + React + TypeScript in `frontend/`.** React 19, Vite 8 (`@vitejs/plugin-react`), `strictPort` 5173. The dev server sends `/api` to the server (`API_PROXY_TARGET`, default `http://127.0.0.1:3000`), so the browser calls its own origin and needs no CORS. Two TypeScript projects, as Vite's own template: `tsconfig.app.json` (the browser code: DOM, `vite/client`, JSX) and `tsconfig.node.json` (`vite.config.ts`: Node), under a `tsconfig.json` that only references them. `npm run dev` at the root starts both sides (`concurrently`).
+2. [x] **Assets and styles.** Fonts and images go to `frontend/src/assets/` and are imported, so Vite gives them hashed names that can be cached forever; only the favicon is in `frontend/public/`. The shared CSS (`base`, `theme`, `effects`, `student`, `teacher`, `stage-header`) goes to `frontend/src/styles/`. The old site keeps its copies until phase 8; a test checks that the copies are the same (the font paths aside).
 3. [x] **A page's CSS is on the page only while the page is shown**, as with today's separate HTML pages: each route names its stylesheets, imported with `?inline`, and `<PageStyles>` puts them in `<style>` elements that go when the route does. Today's CSS is written per page and clashes between pages (eleven pages each style `.toast` their own way; stages 1 and 3 do not load `base.css` at all), so loading it all at once, as a bundle does, would change the look. Making it safe to load together (CSS Modules or `@scope`) is a restyle, a decision after this plan.
-4. [x] **Languages.** i18next + react-i18next, choosing as today (`?lang=` → the saved choice in `sqLang` → the browser → Hebrew). `locales/he.json` is today's `he.js` as JSON, with typed keys (a `t('no.such.key')` is a type error). `<html lang dir>` follows the language. The pseudo-language `en-XA` is ported, with its tests. The texts only the new app has (the not-found page, errors, loading) are under `app.*`; a test checks that every other text equals the old site's. The stage content (names, goals, which page each unit plays) moves to `client/src/content/he/stages.ts`, typed, with the same fallback to Hebrew.
-5. [x] **The `no-hardcoded-text` rule** moves to `eslint-rules/` at the root, gets JSX (text and attributes), and runs on `client/src` except the content and the locales. The React rules: `@eslint-react`, `react-hooks` (with the React Compiler's checks), `react-refresh`, `jsx-a11y` (the `-x` fork, which supports ESLint 10) and TanStack Query's.
+4. [x] **Languages.** i18next + react-i18next, choosing as today (`?lang=` → the saved choice in `sqLang` → the browser → Hebrew). `locales/he.json` is today's `he.js` as JSON, with typed keys (a `t('no.such.key')` is a type error). `<html lang dir>` follows the language. The pseudo-language `en-XA` is ported, with its tests. The texts only the new app has (the not-found page, errors, loading) are under `app.*`; a test checks that every other text equals the old site's. The stage content (names, goals, which page each unit plays) moves to `frontend/src/content/he/stages.ts`, typed, with the same fallback to Hebrew.
+5. [x] **The `no-hardcoded-text` rule** moves to `eslint-rules/` at the root, gets JSX (text and attributes), and runs on `frontend/src` except the content and the locales. The React rules: `@eslint-react`, `react-hooks` (with the React Compiler's checks), `react-refresh`, `jsx-a11y` (the `-x` fork, which supports ESLint 10) and TanStack Query's.
 6. [x] **The API client.** `api/http.ts`: one `fetch` wrapper that adds `X-Player-Id` and JSON, reads the error shape into a typed `ApiError` (status, `code` from `ErrorCode`, details), handles 204 and a network failure, and passes the abort signal on. `api/player-id.ts`: a UUID made once with `crypto.randomUUID()` and kept in `localStorage` (until login). One file per resource with typed functions for every endpoint, the query keys in one place, and TanStack Query hooks (`useUnits`, `useUnit`, `useMe`, `useScores`, `useSaveScore`…). The `QueryClient` does not retry a 4xx.
 7. [x] **The router** (React Router, data mode): `/`, `/closet`, `/units/:unitId/stages/:n`, `/teacher/create-unit`, `/teacher/dashboard`, `/teacher/feed`, and a not-found page. Each page is loaded when it is first opened (a lazy route), so each is its own bundle. The stage route reads the unit and picks its page as `SQU.stagePage` does, the stage 1 variants included; an `n` that is not 1–5 is the not-found page. An error page for anything a page throws. Each page sets its `<title>` (React 19).
 8. [x] **Shared parts.** `<StageHeader>` (the same markup as `<stage-header>`, so its CSS works as it is), `<ProgressDots>`, `<Toast>` + `useToast`, `SoundProvider` + `useSound` (the sounds and the mute button), `useStageProgress` (saves the best XP through the API). What needs QueenB (her words at the start and end, the unlocked items) comes with her in phase 7.
@@ -336,14 +336,14 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
 
 0. [x] **What every student page needs.**
    - `DEFAULT_UNIT_ID` (`stranger`) moves to `@beesafe/shared`. The server and the client both mean it when `currentUnitId` is null.
-   - `client/src/queenb/` holds QueenB: the closet items (`items.ts`, with today's ids, colours and unlock rules), the default look and the unlock rules (`unlock.ts`), and `<QueenB>`, her drawing as a React SVG component. The drawing is the same SVG as `QB.svg()`, written in JSX. A test draws every item with both versions and compares the two SVG trees, so the drawing is checked item by item, not by eye. Her animations (`.qb-live`, `.pop`) are a CSS file of their own. Every class in it starts with `.qb`, so it can be loaded with the app and not only with one page.
+   - `frontend/src/queenb/` holds QueenB: the closet items (`items.ts`, with today's ids, colours and unlock rules), the default look and the unlock rules (`unlock.ts`), and `<QueenB>`, her drawing as a React SVG component. The drawing is the same SVG as `QB.svg()`, written in JSX. A test draws every item with both versions and compares the two SVG trees, so the drawing is checked item by item, not by eye. Her animations (`.qb-live`, `.pop`) are a CSS file of their own. Every class in it starts with `.qb`, so it can be loaded with the app and not only with one page.
    - The player's numbers come from the API, not from `localStorage`:
      - XP is the sum of the best scores;
      - a certificate is a unit whose last stage has a score;
      - the streak is `player.streak` (at least 1, as today).
    - There is no `QueenBProvider`. The look and the numbers are server data, already in TanStack Query's cache (`useMe`, `useScores`). A context would only be a second copy of them.
    - Dressing her changes the look at once: `useUpdateMe` writes the change into the cache before the request (an optimistic update) and puts the old player back if the request fails.
-   - Her lines (`legacy/js/content/he/queenb-lines.js`) go to `client/src/content/he/queenb.ts`, with a parity test.
+   - Her lines (`legacy/js/content/he/queenb-lines.js`) go to `frontend/src/content/he/queenb.ts`, with a parity test.
    - `<StudentHeader>`: the logo, the streak, the XP, the certificates and the bee that opens the closet, shared by the map and the closet.
    - Dates and numbers use `useFormat()`. It uses the page's language for `Intl`, and English in the test language, as `I18n.formatDate` does today.
 1. [x] **Map** (`/`).
@@ -358,7 +358,7 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
 
 3. Stage 1, all three variants (the investigation board's state through `/me/units/:id/state/case`). In three parts:
    - [x] **3a. What every stage needs, and `stage-1-generic`** (the units in the template, `bully` and `share` today).
-     - `client/src/pages/stage/kit/` is the part of `legacy/js/shared/stage-progress.js` every stage uses:
+     - `frontend/src/pages/stage/kit/` is the part of `legacy/js/shared/stage-progress.js` every stage uses:
        - `<QueenBOpening>`: her line at the top of the brief (`stageOpenings[n]`, or `otherUnits.stageOpenings[n]` for a unit in the template).
        - `<QueenBEnding>`: her line at the top of the end, by the stars (3 and more: `threeStars` and joy; 1: `oneStar` and happy; else `twoStars` and wink). The line is chosen once, when the end appears, and she appears 350 ms after it, as today.
        - `<StageEndLinks>`: the link to the next stage (`progress.toNextStage`) and back to the map.
@@ -366,10 +366,10 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
        - `<UnlockDialog>`: a native `<dialog>` opened with `showModal()`. The browser then makes the page behind it inert (focus can only leave it for the browser's own bar), and closes it with Escape. A click outside the card closes it too. "Wear now" dresses QueenB through `PATCH /me` (optimistic, as in the closet), and focus goes back to where it was when the dialog closes.
        - Her styles (`qbCss`, a string in `stage-progress.js`) become `kit/stage-queenb.css`, with a parity test against the string.
      - `<StageHeader>` bumps the XP when it changes (`.xp.bump`, as `Utils.showXp`).
-     - `throwConfetti()` moves to `client/src/effects/confetti.ts`, as it was: pieces added to `<body>` and taken out after 4.5 s, none with reduced motion.
+     - `throwConfetti()` moves to `frontend/src/effects/confetti.ts`, as it was: pieces added to `<body>` and taken out after 4.5 s, none with reduced motion.
      - `useArrows()` gives the arrows in the direction of the text (`I18n.arrows`).
      - The page: the brief with the level buttons, the phone (home screen, chat, class group, alerts), the evidence board, the hint, and the end with the pattern chain. The clues come from the unit's `s1`, the ordinary messages between them from its `s2`, as `gapp()` builds them. A found clue flies to its slot (`.fly`), as today.
-     - Its texts (`brief.tag` and `otherUnits`) go to `client/src/content/he/stage-1-generic.ts`, with a parity test.
+     - Its texts (`brief.tag` and `otherUnits`) go to `frontend/src/content/he/stage-1-generic.ts`, with a parity test.
      - Tests: the page from the API (the clues of the unit, the count, wrong and right taps in both levels, the hint, the end, the XP saved, the unlock dialog), a Playwright path (find all 6 clues, the score saved, the map shows the stage done), and comparisons with the old page: the brief and the phone's home screen, in Hebrew and in the test language.
    - [x] **3b. `stage-1-feed`** (the `feed` unit). Noa's phone and her feed. Unlike the generic page, its story is fixed content (`stage1Feed`), not the unit's `s1`; the unit gives only the header.
      - **The flow:** the brief (with Noa's file) → the phone (the basic level starts on the home screen, the challenging one on the lock screen, whose code is her birthday from the file, +30 XP) → "to fixing the feed" once enough clues are found (6, or 8 in the challenging level) → fixing the feed (actions that move a meter; three of them make it worse) → the end, with 1 to 3 stars by the clues found.
@@ -380,7 +380,7 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
      - **The evidence board** is a drawer. It closes with ×, the backdrop and Escape, as today. Focus moves to × when it opens and back to "evidence board" when it closes; today it stays behind it.
      - The found clue flies to the counter, as today. `<Flight>` moves to the kit, with its end size and length as options, as both pages use it.
      - Fixed inline styles (the home screen's gradient, the profile's header, the burst's badge, the night mode banner…) become classes in `stage-1-feed-extra.css`. Colours that come from the content (an app's icon, an account's picture) and computed sizes (the hours of screen time, the meter) stay styles.
-     - The content (`legacy/js/content/he/stage-1-feed.js`) goes whole to `client/src/content/he/stage-1-feed.ts`, typed, with a parity test.
+     - The content (`legacy/js/content/he/stage-1-feed.js`) goes whole to `frontend/src/content/he/stage-1-feed.ts`, typed, with a parity test.
      - **Tests:**
        - `feed-case` unit tests.
        - Component tests: the lock screen, the feed's two buttons, a clue and an ordinary item in both levels, the hint, the drawer, the step to fixing the feed, the meter, and the end with its stars and the XP saved.
@@ -406,10 +406,10 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
        - "Play again" saves an empty board, so no new endpoint is needed.
      - **The rules as pure functions** (`case-board.ts`, tested): the pair of two cards, adding and removing cards and links, the XP, and which question QueenB asks.
      - **The drawings** (`ART`, Dani's photo, the apps' icons) become components, with gradient ids from `useId()`, and a test against the old page's, as for the feed. The images (`noa-profile.svg`…) are imported through Vite.
-     - **The link's explanations** are a form with radio buttons, as today, shuffled once for each pair tried. `shuffle()` moves to `client/src/lib/shuffle.ts`.
+     - **The link's explanations** are a form with radio buttons, as today, shuffled once for each pair tried. `shuffle()` moves to `frontend/src/lib/shuffle.ts`.
      - **Focus:** a screen that changes takes focus when the old one had it, as today, since the button pressed is gone with it. The witnesses close with their button, Escape, or the home bar.
      - QueenB's guiding question shows in the board's QueenB panel. `<Buddy>` saying it too waits for step 11.
-     - The content (`legacy/js/content/he/stage-1.js`) goes whole to `client/src/content/he/stage-1.ts`, typed, with a parity test. The page's CSS is a copy of the old one.
+     - The content (`legacy/js/content/he/stage-1.js`) goes whole to `frontend/src/content/he/stage-1.ts`, typed, with a parity test. The page's CSS is a copy of the old one.
      - **Tests:**
        - `case-items` and `case-board` unit tests.
        - Component tests:
@@ -438,10 +438,10 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
    - **The name form** is a real form: the error is tied to the field (`aria-invalid`, `aria-describedby`), and after the first certificate the button says "update the name".
    - **Screen readers:** each card is named by its place ("card 3"), with its text while it is open and "pair found" once it is matched, and a live region says what each turn showed, as today.
    - `StageHeader` gets a `done` option for the current dot, which only this stage changes.
-   - The content (`legacy/js/content/he/stage-5.js`) goes to `client/src/content/he/stage-5.ts`, typed, with a parity test; the CSS is copied whole.
+   - The content (`legacy/js/content/he/stage-5.js`) goes to `frontend/src/content/he/stage-5.ts`, typed, with a parity test; the CSS is copied whole.
    - **Tests:**
      - `memory-game` unit tests.
-     - The certificate drawn with both versions on a recording context, and the calls compared (`client/test/certificate-parity.test.ts`), as the drawings are compared.
+     - The certificate drawn with both versions on a recording context, and the calls compared (`frontend/test/certificate-parity.test.ts`), as the drawings are compared.
      - Component tests: the brief and the levels, the deal, the peek, a match and a miss, the streak, the time-up dialog, the end with the XP saved, the name needed, the certificate and its download, and a unit in the template with its own pairs.
      - A Playwright path in the challenging level: every pair found, the certificate drawn and downloaded, the score saved, and the certificate counted on the map.
      - Comparisons with the old page, in Hebrew and in the test language: the brief, the board, and the certificate (with Playwright's clock, so the time runs out the same way on both pages and the XP is the same).
@@ -460,7 +460,7 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
    - **The ready and pause cards** keep the old markup (`.over .card`). Each is a non-modal dialog: focus goes to its button, and P or Escape still work.
    - **The theme button** in the header (its slot is ready in `StageHeader`) sets `data-theme` on `<html>` while the page is open and takes it away when it closes. It is not saved, as before. The canvas reads the colours again when the theme changes.
    - **Not yet:** the old page hid the chat bee while flying (`body.playing`) and paused when it was opened. Both come with `<Buddy>` (step 11). The `?tune` helper (`window.__squad`) is not ported: tests fix chance and time instead.
-   - The content (`legacy/js/content/he/stage-4.js`) goes to `client/src/content/he/stage-4.ts`, typed, with a parity test; the CSS is copied whole.
+   - The content (`legacy/js/content/he/stage-4.js`) goes to `frontend/src/content/he/stage-4.ts`, typed, with a parity test; the CSS is copied whole.
    - **Tests:**
      - `squad` and `swarm-game` unit tests: the cleaning and its fallbacks, the levels, a bubble that appears and fades, the touches, the honey, the deck, the friend, the circle, the end, the XP and the jars.
      - Component tests: the brief and the levels, the ready card, pause and resume (button, P, Escape, a hidden tab), honey with no bubble near, the friend and the end with the XP saved, play again, and a unit in the template with its own friend and lesson.
@@ -486,13 +486,13 @@ Each page of `legacy/` becomes a React page with the same look and behaviour, re
    - **On top of the arena, in React:** the message bubble, the lens ring, the HUD, the boss's bar, the world map's bar, the lines, and the cards. The bubble and the ring move on every frame, so the loop places them through refs; what they show changes only when the creature or the lens changes, and that goes through state. The HUD changes only when its numbers do.
    - **The cards** ("try again", a world finished) keep the old markup (`.over .card`), each a non-modal dialog with focus on its first button. Stage 4's card moves to the kit for this (`kit/GameCard.tsx`).
    - **Not yet:** the chat bee (`<Buddy>`, step 11) and its hints (`s2.hints`). The `?tune` helper (`window.__bee`) is not ported.
-   - The content (`legacy/js/content/he/stage-2.js`) goes to `client/src/content/he/stage-2.ts`, typed, with a parity test; the CSS is copied whole.
+   - The content (`legacy/js/content/he/stage-2.js`) goes to `frontend/src/content/he/stage-2.ts`, typed, with a parity test; the CSS is copied whole.
    - **Tests:**
      - Unit tests: the messages, the lens, the fixed step, and the game (moving, jumping, gliding, falling, the four decisions, the hive, the checkpoint, jars, platforms, mushrooms, the boss's phases, lightning and end).
      - Component tests, with the three.js view replaced by a fake (jsdom has no WebGL): the brief and the levels, the world map (locked, open, the keys), a world's opening line, a decision with its line and XP, falling and "try again", a world finished with the worlds saved, the end with the XP saved, play again, and a unit in the template with its own messages and lesson.
      - A Playwright path in a real browser: the world map with saved worlds, a world started, QueenB moved with the keys and the touch pad, a creature's message read with the lens, and a fall.
      - Comparisons with the old page, in Hebrew and in the test language, with chance fixed and the clock paused: the brief, the world map, and each world after a few seconds of flying (with the bubble and the lens).
-7. Stage 3
+7. Stage 3: **the new time machine from PR #5** (branch `react/stage-3-pixi`, PixiJS), brought into this structure, instead of a port of the old page. It gets its own plan when the step starts. PR #5 itself is not merged: its `frontend/`, `backend/` and `shared/` would be a second app beside this one.
 8. Create unit (the draft comes from the sample, as without `window.claude` today)
 9. Educator feed
 10. Dashboard (the sample lesson)
@@ -529,7 +529,7 @@ Decided before starting:
 
 Decided along the way (steps 0 to 2):
 
-- **The QueenB drawing test compares trees, not text.** It runs in the Node test project (`client/test/queenb-parity.test.tsx`), because Vite rewrites `new URL(…, import.meta.url)` in browser-mode tests, and the legacy loader uses it. It checks every item, every expression with every eye and lash, every crop, and the wing angles. It fails when one attribute of one item changes.
+- **The QueenB drawing test compares trees, not text.** It runs in the Node test project (`frontend/test/queenb-parity.test.tsx`), because Vite rewrites `new URL(…, import.meta.url)` in browser-mode tests, and the legacy loader uses it. It checks every item, every expression with every eye and lash, every crop, and the wing angles. It fails when one attribute of one item changes.
 - **Two accessibility fixes on top of the port:**
   - A QueenB drawing inside a button or a link is `decorative` (`aria-hidden`). The old one was always `role="img"` named "QueenB", so every closet item's button was called "QueenB crown".
   - The closet's tabs are a WAI-ARIA tab list. Only the selected tab is in the Tab order, and the arrow keys move in the direction of the text.
@@ -592,7 +592,7 @@ Decided along the way (step 4):
 - **The time-up dialog is a native `<dialog>`**, as the unlock dialog is: the browser makes the page behind it inert, Escape continues, and focus goes back to the card it was on. On the old page it was a `<div>` with `aria-modal`.
 - **The download is a real one**: a PNG through `<a download>` and an object URL. The old page only downloaded through `window.claude`; without it, it always showed the image to save by hand. That image is now shown only when the browser cannot make the file.
 - **The certificate's drawing is compared call by call** with the old `drawCert()`, on a context that records them, in both directions; and on screen, in the comparison of the certificate.
-- **The tests in `client/test` have the browser's types** (`lib: DOM`), since they import the app's code to compare it, and that code names a canvas context.
+- **The tests in `frontend/test` have the browser's types** (`lib: DOM`), since they import the app's code to compare it, and that code names a canvas context.
 - **The test unit `bully` has stage 5 content** (eight pairs, no skills), so a unit in the template is tested with its own pairs.
 - **The comparisons can fix chance and time** (`fixedChance`): the same `Math.random` on both pages, so the deal and QueenB's line are the same, and Playwright's clock, so the time runs out the same way and neither page gets a bonus. The screenshot comparisons are 36 now: also stage 5's brief, board and certificate, in Hebrew and in the test language.
 - No new Hebrew texts in this step: all of them come from the old page and its content.
@@ -648,6 +648,11 @@ Decided along the way (step 6):
 - **The screenshot comparisons are 56 now**: also stage 2's brief, the world map, and the garden, the night and the boss after a few seconds, in Hebrew and in the test language. The worlds match the old page pixel for pixel, lens included, on three.js 0.128.
 - No new Hebrew texts in this step: all of them come from the old page and its content.
 
+Decided after step 6 (2026-12-15):
+
+- **`client/` is now `frontend/`, and `server/` is now `backend/`** (packages `@beesafe/frontend` and `@beesafe/backend`; `npm run dev:frontend` and `dev:backend`), the names the team uses. Nothing inside them changed. The backend's `CLIENT_ORIGIN` setting keeps its name: it is the usual name for the origin CORS allows, and an `.env` already written keeps working.
+- **Stage 3 is the new time machine** (step 7 above), not a port of the old page.
+
 ### Phase 8: finish (branch `fullstack-finish`)
 
 1. Delete `legacy/` and its tests.
@@ -664,7 +669,7 @@ npm run data:reset    # optional: start over with only the sample data
 npm run dev           # client on http://localhost:5173, server on :3000
 npm run check         # format, lint, types, all tests
 npm run test:e2e      # the whole app in a browser (once before: npx playwright install chromium, in e2e/)
-npm run build         # the client for production, in client/dist
+npm run build         # the client for production, in frontend/dist
 ```
 
 ## Not in this plan

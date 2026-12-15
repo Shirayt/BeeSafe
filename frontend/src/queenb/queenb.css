@@ -1,0 +1,78 @@
+/* QueenB's animations: the CSS legacy/js/shared/queenb.js puts on every page that draws her. Every class starts with .qb,
+   so it is loaded with <QueenB> and not per page. frontend/test/queenb-parity.test.tsx compares it with the old one */
+.qb {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: auto;
+}
+.qb-live .qb-all {
+  animation: qbFloat 2.6s ease-in-out infinite;
+  transform-origin: 100px 190px;
+}
+.qb-live .qb-sh {
+  animation: qbSh 2.6s ease-in-out infinite;
+  transform-origin: 100px 204px;
+}
+.qb-live .qb-wl {
+  animation: qbWl 0.28s ease-in-out infinite alternate;
+  transform-origin: 72px 96px;
+}
+.qb-live .qb-wr {
+  animation: qbWr 0.28s ease-in-out infinite alternate;
+  transform-origin: 128px 96px;
+}
+.qb-live .qb-eyes {
+  animation: qbBlink 4.2s infinite;
+  transform-origin: 100px 112px;
+}
+.qb.pop .qb-all {
+  animation: qbPop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes qbFloat {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes qbSh {
+  50% {
+    transform: scaleX(0.82);
+    opacity: 0.08;
+  }
+}
+@keyframes qbWl {
+  to {
+    transform: rotate(-14deg);
+  }
+}
+@keyframes qbWr {
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes qbBlink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes qbPop {
+  0% {
+    transform: scale(0.85) rotate(-6deg);
+  }
+  60% {
+    transform: scale(1.08) rotate(3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qb * {
+    animation: none !important;
+  }
+}

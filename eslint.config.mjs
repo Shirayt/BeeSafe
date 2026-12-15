@@ -23,7 +23,7 @@ export default defineConfig([
     'e2e/playwright-report/',
   ]),
   {
-    // TypeScript in shared/, server/ and client/: typescript-eslint's strictest rules, with type information
+    // TypeScript in shared/, backend/ and frontend/: typescript-eslint's strictest rules, with type information
     // from each package's tsconfig.json (projectService finds the nearest one)
     files: ['**/*.ts', '**/*.tsx'],
     extends: [
@@ -44,7 +44,7 @@ export default defineConfig([
   },
   {
     // The React app: React's rules (with the React Compiler's checks of hooks), accessibility, and TanStack Query's
-    files: ['client/src/**/*.{ts,tsx}'],
+    files: ['frontend/src/**/*.{ts,tsx}'],
     extends: [
       eslintReact.configs['strict-type-checked'],
       reactHooks.configs.flat['recommended-latest'],
@@ -62,9 +62,9 @@ export default defineConfig([
     },
   },
   {
-    // Text the user sees comes from the locales (client/src/i18n). Content files are text; tests check text
-    files: ['client/src/**/*.{ts,tsx}'],
-    ignores: ['client/src/content/**', 'client/src/**/*.test.{ts,tsx}', 'client/src/test/**'],
+    // Text the user sees comes from the locales (frontend/src/i18n). Content files are text; tests check text
+    files: ['frontend/src/**/*.{ts,tsx}'],
+    ignores: ['frontend/src/content/**', 'frontend/src/**/*.test.{ts,tsx}', 'frontend/src/test/**'],
     plugins: { beesafe },
     rules: { 'beesafe/no-hardcoded-text': 'error' },
   },

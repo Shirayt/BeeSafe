@@ -2,7 +2,7 @@
   "name": "@beesafe/legacy",
   "version": "0.1.0",
   "private": true,
-  "description": "The static BeeSafe site, kept until every page is ported to client/",
+  "description": "The static BeeSafe site, kept until every page is ported to frontend/",
   "scripts": {
     "test": "node --test"
   }

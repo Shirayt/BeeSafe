@@ -35,7 +35,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npm run start --workspace @beesafe/server',
+      command: 'npm run start --workspace @beesafe/backend',
       cwd: '..',
       url: `http://127.0.0.1:${String(SERVER_PORT)}/api/health`,
       env: {
@@ -47,7 +47,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: `npm run build --workspace @beesafe/client && npm run preview --workspace @beesafe/client -- --port ${String(CLIENT_PORT)}`,
+      command: `npm run build --workspace @beesafe/frontend && npm run preview --workspace @beesafe/frontend -- --port ${String(CLIENT_PORT)}`,
       cwd: '..',
       url: CLIENT_URL,
       /* The build first */
