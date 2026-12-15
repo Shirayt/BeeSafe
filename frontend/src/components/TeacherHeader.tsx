@@ -4,9 +4,10 @@ import { BeeSafeLogo } from './BeeSafeLogo.tsx';
 
 /**
  * The top bar of the teacher pages: the logo, the three pages, and the way back to the student side. Until there
- * is login, the person on the right is the demo teacher
+ * is login, the person on the right is the demo teacher. The old pages had two looks: the unit creation page's,
+ * and the other two's, which show her school under her name (`school`) and do not style the student link as a tab
  */
-export function TeacherHeader() {
+export function TeacherHeader({ school = false }: { school?: boolean }) {
   const { t } = useTranslation();
   return (
     <header className="top">
@@ -27,11 +28,19 @@ export function TeacherHeader() {
         </NavLink>
       </nav>
       <div className="me">
-        <Link className="tab switch" to="/">
+        <Link className={school ? 'switch' : 'tab switch'} to="/">
           {t('teacher.studentView')}
         </Link>
         <span className="av">{t('teacher.demoUser.initials')}</span>
-        <b>{t('teacher.demoUser.name')}</b>
+        {school ? (
+          <span>
+            <b>{t('teacher.demoUser.name')}</b>
+            <br />
+            <span className="sub">{t('teacher.demoUser.school')}</span>
+          </span>
+        ) : (
+          <b>{t('teacher.demoUser.name')}</b>
+        )}
       </div>
     </header>
   );

@@ -13,10 +13,12 @@ import { beeKingdom } from '../src/content/he/bee-kingdom.ts';
 import { swarm } from '../src/content/he/swarm.ts';
 import { timeMachine } from '../src/content/he/time-machine.ts';
 import { createUnit } from '../src/content/he/create-unit.ts';
+import { educatorFeed } from '../src/content/he/educator-feed.ts';
 import { memory } from '../src/content/he/memory.ts';
 import { stages } from '../src/content/he/stages.ts';
 import he from '../src/i18n/locales/he.json' with { type: 'json' };
 import { stagePageFor, type StagePageId } from '../src/pages/stage/stage-pages.ts';
+import { DEMO_CLASSES } from '../src/pages/teacher/demo-classes.ts';
 import { normalizeCss } from './css.ts';
 
 const LEGACY = new URL('../../legacy/', import.meta.url);
@@ -29,6 +31,7 @@ const legacy = loadBrowserScripts(
     'js/shared/i18n.js',
     'js/shared/content.js',
     'js/content/he/units.js',
+    'js/content/he/educator-feed.js',
     'js/content/he/queenb-lines.js',
     'js/content/he/stage-1-generic.js',
     'js/content/he/stage-1-feed.js',
@@ -60,6 +63,7 @@ const legacy = loadBrowserScripts(
     stage5: unknown;
     unitTopics: { label: string; unitId?: string; words?: RegExp }[];
     demoTeacher: { name: string; role: string; grade: string };
+    educatorFeed: { myClass: { name: string; students: number; sign: string; correctPercent: number } };
     stages: {
       name: string;
       game: string;
@@ -186,6 +190,14 @@ test('the topics of the unit creation page, and the author of a shared unit, are
   expect(createUnit.topics.map(topic)).toEqual(legacy.Content.unitTopics.map(topic));
 });
 
+test('the teacher’s class in the educator feed is the old site’s', () => {
+  const { name, students, ...rest } = plain(legacy.Content.educatorFeed.myClass);
+  expect(educatorFeed.myClass).toEqual(rest);
+  /* Its name and size are the first demo class's, which the interface texts and DEMO_CLASSES have */
+  expect(name).toBe(he.teacher.demoClasses.c2);
+  expect(students).toBe(DEMO_CLASSES[0].students);
+});
+
 test('QueenB’s styles in the stages are the old site’s, formatted', () => {
   const original =
     /const qbCss = `([\s\S]*?)`;/.exec(
@@ -208,6 +220,7 @@ test('each ported page’s CSS is a copy of the old page’s', () => {
     ['src/pages/stage/swarm/swarm.css', 'css/pages/stage-4.css'],
     ['src/pages/stage/memory/memory.css', 'css/pages/stage-5.css'],
     ['src/pages/teacher/create-unit/create-unit.css', 'css/pages/create-unit.css'],
+    ['src/pages/teacher/educator-feed/educator-feed.css', 'css/pages/educator-feed.css'],
   ] as const) {
     expect(readFileSync(new URL(copy, CLIENT), 'utf8'), copy).toBe(
       readFileSync(new URL(original, LEGACY), 'utf8'),

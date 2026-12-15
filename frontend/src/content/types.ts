@@ -645,6 +645,13 @@ export interface CreateUnitText {
   demoTeacher: { name: string; role: string; grade: string };
 }
 
+/** The educator feed page (pages/teacher/educator-feed) */
+export interface EducatorFeedText {
+  /** The teacher's class: the sign its students find hardest, and the share that finds it. Its name and size are
+      in the interface texts and DEMO_CLASSES */
+  myClass: { sign: string; correctPercent: number };
+}
+
 export interface ContentSections {
   stages: readonly StageText[];
   queenb: QueenBLines;
@@ -656,4 +663,5 @@ export interface ContentSections {
   swarm: SwarmText;
   memory: MemoryText;
   createUnit: CreateUnitText;
+  educatorFeed: EducatorFeedText;
 }

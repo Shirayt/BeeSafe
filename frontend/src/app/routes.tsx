@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createBrowserRouter, data, type RouteObject } from 'react-router';
+import { feedQuery } from '../api/feed.ts';
 import { meQuery } from '../api/me.ts';
 import { scoresQuery, stageStateQuery } from '../api/progress.ts';
 import { unitQuery } from '../api/units.ts';
@@ -72,6 +73,11 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
         },
         {
           path: 'teacher/feed',
+          /* The feed is loaded with the page's code, so the page shows with its posts */
+          loader: async () => {
+            await queryClient.query(feedQuery()).catch(ignore);
+            return null;
+          },
           lazy: {
             Component: async () => (await import('../pages/teacher/EducatorFeedPage.tsx')).EducatorFeedPage,
           },

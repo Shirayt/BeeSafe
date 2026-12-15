@@ -32,6 +32,13 @@ interface Scenario {
   slow?: true;
   /** A 3D scene drawn with WebGL (stage 2): tagged, so it runs one at a time, and not on GitHub (playwright.config.ts) */
   webgl?: true;
+  /**
+   * The player thanks or saves in the educator feed, which changes what every player sees: tagged, so it runs after
+   * the pages that read the feed and one at a time (playwright.config.ts), and it takes its reactions back
+   */
+  feedReacts?: true;
+  /** What to undo through the API after the comparison */
+  tearDown?: (player: TestPlayer) => Promise<void>;
 }
 
 const PROGRESS = { stranger: { 1: 40, 2: 25 } };
@@ -40,6 +47,28 @@ const withProgress = async (player: TestPlayer) => {
   await player.saveScore('stranger', 1, 40);
   await player.saveScore('stranger', 2, 25);
 };
+
+/* The educator feed with its sample posts and nothing done in it. A player who has made no unit has no posts of her own */
+const EDUCATOR_FEED = {
+  path: '/teacher/feed',
+  legacyPath: '/pages/teacher/educator-feed.html',
+  legacyStorage: {} as Record<string, unknown>,
+};
+
+/* The before and after bars of the feed are drawn on the frame after the posts, and a screenshot taken before that has no bars */
+/* The dialogs cover the part of the page that is on screen, and a full-page screenshot is taken from wherever the page
+   was scrolled to by the click that opened them, which varies by a few pixels: so both pages start from the top */
+async function scrollToTop(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+}
+
+async function barsDrawn(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll<HTMLElement>('.gain i')].every((bar) => bar.style.width !== ''),
+  );
+}
 
 /* Stage 1 of a unit in the template, with QueenB chosen */
 const STAGE_1_GENERIC = {
@@ -359,6 +388,74 @@ const SCENARIOS: Scenario[] = [
     ready: (page) => page.locator('.rv').first(),
     slow: true,
   },
+  {
+    name: 'educator-feed',
+    ...EDUCATOR_FEED,
+    act: barsDrawn,
+    ready: (page) => page.locator('#p1 .gain'),
+  },
+  {
+    name: 'educator-feed-filtered',
+    ...EDUCATOR_FEED,
+    /* The first sign (after "all") and the units: the buttons are found by their place, as their text is in the
+       page's language */
+    act: async (page) => {
+      await page.locator('#chips .chip').nth(1).click();
+      await page.locator('#kinds .chip').nth(1).click();
+      await expect(page.locator('#posts .post')).toHaveCount(2);
+      await barsDrawn(page);
+    },
+    ready: (page) => page.locator('#chips .chip[aria-pressed="true"]').nth(0),
+  },
+  {
+    name: 'educator-feed-empty',
+    ...EDUCATOR_FEED,
+    act: async (page) => {
+      await page.locator('#q').fill('zzz');
+      await expect(page.locator('#posts .post')).toHaveCount(0);
+    },
+    ready: (page) => page.locator('#posts .empty'),
+  },
+  {
+    name: 'educator-feed-assign',
+    ...EDUCATOR_FEED,
+    /* The due date is chosen, as the old page's own is a fixed date and the new one's is two weeks from today */
+    act: async (page) => {
+      await page.locator('#p1 .sbtn').click();
+      await scrollToTop(page);
+      await page.locator('#maDue').fill('2026-12-27');
+      /* The old page moves the focus into the dialog after a moment, and the new one at once: the focus is put on the
+         first field again, so both end the same */
+      await page.locator('#maCls').focus();
+      await barsDrawn(page);
+    },
+    ready: (page) => page.locator('#mAssign.on #maGo'),
+  },
+  {
+    name: 'educator-feed-share',
+    ...EDUCATOR_FEED,
+    act: async (page) => {
+      await page.locator('#share').click();
+      await scrollToTop(page);
+    },
+    ready: (page) => page.locator('#mShare.on #msGo'),
+  },
+  {
+    name: 'educator-feed-reacted',
+    ...EDUCATOR_FEED,
+    legacyStorage: { sqFeed: { thx: { p1: true }, save: { p3: true }, mine: [] } },
+    setUp: async (player) => {
+      await player.react('p1', 'thanks', true);
+      await player.react('p3', 'save', true);
+    },
+    tearDown: async (player) => {
+      await player.react('p1', 'thanks', false);
+      await player.react('p3', 'save', false);
+    },
+    feedReacts: true,
+    act: barsDrawn,
+    ready: (page) => page.locator('#p1 .ty[aria-pressed="true"]'),
+  },
   { name: 'stage-1-generic-brief', ...STAGE_1_GENERIC, ready: (page) => page.locator('#brief .qbb svg') },
   {
     name: 'stage-1-generic-phone',
@@ -515,7 +612,10 @@ async function fixTimeAndChance(page: Page, { fixedChance, frames }: Scenario) {
 
 for (const lang of ['he', 'en-XA'] as const) {
   for (const scenario of SCENARIOS) {
-    const tag = scenario.webgl ? ['@webgl-compare'] : [];
+    const tag = [
+      ...(scenario.webgl ? ['@webgl-compare'] : []),
+      ...(scenario.feedReacts ? ['@feed-reacts'] : []),
+    ];
     test(
       `${scenario.name} (${lang}) looks as on the old site`,
       { tag },
@@ -543,13 +643,17 @@ for (const lang of ['he', 'en-XA'] as const) {
         }
 
         const player = await newPlayer(page, request);
-        await scenario.setUp?.(player);
-        await page.goto(`${scenario.path}${query}`);
-        await scenario.act?.(page);
-        await expect(scenario.ready(page)).toBeVisible();
-        const ported = await screenshot(page);
+        try {
+          await scenario.setUp?.(player);
+          await page.goto(`${scenario.path}${query}`);
+          await scenario.act?.(page);
+          await expect(scenario.ready(page)).toBeVisible();
+          const ported = await screenshot(page);
 
-        await expectSameAsLegacy(testInfo, `${scenario.name}-${lang}`, ported, legacy);
+          await expectSameAsLegacy(testInfo, `${scenario.name}-${lang}`, ported, legacy);
+        } finally {
+          await scenario.tearDown?.(player);
+        }
       },
     );
   }
