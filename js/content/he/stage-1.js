@@ -285,12 +285,15 @@ Content.add('he', 'stage1', {
     { title: 'ציור שלי', date: '17.11', place: 'בבית', art: 'drawing' },
     { title: 'הרים', date: '02.11', place: 'טיול שנתי', art: 'mountains' },
     { title: 'כוכבים', date: '19.11', place: 'מרפסת', art: 'stars' },
-    { title: 'פרחים', date: '20.11', place: 'גינה', art: 'flowers' },
-    { title: 'אופניים', date: '22.11', place: 'פארק', art: 'bike' },
+    { title: 'סבא בגינה', date: '20.11', place: 'גינה', art: 'family/grandpa.jpg' },
+    { title: 'אחי על האופניים', date: '22.11', place: 'פארק', art: 'family/itai-bike.jpg' },
     { title: 'עוגה', date: '23.11', place: 'יום הולדת של טליה', art: 'cake', sharedWith: 'טליה' },
     { title: 'מחברת', date: '25.11', place: 'כיתה', art: 'notebook' },
     { title: 'גשם', date: '27.11', place: 'חלון', art: 'rain' },
     { title: 'כדור', date: '28.11', place: 'מגרש', art: 'ball' },
+    { title: 'פיקניק עם אבא', date: '05.11', place: 'פארק', art: 'family/dad.jpg' },
+    { title: 'יום בחוף', date: '08.11', place: 'חוף הים', art: 'family/dad-itai-beach.jpg' },
+    { title: 'החתול שלנו', date: '29.11', place: 'בבית', art: 'home/cat.jpg' },
   ],
   /* התמונות של נועה שמוצעות בחיפוש תמונה (מיקום ב־photos) */
   searchablePhotos: [0, 1, 3, 6],
@@ -406,7 +409,13 @@ Content.add('he', 'stage1', {
   ],
 
   /* קובצי תמונות מהבאקט phone-images (נתיב בתוך הבאקט, למשל 'home/cat.jpg'), והתיאור שקורא מסך מקריא */
-  images: {},
+  images: {
+    'family/grandpa.jpg': 'סבא משקה עציצים בגינה',
+    'family/itai-bike.jpg': 'ילד עם קסדה רוכב על אופניים',
+    'family/dad.jpg': 'אבא מכין פיקניק מתחת לעץ',
+    'family/dad-itai-beach.jpg': 'אבא וילד בונים ארמון חול בחוף',
+    'home/cat.jpg': 'חתול ג׳ינג׳י ישן על המיטה',
+  },
 
   /* ===== החקירה ===== */
   /* קשר נכון: a ו־b = ה־key של שני הפריטים · answer = ההסבר הנכון · wrong = הסברים שגויים */

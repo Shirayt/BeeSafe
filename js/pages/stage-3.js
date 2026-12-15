@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { $, esc } = Utils;
+  const { $, esc, imageUrl } = Utils;
   /* צלילי השלב, בעוצמה שלו. ההשתקה משותפת לכל הצלילים, גם של QueenB */
   const tone = (f, d, type = 'triangle', v = 0.1) => Sound.play(f, d, { type, volume: v });
   const sweep = (x, y, d, v = 0.05) => Sound.play(x, d, { type: 'sawtooth', volume: v, slideTo: y });
@@ -15,6 +15,11 @@
   /* ===================== תוכן ===================== */
   /* כל הטקסטים של השלב נמצאים ב־js/content/he/stage-3.js */
   const STORY = Content.stage3;
+  /* תמונה מהבאקט לפי הנתיב שלה ב־STORY.images. נתיב שלא מופיע שם מחזיר מחרוזת ריקה */
+  const imageHtml = (path) =>
+    path && Object.hasOwn(STORY.images, path)
+      ? `<img src="${esc(imageUrl(path))}" alt="${esc(STORY.images[path])}">`
+      : '';
   /* טקסטים שה־CSS מציג (content:attr) */
   $('#phIn').dataset.ph = I18n.t('stage3.phone.placeholder');
   $('#dialName').dataset.active = I18n.t('stage3.controls.dialActive');
@@ -1177,6 +1182,7 @@
     $('#phSt').textContent = L.sub;
     $('#phone').classList.toggle('grp', L.type === 'group');
     $('.ph-top i').style.background = L.type === 'group' ? '#11D69B' : '#FFD93D';
+    $('.ph-top i').innerHTML = imageHtml(L.avatar);
     phone(true);
     cam(2, I18n.t('stage3.machine.camPhone'));
   }
@@ -1202,6 +1208,7 @@
     await wait(L.type === 'group' ? 450 : 750);
     d.remove();
     const el = pm('them', m.t);
+    el.insertAdjacentHTML('beforeend', imageHtml(m.img));
     if (L.type === 'group' && m.from) {
       const w = document.createElement('b');
       w.className = 'who';

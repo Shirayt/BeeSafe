@@ -1,14 +1,11 @@
 (() => {
   'use strict';
 
-  const { $, esc, showTitledToast, showXp, setUpModeButtons, shuffle, throwConfetti } = Utils;
+  const { $, esc, imageUrl, showTitledToast, showXp, setUpModeButtons, shuffle, throwConfetti } = Utils;
   const { chirp: tone, melody } = Sound;
 
   /* כל הטקסטים של הסיפור: js/content/he/stage-1.js */
   const STORY = Content.stage1;
-
-  /* תמונות הטלפון בבאקט phone-images בפרויקט Supabase של beesafe (ציבורי, לקריאה בלבד) */
-  const IMAGE_DIR = 'https://uzqhvcmexrfgzkeggygg.supabase.co/storage/v1/object/public/phone-images/';
 
   const ICONS = {
     msgs: '<svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>',
@@ -161,7 +158,7 @@
     if (name === 'dani') return DANI_PHOTO;
     if (Object.hasOwn(ART, name)) return artSvg(name);
     if (Object.hasOwn(STORY.images, name)) {
-      return `<img class="${className}" src="${IMAGE_DIR}${name}" alt="${STORY.images[name]}" data-visual="${name}">`;
+      return `<img class="${className}" src="${imageUrl(name)}" alt="${esc(STORY.images[name])}" data-visual="${name}">`;
     }
     return '';
   }
