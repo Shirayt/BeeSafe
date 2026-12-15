@@ -3,7 +3,7 @@ import { PROBLEM_CODES, problems, type UnitProblem } from '../../src/unit/proble
 import { upgrade } from '../../src/unit/upgrade.ts';
 import { BROKEN_UNITS } from '../fixtures/broken-units.ts';
 import { removeAt, setAt } from '../fixtures/edit.ts';
-import { bully, templateUnits } from '../fixtures/legacy-site.ts';
+import { bully, templateUnits } from '../fixtures/ready-units.ts';
 
 const findProblem = (found: UnitProblem[], path: string, code: string) =>
   found.find((problem) => problem.path === path && problem.code === code);

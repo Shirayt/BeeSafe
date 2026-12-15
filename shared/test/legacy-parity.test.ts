@@ -9,7 +9,8 @@ import { SCREENS, unitSchema, VERSION } from '../src/unit/schema.ts';
 import { upgrade, withoutUnknownFields } from '../src/unit/upgrade.ts';
 import { BROKEN_UNITS } from './fixtures/broken-units.ts';
 import { setAt } from './fixtures/edit.ts';
-import { bully, legacy, readyUnits } from './fixtures/legacy-site.ts';
+import { legacy } from './fixtures/legacy-site.ts';
+import { bully, readyUnits } from './fixtures/ready-units.ts';
 import { bullyInVersion1 } from './fixtures/old-units.ts';
 
 const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;

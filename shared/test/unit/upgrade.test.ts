@@ -4,7 +4,7 @@ import { problems } from '../../src/unit/problems.ts';
 import { VERSION } from '../../src/unit/schema.ts';
 import { upgrade, withoutUnknownFields } from '../../src/unit/upgrade.ts';
 import { removeAt, setAt } from '../fixtures/edit.ts';
-import { bully } from '../fixtures/legacy-site.ts';
+import { bully } from '../fixtures/ready-units.ts';
 import { bullyInVersion1 } from '../fixtures/old-units.ts';
 
 test('a unit saved in the old template upgrades to the new one', () => {

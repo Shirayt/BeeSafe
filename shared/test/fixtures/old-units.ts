@@ -1,5 +1,5 @@
 // Units as they were saved in older versions of the template, for the migration tests.
-import { bully } from './legacy-site.ts';
+import { bully } from './ready-units.ts';
 
 /** "bully" as it was saved in version 1 of the template, before the fields were renamed */
 export function bullyInVersion1(): Record<string, unknown> {

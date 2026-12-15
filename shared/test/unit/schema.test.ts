@@ -6,7 +6,7 @@ import { STAGES } from '../../src/stages.ts';
 import { LIMITS } from '../../src/unit/limits.ts';
 import { migrations } from '../../src/unit/migrations.ts';
 import { games, SCREENS, unitSchema, VERSION } from '../../src/unit/schema.ts';
-import { readyUnits, templateUnits } from '../fixtures/legacy-site.ts';
+import { readyUnits, templateUnits } from '../fixtures/ready-units.ts';
 
 test('the schema compiles in Ajv strict mode', () => {
   expect(() => {

@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { PSEUDO_LANG } from '../i18n/languages.ts';
 import { pseudoLocalize } from '../i18n/pseudo.ts';
 import { contentFor } from './content.ts';
+import { queenb } from './he/queenb.ts';
 import { stages } from './he/stages.ts';
 
 test('a section in Hebrew is the Hebrew one', () => {
@@ -19,4 +20,9 @@ test('in the test language the Hebrew content is made pseudo', () => {
 
 test('there is a text for every stage', () => {
   expect(stages).toHaveLength(STAGE_COUNT);
+});
+
+test('QueenB has a line on the map for every stage', () => {
+  expect(queenb.mapLines).toHaveLength(STAGE_COUNT);
+  for (const line of queenb.mapLines) expect(line.trim()).not.toBe('');
 });

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { parseRichUnit, parseUnit } from '../../src/unit/parse-unit.ts';
 import { removeAt } from '../fixtures/edit.ts';
-import { bully } from '../fixtures/legacy-site.ts';
+import { bully } from '../fixtures/ready-units.ts';
 import { bullyInVersion1 } from '../fixtures/old-units.ts';
 
 test('a valid unit comes back as it is', () => {
