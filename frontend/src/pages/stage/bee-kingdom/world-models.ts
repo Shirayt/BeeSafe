@@ -11,7 +11,7 @@ import {
   Group,
   Points,
   PointsMaterial,
-  sRGBEncoding,
+  SRGBColorSpace,
   SphereGeometry,
   TorusGeometry,
   type Mesh,
@@ -43,7 +43,7 @@ export function skyTexture(owner: Disposer, top: string, middle: string, bottom:
     context.fillRect(0, 0, 2, 256);
   }
   const texture = owner.track(new CanvasTexture(canvas));
-  texture.encoding = sRGBEncoding;
+  texture.colorSpace = SRGBColorSpace;
   return texture;
 }
 

@@ -10,7 +10,7 @@ import {
   PlaneGeometry,
   Quaternion,
   RGBADepthPacking,
-  sRGBEncoding,
+  SRGBColorSpace,
   Vector3,
   type Camera,
 } from 'three';
@@ -51,7 +51,7 @@ export class BeeModel extends Group {
       canvas.width = PICTURE_WIDTH;
       canvas.height = PICTURE_HEIGHT;
       const texture = owner.track(new CanvasTexture(canvas));
-      texture.encoding = sRGBEncoding;
+      texture.colorSpace = SRGBColorSpace;
       texture.anisotropy = 4;
       return { canvas, texture };
     };
