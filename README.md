@@ -215,7 +215,7 @@ Every unit has the same four stages. The games are named after what they are, no
 | 1     | Investigation file (`phone-investigation`) | A phone investigation              | React      |
 | 2     | The Bee Kingdom (`bee-kingdom`)            | A 3D platformer                    | three.js   |
 | 3     | Time Machine (`time-machine`)              | Stop at the right moment ("עצור!") | PixiJS     |
-| 4 | The Helping Swarm (`swarm`) | A bee swarm | Canvas 2D |
+| 4     | The Helping Swarm (`swarm`)                | A bee swarm                        | Canvas 2D  |
 
 > A unit written in the template plays stage 1 on a generic page (`phone-generic`); the unit `feed` has its own (`phone-feed`).
 
