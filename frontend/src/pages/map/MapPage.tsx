@@ -5,6 +5,7 @@ import { StudentHeader } from '../../components/StudentHeader.tsx';
 import { useDailyVisit } from '../../hooks/use-daily-visit.ts';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
 import { DEFAULT_LANG } from '../../i18n/languages.ts';
+import { isUnitFinished } from '../../lib/finished-units.ts';
 import { useBuddyPlace } from '../../queenb/buddy/use-buddy.ts';
 import { useBee } from '../../queenb/use-bee.ts';
 import { STUDENT_PAGE } from '../../styles/sheets.ts';
@@ -46,6 +47,7 @@ export function MapPage() {
           states={stageStates(done, player.allStagesOpen)}
           done={done}
           look={bee.look}
+          finished={isUnitFinished(bee.scores, current.unit.id)}
         />
         <ClosetCard bee={bee} />
         <OtherUnits units={units} currentId={current.unit.id} scores={bee.scores} />

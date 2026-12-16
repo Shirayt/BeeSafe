@@ -17,6 +17,8 @@ export interface StagePathProps {
   /** The best XP of each stage done */
   done: ReadonlyMap<StageNumber, number>;
   look: FullLook;
+  /** Every stage is done */
+  finished: boolean;
 }
 
 /**
@@ -60,7 +62,7 @@ function useRoad(path: RefObject<HTMLDivElement | null>): string | null {
 }
 
 /** The unit's stages as a winding path: each one opens its stage, or shakes when it is still locked */
-export function StagePath({ unitId, states, done, look }: StagePathProps) {
+export function StagePath({ unitId, states, done, look, finished }: StagePathProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const navigate = useNavigate();
@@ -70,7 +72,6 @@ export function StagePath({ unitId, states, done, look }: StagePathProps) {
   const pathRef = useRef<HTMLDivElement>(null);
   const road = useRoad(pathRef);
   const [shaking, setShaking] = useState<number | null>(null);
-  const finished = !states.includes('current');
 
   return (
     <div className="path" id="path" ref={pathRef}>

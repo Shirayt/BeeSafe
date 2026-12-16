@@ -28,6 +28,8 @@ test('stage 5: every pair found, the certificate downloaded, the score saved and
 }) => {
   const player = await newPlayer(page, request);
   await player.update({ beeChosen: true });
+  /* The other stages are done: a certificate counts when every stage is */
+  for (const stage of [1, 2, 3, 4]) await player.saveScore('stranger', stage, 0);
   await page.goto('/units/stranger/stages/5');
   await dealHard(page);
   await findEveryPair(page);
@@ -40,7 +42,8 @@ test('stage 5: every pair found, the certificate downloaded, the score saved and
   expect(xp).toBeGreaterThan(225);
   expect(xp).toBeLessThanOrEqual(225 + 75);
   const scores = await request.get('/api/me/scores', { headers: { 'X-Player-Id': player.id } });
-  expect(await scores.json()).toMatchObject({ scores: [{ unitId: 'stranger', stage: 5, bestXp: xp }] });
+  const { scores: saved } = (await scores.json()) as { scores: { stage: number; bestXp: number }[] };
+  expect(saved.find(({ stage }) => stage === 5)?.bestXp).toBe(xp);
 
   await page.getByRole('textbox', { name: 'השם שלך' }).fill('נועה');
   await page.getByRole('button', { name: 'ליצור תעודה' }).click();

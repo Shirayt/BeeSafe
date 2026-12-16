@@ -1,14 +1,15 @@
 /**
  * What opens QueenB's closet items: the player's progress, from the API.
  */
-import { STAGE_COUNT, type Player, type ScoreView } from '@beesafe/shared';
+import type { Player, ScoreView } from '@beesafe/shared';
+import { finishedUnitCount } from '../lib/finished-units.ts';
 import type { ClosetItem, SlotItem, Unlock } from './items.ts';
 import { SPECIAL_ITEMS } from './items.ts';
 
 export interface BeeStats {
   /** The best XP of every stage of every unit, added up */
   xp: number;
-  /** Units whose last stage has a score */
+  /** Units finished: every stage has a score */
   certificates: number;
   /** Days in a row; 1 before the first visit is counted */
   streak: number;
@@ -17,8 +18,7 @@ export interface BeeStats {
 export function beeStats(scores: readonly ScoreView[], player: Pick<Player, 'streak'>): BeeStats {
   return {
     xp: scores.reduce((sum, score) => sum + score.bestXp, 0),
-    certificates: new Set(scores.filter((score) => score.stage === STAGE_COUNT).map((score) => score.unitId))
-      .size,
+    certificates: finishedUnitCount(scores),
     streak: Math.max(player.streak, 1),
   };
 }
