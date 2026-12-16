@@ -1,6 +1,6 @@
 # Architecture
 
-What the API, the saved data and the security rules are, for whoever changes the server or connects Supabase. How to run the app and how to add to it is in the [README](../README.md). The plan of the move to React, with the history of every step, was `docs/fullstack-plan.md`; it is in git history.
+What the API, the saved data and the security rules are, for whoever changes the server or connects Supabase. How to run the app is in the [README](../README.md), and how the code is built and how to add to it is in the [development guide](development.md). The plan of the move to React, with the history of every step, was `docs/fullstack-plan.md`; it is in git history.
 
 ## API
 
