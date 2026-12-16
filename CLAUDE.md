@@ -10,7 +10,7 @@
 
 ## מצב נוכחי מול יעד
 
-**היום:** הקוד עובר ל־React עם TypeScript, לפי [docs/fullstack-plan.md](docs/fullstack-plan.md): צד הלקוח ב־`frontend/`, צד השרת ב־`backend/` (routes, controllers, services ו־repositories), וטיפוסים משותפים ב־`shared/`. האתר הישן נמצא ב־`legacy/` עד שכל הדפים יועברו. שינוי בו שומר על הכללים שלו ([legacy/README.md](legacy/README.md)), ו־`npm run check` עובר.
+**היום:** הקוד בנוי ב־React עם TypeScript, לפי [docs/fullstack-plan.md](docs/fullstack-plan.md): צד הלקוח ב־`frontend/`, צד השרת ב־`backend/` (routes, controllers, services ו־repositories), וטיפוסים משותפים ב־`shared/`. האתר הישן נמחק, והוא נמצא בתג `old-site` ב־git.
 
 **היעד שהוחלט:**
 
@@ -19,7 +19,7 @@
 - מסד נתונים: Supabase, עם bucket לתמונות.
 - תיקיות נפרדות: `frontend/` ו־`backend/`.
 
-**המעבר:** בתהליך אצל עדי. אין לכתוב React בתוך `legacy/`, ואין להתחיל המרה של דף בלי בקשה מפורשת.
+**המעבר ל־React ול־Node.js:** הסתיים ב־16/12/2026.
 
 ## מוצר
 
@@ -30,7 +30,7 @@
 3. מכונת הזמן ("עצור!").
 4. איסוף דבורים: עוזרים למאיה, והפרס הוא צנצנות דבש.
 
-הקוד והתבנית עדיין בנויים על 5 שלבים. המעבר ל־4 נעשה לפי הסעיפים "Adding a game" ו־"Changing the template" ב־[legacy/README.md](legacy/README.md), ורק כשמבקשים.
+הקוד והתבנית עדיין בנויים על 5 שלבים. המעבר ל־4 נעשה לפי הסעיפים "Adding a game" ו־"Changing the template" ב־[README.md](README.md), ורק כשמבקשים.
 
 **מבנה יחידה:** להאקתון כל יחידה כוללת את 4 המשחקים בסדר קבוע. מבנה הנתונים צריך לאפשר בהמשך לבחור משחקים ולקבוע את הסדר.
 

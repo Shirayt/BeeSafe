@@ -1,6 +1,6 @@
 # Plan: language support
 
-Status: done (2026-12-13), stage 3 included. Every step is its own commit. How it works now, for people changing the site: README, "Languages". What changed from this plan along the way: "Decided along the way", below.
+Status: done (2026-12-13) on the site as it was then, in plain JavaScript, and carried over to the React app. This file is kept for its decisions; the files it names are at the git tag `old-site`. How it works now: [README](../README.md), "Texts and languages". What changed from this plan along the way: "Decided along the way", below.
 
 ## Goal
 

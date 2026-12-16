@@ -1,6 +1,6 @@
 # Plan: frontend, backend and data layer
 
-Status: phases 1 to 6 done; phase 7 steps 0 to 3 done (the base, the map, the closet, stage 1) (2026-12-14). Every step is its own commit, and every phase is its own branch and pull request. Nothing moves to the next phase until the one before is merged.
+Status: phases 1 to 8 done (2026-12-16). The site is the React app and its API, and `legacy/` is gone; the last commit that has it is the tag `old-site`. This file is kept as a record of the plan and its decisions, so it still speaks of `legacy/`, `client/` and `server/`. How the code works now is in the [README](../README.md). Supabase, login, hosting and AI each get a plan of their own.
 
 ## Goal
 
@@ -780,7 +780,7 @@ Decided after step 6 (2026-12-15):
 
 ### Phase 8: finish (on the branch `fullstack-setup`)
 
-**Status: approved on 2026-12-15 with the recommendations of 8.8, and in progress.** Added on approval:
+**Status: done on 2026-12-16**, approved on 2026-12-15 with the recommendations of 8.8. Added on approval:
 
 - Every old-page comparison runs once more right before the commit that deletes `legacy/`, and the result is written in 8.7.
 - The flaky `npm run check` failure is in `docs/todo.md` with its symptom, and is not hidden by retries.
@@ -917,6 +917,15 @@ Each one passes `npm run check` on its own, and `npm run test:e2e` runs after ea
 - **Commit 2:** 377 uses of the keys in 40 files. With the new names turned back into the old ones, every file is the same as before, but for line breaks.
 - **Commit 3:** each new guard was seen to fail on a file broken on purpose.
 - **Commit 4:** the 98 screenshots were made, and a second run matched all of them. The first `--update-snapshots` has to be run on each computer.
+
+- **Commit 5:** checked after a clean `npm ci`: `npm run check` passes, and all 42 e2e tests. `test:screens`: 97 of 98 match. `stage-2-boss (en-XA)` is one animation frame apart (2017 pixels), as `stage-2-garden` was above; alone, it passed twice and failed once with the same number.
+- **Commit 6:** the 67 texts and the placeholder page. Each check of `texts.test.ts` was seen to fail on a file broken on purpose. `npm run check` and the 42 e2e tests pass; `test:screens`: 97 of 98 match, and `stage-2-night (en-XA)` is a frame apart (the difference was looked at: moved by a pixel, no text changed).
+- **Commit 7:** 154 files, nearly all comments, and the rule against `localStorage` and `sessionStorage`, seen to fail on both. `npm run check` and the 42 e2e tests pass. `test:screens` after it, on the final code: **all 98 match**.
+- **Commit 8:** the README and the docs. Every path and command in the README was checked to exist. In `CLAUDE.md` and `docs/todo.md` only the lines that pointed to something that is gone were changed.
+- **In git, commit 6 came before commit 5**, so commit 6 alone does not pass `npm run check`: the parity test was still there. From commit 5 on it does.
+- **The final checks (8.6):** no `window.claude` and no `any` in the code, no secrets found in the files, `dev-data.json` is not in git, and `legacy` is named only in the plans.
+- **The `npm run check` failure of 148 tests had a cause**, and it is fixed: on Windows, in a terminal whose folder starts with `c:` and not `C:`, jest-dom got a second copy of Vitest, so its matchers were missing from the tests' `expect`. It failed every time there, and never with `C:`. `frontend/src/test/setup.ts` now adds the matchers itself.
+- **The dashboard that measured 390.00001 pixels** is compared in whole pixels now.
 
 **Failures that come and go** are in `docs/todo.md`. The one to know here: on Windows, Node sometimes crashes in the middle of the e2e run (0xC0000409, as in phase 7), in Vite's preview server or in a Playwright worker. Every test after that fails with `ECONNREFUSED`. With 3 workers (`npx playwright test --workers=3` in `e2e/`) it happened less.
 
