@@ -13,12 +13,12 @@ import {
   Mesh,
   MeshBasicMaterial,
   OrthographicCamera,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   ReplaceStencilOp,
   Scene,
   ShaderMaterial,
-  sRGBEncoding,
+  SRGBColorSpace,
   Vector3,
   WebGLRenderer,
   type Material,
@@ -100,11 +100,11 @@ export class KingdomView {
     const renderer = new WebGLRenderer({ antialias: true });
     this.renderer = renderer;
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-    renderer.outputEncoding = sRGBEncoding;
+    renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFSoftShadowMap;
+    renderer.shadowMap.type = PCFShadowMap;
     host.prepend(renderer.domElement);
 
     const scene = new Scene() as Stage['scene'];
