@@ -35,7 +35,7 @@ What the repositories store. This is the shape the Supabase tables should have, 
 players        id (uuid), currentUnitId → units, streak, lastVisit (date), beeLook, beeChosen,
                allBeeItemsOpen, allStagesOpen, closetSeen, createdAt
 units          id, lang, title, templateVersion, rich, content, createdBy → players (empty = ready-made), createdAt
-stageScores    playerId, unitId, stage (1–5), bestXp, updatedAt          one per (playerId, unitId, stage)
+stageScores    playerId, unitId, stage (1–4), bestXp, updatedAt          one per (playerId, unitId, stage)
 stageState     playerId, unitId, key, value, updatedAt                  one per (playerId, unitId, key)
 feedPosts      id (uuid), kind ('unit' | 'lesson'), unitId → units, title, summary, authorName,
                authorRole, color, grade, tags, classes, demoThanks, say, peek, gain, parts,
