@@ -10,7 +10,7 @@
 
 ## מצב נוכחי מול יעד
 
-**היום:** הקוד בנוי ב־React עם TypeScript, לפי [docs/fullstack-plan.md](docs/fullstack-plan.md): צד הלקוח ב־`frontend/`, צד השרת ב־`backend/` (routes, controllers, services ו־repositories), וטיפוסים משותפים ב־`shared/`. האתר הישן נמחק, והוא נמצא בתג `old-site` ב־git.
+**היום:** הקוד בנוי ב־React עם TypeScript, לפי [docs/architecture.md](docs/architecture.md): צד הלקוח ב־`frontend/`, צד השרת ב־`backend/` (routes, controllers, services ו־repositories), וטיפוסים משותפים ב־`shared/`. האתר הישן נמחק, והוא נמצא בתג `old-site` ב־git.
 
 **היעד שהוחלט:**
 

@@ -1,6 +1,6 @@
 /**
  * The chat as data: the messages of this visit, which live in memory only. Nothing here is saved or sent anywhere,
- * so a reload starts a new chat (docs/fullstack-plan.md, step 11)
+ * so a reload starts a new chat
  */
 import type { Call, Reply } from './answers.ts';
 

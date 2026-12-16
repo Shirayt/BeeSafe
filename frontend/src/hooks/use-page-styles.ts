@@ -2,7 +2,7 @@ import { useInsertionEffect } from 'react';
 
 /**
  * Puts the page's stylesheets in <head> while the page is shown, and takes them out when it goes. Their CSS is written per page and clashes between pages, so they cannot
- * all be loaded at once (docs/fullstack-plan.md, phase 6).
+ * all be loaded at once.
  *
  * `sheets` must be the same array on every render (a constant in the page's module): a new array puts them in
  * again. useInsertionEffect runs before the page is painted, so it never shows without its styles.

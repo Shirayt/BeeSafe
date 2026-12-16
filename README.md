@@ -4,7 +4,7 @@
 
 A learning site about online safety, in Hebrew (right to left) and ready for other languages. Students play five stages with QueenB, and teachers get a demo dashboard.
 
-It is a React app (`frontend/`) and an Express API (`backend/`), both in TypeScript, with the types and rules they share in `shared/`. How it got here, and the decisions behind it, are in [docs/fullstack-plan.md](docs/fullstack-plan.md). The earlier site, in plain HTML and JavaScript, is at the git tag `old-site`.
+It is a React app (`frontend/`) and an Express API (`backend/`), both in TypeScript, with the types and rules they share in `shared/`. The API, the saved data and what comes next are in [docs/architecture.md](docs/architecture.md). The earlier site, in plain HTML and JavaScript, is at the git tag `old-site`.
 
 **Not for children yet:** QueenB's chat must not go to children before its safety words are approved, and nothing in the code hides it ([docs/todo.md](docs/todo.md)).
 
@@ -23,14 +23,14 @@ The site opens at http://localhost:5173, and the API at http://127.0.0.1:3000/ap
 
 One repository with [npm workspaces](https://docs.npmjs.com/cli/using-npm/workspaces). Each folder is a package with its own `package.json`:
 
-| Folder          | Package             | What is in it                                                                     |
-| --------------- | ------------------- | --------------------------------------------------------------------------------- |
-| `frontend/`     | `@beesafe/frontend` | The site in React: the map, the closet, the five games and the teacher pages      |
-| `backend/`      | `@beesafe/backend`  | The API: routes → controllers → services → repositories                           |
-| `shared/`       | `@beesafe/shared`   | Types and rules both sides use: the stages, the unit template and its checks      |
-| `e2e/`          | `@beesafe/e2e`      | Playwright tests of the whole app: the client and the server together             |
-| `docs/`         |                     | The plans, and `unit-template.md` (written by `npm run generate`; do not edit it) |
-| `eslint-rules/` |                     | The project's own ESLint rule (`no-hardcoded-text`), with its tests               |
+| Folder          | Package             | What is in it                                                                                                      |
+| --------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `frontend/`     | `@beesafe/frontend` | The site in React: the map, the closet, the five games and the teacher pages                                       |
+| `backend/`      | `@beesafe/backend`  | The API: routes → controllers → services → repositories                                                            |
+| `shared/`       | `@beesafe/shared`   | Types and rules both sides use: the stages, the unit template and its checks                                       |
+| `e2e/`          | `@beesafe/e2e`      | Playwright tests of the whole app: the client and the server together                                              |
+| `docs/`         |                     | The architecture, the decisions, the tasks, and `unit-template.md` (written by `npm run generate`; do not edit it) |
+| `eslint-rules/` |                     | The project's own ESLint rule (`no-hardcoded-text`), with its tests                                                |
 
 The tools are installed once, at the root: TypeScript, ESLint (with typescript-eslint), Prettier and Vitest. A package lists only what it needs to run.
 
@@ -84,7 +84,7 @@ The services read and save through the repositories in `backend/src/repositories
 - A controller checks its request with `parseRequest(req, { params, query, body })` (zod schemas) and reads the player with `playerIdOf(res)` after the `playerId` middleware.
 - `src/container.ts` is the one place that builds the implementations: the repositories that `DATA_STORE` names, then the services and the controllers.
 
-The API is under `/api` and needs an `X-Player-Id` header (a UUID the client makes once) on every route but `/health`. The table of endpoints is in [docs/fullstack-plan.md](docs/fullstack-plan.md#api), and the request and response types in `shared/src/api/`. Each request goes through the layers in one direction:
+The API is under `/api` and needs an `X-Player-Id` header (a UUID the client makes once) on every route but `/health`. The table of endpoints is in [docs/architecture.md](docs/architecture.md#api), and the request and response types in `shared/src/api/`. Each request goes through the layers in one direction:
 
 - `routes/` connect a method and a path to a controller handler, after the `playerId` middleware.
 - `controllers/` check the request (`parseRequest`), call one service and send the response. No rules.
@@ -202,7 +202,7 @@ Every unit except `stranger` is written in one template, so any topic plays in a
 
 ## Texts and languages
 
-The site is in Hebrew and ready for other languages. Interface texts are in `src/i18n/locales/<lang>.json` and read with `t('map.title')`. Learning content is in `src/content/<lang>/` and read with `useContent('memory')`. A unit is content too, and its `lang` says in which language. The reasons are in [docs/language-support-plan.md](docs/language-support-plan.md).
+The site is in Hebrew and ready for other languages. Interface texts are in `src/i18n/locales/<lang>.json` and read with `t('map.title')`. Learning content is in `src/content/<lang>/` and read with `useContent('memory')`. A unit is content too, and its `lang` says in which language.
 
 - **Whole sentences with values**, never glued from pieces, because word order changes: `t('stage.of', { n, total })`.
 - **Plurals** by `count`, a key per form: `days_one`, `days_two`, `days_other`.

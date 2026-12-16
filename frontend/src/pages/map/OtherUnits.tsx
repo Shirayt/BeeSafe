@@ -48,7 +48,6 @@ function UnitButton({
 
 /**
  * The map's other units; choosing one makes it the current unit. Hidden for now
- * (docs/fullstack-plan.md, phase 7)
  */
 export function OtherUnits({
   units,

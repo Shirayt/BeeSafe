@@ -1,6 +1,6 @@
 /**
  * Everything the local stores keep: one list per collection, in the shape of the database tables to come
- * (docs/fullstack-plan.md, "Data model"). The file store saves it as JSON, so it is checked with zod when read.
+ * (docs/architecture.md, "Data model"). The file store saves it as JSON, so it is checked with zod when read.
  *
  * The ready-made units and the sample feed posts are not here: they come from the content files
  * (backend/content/, read by src/content/), so a change in the content shows without resetting the data.

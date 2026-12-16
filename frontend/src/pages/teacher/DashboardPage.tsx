@@ -44,7 +44,7 @@ import { DEMO_CLASSES } from './demo-classes.ts';
 /* In the order their rules count on: the shared sheets, then the page's own, which may change the shared look */
 const SHEETS = [...TEACHER_PAGE, dashboardCss, dashboardExtraCss];
 
-/** The unit and the class the dashboard shows. It is a sample, until there is login (docs/fullstack-plan.md) */
+/** The unit and the class the dashboard shows. It is a sample, until there is login (docs/architecture.md) */
 const DEMO_UNIT_ID = 'stranger';
 const [DEMO_CLASS, NEXT_CLASS] = DEMO_CLASSES;
 const TOAST_MS = 2800;
