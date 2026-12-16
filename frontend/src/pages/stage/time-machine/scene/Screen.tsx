@@ -9,12 +9,21 @@ import type { ScreenView } from './view.ts';
 extend({ Container });
 
 const BACKGROUND = 0x2a2148;
+/* As in the other games: a sharper screen only where the display can show it */
+const MAX_PIXEL_RATIO = 2;
 
 /** The screen of the time machine: a Pixi canvas that draws the view it gets. `label` is what a screen reader says */
 export function Screen({ view, label }: { view: ScreenView; label: string }) {
   return (
     <div className="screen" role="img" aria-label={label}>
-      <Application width={WIDTH} height={HEIGHT} background={BACKGROUND} antialias resolution={2} autoDensity>
+      <Application
+        width={WIDTH}
+        height={HEIGHT}
+        background={BACKGROUND}
+        antialias
+        resolution={Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1)}
+        autoDensity
+      >
         <Scene view={view} />
       </Application>
     </div>
