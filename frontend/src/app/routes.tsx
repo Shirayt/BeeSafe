@@ -1,9 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { createBrowserRouter, data, type RouteObject } from 'react-router';
+import { createBrowserRouter, data, redirect, type RouteObject } from 'react-router';
 import { feedQuery } from '../api/feed.ts';
 import { meQuery } from '../api/me.ts';
 import { scoresQuery, stageStateQuery } from '../api/progress.ts';
 import { unitQuery } from '../api/units.ts';
+import { isUnitFinished } from '../lib/finished-units.ts';
 import { RouteErrorPage } from '../pages/ErrorPage.tsx';
 import { LoadingPage } from '../pages/LoadingPage.tsx';
 import { NotFoundPage } from '../pages/NotFoundPage.tsx';
@@ -60,6 +61,27 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
             return null;
           },
           lazy: { Component: async () => (await import('../pages/stage/StageRoute.tsx')).StageRoute },
+        },
+        {
+          path: 'units/:unitId/certificate',
+          /* The certificate is for a finished unit (or when the switch that opens every stage is on): another
+             player goes back to the map. The unit and the player load with the page's code, as for a stage */
+          loader: async ({ params }) => {
+            const { unitId } = params;
+            if (unitId === undefined) throw data(null, { status: 404 });
+            await Promise.all([
+              queryClient.query({ ...unitQuery(unitId), staleTime: 'static' }),
+              loadPlayer(),
+            ]);
+            const player = queryClient.getQueryData(meQuery().queryKey);
+            const scores = queryClient.getQueryData(scoresQuery().queryKey);
+            if (player && scores && !player.allStagesOpen && !isUnitFinished(scores, unitId))
+              return redirect('/');
+            return null;
+          },
+          lazy: {
+            Component: async () => (await import('../pages/certificate/CertificatePage.tsx')).CertificatePage,
+          },
         },
         {
           path: 'teacher/create-unit',

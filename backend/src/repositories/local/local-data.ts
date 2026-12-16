@@ -5,7 +5,15 @@
  * The ready-made units and the sample feed posts are not here: they come from the content files
  * (backend/content/, read by src/content/), so a change in the content shows without resetting the data.
  */
-import type { FeedPost, FeedReaction, JsonRecord, Player, StageScore, StageState } from '@beesafe/shared';
+import {
+  isRecord,
+  type FeedPost,
+  type FeedReaction,
+  type JsonRecord,
+  type Player,
+  type StageScore,
+  type StageState,
+} from '@beesafe/shared';
 import { z } from 'zod';
 import {
   dateTime,
@@ -25,7 +33,7 @@ export interface UnitRow {
 
 export interface LocalData {
   /** The version of this shape. Raise it, with a way to read the old shape, when the shape changes */
-  format: 1;
+  format: 2;
   players: Player[];
   units: UnitRow[];
   stageScores: StageScore[];
@@ -36,7 +44,7 @@ export interface LocalData {
 }
 
 export const emptyData = (): LocalData => ({
-  format: 1,
+  format: 2,
   players: [],
   units: [],
   stageScores: [],
@@ -53,7 +61,7 @@ const unitRowSchema = z.strictObject({
 }) satisfies z.ZodType<UnitRow>;
 
 export const localDataSchema = z.strictObject({
-  format: z.literal(1),
+  format: z.literal(2),
   players: z.array(playerSchema),
   units: z.array(unitRowSchema),
   stageScores: z.array(stageScoreSchema),
@@ -61,6 +69,26 @@ export const localDataSchema = z.strictObject({
   feedPosts: z.array(feedPostSchema),
   feedReactions: z.array(feedReactionSchema),
 }) satisfies z.ZodType<LocalData>;
+
+/* The stage that was removed when the file went from format 1 to 2 (2026-12-16): the memory game */
+const REMOVED_STAGE = 5;
+
+/**
+ * Reads a file saved in an older format as the current one. Format 1 → 2: the scores of stage 5, the memory game,
+ * are dropped, since there is no such stage any more. Anything that is not a format 1 file is returned as it is,
+ * and the check reports what is wrong with it
+ */
+export function upgradeData(json: unknown): unknown {
+  if (!isRecord(json) || json.format !== 1) return json;
+  const { stageScores } = json;
+  return {
+    ...json,
+    format: 2,
+    stageScores: Array.isArray(stageScores)
+      ? stageScores.filter((score) => !(isRecord(score) && score.stage === REMOVED_STAGE))
+      : stageScores,
+  };
+}
 
 /** Data that is not in the shape of LocalData, so it is never saved, and never read as if it were */
 export class InvalidDataError extends Error {

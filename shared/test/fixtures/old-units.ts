@@ -3,7 +3,7 @@ import { bully } from './ready-units.ts';
 
 /** "bully" as it was saved in version 1 of the template, before the fields were renamed */
 export function bullyInVersion1(): Record<string, unknown> {
-  const { templateVersion: _version, s1, s2, s3, s4, ...rest } = bully();
+  const { templateVersion: _version, skills, s1, s2, s3, s4, ...rest } = bully();
   const { warnings, ...s3WithoutWarnings } = s3;
   return {
     ...rest,
@@ -22,5 +22,7 @@ export function bullyInVersion1(): Record<string, unknown> {
     },
     squad: { friendName: s4.friend, scenario: s4.scenario, helpful: s4.helpful, harmful: s4.harmful },
     s4: { friend: s4.friend, signs: [], best: 'x', avoid: 'x' },
+    /* The memory game, which had its own part, and the skills of the certificate */
+    s5: { pairs: [{ situation: 'מצב', response: 'תגובה', lesson: 'שיעור', stage: 1 }], skills },
   };
 }

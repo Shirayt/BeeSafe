@@ -1,3 +1,4 @@
+import { STAGES } from '@beesafe/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
@@ -40,7 +41,11 @@ test('the first visit is QueenB’s onboarding, and the choices are saved togeth
 test('the map shows the current unit, the stages done with their XP, and the next stage to start', async () => {
   mockStudentApi({
     player: { beeChosen: true, streak: 2, lastVisit: localDate(new Date()) },
-    scores: [score('stranger', 1, 40), score('stranger', 2, 25), score('bully', 5, 30)],
+    scores: [
+      score('stranger', 1, 40),
+      score('stranger', 2, 25),
+      ...STAGES.map(({ n }) => score('bully', n, 6)),
+    ],
   });
   renderApp('/');
   expect(await screen.findByRole('heading', { level: 1, name: 'הזר ברשת' })).toBeInTheDocument();
@@ -50,8 +55,8 @@ test('the map shows the current unit, the stages done with their XP, and the nex
   expect(screen.getByRole('button', { name: /^התחילי · שלב 3: מכונת הזמן$/ })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /שלב 4: נחיל העזרה · נעול/ })).toBeInTheDocument();
   expect(screen.getByText('מכונת הזמן מחכה לך')).toBeInTheDocument();
-  /* The top bar: every unit's XP, a certificate for the unit whose last stage is done, and the streak */
-  expect(document.querySelector('#total')).toHaveTextContent('95');
+  /* The top bar: every unit's XP, a certificate for the unit whose every stage is done, and the streak */
+  expect(document.querySelector('#total')).toHaveTextContent('89');
   expect(document.querySelector('#certs')).toHaveTextContent('1');
   expect(document.querySelector('#streak')).toHaveTextContent('2');
 });
@@ -126,4 +131,15 @@ test('the closet card says how many special items are open, and “new!” when 
   const card = await screen.findByRole('link', { name: /הארון של QueenB.*חדש!/ });
   expect(card).toHaveTextContent('2 מתוך 68 פריטים מיוחדים נפתחו · הבא ב־35 XP');
   expect(card).toHaveAttribute('href', '/closet');
+});
+
+test('a unit is finished when its last missing stage is done: QueenB says so, and no stage is next', async () => {
+  mockStudentApi({
+    player: { beeChosen: true },
+    scores: STAGES.map(({ n }) => score('stranger', n, 10)),
+  });
+  renderApp('/');
+  expect(await screen.findByText('סיימת את כל היחידה!')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /התחילי/ })).not.toBeInTheDocument();
+  expect(document.querySelector('#certs')).toHaveTextContent('1');
 });

@@ -26,7 +26,7 @@ const run = (...actions: DashboardAction[]) => actions.reduce(dashboardReducer, 
 test('it starts with everyone, sorted by progress, the most first', () => {
   const list = visibleStudents(students, initialState, compare, 'he');
   expect(list).toHaveLength(29);
-  expect(list[0]?.done).toBe(5);
+  expect(list[0]?.done).toBe(4);
   expect(list.at(-1)?.done).toBe(0);
 });
 
@@ -39,8 +39,8 @@ test('the filters show who is stuck, who has not started, who is on the way and 
       0,
     ),
   ).toBe(29);
-  expect(countByFilter(students, 'done')).toBe(4);
-  expect(names({ filter: 'done' })).toHaveLength(4);
+  expect(countByFilter(students, 'done')).toBe(6);
+  expect(names({ filter: 'done' })).toHaveLength(6);
 });
 
 test('the search finds a name inside it, whatever the case', () => {
@@ -59,7 +59,7 @@ test('sorting by name goes up, then down on the same column again', () => {
 
 test('XP starts with the most, and the last visit with the most recent; never is the longest ago', () => {
   expect(run({ type: 'sort', key: 'xp' }).sort).toEqual({ key: 'xp', direction: -1 });
-  expect(visibleStudents(students, run({ type: 'sort', key: 'xp' }), compare, 'he')[0]?.xp).toBe(809);
+  expect(visibleStudents(students, run({ type: 'sort', key: 'xp' }), compare, 'he')[0]?.xp).toBe(649);
   const last = visibleStudents(students, run({ type: 'sort', key: 'last' }), compare, 'he');
   expect(last[0]?.last).toBe(0);
   expect(last.at(-1)?.last).toBeNull();
@@ -98,10 +98,10 @@ test('the cheer a student starts with: finished, behind, going well, or just sta
 
 test('a cheer has the student’s name and the stage she is on in place of its tokens', () => {
   const tokens = { name: '{שם}', stage: '{שלב}' };
-  const stages = ['א', 'ב', 'ג', 'ד', 'ה'];
+  const stages = ['א', 'ב', 'ג', 'ד'];
   expect(fillCheer('היי {שם}, "{שלב}" מחכה', { name: 'נועה', done: 2 }, tokens, stages)).toBe(
     'היי נועה, "ג" מחכה',
   );
   /* One who finished everything stays on the last stage */
-  expect(fillCheer('{שלב} {שלב}', { name: 'x', done: 5 }, tokens, stages)).toBe('ה ה');
+  expect(fillCheer('{שלב} {שלב}', { name: 'x', done: 4 }, tokens, stages)).toBe('ד ד');
 });

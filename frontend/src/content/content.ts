@@ -14,11 +14,11 @@ import { phoneGeneric } from './he/phone-generic.ts';
 import { beeKingdom } from './he/bee-kingdom.ts';
 import { swarm } from './he/swarm.ts';
 import { timeMachine } from './he/time-machine.ts';
-import { memory } from './he/memory.ts';
 import { createUnit } from './he/create-unit.ts';
 import { educatorFeed } from './he/educator-feed.ts';
 import { dashboard } from './he/dashboard.ts';
 import { stages } from './he/stages.ts';
+import { certificate } from './he/certificate.ts';
 import type { ContentSections } from './types.ts';
 
 const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: ContentSections } = {
@@ -31,7 +31,7 @@ const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: Cont
     beeKingdom,
     timeMachine,
     swarm,
-    memory,
+    certificate,
     createUnit,
     educatorFeed,
     dashboard,

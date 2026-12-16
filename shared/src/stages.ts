@@ -11,7 +11,6 @@ export const STAGES = [
   { n: 2, key: 's2', gameId: 'sort' },
   { n: 3, key: 's3', gameId: 'time-machine' },
   { n: 4, key: 's4', gameId: 'swarm' },
-  { n: 5, key: 's5', gameId: 'memory' },
 ] as const;
 
 export type Stage = (typeof STAGES)[number];

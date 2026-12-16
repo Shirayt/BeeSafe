@@ -38,8 +38,8 @@ test('shows the header with the page marked, the unit and the class, and the sum
   expect(options.map((option) => (option as HTMLOptionElement).disabled)).toEqual([false, true]);
   expect(options[0]).toHaveTextContent("ח'2 · 29 תלמידים");
   const strip = byId('strip');
-  expect(within(strip).getByText('46%')).toBeInTheDocument();
-  expect(within(strip).getByText('4/29')).toBeInTheDocument();
+  expect(within(strip).getByText('54%')).toBeInTheDocument();
+  expect(within(strip).getByText('6/29')).toBeInTheDocument();
   expect(strip).toHaveTextContent('0 הודעות עידוד נשלחו');
 });
 
@@ -97,9 +97,8 @@ test('the side shows the funnel with its weakest step, and the activity of two w
     '2. ממלכת הדבורה18/29',
     '3. מכונת הזמן15/29',
     '4. נחיל העזרה6/29',
-    '5. סיכום ותעודה4/29',
   ]);
-  expect(rows.map((item) => item.classList.contains('low'))).toEqual([false, false, false, true, false]);
+  expect(rows.map((item) => item.classList.contains('low'))).toEqual([false, false, false, true]);
   expect(byId('act').children).toHaveLength(14);
   expect(byId('act')).toHaveAttribute(
     'aria-label',
@@ -123,7 +122,7 @@ test('the table is filtered by status, with the counts, and by name', async () =
   expect(filters.getByRole('button', { name: /^תקועים/ })).toHaveAttribute('aria-pressed', 'true');
   expect(rowNames()).toHaveLength(2);
   await user.click(filters.getByRole('button', { name: /^סיימו/ }));
-  expect(rowNames()).toHaveLength(4);
+  expect(rowNames()).toHaveLength(6);
   await user.click(filters.getByRole('button', { name: /^הכול/ }));
   await user.type(screen.getByRole('searchbox', { name: 'חיפוש שם' }), 'נועה');
   expect(rowNames()).toEqual(['נועה']);
@@ -135,9 +134,9 @@ test('the table is filtered by status, with the counts, and by name', async () =
 test('a row shows the progress, the status, the XP and the last visit', async () => {
   await openDashboard();
   const noa = row('נועה');
-  expect(noa.getByRole('img', { name: '3 מתוך 5 שלבים' })).toBeInTheDocument();
-  const dots = [...noa.getByRole('img', { name: '3 מתוך 5 שלבים' }).children].map((dot) => dot.className);
-  expect(dots).toEqual(['d', 'd', 'd', 'p', '']);
+  expect(noa.getByRole('img', { name: '3 מתוך 4 שלבים' })).toBeInTheDocument();
+  const dots = [...noa.getByRole('img', { name: '3 מתוך 4 שלבים' }).children].map((dot) => dot.className);
+  expect(dots).toEqual(['d', 'd', 'd', 'p']);
   expect(noa.getByText('בדרך')).toHaveClass('st', 'go');
   expect(noa.getByText('484')).toBeInTheDocument();
   expect(noa.getByText('לפני יומיים')).toBeInTheDocument();
@@ -158,7 +157,7 @@ test('the columns sort, and the sorted one says in which direction', async () =>
   await user.click(within(header('שם')).getByRole('button'));
   expect(rowNames()).toEqual([...ascending].reverse());
   await user.click(screen.getByRole('button', { name: 'XP' }));
-  expect(row(at(rowNames(), 0)).getByText('809')).toBeInTheDocument();
+  expect(row(at(rowNames(), 0)).getByText('649')).toBeInTheDocument();
 });
 
 test('students are selected one by one or all those shown, and the cheer button appears', async () => {
@@ -180,7 +179,7 @@ test('students are selected one by one or all those shown, and the cheer button 
   await user.click(screen.getByRole('button', { name: 'ביטול' }));
   await user.click(within(byId('filters')).getByRole('button', { name: /^סיימו/ }));
   await user.click(all);
-  expect(byId('bulkN')).toHaveTextContent('4 נבחרו');
+  expect(byId('bulkN')).toHaveTextContent('6 נבחרו');
   await user.click(within(byId('filters')).getByRole('button', { name: /^הכול/ }));
   expect(all.indeterminate).toBe(true);
   await user.click(byId('bulkClear'));
@@ -207,7 +206,6 @@ test('a student’s drawer shows her stages and dates, takes the focus, and give
     '✓ממלכת הדבורההושלם1.12',
     '✓מכונת הזמןהושלם3.12',
     '4נחיל העזרהבתהליך',
-    '5סיכום ותעודהעוד לא',
   ]);
   expect(drawer.querySelector('.hist')).toHaveTextContent('פעילות אחרונה: לפני יומיים');
   expect(drawer.querySelector('.hist')).toHaveTextContent('עידודים שנשלחו: עדיין לא');
@@ -233,7 +231,7 @@ test('a cheer to one student has her name and stage in it, shows a toast and "se
   await user.click(screen.getByRole('button', { name: 'נועה' }));
   await user.click(screen.getByRole('button', { name: 'שליחת עידוד לנועה' }));
   const dialog = screen.getByRole('dialog', { name: 'הודעת עידוד' });
-  expect(byId('mto')).toHaveTextContent('אל: נועה · 3/5 שלבים');
+  expect(byId('mto')).toHaveTextContent('אל: נועה · 3/4 שלבים');
   expect(screen.getByLabelText('נוסח ההודעה')).toHaveFocus();
   /* She has finished 3 stages, so the "almost there" message is chosen */
   expect(screen.getByRole('button', { name: 'כמעט שם' })).toHaveAttribute('aria-pressed', 'true');

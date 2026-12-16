@@ -110,25 +110,18 @@ export const BROKEN_UNITS: BrokenUnit[] = [
     expected: () => ['s4.friend', 'missing-text', {}],
   },
   {
-    name: 'a stage number that does not exist',
-    break: (u) => {
-      setAt(u, 's5.pairs.0.stage', 7);
-    },
-    expected: () => ['s5.pairs.0.stage', 'not-allowed', { allowed: [1, 2, 3, 4] }],
-  },
-  {
     name: 'a hole in the skills',
     break: (u) => {
-      removeAt(u, 's5.skills.2');
+      removeAt(u, 'skills.2');
     },
-    expected: () => ['s5.skills.2', 'missing-text', {}],
+    expected: () => ['skills.2', 'missing-text', {}],
   },
   {
     name: 'too many skills',
     break: (u) => {
-      setAt(u, 's5.skills', [...(u.s5.skills ?? []), 'כישור נוסף']);
+      setAt(u, 'skills', [...(u.skills ?? []), 'כישור נוסף']);
     },
-    expected: () => ['s5.skills', 'too-many', { max: 4, count: 5 }],
+    expected: () => ['skills', 'too-many', { max: 4, count: 5 }],
   },
   {
     name: 'a template version that does not exist',
@@ -157,7 +150,7 @@ export const BROKEN_UNITS: BrokenUnit[] = [
     expected: () => ['lang', 'missing-text', {}],
   },
   /* The limits are where the game breaks, measured on a 360px phone: stage 4 cuts an action after 40 characters,
-     a memory card holds about 44, and a certificate box about 21 */
+     and a certificate box holds about 21 */
   {
     name: 'an action too long for its bubble',
     break: (u) => {
@@ -166,18 +159,11 @@ export const BROKEN_UNITS: BrokenUnit[] = [
     expected: () => ['s4.helpful.0.text', 'too-long', { max: 40, length: 41 }],
   },
   {
-    name: 'a card side too long for its card',
-    break: (u) => {
-      setAt(u, 's5.pairs.0.situation', 'א'.repeat(41));
-    },
-    expected: () => ['s5.pairs.0.situation', 'too-long', { max: 40, length: 41 }],
-  },
-  {
     name: 'a skill too long for its box',
     break: (u) => {
-      setAt(u, 's5.skills.0', 'א'.repeat(21));
+      setAt(u, 'skills.0', 'א'.repeat(21));
     },
-    expected: () => ['s5.skills.0', 'too-long', { max: 20, length: 21 }],
+    expected: () => ['skills.0', 'too-long', { max: 20, length: 21 }],
   },
   {
     name: 'a misspelled field, with a suggestion',
@@ -216,10 +202,10 @@ export const BROKEN_UNITS: BrokenUnit[] = [
     expected: () => ['s1.clues.0', 'missing-part', {}],
   },
   {
-    name: 'no stage 5',
+    name: 'no stage 4',
     break: (u) => {
-      removeAt(u, 's5');
+      removeAt(u, 's4');
     },
-    expected: () => ['s5', 'missing-part', {}],
+    expected: () => ['s4', 'missing-part', {}],
   },
 ];

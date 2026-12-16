@@ -131,4 +131,47 @@ describe('FileStore and its file', () => {
     await writeFile(file, JSON.stringify({ ...emptyData(), players: [{ ...player('a'), streak: -1 }] }));
     await expect(FileStore.open(file)).rejects.toThrow(/not in the shape[\s\S]*players\[0\]\.streak/);
   });
+
+  /* Format 2 (2026-12-16) has no stage 5: the memory game is gone, so its scores are dropped when the file opens */
+  const score = (stage: number, bestXp: number) => ({
+    playerId: 'a',
+    unitId: 'stranger',
+    stage,
+    bestXp,
+    updatedAt: '2026-12-14T10:00:00.000Z',
+  });
+
+  test('a file in format 1 opens as format 2, without the scores of stage 5, and is saved in format 2 at the next write', async () => {
+    const file = join(await temporaryFolder(), 'data.json');
+    const old = {
+      ...emptyData(),
+      format: 1,
+      players: [player('a')],
+      stageScores: [score(1, 40), score(4, 30), score(5, 200)],
+    };
+    await writeFile(file, JSON.stringify(old));
+    const store = await FileStore.open(file);
+    expect(await store.read((data) => data.format)).toBe(2);
+    expect(await store.read((data) => data.stageScores.map(({ stage }) => stage))).toEqual([1, 4]);
+    /* Until it is written, the file is as it was */
+    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ format: 1 });
+    await store.write((data) => data.players.push(player('b')));
+    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ format: 2 });
+    expect(localDataSchema.parse(JSON.parse(await readFile(file, 'utf8'))).stageScores).toHaveLength(2);
+  });
+
+  test('a file in format 1 with a score of a stage that never existed is still refused', async () => {
+    const file = join(await temporaryFolder(), 'data.json');
+    await writeFile(
+      file,
+      JSON.stringify({ ...emptyData(), format: 1, players: [player('a')], stageScores: [score(6, 10)] }),
+    );
+    await expect(FileStore.open(file)).rejects.toThrow(/not in the shape[\s\S]*stage/);
+  });
+
+  test('a file in a format that does not exist is refused', async () => {
+    const file = join(await temporaryFolder(), 'data.json');
+    await writeFile(file, JSON.stringify({ ...emptyData(), format: 3 }));
+    await expect(FileStore.open(file)).rejects.toThrow(DataFileError);
+  });
 });

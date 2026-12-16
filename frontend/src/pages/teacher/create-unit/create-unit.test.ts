@@ -70,12 +70,12 @@ describe('editing a text by its path', () => {
   const unit = unitWith({
     title: 'שם',
     s2: { messages: [{ from: 'א', text: 'שלום', flag: false, why: 'כי' }] },
-    s5: { skills: ['א', 'ב'] },
+    skills: ['א', 'ב'],
   });
 
   test('reads a text, and an empty one when there is none', () => {
     expect(textAt(unit, 's2.messages.0.text')).toBe('שלום');
-    expect(textAt(unit, 's5.skills.1')).toBe('ב');
+    expect(textAt(unit, 'skills.1')).toBe('ב');
     expect(textAt(unit, 's2.messages.7.text')).toBe('');
     expect(textAt(unit, 's2.messages.0.flag')).toBe('');
   });
@@ -91,14 +91,14 @@ describe('editing a text by its path', () => {
       unitWith({
         title: 'שם',
         s2: { messages: [{ from: 'א', text: 'שלום', flag: false }] },
-        s5: { skills: ['א', 'ב'] },
+        skills: ['א', 'ב'],
       }),
     );
   });
 
   test('an emptied item of a list stays, empty', () => {
-    expect(textAt(withText(unit, 's5.skills.0', ''), 's5.skills.0')).toBe('');
-    expect((withText(unit, 's5.skills.0', '').s5 as unknown as { skills: string[] }).skills).toHaveLength(2);
+    expect(textAt(withText(unit, 'skills.0', ''), 'skills.0')).toBe('');
+    expect((withText(unit, 'skills.0', '') as unknown as { skills: string[] }).skills).toHaveLength(2);
   });
 
   test('turns a message into a red flag and back', () => {

@@ -38,7 +38,7 @@ export interface StageHeaderProps {
   unit: StoredUnit;
   stage: StageNumber;
   xp: number;
-  /** This stage is finished: its dot shows it (stage 5, when the certificate appears) */
+  /** This stage is finished: its dot shows it before the stage has ended (the time machine) */
   done?: boolean;
   /** Also a line with the stage's name, above the unit's (stage 4) */
   withStageName?: boolean;

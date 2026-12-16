@@ -65,9 +65,9 @@ test('scores: PUT keeps the best, GET lists them, DELETE of the unit’s progres
   expect((await request(app).get('/api/me/scores').set('X-Player-Id', ME)).body).toEqual({ scores: [] });
 });
 
-test('scores: a stage that is not 1 to 5 is a 400, and a unit that does not exist a 404', async () => {
+test('scores: a stage that is not 1 to 4 is a 400 (5 was the memory game), and a unit that does not exist a 404', async () => {
   const { app } = await testApp({ now });
-  for (const stage of ['0', '6', 'two']) {
+  for (const stage of ['0', '5', '6', 'two']) {
     await request(app)
       .put(`/api/me/scores/bully/${stage}`)
       .set('X-Player-Id', ME)

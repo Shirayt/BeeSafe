@@ -102,3 +102,22 @@ test('findOrCreate writes only when it creates the player', async () => {
   await players.findById('player-1');
   expect(write).toHaveBeenCalledOnce();
 });
+
+test('a saved unit from version 3, with its memory game, is read without it and keeps its skills on the unit', async () => {
+  const data = emptyData();
+  const { skills, ...version4 } = newUnit();
+  data.units.push({
+    id: 'old3',
+    unit: {
+      ...version4,
+      templateVersion: 3,
+      s5: { pairs: [{ situation: 'מצב', response: 'תגובה' }], skills },
+    },
+    createdBy: 'player-1',
+    createdAt: new Date().toISOString(),
+  });
+  const { units } = createLocalRepositories(new MemoryStore(data), content);
+  const read = (await units.findById('old3'))?.unit;
+  expect(read).toEqual({ ...newUnit(), id: 'old3' });
+  expect(read).not.toHaveProperty('s5');
+});

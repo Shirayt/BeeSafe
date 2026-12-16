@@ -19,8 +19,8 @@ export const MIN_STUDENTS = 5;
 export const STUCK_DAYS = 5;
 /** The students that stay at the very start, whatever the dice said */
 const NOT_STARTED = [27, 28];
-/** The XP of finishing 0 to 5 stages, before the little extra each student has */
-const BASE_XP = [0, 170, 330, 480, 620, 780];
+/** The XP of finishing 0 to 4 stages, before the little extra each student has */
+const BASE_XP = [0, 170, 330, 480, 620];
 export const ACTIVITY_DAYS = 14;
 
 export interface DemoStudent {
@@ -47,11 +47,8 @@ export function demoClass(names: readonly string[]): DemoStudent[] {
   const random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   return names.map((name, id) => {
     const r = random();
-    /* The spread was written for 5 stages, so a longer path is capped */
-    const done = Math.min(
-      r < 0.17 ? 0 : r < 0.3 ? 1 : r < 0.48 ? 2 : r < 0.72 ? 3 : r < 0.86 ? 4 : 5,
-      STAGE_COUNT,
-    );
+    /* The spread was written for 4 stages, so a longer path is capped */
+    const done = Math.min(r < 0.17 ? 0 : r < 0.3 ? 1 : r < 0.48 ? 2 : r < 0.72 ? 3 : 4, STAGE_COUNT);
     const last =
       done === 0
         ? random() < 0.5

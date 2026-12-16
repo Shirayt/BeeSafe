@@ -8,13 +8,7 @@ import {
 
 /** The stage pages. A unit in the template can play a stage on a page of its own (stage 1) */
 export type StagePageId =
-  | 'phone-investigation'
-  | 'phone-feed'
-  | 'phone-generic'
-  | 'bee-kingdom'
-  | 'time-machine'
-  | 'swarm'
-  | 'memory';
+  'phone-investigation' | 'phone-feed' | 'phone-generic' | 'bee-kingdom' | 'time-machine' | 'swarm';
 
 interface StagePages {
   page: StagePageId;
@@ -31,7 +25,6 @@ const STAGE_PAGES: Record<StageNumber, StagePages> = {
   2: { page: 'bee-kingdom' },
   3: { page: 'time-machine' },
   4: { page: 'swarm' },
-  5: { page: 'memory' },
 };
 
 /** What a stage page saves beyond XP, under its key (/me/units/:unitId/state/:key); the stage route loads it with
@@ -53,6 +46,9 @@ export function stagePageFor(stage: StageNumber, unit: StoredUnit): StagePageId 
 /** The address of a stage's page */
 export const stagePath = (unitId: string, stage: StageNumber): string =>
   `/units/${encodeURIComponent(unitId)}/stages/${String(stage)}`;
+
+/** The address of the unit's certificate */
+export const certificatePath = (unitId: string): string => `/units/${encodeURIComponent(unitId)}/certificate`;
 
 /** The stage number in a path ('3'), or null when it is not one of the stages */
 export function parseStageNumber(value: string | undefined): StageNumber | null {

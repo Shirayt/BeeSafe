@@ -10,7 +10,7 @@ import type { BeeSlot } from '@beesafe/shared';
 export interface Unlock {
   /** XP gathered in every unit together */
   xp?: number;
-  /** Units finished: the last stage has a score */
+  /** Units finished: every stage has a score */
   certificates?: number;
   /** Days in a row with a visit */
   streak?: number;

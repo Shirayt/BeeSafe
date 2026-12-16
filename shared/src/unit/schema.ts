@@ -15,7 +15,7 @@ import type { SchemaNode } from '../json-schema/schema-node.ts';
 import { deepFreeze } from '../records.ts';
 import { STAGES, type GameId } from '../stages.ts';
 
-export const VERSION = 3;
+export const VERSION = 4;
 
 /** The groups of messages that stage 2 needs at least some of. The client names them for people */
 export const MATCHING_GROUPS = ['redFlags', 'safeMessages'] as const;
@@ -84,8 +84,6 @@ const action = object(
   ['text', 'why'],
   'פעולה',
 );
-/* A side of a card in stage 5. A card holds about 44 characters on a 360px phone */
-const pairSide = (description: string) => text(`${description}. מומלץ עד 6 מילים`, { maxLength: 40 });
 
 /* ===== The games =====
    Each game's part of a unit, by gameId. description = what the game is, without the stage's number */
@@ -247,36 +245,6 @@ export const games = deepFreeze({
     ['friend', 'scenario', 'helpful', 'harmful'],
     'נחיל העזרה: לעזור לחבר/ה',
   ),
-  memory: object(
-    {
-      pairs: list(
-        object(
-          {
-            situation: pairSide('מצב'),
-            response: pairSide('התגובה הנכונה'),
-            lesson: text('משפט קצר שמסכם. מופיע ברשימה כשמוצאים את הזוג'),
-            stage: { enum: [1, 2, 3, 4], description: 'מספר השלב שבו למדו את זה' },
-          },
-          ['situation', 'response'],
-          'זוג',
-        ),
-        { min: 4, maxUsed: 8, recommended: 6 },
-        'זוגות של מצב ותגובה. הזוגות 7–8 מופיעים רק במצב אתגר',
-      ),
-      skills: {
-        type: 'array',
-        /* A box on the certificate holds about 21 characters */
-        items: text('כישור', { maxLength: 20 }),
-        minItems: 4,
-        maxItems: 4,
-        'x-recommended': 4,
-        description: 'כישורים לתעודה, בלשון נקבה (מזהה, יודעת...)',
-      },
-      hints,
-    },
-    ['pairs'],
-    'משחק הזיכרון והתעודה',
-  ),
 } as const satisfies Record<GameId, SchemaNode>);
 
 /* ===== The stages: each stage's game, in its place in the unit ===== */
@@ -313,12 +281,21 @@ export const unitSchema: SchemaNode = deepFreeze({
       rich: {
         type: 'boolean',
         readOnly: true,
-        description: 'התוכן המלא כתוב בקובצי השלבים (stage-1.js עד stage-5.js), ובתבנית יש רק s4',
+        description: 'התוכן המלא כתוב בקובצי המשחקים, ובתבנית יש רק s4',
       },
       demo: { type: 'boolean', readOnly: true, description: 'יחידה לדוגמה' },
       mine: { readOnly: true, description: 'יחידה שהמורה יצרה. האתר מוסיף את זה כשהוא קורא אותה' },
       title: text('שם היחידה'),
       summary: text('משפט אחד על היחידה'),
+      skills: {
+        type: 'array',
+        /* A box on the certificate holds about 21 characters */
+        items: text('כישור', { maxLength: 20 }),
+        minItems: 4,
+        maxItems: 4,
+        'x-recommended': 4,
+        description: 'כישורים לתעודה, בלשון נקבה (מזהה, יודעת...)',
+      },
       ...stageParts,
     },
     ['templateVersion', 'lang', 'title', 'summary', ...Object.keys(stageParts)],

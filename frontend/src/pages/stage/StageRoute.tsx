@@ -27,9 +27,6 @@ const STAGE_PAGES: Record<StagePageId, LazyExoticComponent<ComponentType<StagePa
   swarm: lazy(async () => ({
     default: (await import('./swarm/SwarmPage.tsx')).SwarmPage,
   })),
-  memory: lazy(async () => ({
-    default: (await import('./memory/MemoryPage.tsx')).MemoryPage,
-  })),
 };
 
 const TIME_MACHINE_STAGE = 3;

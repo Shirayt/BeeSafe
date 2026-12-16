@@ -126,7 +126,7 @@ test('shows the header with the page marked, what suits the class, and the posts
     first.getByText('"הכיתה התווכחה עשר דקות על "חברה מהכיתה". הכי טוב שהיה לי השנה."'),
   ).toBeInTheDocument();
   expect(first.getByText('מתוך היחידה')).toBeInTheDocument();
-  expect(first.getByText('✓ עברה 5 אישורי בדיקה')).toBeInTheDocument();
+  expect(first.getByText('✓ עברה 4 אישורי בדיקה')).toBeInTheDocument();
   expect(first.getByText('14 כיתות')).toBeInTheDocument();
   expect(postCard('p2').getByText('שיעור 10 דקות')).toBeInTheDocument();
   expect(postCard('p2').getByText(/פתיחה · 2 דק/)).toBeInTheDocument();

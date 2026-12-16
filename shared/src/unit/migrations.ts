@@ -83,4 +83,11 @@ export const migrations: Readonly<Record<number, Migration>> = {
     u.lang ??= 'he';
     return u;
   },
+  /* 3 → 4 (2026-12-16): the memory game (stage 5) is gone. Its skills for the certificate belong to the unit now,
+     and its pairs are dropped */
+  4(u) {
+    if (isRecord(u.s5) && Array.isArray(u.s5.skills) && u.skills === undefined) u.skills = u.s5.skills;
+    delete u.s5;
+    return u;
+  },
 };

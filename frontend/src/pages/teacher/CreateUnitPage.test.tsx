@@ -9,7 +9,7 @@ import { mockStudentApi, READY_UNITS } from '../../test/student-api.ts';
 import { unitView } from '../../test/fixtures.ts';
 
 /* The ready-made unit "bully", as the server has it: a full unit that fits the template, which the page copies.
-   Making a unit takes about four seconds on screen (the five templates fill in), so these tests wait for it */
+   Making a unit takes about four seconds on screen (the four templates fill in), so these tests wait for it */
 const bully = readyUnits.find(({ id }) => id === 'bully');
 if (!bully) throw new Error('backend/content/he/units.json has no "bully" unit');
 const UNITS = [...READY_UNITS.filter(({ unit }) => unit.id !== 'bully'), unitView(bully)];
@@ -44,11 +44,11 @@ function mockTeacherApi() {
 async function makeUnit(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'בריונות ברשת' }));
   await user.click(screen.getByRole('button', { name: 'יצירת היחידה' }));
-  await screen.findByText(/0\/5 שלבים אושרו/, undefined, { timeout: MAKING_MS });
+  await screen.findByText(/0\/4 שלבים אושרו/, undefined, { timeout: MAKING_MS });
 }
 
 async function approveEveryStage(user: ReturnType<typeof userEvent.setup>) {
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 4; i++) {
     const buttons = screen.getAllByRole('button', { name: 'אישרתי את השלב' });
     const first = buttons[0];
     if (!first) throw new Error('no stage left to approve');
@@ -88,13 +88,13 @@ test('from a topic to an assigned unit: review, approve every stage, assign, sav
 
   /* The unit is a copy: the title is the sample's, editable, and approving needs every stage */
   const title = screen.getByRole('heading', { name: 'מילים שפוגעות' });
-  expect(screen.getByText('נשארו 5 שלבים לאישור')).toBeInTheDocument();
+  expect(screen.getByText('נשארו 4 שלבים לאישור')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'המשך להקצאה' })).toBeDisabled();
   title.textContent = 'המילים שלי';
   fireEvent.input(title);
 
   await approveEveryStage(user);
-  expect(screen.getByText('5/5 שלבים אושרו')).toBeInTheDocument();
+  expect(screen.getByText('4/4 שלבים אושרו')).toBeInTheDocument();
   expect(screen.getByText('הכול מאושר')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'המשך להקצאה' }));
 

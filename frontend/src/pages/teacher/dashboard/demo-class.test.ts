@@ -29,28 +29,28 @@ test('the class never changes: the same dice give the same stages, days and XP',
   const expected = [
     [3, 2, 484, 1],
     [1, 1, 173, 1],
-    [5, 2, 796, 0],
+    [4, 2, 636, 0],
     [1, 3, 173, 1],
     [3, 0, 506, 1],
     [0, 12, 0, 0],
     [1, 0, 208, 1],
     [0, null, 0, 0],
-    [5, 0, 796, 0],
+    [4, 0, 636, 0],
     [3, 2, 491, 1],
     [1, 3, 179, 1],
     [3, 1, 486, 1],
-    [4, 1, 634, 1],
+    [4, 1, 634, 0],
     [0, 11, 0, 0],
-    [5, 1, 789, 0],
+    [4, 1, 629, 0],
     [3, 1, 510, 1],
     [3, 0, 488, 1],
     [2, 0, 346, 1],
     [3, 2, 518, 1],
     [2, 1, 347, 1],
-    [4, 1, 637, 1],
+    [4, 1, 637, 0],
     [1, 0, 175, 1],
     [1, 3, 208, 1],
-    [5, 3, 809, 0],
+    [4, 3, 649, 0],
     [3, 2, 480, 1],
     [2, 3, 345, 1],
     [3, 2, 490, 1],
@@ -79,15 +79,15 @@ test('the status: finished, never started, stuck after five days, or on the way'
 });
 
 test('the numbers of the strip', () => {
-  expect(averageProgress(students)).toBe(Math.round((67 / (29 * 5)) * 100));
-  expect(finishedCount(students)).toBe(4);
+  expect(averageProgress(students)).toBe(Math.round((63 / (29 * 4)) * 100));
+  expect(finishedCount(students)).toBe(6);
   expect(activeCount(students)).toBe(students.filter((s) => s.last !== null && s.last < 7).length);
   expect(activeCount(students)).toBeGreaterThan(0);
   expect(daysBetween(TODAY, DUE)).toBe(15);
 });
 
 test('the funnel counts who got through each stage, and marks the step that lost the most', () => {
-  expect(funnel(students)).toEqual({ counts: [24, 18, 15, 6, 4], weakest: 3 });
+  expect(funnel(students)).toEqual({ counts: [24, 18, 15, 6], weakest: 3 });
 });
 
 test('the activity of the last 14 days never changes', () => {

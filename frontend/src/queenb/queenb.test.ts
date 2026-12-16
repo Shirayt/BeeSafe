@@ -1,4 +1,4 @@
-import { BEE_SLOTS } from '@beesafe/shared';
+import { BEE_SLOTS, STAGES } from '@beesafe/shared';
 import { expect, test } from 'vitest';
 import { score } from '../test/student-api.ts';
 import he from '../i18n/locales/he.json';
@@ -20,8 +20,13 @@ test('a look takes the saved items, and the default for a slot with nothing save
 });
 
 test('the numbers come from the scores: all the XP, a certificate per finished unit, and a streak of at least 1', () => {
-  const scores = [score('a', 1, 30), score('a', 5, 50), score('b', 5, 20), score('b', 2, 10)];
-  expect(beeStats(scores, { streak: 0 })).toEqual({ xp: 110, certificates: 2, streak: 1 });
+  const finished = STAGES.map(({ n }) => score('a', n, 10));
+  const lastOnly = score('b', STAGES.length, 20);
+  expect(beeStats([...finished, lastOnly], { streak: 0 })).toEqual({
+    xp: STAGES.length * 10 + 20,
+    certificates: 1,
+    streak: 1,
+  });
   expect(beeStats([], { streak: 4 })).toEqual({ xp: 0, certificates: 0, streak: 4 });
 });
 

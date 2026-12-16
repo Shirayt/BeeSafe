@@ -1,7 +1,7 @@
 /**
  * The numbers the games use, read from the template so they are written once.
  * A list's range is [the minimum, how many the game uses]. maxLength: `action` = a bubble in stage 4,
- * `pairSide` = a side of a card in stage 5, `skill` = a box on the certificate.
+ * `skill` = a box on the certificate.
  */
 import { fieldAt } from '../json-schema/fields.ts';
 import type { SchemaNode } from '../json-schema/schema-node.ts';
@@ -35,12 +35,10 @@ export const LIMITS = deepFreeze({
   tricky: range('s3.tricky'),
   helpful: range('s4.helpful'),
   harmful: range('s4.harmful'),
-  pairs: range('s5.pairs'),
   captions: defined(field('s3.story.captions').minItems, 'minItems at s3.story.captions'),
-  skills: defined(field('s5.skills').minItems, 'minItems at s5.skills'),
+  skills: defined(field('skills').minItems, 'minItems at skills'),
   maxLength: {
     action: defined(field('s4.helpful[].text').maxLength, 'maxLength at s4.helpful[].text'),
-    pairSide: defined(field('s5.pairs[].situation').maxLength, 'maxLength at s5.pairs[].situation'),
-    skill: defined(field('s5.skills[]').maxLength, 'maxLength at s5.skills[]'),
+    skill: defined(field('skills[]').maxLength, 'maxLength at skills[]'),
   },
 } as const);

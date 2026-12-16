@@ -95,3 +95,29 @@ test('withoutUnknownFields keeps only the template fields, and never changes its
   expect(problems(cleaned)).toEqual([]);
   expect(withoutUnknownFields(bully())).toEqual(bully());
 });
+
+/* Version 4 (2026-12-16) removed the memory game: its skills went up to the unit, and its pairs were dropped */
+test('a unit from version 3 loses its memory game and keeps its skills, now on the unit', () => {
+  const unit: Record<string, unknown> = {
+    ...bully(),
+    templateVersion: 3,
+    s5: { pairs: [{ situation: 'מצב', response: 'תגובה' }], skills: bully().skills },
+  };
+  delete unit.skills;
+  expect(upgrade(unit)).toEqual(bully());
+});
+
+test('the skills of the unit win over the ones in a memory game it still has', () => {
+  const unit = { ...bully(), templateVersion: 3, s5: { skills: ['א', 'ב', 'ג', 'ד'] } };
+  expect(upgrade(unit)).toEqual(bully());
+});
+
+test('a unit from version 3 without skills, or with a broken memory game, upgrades without throwing', () => {
+  const noSkills: Record<string, unknown> = { ...bully(), templateVersion: 3, s5: { pairs: 'x' } };
+  delete noSkills.skills;
+  const upgraded = upgrade(noSkills);
+  expect(isRecord(upgraded) && 's5' in upgraded).toBe(false);
+  expect(isRecord(upgraded) && 'skills' in upgraded).toBe(false);
+  expect(() => upgrade({ ...bully(), templateVersion: 3, s5: 7 })).not.toThrow();
+  expect(upgrade({ ...bully(), templateVersion: 3, s5: { skills: 'x' } })).not.toHaveProperty('s5');
+});

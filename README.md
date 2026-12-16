@@ -2,7 +2,7 @@
 
 > The team's decisions are in [CLAUDE.md](CLAUDE.md) and [docs/decisions.md](docs/decisions.md).
 
-A learning site about online safety, in Hebrew (right to left) and ready for other languages. Students play five stages with QueenB, and teachers get a demo dashboard.
+A learning site about online safety, in Hebrew (right to left) and ready for other languages. Students play four stages with QueenB, and teachers get a demo dashboard.
 
 It is a React app (`frontend/`) and an Express API (`backend/`), both in TypeScript, with the types and rules they share in `shared/`. The API, the saved data and what comes next are in [docs/architecture.md](docs/architecture.md). The earlier site, in plain HTML and JavaScript, is at the git tag `old-site`.
 
@@ -25,7 +25,7 @@ One repository with [npm workspaces](https://docs.npmjs.com/cli/using-npm/worksp
 
 | Folder          | Package             | What is in it                                                                                                      |
 | --------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `frontend/`     | `@beesafe/frontend` | The site in React: the map, the closet, the five games and the teacher pages                                       |
+| `frontend/`     | `@beesafe/frontend` | The site in React: the map, the closet, the four games and the teacher pages                                       |
 | `backend/`      | `@beesafe/backend`  | The API: routes → controllers → services → repositories                                                            |
 | `shared/`       | `@beesafe/shared`   | Types and rules both sides use: the stages, the unit template and its checks                                       |
 | `e2e/`          | `@beesafe/e2e`      | Playwright tests of the whole app: the client and the server together                                              |
@@ -100,7 +100,7 @@ It is React 19 with Vite, React Router (data mode) and TanStack Query, and sends
 - `src/app/routes.tsx` has every route. Each page is loaded the first time it is opened, so each is its own bundle. A route that needs data loads it in its loader through the `QueryClient`, so the page finds it in the cache.
 - `src/api/http.ts` is the only way to call the API: it sends the player's ID (`api/player-id.ts`) and throws an `ApiError` with the API's error `code` for every failure. Each resource has a file with its calls, its queries (`unitQuery(id)`) and its mutations (`useSaveScore()`); the query keys are all in `api/query-keys.ts`.
 - Texts come from `t('key')` (react-i18next), with typed keys: a key that is not in `src/i18n/locales/he.json` is a type error. ESLint (`beesafe/no-hardcoded-text`) fails on Hebrew written in the code or the JSX. The stage content is in `src/content/he/`. `?lang=en-XA` shows the test language.
-- **The games are named after what they are, not their place in the unit**: `src/pages/stage/time-machine/TimeMachinePage.tsx`, its content in `src/content/he/time-machine.ts` (section `timeMachine`), its interface texts (`timeMachine.*` in `he.json`), its Playwright test in `e2e/tests/time-machine.spec.ts`. `pages/stage/stage-pages.ts` says which page plays each stage. The numbers stay where they are an address or saved data: the URL (`/units/:id/stages/3`), a unit's `s1`–`s5`, and the saved progress.
+- **The games are named after what they are, not their place in the unit**: `src/pages/stage/time-machine/TimeMachinePage.tsx`, its content in `src/content/he/time-machine.ts` (section `timeMachine`), its interface texts (`timeMachine.*` in `he.json`), its Playwright test in `e2e/tests/time-machine.spec.ts`. `pages/stage/stage-pages.ts` says which page plays each stage. The numbers stay where they are an address or saved data: the URL (`/units/:id/stages/3`), a unit's `s1`–`s4`, and the saved progress. The certificate is not a stage: it is a page of its own (`/units/:id/certificate`, `src/pages/certificate/`), opened when every stage of the unit has a score (`src/lib/finished-units.ts`).
 - **QueenB's chat bee** (`src/queenb/buddy/`) is on the map, in the closet and in every stage, loaded after the page in a bundle of its own. A page says where it is (`useBuddyPlace`, or `StageRoute` for a stage) and what happened in it (`useBuddyReport`); the bee never watches the page. She answers with ready-made lines (`content/he/queenb.ts`) and has no AI. The chat is safe by design: a message goes through the safety check first (`answers.ts`; its words are in the content files, the unreviewed ones in `safety-words-unreviewed.ts`), nothing is sent to the API or saved, and the chat of a visit is in memory only. The chat must not go to children before the safety words are approved (`docs/todo.md`).
 - **Each page brings its own CSS**: `usePageStyles(sheets)` puts its stylesheets in `<head>` while it is shown and takes them out when it goes. The CSS is written per page and clashes between pages, so it must not be imported globally. The shared sheets and the usual sets are in `src/styles/sheets.ts`.
 - **Nothing is saved in the browser** but the language and the player's ID, which stays there until there is login. ESLint fails on `localStorage` and `sessionStorage` anywhere else; progress goes through the API.
@@ -157,7 +157,7 @@ Every unit has the same stages, listed once in `STAGES` (`shared/src/stages.ts`)
 
 1. Add the stage to `STAGES`, and its name, game and goal to `frontend/src/content/he/stages.ts`.
 2. Add its part to `games` in `shared/src/unit/schema.ts`. Every unit now needs that part, so follow "Changing the template" below: a new version, a migration, and the part in every ready-made unit.
-3. Make its page in `frontend/src/pages/stage/<game>/`. It gets `unit` and `stage` (`StagePageProps`), shows `<StageHeader>`, and saves with `useStageProgress`. What the games share (QueenB's lines, the items a score opens, the levels) is in `pages/stage/kit/`. Keep the rules of the game in a file without React, as `memory-game.ts`, so they can be tested alone.
+3. Make its page in `frontend/src/pages/stage/<game>/`. It gets `unit` and `stage` (`StagePageProps`), shows `<StageHeader>`, and saves with `useStageProgress`. What the games share (QueenB's lines, the items a score opens, the levels) is in `pages/stage/kit/`. Keep the rules of the game in a file without React, as `kingdom-game.ts`, so they can be tested alone.
 4. Connect the page: its name and its stage in `pages/stage/stage-pages.ts`, and its import in `StageRoute.tsx`.
 5. Add its content file in `src/content/he/`, with its type in `content/types.ts` and its section in `content/content.ts`.
 6. Add its color, its work text and its count to `pages/teacher/create-unit/game-texts.ts`, and how the teacher reviews it to `game-views.tsx`.
@@ -165,8 +165,8 @@ Every unit has the same stages, listed once in `STAGES` (`shared/src/stages.ts`)
 
 **When the number or the order of the stages changes:**
 
-- Progress is saved by stage number, and so are some texts (`stageOpenings`, `hints`, and `stage` in the memory game's pairs). Reordering needs all of them changed, and the saved progress converted.
-- Some texts say "five stages" in words. Search `he.json` and `content/he/` for `חמישה` and `חמשת`.
+- Progress is saved by stage number, and so are some texts (`stageOpenings`, `hints`). Reordering needs all of them changed, and the saved progress converted.
+- Some texts say "five stages" in words. Search `he.json` and `content/he/` for `חמש`, `חמישה` and `חמשת`.
 - A unit with fewer stages, or with games of its own choice, needs a new version of the template in which the unit lists its stages, and pages that read that list instead of `STAGES`.
 
 ## The content
@@ -185,7 +185,7 @@ Change only the text between the quotes; no game code has to be touched. Names s
 
 ## The unit template
 
-Every unit except `stranger` is written in one template, so any topic plays in all five games. The template is a JSON Schema in `shared/src/unit/schema.ts`, and everything else comes from it: the checks (`problems()`, with [Ajv](https://ajv.js.org/)), the limits the games use (`LIMITS`), the `Unit` type (`unit.generated.ts`), and **[docs/unit-template.md](docs/unit-template.md), which lists every field and its limits**.
+Every unit except `stranger` is written in one template, so any topic plays in all four games. The template is a JSON Schema in `shared/src/unit/schema.ts`, and everything else comes from it: the checks (`problems()`, with [Ajv](https://ajv.js.org/)), the limits the games use (`LIMITS`), the `Unit` type (`unit.generated.ts`), and **[docs/unit-template.md](docs/unit-template.md), which lists every field and its limits**.
 
 - A problem has a `path`, a `code` and `params`, and no text, so each side shows it in its own language.
 - An optional field that is missing gets a general text from the game's content file (`otherUnits`). These texts never mention a topic.
@@ -202,7 +202,7 @@ Every unit except `stranger` is written in one template, so any topic plays in a
 
 ## Texts and languages
 
-The site is in Hebrew and ready for other languages. Interface texts are in `src/i18n/locales/<lang>.json` and read with `t('map.title')`. Learning content is in `src/content/<lang>/` and read with `useContent('memory')`. A unit is content too, and its `lang` says in which language.
+The site is in Hebrew and ready for other languages. Interface texts are in `src/i18n/locales/<lang>.json` and read with `t('map.title')`. Learning content is in `src/content/<lang>/` and read with `useContent('swarm')`. A unit is content too, and its `lang` says in which language.
 
 - **Whole sentences with values**, never glued from pieces, because word order changes: `t('stage.of', { n, total })`.
 - **Plurals** by `count`, a key per form: `days_one`, `days_two`, `days_other`.
