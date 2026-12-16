@@ -271,21 +271,6 @@ async function toSwarmEnd(page: Page) {
   });
 }
 
-/* Stage 5 of the rich unit */
-const STAGE_5 = {
-  path: '/units/stranger/stages/5',
-  setUp: async (player: TestPlayer) => {
-    await player.update({ beeChosen: true });
-  },
-};
-
-/** Deals the cards of stage 5 in the challenging level (no peek), once QueenB is drawn */
-async function dealHard(page: Page) {
-  await page.locator('#brief .qbb svg').waitFor();
-  await page.locator('[data-mode="hard"]').click();
-  await page.locator('#go').click();
-}
-
 /** Writes the name, and the certificate is drawn */
 async function writeCertificate(page: Page) {
   await page.locator('#cert .qbe .qbb-say').waitFor();
@@ -301,7 +286,7 @@ async function writeCertificate(page: Page) {
 /** Every stage of the rich unit done, so its certificate opens */
 const finishUnit = async (player: TestPlayer) => {
   await player.update({ beeChosen: true });
-  for (const stage of [1, 2, 3, 4, 5]) await player.saveScore('stranger', stage, 40);
+  for (const stage of [1, 2, 3, 4]) await player.saveScore('stranger', stage, 40);
 };
 
 /** Opens QueenB's chat, once her bee is drawn: the bee is a button, and the field has the focus when it is open */
@@ -691,8 +676,6 @@ export const SCENARIOS: Scenario[] = [
     act: toSwarmEnd,
     ready: (page) => page.locator('#end'),
   },
-  { name: 'stage-5-brief', ...STAGE_5, ready: (page) => page.locator('#brief .qbb svg') },
-  { name: 'stage-5-board', ...STAGE_5, act: dealHard, ready: (page) => page.locator('#grid .mc').last() },
   {
     name: 'certificate',
     path: '/units/stranger/certificate',

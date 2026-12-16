@@ -1,5 +1,4 @@
 import type { GameId, Unit } from '@beesafe/shared';
-import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Editable } from './Editable.tsx';
 import { useReview } from './review-context.ts';
@@ -210,37 +209,22 @@ function Swarm({ part }: { part: Unit['s4'] }) {
   );
 }
 
-function Memory({ part }: { part: Unit['s5'] }) {
+/** The skills the certificate names: part of the unit, not of a stage, so they have no approval of their own */
+export function UnitSkills({ unit }: { unit: Unit }) {
   const { t } = useTranslation();
-  const [firstSkill, ...otherSkills] = part.skills ?? [];
+  const [firstSkill, ...otherSkills] = unit.skills ?? [];
+  if (firstSkill === undefined) return null;
   return (
-    <>
-      <div className="pairs">
-        {part.pairs.map((pair, i) => (
-          // eslint-disable-next-line @eslint-react/no-array-index-key
-          <Fragment key={i}>
-            <div className="s">
-              <Editable path={`s5.pairs.${String(i)}.situation`} value={pair.situation} />
-            </div>
-            <div className="r">
-              <Editable path={`s5.pairs.${String(i)}.response`} value={pair.response} />
-            </div>
-          </Fragment>
-        ))}
-      </div>
-      {firstSkill !== undefined && (
-        <p>
-          <Labeled label={t('createUnit.games.memory.skills')} path="s5.skills.0" value={firstSkill} />
-          {otherSkills.map((skill, i) => (
-            // eslint-disable-next-line @eslint-react/no-array-index-key
-            <span key={i}>
-              {' · '}
-              <Editable path={`s5.skills.${String(i + 1)}`} value={skill} />
-            </span>
-          ))}
-        </p>
-      )}
-    </>
+    <p>
+      <Labeled label={t('createUnit.review.skills')} path="skills.0" value={firstSkill} />
+      {otherSkills.map((skill, i) => (
+        // eslint-disable-next-line @eslint-react/no-array-index-key
+        <span key={i}>
+          {' · '}
+          <Editable path={`skills.${String(i + 1)}`} value={skill} />
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -255,7 +239,5 @@ export function StageBody({ gameId, unit }: { gameId: GameId; unit: Unit }) {
       return <TimeMachine part={unit.s3} />;
     case 'swarm':
       return <Swarm part={unit.s4} />;
-    case 'memory':
-      return <Memory part={unit.s5} />;
   }
 }

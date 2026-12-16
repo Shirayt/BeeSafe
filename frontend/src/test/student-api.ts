@@ -33,8 +33,8 @@ export interface StudentApi {
   readonly changes: string[];
 }
 
-/** Stages 1, 2, 4 and 5 of a unit in the template: six clues, the safe messages among them, a friend to help, and
-    eight pairs */
+/** Stages 1, 2, 3 and 4 of a unit in the template: six clues, the safe messages among them, warnings, and a friend
+    to help */
 export const TEMPLATE_STAGES = {
   s1: {
     case: 'מה קרה לרון?',
@@ -81,14 +81,6 @@ export const TEMPLATE_STAGES = {
     helpful: [1, 2, 3, 4, 5, 6].map((n) => ({ text: `לעזור ${String(n)}`, why: `עוזר כי ${String(n)}` })),
     harmful: [1, 2, 3, 4].map((n) => ({ text: `לפגוע ${String(n)}`, why: `פוגע כי ${String(n)}` })),
     lesson: 'שיעור על עזרה',
-  },
-  /* Eight pairs, the first with its own lesson and stage; no skills, so the certificate has the general ones */
-  s5: {
-    pairs: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
-      situation: `מצב ${String(n)}`,
-      response: `תגובה ${String(n)}`,
-      ...(n === 1 && { lesson: 'שיעור ראשון', stage: 2 }),
-    })),
   },
 };
 

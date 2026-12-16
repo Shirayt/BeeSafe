@@ -1,6 +1,6 @@
 /* VOICE: כלי עבודה שמרגיש כמו קסם קטן, אבל המורה נשארת בשליטה
-   IDEA: סדנה: ממלאים שלושה שדות, וחמש תבניות המשחק מתמלאות מול העיניים
-   PICTURE: חמשת כרטיסי התבניות, שמתמלאים ונפתחים לבדיקה
+   IDEA: סדנה: ממלאים שלושה שדות, וארבע תבניות המשחק מתמלאות מול העיניים
+   PICTURE: ארבעת כרטיסי התבניות, שמתמלאים ונפתחים לבדיקה
    COLOUR+TYPE: כמו דשבורד המורים · Secular One + Rubik
    LAYOUT: סרגל, צעדים, טופס + תצוגת תבניות, בדיקה, הקצאה */
 .btn {
@@ -536,26 +536,6 @@
   background: var(--pinkL);
 }
 .flag.g {
-  background: var(--mintL);
-}
-.pairs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 12px 0;
-}
-.pairs div {
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  padding: 8px 10px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #2d2545;
-}
-.pairs .s {
-  background: var(--pinkL);
-}
-.pairs .r {
   background: var(--mintL);
 }
 .ok-btn {

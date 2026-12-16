@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test';
 import { newPlayer } from '../support/player.ts';
 
-/* The five templates fill in for about four seconds before the review opens */
+/* The four templates fill in for about four seconds before the review opens */
 const MAKING_MS = 15_000;
 
 test(
@@ -16,13 +16,13 @@ test(
 
     await page.getByRole('button', { name: 'בריונות ברשת' }).click();
     await page.getByRole('button', { name: 'יצירת היחידה' }).click();
-    await expect(page.getByText('0/5 שלבים אושרו')).toBeVisible({ timeout: MAKING_MS });
+    await expect(page.getByText('0/4 שלבים אושרו')).toBeVisible({ timeout: MAKING_MS });
     await expect(page.getByRole('button', { name: 'המשך להקצאה' })).toBeDisabled();
 
     /* Her own title: it is what the map shows */
     const title = page.locator('[data-p="title"]');
     await title.fill('המילים שלי');
-    for (let stage = 0; stage < 5; stage++)
+    for (let stage = 0; stage < 4; stage++)
       await page.getByRole('button', { name: 'אישרתי את השלב' }).first().click();
     await expect(page.getByText('הכול מאושר')).toBeVisible();
     await page.getByRole('button', { name: 'המשך להקצאה' }).click();

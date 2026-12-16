@@ -1,8 +1,6 @@
-import { isRichUnit, type StoredUnit } from '@beesafe/shared';
-import type { MemoryText } from '../../content/types.ts';
+import type { StoredUnit } from '@beesafe/shared';
+import type { CertificateText } from '../../content/types.ts';
 
-/** The skills the certificate names: the rich unit's from the content, a unit in the template its own, or the shared ones */
-export function certificateSkills(unit: StoredUnit, content: MemoryText): readonly string[] {
-  if (isRichUnit(unit)) return content.skills;
-  return unit.s5.skills ?? content.otherUnits.skills;
-}
+/** The skills the certificate names: the unit's own, or the general ones when it has none */
+export const certificateSkills = (unit: StoredUnit, content: CertificateText): readonly string[] =>
+  unit.skills ?? content.skills;

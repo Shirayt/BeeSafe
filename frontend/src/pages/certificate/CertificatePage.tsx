@@ -60,7 +60,7 @@ export function CertificatePage() {
   if (unitId === undefined) throw new Error('The certificate route was reached without its loader');
   const { data: view } = useSuspenseQuery(unitQuery(unitId));
   const unit = useUnitContent(view);
-  const { data: content } = useContent('memory');
+  const { data: content } = useContent('certificate');
   const { scores } = useBee();
   const skills = certificateSkills(unit, content);
   /* What she earned in the unit: the best of every stage */

@@ -5,7 +5,7 @@ import { useContent } from '../../../content/content.ts';
 import { prefersReducedMotion } from '../../stage/kit/reduced-motion.ts';
 import { Editable } from './Editable.tsx';
 import { GAME_COLORS, useCountText } from './game-texts.ts';
-import { StageBody } from './game-views.tsx';
+import { StageBody, UnitSkills } from './game-views.tsx';
 import { problemMessage } from './problem-message.ts';
 import { ReviewContext, type ReviewApi } from './review-context.ts';
 import { reviewReducer, startReview } from './review-state.ts';
@@ -115,6 +115,7 @@ export function ReviewStep({ initialUnit, topic, onBack, onContinue }: ReviewSte
             </div>
             <Editable path="title" value={unit.title} tag="h1" label={t('createUnit.form.title')} />
             <Editable path="summary" value={unit.summary} tag="p" className="sum" />
+            <UnitSkills unit={unit} />
           </div>
           <div className="appr">
             <svg className="ring" viewBox="0 0 56 56" aria-hidden="true">

@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { renderApp } from '../../../test/render.tsx';
-import { mockStudentApi } from '../../../test/student-api.ts';
+import { mockStudentApi, score } from '../../../test/student-api.ts';
 import { resetMeasureTextForTests } from './measure-text.ts';
 import { LEVELS, SwarmGame } from './swarm-game.ts';
 
@@ -178,7 +178,11 @@ test('honey with no bubble near says so', async () => {
 });
 
 test('the end: the friend comes when the time is over, QueenB flies to her, and the XP is saved', async () => {
-  const api = mockStudentApi({ player: { beeChosen: true } });
+  /* The other stages are done, so the last score finishes the unit */
+  const api = mockStudentApi({
+    player: { beeChosen: true },
+    scores: [1, 2, 3].map((stage) => score('stranger', stage as 1 | 2 | 3, 50)),
+  });
   const user = userEvent.setup();
   const game = await startFlight(user, { hard: true });
   await run(LEVELS.hard.seconds * 1000 + 500);
@@ -190,9 +194,10 @@ test('the end: the friend comes when the time is over, QueenB flies to her, and 
   if (!end) throw new Error('No end');
   expect(within(end).getByRole('img', { name: /דירוג/ })).toBeInTheDocument();
   expect(end.querySelector('.key')).toHaveTextContent('עזרה היא עבודת צוות');
-  expect(within(end).getByRole('link', { name: /שלב 5/ })).toHaveAttribute(
+  /* After the last stage, the way on is the certificate, once the score is saved */
+  expect(await within(end).findByRole('link', { name: 'לתעודה שלי' })).toHaveAttribute(
     'href',
-    '/units/stranger/stages/5',
+    '/units/stranger/certificate',
   );
   const xp = /\d+/.exec(end.querySelector('#xpEnd')?.textContent ?? '')?.[0];
   await waitFor(() => {

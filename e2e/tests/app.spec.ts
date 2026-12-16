@@ -10,7 +10,7 @@ test('the app opens in Hebrew, right to left, with the map', async ({ page }) =>
 test('a stage shows its unit, loaded from the API through the client’s /api proxy', async ({ page }) => {
   await page.goto('/units/bully/stages/2');
   await expect(page.getByRole('heading', { level: 1 })).not.toBeEmpty();
-  await expect(page.getByText('שלב 2 מתוך 5')).toBeVisible();
+  await expect(page.getByText('שלב 2 מתוך 4')).toBeVisible();
   await expect(page.getByRole('link', { name: 'חזרה למפה' })).toBeVisible();
 });
 

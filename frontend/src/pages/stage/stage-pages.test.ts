@@ -12,9 +12,9 @@ test('a rich unit plays every stage on its own page; a template unit can play st
   for (const each of [rich, feed, other]) expect(stagePageFor(2, each)).toBe('bee-kingdom');
 });
 
-test('a stage number in a path is 1 to 5, written plainly', () => {
+test('a stage number in a path is 1 to 4, written plainly', () => {
   expect(parseStageNumber('1')).toBe(1);
-  expect(parseStageNumber('5')).toBe(5);
-  for (const value of ['0', '6', '01', '1.0', ' 1', 'one', '', undefined])
+  expect(parseStageNumber('4')).toBe(4);
+  for (const value of ['0', '5', '6', '01', '1.0', ' 1', 'one', '', undefined])
     expect(parseStageNumber(value)).toBeNull();
 });

@@ -440,31 +440,11 @@ export interface PhoneInvestigationText {
   end: { title: string };
 }
 
-/* ===== Stage 5, the summary and the certificate (pages/stage/memory) ===== */
+/* ===== The certificate (pages/certificate) ===== */
 
-/** A stage that teaches something: a pair says in which (stage 5 is the summary itself) */
-export type TeachingStage = 1 | 2 | 3 | 4;
-
-/** Two cards of the memory game: a situation and the right response */
-export interface MemoryPair {
-  situation: string;
-  response: string;
-  /** Added to "what we learned" when the pair is found */
-  lesson: string;
-  /** The stage where it was learned */
-  stage?: TeachingStage;
-  /** Dealt in the challenging level only */
-  hardOnly?: true;
-}
-
-export interface MemoryText {
-  /** The pairs of the rich unit */
-  pairs: readonly MemoryPair[];
-  /** The four skills on the certificate */
+export interface CertificateText {
+  /** The four skills on the certificate of a unit that has none of its own */
   skills: readonly string[];
-  /** For a unit in the template without skills of its own */
-  otherUnits: { skills: readonly string[] };
-  brief: { tag: string; title: string; text: string };
 }
 
 /* ===== Stage 3, the time machine (pages/stage/time-machine) ===== */
@@ -736,7 +716,7 @@ export interface ContentSections {
   beeKingdom: BeeKingdomText;
   timeMachine: TimeMachineText;
   swarm: SwarmText;
-  memory: MemoryText;
+  certificate: CertificateText;
   createUnit: CreateUnitText;
   educatorFeed: EducatorFeedText;
   dashboard: DashboardText;

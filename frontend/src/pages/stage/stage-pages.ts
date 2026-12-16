@@ -8,13 +8,7 @@ import {
 
 /** The stage pages. A unit in the template can play a stage on a page of its own (stage 1) */
 export type StagePageId =
-  | 'phone-investigation'
-  | 'phone-feed'
-  | 'phone-generic'
-  | 'bee-kingdom'
-  | 'time-machine'
-  | 'swarm'
-  | 'memory';
+  'phone-investigation' | 'phone-feed' | 'phone-generic' | 'bee-kingdom' | 'time-machine' | 'swarm';
 
 interface StagePages {
   page: StagePageId;
@@ -31,7 +25,6 @@ const STAGE_PAGES: Record<StageNumber, StagePages> = {
   2: { page: 'bee-kingdom' },
   3: { page: 'time-machine' },
   4: { page: 'swarm' },
-  5: { page: 'memory' },
 };
 
 /** What a stage page saves beyond XP, under its key (/me/units/:unitId/state/:key); the stage route loads it with

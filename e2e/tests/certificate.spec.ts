@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { newPlayer } from '../support/player.ts';
 
-const STAGES = [1, 2, 3, 4, 5];
+const STAGES = [1, 2, 3, 4];
 
 test('a finished unit: the cup on the map opens the certificate, which is drawn and downloaded', async ({
   page,
@@ -42,7 +42,7 @@ test('a unit that is not finished: the cup is locked, and the certificate addres
 }) => {
   const player = await newPlayer(page, request);
   await player.update({ beeChosen: true });
-  for (const stage of STAGES.slice(0, 4)) await player.saveScore('stranger', stage, 40);
+  for (const stage of STAGES.slice(0, 3)) await player.saveScore('stranger', stage, 40);
   await page.goto('/');
   await page.getByRole('button', { name: /התעודה שלי · נעול/ }).click();
   await expect(page.getByText('התעודה נפתחת אחרי שמסיימים את כל השלבים')).toBeVisible();

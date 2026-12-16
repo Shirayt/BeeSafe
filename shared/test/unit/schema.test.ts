@@ -15,7 +15,7 @@ test('the schema compiles in Ajv strict mode', () => {
 });
 
 test('every version has a migration step, and every ready unit has the current version', () => {
-  expect(VERSION).toBe(3);
+  expect(VERSION).toBe(4);
   for (let version = 2; version <= VERSION; version++)
     expect(migrations[version], `version ${String(version)}`).toBeTypeOf('function');
   for (const unit of readyUnits) expect(unit.templateVersion, unit.id).toBe(VERSION);
@@ -42,9 +42,6 @@ test('the ready units keep the length limits the games need', () => {
   for (const unit of templateUnits) {
     for (const action of [...unit.s4.helpful, ...unit.s4.harmful])
       expect(action.text.length, `${unit.id ?? ''}: "${action.text}"`).toBeLessThanOrEqual(25);
-    for (const pair of unit.s5.pairs)
-      for (const side of [pair.situation, pair.response])
-        expect(side.split(/\s+/).length, `${unit.id ?? ''}: "${side}"`).toBeLessThanOrEqual(6);
   }
 });
 
@@ -59,10 +56,9 @@ test('LIMITS, built from the schema, has the numbers the games use', () => {
     tricky: [0, 4],
     helpful: [6, 10],
     harmful: [4, 8],
-    pairs: [4, 8],
     captions: 5,
     skills: 4,
-    maxLength: { action: 40, pairSide: 40, skill: 20 },
+    maxLength: { action: 40, skill: 20 },
   });
   expect(SCREENS).toEqual(['chat', 'group', 'alerts']);
 });
@@ -82,13 +78,13 @@ test('the example unit for Claude has exactly the fields Claude is asked to writ
       tricky: [{ from: '', text: '', why: '' }],
     },
     s4: { friend: '', scenario: '', helpful: [{ text: '', why: '' }], harmful: [{ text: '', why: '' }] },
-    s5: { pairs: [{ situation: '', response: '', lesson: '', stage: 1 }], skills: [''] },
+    skills: [''],
   });
 });
 
 test('the schema and LIMITS cannot be changed by the code that imports them', () => {
   expect(Object.isFrozen(unitSchema)).toBe(true);
   expect(Object.isFrozen(fieldAt(unitSchema, 's2.messages'))).toBe(true);
-  expect(Object.isFrozen(games.memory)).toBe(true);
+  expect(Object.isFrozen(games.swarm)).toBe(true);
   expect(Object.isFrozen(LIMITS.maxLength)).toBe(true);
 });

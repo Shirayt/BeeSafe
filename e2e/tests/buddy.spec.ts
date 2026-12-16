@@ -159,7 +159,7 @@ for (const [stage, button] of [
 }
 
 /* In the stages with a page of scrolling, the bee floats: at the bottom of the page, nothing she covers is a button */
-for (const path of ['/', '/closet', '/units/stranger/stages/1', '/units/stranger/stages/5']) {
+for (const path of ['/', '/closet', '/units/stranger/stages/1']) {
   test(`on a phone, at the bottom of ${path}, her bee covers no button or link`, async ({
     page,
     request,

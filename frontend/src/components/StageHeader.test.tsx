@@ -7,12 +7,12 @@ import { unit } from '../test/fixtures.ts';
 import { renderWithProviders } from '../test/render.tsx';
 import { StageHeader } from './StageHeader.tsx';
 
-test('shows the unit, the stage of five and its goal, the XP in the format of the language, and a link to the map', () => {
+test('shows the unit, the stage of four and its goal, the XP in the format of the language, and a link to the map', () => {
   renderWithProviders(
     <StageHeader unit={unit({ id: 'bully', title: 'בריונות ברשת' })} stage={2} xp={1250} />,
   );
   expect(screen.getByRole('heading', { level: 1, name: 'יחידה: בריונות ברשת' })).toBeInTheDocument();
-  expect(screen.getByText('שלב 2 מתוך 5')).toBeInTheDocument();
+  expect(screen.getByText('שלב 2 מתוך 4')).toBeInTheDocument();
   expect(screen.getByText('דרכי זיהוי')).toBeInTheDocument();
   expect(screen.getByText('1,250 XP')).toHaveAttribute('data-xp', '1250');
   expect(screen.getByRole('link', { name: 'חזרה למפה' })).toHaveAttribute('href', '/');
@@ -20,16 +20,16 @@ test('shows the unit, the stage of five and its goal, the XP in the format of th
 
 test('the progress dots: the stages before are done, this one is on, with a label for screen readers', () => {
   renderWithProviders(<StageHeader unit={unit({ id: 'bully' })} stage={3} xp={0} />);
-  const path = screen.getByRole('img', { name: 'התקדמות ביחידה: שלב 3 מתוך 5' });
+  const path = screen.getByRole('img', { name: 'התקדמות ביחידה: שלב 3 מתוך 4' });
   const dots = path.querySelectorAll('i');
-  expect([...dots].map((dot) => dot.className)).toEqual(['done', 'done', 'on', '', '']);
+  expect([...dots].map((dot) => dot.className)).toEqual(['done', 'done', 'on', '']);
   expect(dots[2]).toHaveAttribute('data-current');
 });
 
 test('a finished stage marks its own dot done', () => {
-  renderWithProviders(<StageHeader unit={unit({ id: 'bully' })} stage={5} xp={0} done />);
-  const dots = screen.getByRole('img', { name: 'התקדמות ביחידה: שלב 5 מתוך 5' }).querySelectorAll('i');
-  expect([...dots].map((dot) => dot.className)).toEqual(['done', 'done', 'done', 'done', 'done']);
+  renderWithProviders(<StageHeader unit={unit({ id: 'bully' })} stage={4} xp={0} done />);
+  const dots = screen.getByRole('img', { name: 'התקדמות ביחידה: שלב 4 מתוך 4' }).querySelectorAll('i');
+  expect([...dots].map((dot) => dot.className)).toEqual(['done', 'done', 'done', 'done']);
 });
 
 test('the markup is the one its CSS styles', () => {

@@ -56,7 +56,7 @@ test('the map shows the current unit, the stages done with their XP, and the nex
   expect(screen.getByRole('button', { name: /שלב 4: נחיל העזרה · נעול/ })).toBeInTheDocument();
   expect(screen.getByText('מכונת הזמן מחכה לך')).toBeInTheDocument();
   /* The top bar: every unit's XP, a certificate for the unit whose every stage is done, and the streak */
-  expect(document.querySelector('#total')).toHaveTextContent('95');
+  expect(document.querySelector('#total')).toHaveTextContent('89');
   expect(document.querySelector('#certs')).toHaveTextContent('1');
   expect(document.querySelector('#streak')).toHaveTextContent('2');
 });

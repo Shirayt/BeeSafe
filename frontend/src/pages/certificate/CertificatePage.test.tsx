@@ -10,8 +10,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const finished = (unitId: string) =>
-  [1, 2, 3, 4, 5].map((stage) => score(unitId, stage as 1 | 2 | 3 | 4 | 5, 60));
+const finished = (unitId: string) => [1, 2, 3, 4].map((stage) => score(unitId, stage as 1 | 2 | 3 | 4, 60));
 
 /** A canvas context that draws nothing: jsdom has none */
 function fakeCanvas({ png = true } = {}) {
@@ -46,10 +45,10 @@ test('a finished unit opens its certificate page: QueenB, the title, and the nam
 test('a unit that is not finished goes back to the map', async () => {
   mockStudentApi({
     player: { beeChosen: true },
-    scores: finished('stranger').slice(0, 4),
+    scores: finished('stranger').slice(0, 3),
   });
   renderApp('/units/stranger/certificate');
-  expect(await screen.findByRole('button', { name: /שלב 5/ })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: /שלב 4/ })).toBeInTheDocument();
   expect(screen.queryByRole('textbox', { name: 'השם שלך' })).not.toBeInTheDocument();
 });
 

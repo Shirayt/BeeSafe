@@ -4,13 +4,7 @@ import type { QueenBLines } from '../types.ts';
    in the chat (queenb/buddy/): greetings, hints, her ready-made answers and her safety replies */
 export const queenb: QueenBLines = {
   /* The line next to the next stage on the map, in stage order */
-  mapLines: [
-    'בואי נתחיל בחקירה!',
-    'קדימה לממלכה שלי!',
-    'מכונת הזמן מחכה לך',
-    'חברה צריכה אותך',
-    'עוד שלב אחד לתעודה!',
-  ],
+  mapLines: ['בואי נתחיל בחקירה!', 'קדימה לממלכה שלי!', 'מכונת הזמן מחכה לך', 'חברה צריכה אותך'],
   unitFinished: 'סיימת את כל היחידה!',
   /* The first visit: say = what she says · kind = what is chosen · expression = her face · next = the button */
   onboarding: [
@@ -41,7 +35,6 @@ export const queenb: QueenBLines = {
     2: 'ברוכה הבאה לממלכה שלי! עזרי לי לזהות מי שולח מה.',
     3: 'מכונת הזמן מוכנה. בואי נתפוס את סימני האזהרה בזמן!',
     4: 'חברה צריכה אותך. עיניים פתוחות!',
-    5: 'עוד רגע תעודה! בואי נראה מה זכרת.',
   },
   /* At the end of a stage, by its stars. A stage without stars uses twoStars */
   stageEndings: {
@@ -83,7 +76,6 @@ export const queenb: QueenBLines = {
         'שאלי את עצמך: זה באמת עוזר?',
         'לבועה שלא עוזרת אפשר להתקרב ולירות דבש. המסגרת מסמנת את הבועה הקרובה.',
       ],
-      5: ['כל זוג מחבר בין מצב לתגובה. נסי לזכור מה עשית בשלבים הקודמים.'],
     },
   },
   stageFinished: 'סיימת שלב! אני כל כך גאה בך.',
@@ -109,7 +101,6 @@ export const queenb: QueenBLines = {
       'פספסת סימן? לא נורא. הוא יחזור בסוף היום, לאט יותר.',
     ],
     4: ['שימי לב למי ששותקת בקבוצה, לא רק למי שכותבת.', 'מילה טובה בפרטי שווה לפעמים יותר מתגובה בקבוצה.'],
-    5: ['כל זוג מחבר בין מצב לתגובה. נסי לזכור מה עשית בשלבים הקודמים.'],
     /* רמזים לדף מסוים, קודמים לרמזים של מספר השלב */
     'stage-4': [
       'כל הבועות נראות אותו דבר. קראי לפני שאת נוגעת.',

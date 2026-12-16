@@ -1,6 +1,6 @@
 import { mkdir, open, readFile, rename, rm } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { assertValidData, emptyData, InvalidDataError, type LocalData } from './local-data.ts';
+import { assertValidData, emptyData, InvalidDataError, upgradeData, type LocalData } from './local-data.ts';
 import type { Store } from './store.ts';
 
 /** The data file exists but cannot be read as the store's data. The server stops rather than lose it */
@@ -67,6 +67,8 @@ async function readData(file: string): Promise<LocalData> {
       cause: error,
     });
   }
+  /* A file in an older format is read as the current one; it is saved in the current one at the next write */
+  json = upgradeData(json);
   try {
     assertValidData(json, file);
   } catch (error) {

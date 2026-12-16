@@ -41,7 +41,7 @@ const SparkIcon = () => (
   </svg>
 );
 
-/** Step 1: the topic, the grades and what to stress; and, beside it, the five templates filling in */
+/** Step 1: the topic, the grades and what to stress; and, beside it, the four templates filling in */
 export function DetailsStep({
   topicError,
   templates,

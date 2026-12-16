@@ -23,7 +23,7 @@ test('a broken unit comes back with its problems', () => {
 });
 
 test('a rich unit may leave out stage parts, and nothing else', () => {
-  const { s1: _s1, s2: _s2, s3: _s3, s5: _s5, ...rich } = { ...bully(), rich: true as const };
+  const { s1: _s1, s2: _s2, s3: _s3, ...rich } = { ...bully(), rich: true as const };
   expect(parseRichUnit(rich)).toEqual({ ok: true, unit: rich });
   expect(parseUnit(rich).ok).toBe(false);
   const { title: _title, ...noTitle } = rich;

@@ -63,7 +63,7 @@ export async function renderDocs(): Promise<string> {
     const { path, schema } = field;
     /* An item of a list is described by the list's row, unless it is a text with a limit of its own */
     if (path.endsWith('[]') && (schema.type === 'object' || schema.maxLength === undefined)) continue;
-    /* 's1.clues[].title' is in 's1.clues[]', and 's5.skills[]' is in 's5.skills' */
+    /* 's1.clues[].title' is in 's1.clues[]', and 'skills[]' is in 'skills' */
     const parentPath = path.endsWith('[]')
       ? path.slice(0, -2)
       : path.slice(0, Math.max(path.lastIndexOf('.'), 0));
@@ -78,7 +78,7 @@ export async function renderDocs(): Promise<string> {
 
 # The unit template, version ${String(VERSION)}
 
-Every unit except "stranger" is written in this template, so any topic plays in all five stages. The template is a JSON Schema in \`shared/src/unit/schema.ts\`; this page lists its fields in order. The demo units \`bully\`, \`share\` and \`feed\` in \`backend/content/he/units.json\` are full examples.
+Every unit except "stranger" is written in this template, so any topic plays in all four stages. The template is a JSON Schema in \`shared/src/unit/schema.ts\`; this page lists its fields in order. The demo units \`bully\`, \`share\` and \`feed\` in \`backend/content/he/units.json\` are full examples.
 
 - **Required**: without it the unit is not valid, and \`problems()\` (\`@beesafe/shared\`) says where. "Set by the site" fields are filled in by the site, not by whoever writes the unit.
 - **Optional**: when it is missing, the game shows a general text from the stage's content file (\`otherUnits\`).

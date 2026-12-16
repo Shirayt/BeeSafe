@@ -8,7 +8,6 @@ export const GAME_COLORS: Record<GameId, string> = {
   sort: '#CFF5EE',
   'time-machine': '#CFF5EE',
   swarm: '#FFF3C4',
-  memory: '#E7D6FF',
 };
 
 /** What the page says about a stage whose content is being written: how much of what the template asks for */
@@ -30,8 +29,6 @@ export function useWorkText(): (gameId: GameId) => string {
           helpful: recommendedCount('s4.helpful'),
           harmful: recommendedCount('s4.harmful'),
         });
-      case 'memory':
-        return t('createUnit.games.memory.work', { count: recommendedCount('s5.pairs') });
     }
   };
 }
@@ -51,8 +48,6 @@ export function useCountText(): (gameId: GameId, unit: Unit) => string {
         return t('createUnit.games.swarm.count', {
           count: unit.s4.helpful.length + unit.s4.harmful.length,
         });
-      case 'memory':
-        return t('createUnit.games.memory.count', { count: unit.s5.pairs.length });
     }
   };
 }

@@ -16,7 +16,7 @@ test('every ready unit in the template has no problems', () => {
 test('a unit at the length limits has no problems', () => {
   const unit = bully();
   setAt(unit, 's4.helpful.0.text', 'א'.repeat(40));
-  setAt(unit, 's5.skills.0', 'א'.repeat(20));
+  setAt(unit, 'skills.0', 'א'.repeat(20));
   expect(problems(unit)).toEqual([]);
 });
 
@@ -49,18 +49,18 @@ test('every problem has a path, a known code and params, and nothing else', () =
 test('problems come in the order a person reads the unit', () => {
   const unit = bully();
   setAt(unit, 'extra', 1);
-  removeAt(unit, 's5.skills.2');
+  removeAt(unit, 'skills.2');
   removeAt(unit, 'title');
   setAt(unit, 's2.messages.3.flag', 'yes');
   unit.s2.messages = unit.s2.messages.slice(0, 5);
   setAt(unit, 's1.clues.1.screen', 'mail');
   expect(problems(unit).map(({ path, code }) => `${path} ${code}`)).toEqual([
     'title missing-text',
+    'skills.2 missing-text',
     's1.clues.1.screen not-allowed',
     's2.messages too-few',
     's2.messages.3.flag wrong-type',
     's2.messages too-few-matching',
-    's5.skills.2 missing-text',
     'extra unknown-field',
   ]);
 });

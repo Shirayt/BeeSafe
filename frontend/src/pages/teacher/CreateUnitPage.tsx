@@ -29,7 +29,7 @@ import { DEMO_CLASSES } from './demo-classes.ts';
 const SHEETS = [sheets.base, sheets.teacher, sheets.effects, sheets.theme, createUnitCss];
 
 /* Making the unit takes a moment on screen, as when the AI wrote it: each template is "working" in turn, and the
-   whole takes at least this long, so the teacher sees the five templates fill in */
+   whole takes at least this long, so the teacher sees the four templates fill in */
 const TEMPLATE_PACE_MS = 700;
 const MIN_MAKING_MS = 3600;
 const READY_PAUSE_MS = 700;

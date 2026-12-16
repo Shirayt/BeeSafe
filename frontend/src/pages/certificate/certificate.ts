@@ -1,4 +1,4 @@
-/* The certificate at the end of stage 5, drawn on a canvas */
+/* The certificate of a finished unit, drawn on a canvas */
 
 export const CERTIFICATE_WIDTH = 1600;
 export const CERTIFICATE_HEIGHT = 1130;

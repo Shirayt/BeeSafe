@@ -1,5 +1,5 @@
 // Stage 4 with the real server, in a real browser: the flight, a pause from the keyboard and from leaving the window,
-// the friend at the end, the score saved, and the way on to stage 5. The page's clock is paused and run by the test,
+// the friend at the end, the score saved, and the way on to the certificate. The page's clock is paused and run by the test,
 // and chance is fixed, so every run plays the same frames.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { newPlayer } from '../support/player.ts';
@@ -33,11 +33,13 @@ async function fly(page: Page) {
   await expect(ready).toBeHidden();
 }
 
-test('stage 4: the time runs out, QueenB flies to the friend, the score is saved, and stage 5 is next', async ({
+test('stage 4: the time runs out, QueenB flies to the friend, the score is saved, and the certificate is next', async ({
   page,
   request,
 }) => {
   const player = await setUp(page, request);
+  /* The other stages are done, so this score finishes the unit */
+  for (const stage of [1, 2, 3]) await player.saveScore('stranger', stage, 0);
   await fly(page);
   await page.clock.runFor(COLLECT_MS);
   /* The friend of the unit's s4 */
@@ -58,10 +60,14 @@ test('stage 4: the time runs out, QueenB flies to the friend, the score is saved
   /* At least the jar's 15 and the arrival's 15 */
   expect(xp).toBeGreaterThanOrEqual(30);
   const scores = await request.get('/api/me/scores', { headers: { 'X-Player-Id': player.id } });
-  expect(await scores.json()).toMatchObject({ scores: [{ unitId: 'stranger', stage: 4, bestXp: xp }] });
+  expect(await scores.json()).toMatchObject({
+    scores: expect.arrayContaining([
+      { unitId: 'stranger', stage: 4, bestXp: xp, updatedAt: expect.any(String) },
+    ]),
+  });
 
-  await page.getByRole('link', { name: /שלב 5/ }).click();
-  await expect(page).toHaveURL('/units/stranger/stages/5');
+  await page.getByRole('link', { name: 'לתעודה שלי' }).click();
+  await expect(page).toHaveURL('/units/stranger/certificate');
 });
 
 test('a pause: P and Escape on the keyboard, and leaving the window; the time stands while it lasts', async ({
