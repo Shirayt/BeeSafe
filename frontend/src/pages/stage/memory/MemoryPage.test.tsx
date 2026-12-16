@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 import { renderApp } from '../../../test/render.tsx';
-import { mockStudentApi } from '../../../test/student-api.ts';
+import { mockStudentApi, score } from '../../../test/student-api.ts';
 
 /* The unit `stranger` is rich: it plays the content's pairs (6, or 8 in the challenging level). The test unit
    `bully` is in the template and plays its own s5 */
@@ -46,22 +46,6 @@ async function findPair(user: User, id: number) {
 
 async function findAllPairs(user: User, count: number) {
   for (let id = 0; id < count; id++) await findPair(user, id);
-}
-
-/** A canvas context that draws nothing: jsdom has none */
-function fakeCanvas({ png = true } = {}) {
-  const context = new Proxy(
-    {},
-    {
-      get: (_, key) => (key === 'measureText' ? () => ({ width: 100 }) : () => undefined),
-      set: () => true,
-    },
-  );
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => context as never);
-  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => {
-    done(png ? new Blob(['png'], { type: 'image/png' }) : null);
-  });
-  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,AA==');
 }
 
 test('the brief: QueenB, the two kinds of card, and the levels with their pairs and seconds', async () => {
@@ -179,8 +163,11 @@ test('when the time is up the game goes on without the clock, and the end has no
   });
 });
 
-test('the last pair opens the certificate: the seconds left as XP, the score saved, the stage done', async () => {
-  const api = mockStudentApi({ player: { beeChosen: true } });
+test('the last pair ends the game: the seconds left as XP, the score saved, the stage done, the way to the certificate', async () => {
+  const api = mockStudentApi({
+    player: { beeChosen: true },
+    scores: [1, 2, 3, 4].map((stage) => score('stranger', stage as 1 | 2 | 3 | 4, 100)),
+  });
   const user = userEvent.setup();
   await startHard(user);
   await findAllPairs(user, 8);
@@ -196,75 +183,19 @@ test('the last pair opens the certificate: the seconds left as XP, the score sav
   const dots = screen.getByRole('img', { name: 'התקדמות ביחידה: שלב 5 מתוך 5' }).querySelectorAll('i');
   expect([...dots].map((dot) => dot.className)).toEqual(['done', 'done', 'done', 'done', 'done']);
   expect(await screen.findByText(/./, { selector: '#cert .qbe .qbb-say' })).toBeInTheDocument();
-  await waitFor(() => {
-    expect(screen.getByRole('textbox', { name: 'השם שלך' })).toHaveFocus();
-  });
-  /* The buttons come with the certificate */
-  expect(screen.queryByRole('button', { name: 'הורדת התעודה' })).not.toBeInTheDocument();
-});
-
-test('the certificate needs a name; with one it is drawn, and downloaded as a PNG named after her', async () => {
-  mockStudentApi({ player: { beeChosen: true } });
-  fakeCanvas();
-  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:certificate');
-  vi.spyOn(URL, 'revokeObjectURL').mockReturnValue();
-  const downloads: string[] = [];
-  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
-    downloads.push(this.download);
-  });
-  const user = userEvent.setup();
-  await startHard(user);
-  await findAllPairs(user, 8);
-  const name = await screen.findByRole('textbox', { name: 'השם שלך' });
-  await user.click(screen.getByRole('button', { name: 'ליצור תעודה' }));
-  expect(screen.getByText('צריך שם כדי ליצור תעודה')).toBeInTheDocument();
-  expect(name).toHaveAttribute('aria-invalid', 'true');
-  expect(name).toHaveAccessibleDescription('צריך שם כדי ליצור תעודה');
-  expect(name).toHaveFocus();
-
-  await user.type(name, ' נועה ');
-  await user.click(screen.getByRole('button', { name: 'ליצור תעודה' }));
-  expect(await screen.findByRole('button', { name: 'עדכון השם' })).toBeInTheDocument();
-  expect(name).not.toHaveAttribute('aria-invalid');
-  expect(document.querySelector('#cwrap')).toHaveClass('on');
-  expect(screen.getByRole('img', { name: 'תעודה' })).toBeInTheDocument();
-  const certificateButtons = document.querySelector<HTMLElement>('#certBtns');
-  expect(certificateButtons).toBeVisible();
-  if (certificateButtons)
-    expect(within(certificateButtons).getByRole('link', { name: 'חזרה למפה' })).toHaveAttribute('href', '/');
-
-  await user.click(screen.getByRole('button', { name: 'הורדת התעודה' }));
-  await waitFor(() => {
-    expect(downloads).toEqual(['תעודה-נועה.png']);
-  });
-  expect(document.querySelector('#saved')).not.toHaveClass('on');
-});
-
-test('when the browser cannot make the file, the certificate is shown as an image to save', async () => {
-  mockStudentApi({ player: { beeChosen: true } });
-  fakeCanvas({ png: false });
-  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-  const user = userEvent.setup();
-  await startHard(user);
-  await findAllPairs(user, 8);
-  await user.type(await screen.findByRole('textbox', { name: 'השם שלך' }), 'נועה');
-  await user.click(screen.getByRole('button', { name: 'ליצור תעודה' }));
-  await user.click(await screen.findByRole('button', { name: 'הורדת התעודה' }));
-  expect(await screen.findByRole('img', { name: 'התעודה כתמונה' })).toHaveAttribute(
-    'src',
-    'data:image/png;base64,AA==',
+  /* The certificate has a page of its own: the link comes when the score is saved and the unit is finished */
+  expect(await screen.findByRole('link', { name: 'לתעודה שלי' })).toHaveAttribute(
+    'href',
+    '/units/stranger/certificate',
   );
-  expect(document.querySelector('#saved')).toHaveClass('on');
+  expect(screen.queryByRole('textbox', { name: 'השם שלך' })).not.toBeInTheDocument();
 });
 
 test('play again deals a new board, with the XP back to 0', async () => {
   mockStudentApi({ player: { beeChosen: true } });
-  fakeCanvas();
   const user = userEvent.setup();
   await startHard(user);
   await findAllPairs(user, 8);
-  await user.type(await screen.findByRole('textbox', { name: 'השם שלך' }), 'נועה');
-  await user.click(screen.getByRole('button', { name: 'ליצור תעודה' }));
   await user.click(await screen.findByRole('button', { name: 'לשחק שוב' }));
   expect(cards()).toHaveLength(16);
   expect(cards().filter((card) => card.classList.contains('got'))).toHaveLength(0);

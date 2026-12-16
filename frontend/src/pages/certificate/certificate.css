@@ -1,0 +1,206 @@
+/* The certificate page: the top bar as on the map and the closet, then the certificate and its name form */
+button,
+input {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px max(4vw, 14px);
+  border-bottom: 1.5px solid var(--line);
+  background: var(--card);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Fredoka;
+  font-weight: 600;
+  font-size: 26px;
+  margin-inline-end: auto;
+}
+.logo svg {
+  width: 40px;
+  height: 40px;
+}
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  padding-block: 3px;
+  padding-inline: 12px 10px;
+  box-shadow: 0 3px 0 var(--pop);
+  color: #2d2545;
+}
+.stat svg {
+  width: 22px;
+  height: 22px;
+}
+.stat.fire {
+  background: #e4dbff;
+}
+.stat.xp {
+  background: var(--mint);
+}
+.stat.cup {
+  background: #a2eadf;
+}
+.stat.bee {
+  background: var(--card);
+  padding: 0 6px;
+  text-decoration: none;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+.stat.bee #hbee {
+  width: 34px;
+  display: block;
+  margin-top: -4px;
+}
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 30px) max(4vw, 14px) 60px;
+}
+
+.btn {
+  background: var(--pink-strong);
+  color: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--pop);
+  padding: 12px 22px;
+  font-weight: 800;
+  font-size: 17px;
+  min-height: 48px;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--lift);
+}
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--pop);
+}
+
+.cert {
+  display: none;
+  max-width: 980px;
+  margin: 2vh auto 0;
+  padding: clamp(20px, 3.5vw, 40px);
+  text-align: center;
+}
+.cert.on {
+  display: block;
+  animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.cert h2 {
+  font-size: clamp(30px, 5vw, 48px);
+  margin: 8px 0 8px;
+}
+.cert p {
+  margin: 0 auto 18px;
+  max-width: 540px;
+}
+.nameform {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.nameform input {
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 18px;
+  min-height: 52px;
+  width: min(100%, 320px);
+  background: var(--card);
+  box-shadow: 0 3px 0 var(--pop);
+}
+.nameform .err {
+  width: 100%;
+  color: var(--pink);
+  font-weight: 700;
+  min-height: 22px;
+  font-size: 15px;
+}
+.canvas-wrap {
+  display: none;
+  margin: 0 auto 18px;
+  max-width: 900px;
+}
+.canvas-wrap.on {
+  display: block;
+  animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+}
+.saved {
+  display: none;
+  margin: 0 auto 18px;
+  max-width: 640px;
+  font-size: 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--mint);
+  color: #2d2545;
+}
+.saved.on {
+  display: block;
+}
+.saved img {
+  width: 100%;
+  border-radius: 8px;
+  margin-top: 10px;
+  border: 1.5px solid var(--line);
+}
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+}
+.done[hidden] {
+  display: none;
+}
+.done .alt {
+  background: var(--card);
+  color: var(--ink);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6) rotate(-4deg);
+  }
+}

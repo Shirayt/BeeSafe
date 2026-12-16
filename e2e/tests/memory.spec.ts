@@ -1,6 +1,5 @@
-// Stage 5 with the real server: every pair found, the certificate drawn and downloaded, the score saved, and the
-// certificate counted on the map. And the time-up dialog, as only a browser shows it.
-import { readFile } from 'node:fs/promises';
+// Stage 5 with the real server: every pair found, the score saved, the way to the certificate, and the certificate
+// counted on the map. And the time-up dialog, as only a browser shows it.
 import { expect, test, type Page } from '@playwright/test';
 import { newPlayer } from '../support/player.ts';
 
@@ -22,7 +21,7 @@ async function findEveryPair(page: Page) {
   }
 }
 
-test('stage 5: every pair found, the certificate downloaded, the score saved and counted on the map', async ({
+test('stage 5: every pair found, the score saved, the way to the certificate, and the certificate counted on the map', async ({
   page,
   request,
 }) => {
@@ -45,19 +44,11 @@ test('stage 5: every pair found, the certificate downloaded, the score saved and
   const { scores: saved } = (await scores.json()) as { scores: { stage: number; bestXp: number }[] };
   expect(saved.find(({ stage }) => stage === 5)?.bestXp).toBe(xp);
 
-  await page.getByRole('textbox', { name: 'השם שלך' }).fill('נועה');
-  await page.getByRole('button', { name: 'ליצור תעודה' }).click();
-  await expect(page.getByRole('img', { name: 'תעודה' })).toBeVisible();
-  const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'הורדת התעודה' }).click();
-  const download = await downloading;
-  expect(download.suggestedFilename()).toBe('תעודה-נועה.png');
-  const png = await readFile(await download.path());
-  /* A PNG file starts with these bytes */
-  expect(png.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-
-  await page.locator('#certBtns .tomap').click();
-  await expect(page).toHaveURL('/');
+  /* The certificate has a page of its own, opened once the score is saved */
+  await page.getByRole('link', { name: 'לתעודה שלי' }).click();
+  await expect(page).toHaveURL('/units/stranger/certificate');
+  await expect(page.getByRole('textbox', { name: 'השם שלך' })).toBeVisible();
+  await page.goto('/');
   await expect(page.locator('#certs')).toHaveText('1');
 });
 

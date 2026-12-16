@@ -8,7 +8,7 @@ import { useLangAttributes } from '../../i18n/lang-attributes.ts';
 import type { FullLook } from '../../queenb/items.ts';
 import { QueenB } from '../../queenb/QueenB.tsx';
 import { CupIcon, DoneIcon, LockIcon, PlayIcon } from './map-icons.tsx';
-import { stagePath } from '../stage/stage-pages.ts';
+import { certificatePath, stagePath } from '../stage/stage-pages.ts';
 import { stageOffset, type StageState } from './units-on-map.ts';
 
 export interface StagePathProps {
@@ -17,8 +17,10 @@ export interface StagePathProps {
   /** The best XP of each stage done */
   done: ReadonlyMap<StageNumber, number>;
   look: FullLook;
-  /** Every stage is done */
+  /** Every stage is done: the certificate opens */
   finished: boolean;
+  /** The switch that opens every stage opens the certificate too */
+  allOpen: boolean;
 }
 
 /**
@@ -61,8 +63,11 @@ function useRoad(path: RefObject<HTMLDivElement | null>): string | null {
   return road;
 }
 
+/* The shake of the cup stop, which is not a stage: it has no number of its own */
+const CERTIFICATE_STOP = STAGE_COUNT + 1;
+
 /** The unit's stages as a winding path: each one opens its stage, or shakes when it is still locked */
-export function StagePath({ unitId, states, done, look, finished }: StagePathProps) {
+export function StagePath({ unitId, states, done, look, finished, allOpen }: StagePathProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const navigate = useNavigate();
@@ -72,6 +77,7 @@ export function StagePath({ unitId, states, done, look, finished }: StagePathPro
   const pathRef = useRef<HTMLDivElement>(null);
   const road = useRoad(pathRef);
   const [shaking, setShaking] = useState<number | null>(null);
+  const certificateOpen = finished || allOpen;
 
   return (
     <div className="path" id="path" ref={pathRef}>
@@ -93,7 +99,6 @@ export function StagePath({ unitId, states, done, look, finished }: StagePathPro
       {stages.slice(0, STAGE_COUNT).map((stage, i) => {
         const n = (i + 1) as StageNumber;
         const state = states[i] ?? 'locked';
-        const isLast = n === STAGE_COUNT;
         const open = state !== 'locked';
         const xp = done.get(n);
         const label = [
@@ -103,7 +108,7 @@ export function StagePath({ unitId, states, done, look, finished }: StagePathPro
         ]
           .filter(Boolean)
           .join(' · ');
-        const showBuddy = state === 'current' || (finished && isLast);
+        const showBuddy = state === 'current';
         return (
           <div className="row" style={{ '--o': stageOffset(i) } as CSSProperties} key={n}>
             <button
@@ -126,7 +131,7 @@ export function StagePath({ unitId, states, done, look, finished }: StagePathPro
             >
               {state === 'current' && <span className="go">{t('map.stage.start')}</span>}
               <span className="disc">
-                {!open ? <LockIcon /> : isLast ? <CupIcon /> : state === 'done' ? <DoneIcon /> : <PlayIcon />}
+                {!open ? <LockIcon /> : state === 'done' ? <DoneIcon /> : <PlayIcon />}
               </span>
             </button>
             <span className={open ? 'lab' : 'lab lockd'} {...contentLang}>
@@ -145,14 +150,51 @@ export function StagePath({ unitId, states, done, look, finished }: StagePathPro
             {showBuddy && (
               <span className={stageOffset(i) >= 30 ? 'buddy side' : 'buddy'}>
                 <span className="mascot qbm">
-                  <QueenB look={look} expression={finished ? 'joy' : 'happy'} />
+                  <QueenB look={look} expression="happy" />
                 </span>
-                <span className="say">{finished ? lines.unitFinished : lines.mapLines[i]}</span>
+                <span className="say">{lines.mapLines[i]}</span>
               </span>
             )}
           </div>
         );
       })}
+      <div className="row" style={{ '--o': stageOffset(STAGE_COUNT) } as CSSProperties}>
+        <button
+          type="button"
+          className={['node', certificateOpen ? 'cur' : 'lock', shaking === CERTIFICATE_STOP && 'shake']
+            .filter(Boolean)
+            .join(' ')}
+          aria-label={
+            certificateOpen
+              ? t('app.certificate.name')
+              : `${t('app.certificate.name')} · ${t('map.stage.locked')}`
+          }
+          onClick={() => {
+            if (certificateOpen) {
+              void navigate(certificatePath(unitId));
+              return;
+            }
+            setShaking(CERTIFICATE_STOP);
+            toast.show(t('app.certificate.locked'));
+          }}
+          onAnimationEnd={() => {
+            setShaking(null);
+          }}
+        >
+          <span className="disc">{certificateOpen ? <CupIcon /> : <LockIcon />}</span>
+        </button>
+        <span className={certificateOpen ? 'lab' : 'lab lockd'}>
+          <b>{t('app.certificate.name')}</b>
+        </span>
+        {finished && (
+          <span className={stageOffset(STAGE_COUNT) >= 30 ? 'buddy side' : 'buddy'}>
+            <span className="mascot qbm">
+              <QueenB look={look} expression="joy" />
+            </span>
+            <span className="say">{lines.unitFinished}</span>
+          </span>
+        )}
+      </div>
     </div>
   );
 }

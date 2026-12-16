@@ -48,6 +48,7 @@ export function MapPage() {
           done={done}
           look={bee.look}
           finished={isUnitFinished(bee.scores, current.unit.id)}
+          allOpen={player.allStagesOpen}
         />
         <ClosetCard bee={bee} />
         <OtherUnits units={units} currentId={current.unit.id} scores={bee.scores} />

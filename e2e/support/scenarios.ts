@@ -286,23 +286,8 @@ async function dealHard(page: Page) {
   await page.locator('#go').click();
 }
 
-/** Lets the time run out, goes on without the clock, finds every pair and writes the certificate */
-async function toCertificate(page: Page) {
-  await dealHard(page);
-  await page.clock.fastForward('01:20');
-  await page.locator('#cont').click();
-  for (let pair = 0; pair < 8; pair++) {
-    await page
-      .locator(`.mc[data-id="${String(pair)}"]`)
-      .first()
-      .click();
-    await page.locator(`.mc[data-id="${String(pair)}"]:not(.up)`).click();
-    await expect(page.locator(`.mc.got[data-id="${String(pair)}"]`)).toHaveCount(2);
-  }
-  /* QueenB's new items, then her line at the end */
-  const later = page.locator('.qbu button.b:not(.p)');
-  await later.click();
-  await expect(later).toBeHidden();
+/** Writes the name, and the certificate is drawn */
+async function writeCertificate(page: Page) {
   await page.locator('#cert .qbe .qbb-say').waitFor();
   await page.locator('#name').fill('Noa');
   await page.locator('#nameform button[type="submit"]').click();
@@ -312,6 +297,12 @@ async function toCertificate(page: Page) {
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
 }
+
+/** Every stage of the rich unit done, so its certificate opens */
+const finishUnit = async (player: TestPlayer) => {
+  await player.update({ beeChosen: true });
+  for (const stage of [1, 2, 3, 4, 5]) await player.saveScore('stranger', stage, 40);
+};
 
 /** Opens QueenB's chat, once her bee is drawn: the bee is a button, and the field has the focus when it is open */
 async function openChat(page: Page) {
@@ -703,12 +694,34 @@ export const SCENARIOS: Scenario[] = [
   { name: 'stage-5-brief', ...STAGE_5, ready: (page) => page.locator('#brief .qbb svg') },
   { name: 'stage-5-board', ...STAGE_5, act: dealHard, ready: (page) => page.locator('#grid .mc').last() },
   {
-    name: 'stage-5-certificate',
-    ...STAGE_5,
+    name: 'certificate',
+    path: '/units/stranger/certificate',
+    setUp: finishUnit,
     fixedChance: true,
-    slow: true,
-    act: toCertificate,
+    act: writeCertificate,
     ready: (page) => page.locator('#cv'),
+  },
+  {
+    name: 'certificate-phone',
+    path: '/units/stranger/certificate',
+    setUp: finishUnit,
+    viewport: PHONE,
+    fixedChance: true,
+    act: writeCertificate,
+    ready: (page) => page.locator('#cv'),
+  },
+  {
+    name: 'map-unit-finished',
+    path: '/',
+    setUp: finishUnit,
+    ready: (page) => page.locator('.node.cur .disc svg').last(),
+  },
+  {
+    name: 'map-unit-finished-phone',
+    path: '/',
+    setUp: finishUnit,
+    viewport: PHONE,
+    ready: (page) => page.locator('.node.cur .disc svg').last(),
   },
 ];
 

@@ -54,6 +54,9 @@ export function stagePageFor(stage: StageNumber, unit: StoredUnit): StagePageId 
 export const stagePath = (unitId: string, stage: StageNumber): string =>
   `/units/${encodeURIComponent(unitId)}/stages/${String(stage)}`;
 
+/** The address of the unit's certificate */
+export const certificatePath = (unitId: string): string => `/units/${encodeURIComponent(unitId)}/certificate`;
+
 /** The stage number in a path ('3'), or null when it is not one of the stages */
 export function parseStageNumber(value: string | undefined): StageNumber | null {
   if (!value || !/^[1-9]$/.test(value)) return null;

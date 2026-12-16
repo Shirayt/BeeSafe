@@ -15,7 +15,6 @@ import { stageSheets } from '../kit/stage-sheets.ts';
 import { UnlockDialog } from '../kit/UnlockDialog.tsx';
 import { useStageXp } from '../kit/use-stage-xp.ts';
 import type { StagePageProps } from '../stage-page-props.ts';
-import { CertificateSection, type GameResult } from './CertificateSection.tsx';
 import { Clock, type ClockState } from './Clock.tsx';
 import {
   deal,
@@ -34,6 +33,7 @@ import {
   type MemoryBoard,
 } from './memory-game.ts';
 import { MemoryCardButton } from './MemoryCardButton.tsx';
+import { MemoryEnd, type GameResult } from './MemoryEnd.tsx';
 import pageExtra from './memory-extra.css?inline';
 import page from './memory.css?inline';
 import { TimeUpDialog } from './TimeUpDialog.tsx';
@@ -306,13 +306,7 @@ export function MemoryPage({ unit, stage }: StagePageProps) {
         {clock.status === 'up' && <TimeUpDialog onContinue={continueWithoutClock} />}
 
         {phase === 'cert' && result && (
-          <CertificateSection
-            unitTitle={unit.title}
-            skills={deck.skills}
-            xp={xp}
-            result={result}
-            onPlayAgain={start}
-          />
+          <MemoryEnd unitId={unit.id} unitTitle={unit.title} result={result} onPlayAgain={start} />
         )}
       </main>
       {unlocked.length > 0 && <UnlockDialog items={unlocked} onClose={closeUnlocked} />}
