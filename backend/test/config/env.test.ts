@@ -1,0 +1,55 @@
+import { resolve } from 'node:path';
+import { expect, test } from 'vitest';
+import { ConfigError, loadConfig } from '../../src/config/env.ts';
+import { DEFAULT_DATA_FILE } from '../../src/config/paths.ts';
+
+test('every setting has a default, safe for running on this computer', () => {
+  expect(loadConfig({})).toEqual({
+    NODE_ENV: 'development',
+    HOST: '127.0.0.1',
+    PORT: 3000,
+    CLIENT_ORIGIN: 'http://localhost:5173',
+    DATA_STORE: 'file',
+    DATA_FILE: DEFAULT_DATA_FILE,
+    LOG_LEVEL: 'info',
+  });
+});
+
+test('reads the settings from the environment, as text', () => {
+  expect(
+    loadConfig({
+      NODE_ENV: 'production',
+      PORT: '8080',
+      CLIENT_ORIGIN: 'https://beesafe.example',
+      DATA_STORE: 'memory',
+      DATA_FILE: 'data/other.json',
+      LOG_LEVEL: 'warn',
+    }),
+  ).toMatchObject({
+    NODE_ENV: 'production',
+    PORT: 8080,
+    CLIENT_ORIGIN: 'https://beesafe.example',
+    DATA_STORE: 'memory',
+    DATA_FILE: resolve('data/other.json'),
+    LOG_LEVEL: 'warn',
+  });
+});
+
+test('an empty setting, as in "PORT=", gets its default', () => {
+  expect(loadConfig({ PORT: '', DATA_STORE: '' })).toMatchObject({ PORT: 3000, DATA_STORE: 'file' });
+});
+
+test('wrong settings stop the server, with every one of them named', () => {
+  const load = () => loadConfig({ PORT: 'eighty', DATA_STORE: 'cloud', CLIENT_ORIGIN: 'not a url' });
+  expect(load).toThrow(ConfigError);
+  expect(load).toThrow(/PORT[\s\S]*CLIENT_ORIGIN[\s\S]*DATA_STORE/);
+  expect(() => loadConfig({ PORT: '70000' })).toThrow(/PORT/);
+});
+
+test('CLIENT_ORIGIN is kept as an origin, as browsers send it, and must be http or https', () => {
+  expect(loadConfig({ CLIENT_ORIGIN: 'http://localhost:5173/' }).CLIENT_ORIGIN).toBe('http://localhost:5173');
+  expect(loadConfig({ CLIENT_ORIGIN: 'https://beesafe.example/app' }).CLIENT_ORIGIN).toBe(
+    'https://beesafe.example',
+  );
+  expect(() => loadConfig({ CLIENT_ORIGIN: 'ftp://beesafe.example' })).toThrow(/CLIENT_ORIGIN/);
+});

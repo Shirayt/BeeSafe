@@ -1,0 +1,35 @@
+/**
+ * Every error the API answers has this shape: { "error": { "code": "unit_not_found", "message": "…" } }.
+ * `code` is for code and never changes; `message` is for developers, in English, and may change.
+ */
+export interface ErrorBody {
+  error: {
+    code: ErrorCode;
+    message: string;
+    details?: unknown;
+  };
+}
+
+/** Every error code the API answers with, so the client can handle each one */
+export type ErrorCode =
+  | 'route_not_found'
+  | 'invalid_json'
+  | 'payload_too_large'
+  | 'unsupported_encoding'
+  | 'unsupported_charset'
+  | 'bad_request'
+  | 'invalid_request'
+  | 'internal_error'
+  | 'missing_player_id'
+  | 'invalid_player_id'
+  | 'unit_not_found'
+  | 'invalid_unit'
+  | 'post_not_found'
+  | 'not_your_unit'
+  | 'invalid_date';
+
+/** One problem with a request, at its place: `body.title`, `params.stage`. The details of `invalid_request` */
+export interface RequestIssue {
+  path: string;
+  message: string;
+}

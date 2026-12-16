@@ -1,0 +1,4 @@
+/* Rules of the page added to closet.css when it was moved to React */
+.xpline span.special {
+  background: var(--yel);
+}

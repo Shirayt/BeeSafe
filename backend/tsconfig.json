@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  // The server, its tests and its scripts all run in Node, so one project checks them all
+  "include": ["src", "test", "scripts"]
+}

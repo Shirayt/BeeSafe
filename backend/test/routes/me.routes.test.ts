@@ -1,0 +1,116 @@
+import request from 'supertest';
+import { expect, test } from 'vitest';
+import { errorOf, testApp } from '../fixtures/app.ts';
+import { ME, NOW } from '../fixtures/services.ts';
+
+const now = () => NOW;
+
+test('GET /api/me makes the player on the first request; PATCH changes only what is sent', async () => {
+  const { app } = await testApp({ now });
+  const first = await request(app).get('/api/me').set('X-Player-Id', ME).expect(200);
+  expect(first.body).toMatchObject({ player: { id: ME, streak: 0, beeLook: {} } });
+  const patched = await request(app)
+    .patch('/api/me')
+    .set('X-Player-Id', ME)
+    .send({ beeLook: { color: 'mint' }, closetSeen: 2 })
+    .expect(200);
+  expect(patched.body).toEqual({
+    player: { ...(first.body as { player: object }).player, beeLook: { color: 'mint' }, closetSeen: 2 },
+  });
+});
+
+test('PATCH /api/me: an unknown field or a wrong type is a 400; a current unit that does not exist a 404', async () => {
+  const { app } = await testApp({ now });
+  const unknown = await request(app).patch('/api/me').set('X-Player-Id', ME).send({ streak: 99 }).expect(400);
+  expect(errorOf(unknown).code).toBe('invalid_request');
+  await request(app).patch('/api/me').set('X-Player-Id', ME).send({ allStagesOpen: 'yes' }).expect(400);
+  const missing = await request(app)
+    .patch('/api/me')
+    .set('X-Player-Id', ME)
+    .send({ currentUnitId: 'nope' })
+    .expect(404);
+  expect(errorOf(missing).code).toBe('unit_not_found');
+});
+
+test('POST /api/me/visits counts the streak; a date that is not near today is a 422', async () => {
+  const { app } = await testApp({ now });
+  const visit = await request(app)
+    .post('/api/me/visits')
+    .set('X-Player-Id', ME)
+    .send({ today: '2026-12-14' })
+    .expect(200);
+  expect(visit.body).toMatchObject({ player: { streak: 1, lastVisit: '2026-12-14' } });
+  await request(app).post('/api/me/visits').set('X-Player-Id', ME).send({ today: '14/12/2026' }).expect(400);
+  const far = await request(app)
+    .post('/api/me/visits')
+    .set('X-Player-Id', ME)
+    .send({ today: '2027-01-01' })
+    .expect(422);
+  expect(errorOf(far).code).toBe('invalid_date');
+});
+
+test('scores: PUT keeps the best, GET lists them, DELETE of the unit’s progress removes them (204)', async () => {
+  const { app } = await testApp({ now });
+  const put = (xp: unknown) => request(app).put('/api/me/scores/bully/3').set('X-Player-Id', ME).send({ xp });
+  expect((await put(40).expect(200)).body).toEqual({
+    score: { unitId: 'bully', stage: 3, bestXp: 40, updatedAt: NOW.toISOString() },
+  });
+  expect((await put(10).expect(200)).body).toMatchObject({ score: { bestXp: 40 } });
+  await put(-1).expect(400);
+  await put(1.5).expect(400);
+  const list = await request(app).get('/api/me/scores').set('X-Player-Id', ME).expect(200);
+  expect(list.body).toMatchObject({ scores: [{ unitId: 'bully', stage: 3, bestXp: 40 }] });
+  const reset = await request(app).delete('/api/me/units/bully/progress').set('X-Player-Id', ME).expect(204);
+  expect(reset.text).toBe('');
+  expect((await request(app).get('/api/me/scores').set('X-Player-Id', ME)).body).toEqual({ scores: [] });
+});
+
+test('scores: a stage that is not 1 to 5 is a 400, and a unit that does not exist a 404', async () => {
+  const { app } = await testApp({ now });
+  for (const stage of ['0', '6', 'two']) {
+    await request(app)
+      .put(`/api/me/scores/bully/${stage}`)
+      .set('X-Player-Id', ME)
+      .send({ xp: 1 })
+      .expect(400);
+  }
+  const missing = await request(app)
+    .put('/api/me/scores/nope/1')
+    .set('X-Player-Id', ME)
+    .send({ xp: 1 })
+    .expect(404);
+  expect(errorOf(missing).code).toBe('unit_not_found');
+});
+
+test('a stage’s state: null before it is saved, then what was saved; an unknown key is a 400', async () => {
+  const { app } = await testApp({ now });
+  const path = '/api/me/units/bully/state/case';
+  expect((await request(app).get(path).set('X-Player-Id', ME).expect(200)).body).toEqual({ state: null });
+  const saved = await request(app)
+    .put(path)
+    .set('X-Player-Id', ME)
+    .send({ value: { cards: [1, 2] } })
+    .expect(200);
+  expect(saved.body).toEqual({
+    state: { key: 'case', value: { cards: [1, 2] }, updatedAt: NOW.toISOString() },
+  });
+  expect((await request(app).get(path).set('X-Player-Id', ME)).body).toEqual(saved.body);
+  await request(app).get('/api/me/units/bully/state/other').set('X-Player-Id', ME).expect(400);
+  await request(app).put(path).set('X-Player-Id', ME).send({}).expect(400);
+});
+
+test('PATCH /api/me takes the merge patch media type as well as plain JSON', async () => {
+  const { app } = await testApp({ now });
+  const response = await request(app)
+    .patch('/api/me')
+    .set('X-Player-Id', ME)
+    .set('Content-Type', 'application/merge-patch+json')
+    .send(JSON.stringify({ beeChosen: true }))
+    .expect(200);
+  expect(response.body).toMatchObject({ player: { beeChosen: true } });
+});
+
+test('an ID in a path is taken as it is, not trimmed', async () => {
+  const { app } = await testApp({ now });
+  await request(app).get('/api/me/units/%20bully/state/case').set('X-Player-Id', ME).expect(404);
+});

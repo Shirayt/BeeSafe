@@ -1,0 +1,41 @@
+/* Rules of the page added to dashboard.css when it was moved to React */
+
+/* The student drawer */
+.drawer-progress {
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+.drawer-date {
+  color: var(--soft);
+  font-size: 14px;
+}
+.drawer-note {
+  font-size: 13px;
+  color: var(--soft);
+  margin: 0 0 14px;
+}
+.drawer-cheer {
+  width: 100%;
+}
+
+/* The "today" card about the lesson */
+.today-note {
+  font-size: 13px;
+}
+
+/* The lesson */
+.lesson-goal {
+  margin: 0;
+}
+.lesson-take {
+  margin-top: 6px;
+}
+.skel-70 {
+  width: 70%;
+}
+.skel-85 {
+  width: 85%;
+}
+.skel-60 {
+  width: 60%;
+}

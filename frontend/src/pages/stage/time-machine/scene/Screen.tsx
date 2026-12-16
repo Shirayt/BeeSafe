@@ -1,0 +1,52 @@
+import { Application, extend, useApplication, useTick } from '@pixi/react';
+import { Container } from 'pixi.js';
+import { useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from '../../kit/reduced-motion.ts';
+import { HEIGHT, WIDTH, animate, drawScreen, type Animated } from './draw.ts';
+import { loadFonts } from './fonts.ts';
+import type { ScreenView } from './view.ts';
+
+extend({ Container });
+
+const BACKGROUND = 0x2a2148;
+
+/** The screen of the time machine: a Pixi canvas that draws the view it gets. `label` is what a screen reader says */
+export function Screen({ view, label }: { view: ScreenView; label: string }) {
+  return (
+    <div className="screen" role="img" aria-label={label}>
+      <Application width={WIDTH} height={HEIGHT} background={BACKGROUND} antialias resolution={2} autoDensity>
+        <Scene view={view} />
+      </Application>
+    </div>
+  );
+}
+
+function Scene({ view }: { view: ScreenView }) {
+  const rootRef = useRef<Container>(null);
+  const animatedRef = useRef<Animated | null>(null);
+  const shownAtRef = useRef(0);
+  const { app } = useApplication();
+  const [fontsReady, setFontsReady] = useState(false);
+
+  useEffect(() => {
+    void loadFonts().then(() => {
+      setFontsReady(true);
+    });
+  }, []);
+
+  /* The whole screen is drawn again for each view: a view changes a few times a second at most */
+  useEffect(() => {
+    if (!rootRef.current || !fontsReady) return;
+    animatedRef.current = drawScreen(rootRef.current, view);
+    shownAtRef.current = performance.now();
+  }, [view, app, fontsReady]);
+
+  useTick(() => {
+    const current = animatedRef.current;
+    if (!current) return;
+    const now = performance.now();
+    animate(current, now, now - shownAtRef.current, prefersReducedMotion());
+  });
+
+  return <pixiContainer ref={rootRef} />;
+}

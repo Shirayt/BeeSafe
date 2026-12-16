@@ -1,0 +1,78 @@
+/**
+ * The zod schemas of what the endpoints take: path parameters, queries and bodies. `satisfies` checks each one
+ * against its type in @beesafe/shared (src/api/), which the client uses, so the two cannot drift. Controllers
+ * check a request with them through parseRequest().
+ */
+import {
+  BEE_SLOTS,
+  STAGE_STATE_KEYS,
+  type ListUnitsQuery,
+  type PublishPostRequest,
+  type RecordVisitRequest,
+  type SaveScoreRequest,
+  type SaveStageStateRequest,
+  type UpdatePlayerRequest,
+} from '@beesafe/shared';
+import { z } from 'zod';
+import { jsonValue, stageNumber } from './records.ts';
+
+/* An ID in a path or a body, as it is: made by the server (a UUID) or written in the content (`bully`) */
+const id = z.string().min(1).max(100);
+/* A short text a person wrote, such as a name */
+const shortText = z.string().trim().min(1).max(100);
+
+/* ===== Path parameters ===== */
+
+export const unitParams = z.object({ unitId: id });
+export const scoreParams = z.object({ unitId: id, stage: z.coerce.number().pipe(stageNumber) });
+export const stageStateParams = z.object({ unitId: id, key: z.enum(STAGE_STATE_KEYS) });
+export const postParams = z.object({ postId: id });
+
+/* ===== Units ===== */
+
+/* A language tag as in BCP 47, such as he or en-XA */
+export const listUnitsQuery = z.object({
+  lang: z
+    .string()
+    .regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/)
+    .exactOptional(),
+}) satisfies z.ZodType<ListUnitsQuery>;
+
+/* The unit itself is checked by the unit template (UnitsService.create), which says what is wrong at each field */
+export const createUnitBody = z.object({ unit: z.record(z.string(), z.unknown()) });
+
+/* ===== The player ===== */
+
+export const updatePlayerBody = z.strictObject({
+  currentUnitId: id.nullable().exactOptional(),
+  beeLook: z.partialRecord(z.enum(BEE_SLOTS), id.nullable()).exactOptional(),
+  beeChosen: z.boolean().exactOptional(),
+  allBeeItemsOpen: z.boolean().exactOptional(),
+  allStagesOpen: z.boolean().exactOptional(),
+  closetSeen: z.int().nonnegative().max(10_000).exactOptional(),
+}) satisfies z.ZodType<UpdatePlayerRequest>;
+
+export const recordVisitBody = z.strictObject({
+  today: z.iso.date(),
+}) satisfies z.ZodType<RecordVisitRequest>;
+
+/* ===== Progress ===== */
+
+export const saveScoreBody = z.strictObject({
+  xp: z.int().nonnegative().max(1_000_000),
+}) satisfies z.ZodType<SaveScoreRequest>;
+
+export const saveStageStateBody = z.strictObject({
+  value: jsonValue,
+}) satisfies z.ZodType<SaveStageStateRequest>;
+
+/* ===== The feed ===== */
+
+export const publishPostBody = z.strictObject({
+  unitId: id,
+  say: z.string().trim().max(500).exactOptional(),
+  classes: z.int().min(1).max(1000).exactOptional(),
+  authorName: shortText,
+  authorRole: shortText,
+  grade: shortText,
+}) satisfies z.ZodType<PublishPostRequest>;

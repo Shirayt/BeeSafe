@@ -1,0 +1,620 @@
+/* VOICE: משחק מהיר וחם: עזרה היא עבודת צוות, וכל מי שמצטרפת עושה הבדל
+   IDEA: QueenB עפה בזירה, אוספת בועות של עזרה, ונחיל דבורים נבנה מאחוריה. בסוף הנחיל מקיף את החברה
+   PICTURE: קנבס אחד שממלא את מסגרת המשחק, בועות דיבור שצפות, נחיל שמשתרך
+   COLOUR+TYPE: אותה שפה כמו שלבים 1–4 · Fredoka + Rubik
+   LAYOUT: פתיחה (.brief) -> משחק (#game) -> סיכום (#end) */
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.btn {
+  background: #fbc63f;
+  color: #342312;
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #634318;
+  padding: 12px 22px;
+  font-weight: 800;
+  font-size: 17px;
+  min-height: 48px;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #634318;
+}
+.btn:active {
+  transform: translateY(2px);
+}
+
+:root {
+  --bg: light-dark(oklch(0.975 0.02 85), oklch(0.2 0.04 295));
+  --card: light-dark(oklch(0.995 0.01 85), oklch(0.26 0.05 295));
+  --ink: light-dark(oklch(0.28 0.05 300), oklch(0.96 0.02 85));
+  --soft: light-dark(#5f5672, #d0c8dd);
+  --line: light-dark(#d5d5df, #514967);
+  --pop: light-dark(rgba(67, 44, 27, 0.25), rgba(0, 0, 0, 0.4));
+  --lift: 0 12px 24px -8px rgba(0, 0, 0, 0.18);
+}
+body {
+  background: var(--bg);
+  background-image: none;
+}
+/* הסרגל העליון: css/shared/stage-header.css. כאן רק מה ששונה בשלב הזה */
+.top {
+  background: var(--bg);
+}
+.top h1 {
+  font-size: 18px;
+}
+.top .brand {
+  display: block;
+  font:
+    600 25px/1.1 Fredoka,
+    Rubik,
+    sans-serif;
+  margin-bottom: 4px;
+}
+.path i.done {
+  background: #87c4a0;
+}
+.path i.on {
+  background: #fbc63f;
+}
+.xp {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid #e8b83d;
+}
+.icon-btn {
+  border-width: 2px;
+  border-radius: 16px;
+}
+.theme-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+}
+.box {
+  border: 2px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--lift);
+}
+
+.stage {
+  padding: clamp(14px, 2.5vw, 28px) max(3vw, 10px) 48px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.brief-scene {
+  position: relative;
+  overflow: hidden;
+  margin: 2vh auto 0;
+  padding: clamp(20px, 4vw, 48px) 14px 60px;
+  max-width: 760px;
+  border: 2px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--lift);
+  background: linear-gradient(
+    light-dark(oklch(0.9 0.06 230), oklch(0.2 0.05 290)),
+    light-dark(oklch(0.96 0.04 90), oklch(0.3 0.06 300))
+  );
+}
+.brief-scene::before {
+  content: '';
+  position: absolute;
+  inset: auto -12% -90px;
+  height: 175px;
+  border-radius: 50% 50% 0 0;
+  background: light-dark(#a8d9a7, #34775f);
+}
+.brief {
+  max-width: 590px;
+  margin: 0 auto;
+  padding: clamp(22px, 4vw, 40px);
+  position: relative;
+  text-align: center;
+  background: var(--card);
+}
+.brief .tag {
+  display: inline-block;
+  background: light-dark(#fff1b6, #4a3f2b);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  padding: 4px 14px;
+  font-weight: 800;
+}
+.brief h2 {
+  font-size: clamp(32px, 5vw, 42px);
+  margin: 12px 0 14px;
+}
+.brief p {
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+.parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.parts div {
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 14px;
+  color: var(--ink);
+  font-size: 15px;
+  text-align: start;
+}
+.parts b {
+  font-family: Fredoka;
+  font-weight: 600;
+  font-size: 20px;
+  display: block;
+}
+.parts .a,
+.parts .b {
+  background: light-dark(#f7f9ee, #302b47);
+}
+.keys {
+  font-size: 14px;
+  color: var(--soft);
+  margin: 0 0 14px;
+}
+.diff {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+}
+.diff button {
+  flex: 1 1 150px;
+  text-align: start;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 10px 14px;
+  background: var(--card);
+  box-shadow: 0 3px 0 var(--pop);
+  min-height: 48px;
+}
+.diff button[aria-pressed='true'] {
+  background: #fbc63f;
+  color: #342312;
+  border-color: #c99b25;
+}
+.diff small {
+  display: block;
+  font-size: 13px;
+  opacity: 0.85;
+}
+@media (max-width: 560px) {
+  .parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.game {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.game.on {
+  display: flex;
+}
+/* the arena fills the frame: full width, and as tall as the window allows */
+.screen {
+  position: relative;
+  border: 2px solid var(--line);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--lift);
+  user-select: none;
+  -webkit-user-select: none;
+  --hill-far: light-dark(#c4e1b9, #18464c);
+  --hill-near: light-dark(#8bc399, #34775f);
+  --leaf: light-dark(#55976b, #7fc19d);
+  background: linear-gradient(
+    light-dark(oklch(0.9 0.06 230), oklch(0.2 0.05 290)),
+    light-dark(oklch(0.96 0.04 90), oklch(0.3 0.06 300))
+  );
+}
+.garden,
+.blooms {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.garden-sun {
+  position: absolute;
+  top: 12%;
+  left: 10%; /* כיוון קבוע */
+  width: clamp(28px, 6vw, 58px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: light-dark(#fff3bc, #c7b5f8);
+  opacity: 0.3;
+  pointer-events: none;
+}
+.garden .far {
+  fill: var(--hill-far);
+}
+.garden .near {
+  fill: var(--hill-near);
+}
+.garden .leaf {
+  fill: var(--leaf);
+}
+.garden .cloud {
+  fill: light-dark(#fff, #a59bcb);
+  opacity: 0.35;
+}
+.garden .sparkle {
+  fill: light-dark(#f6c85f, #d4c5ff);
+  opacity: 0.5;
+}
+.blooms .bloom {
+  position: absolute;
+  bottom: 3%;
+  width: 45px;
+  height: 65px;
+  opacity: 0.38;
+  transition: opacity 0.7s ease;
+}
+.blooms .bloom.on {
+  opacity: 1;
+}
+.blooms .bloom:nth-child(1) {
+  left: 5%; /* כיוון קבוע */
+}
+.blooms .bloom:nth-child(2) {
+  left: 20%; /* כיוון קבוע */
+  bottom: 1%;
+  width: 36px;
+}
+.blooms .bloom:nth-child(3) {
+  right: 20%; /* כיוון קבוע */
+  bottom: 1%;
+  width: 38px;
+}
+.blooms .bloom:nth-child(4) {
+  right: 8%; /* כיוון קבוע */
+}
+.blooms .bloom:nth-child(5) {
+  right: 2%; /* כיוון קבוע */
+  bottom: 0;
+  width: 32px;
+}
+#arena {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(340px, calc(100svh - 120px), 720px);
+  touch-action: none;
+  cursor: none;
+} /* no mouse pointer over the arena: QueenB herself shows where the mouse is */
+.hud {
+  position: absolute;
+  top: 8px;
+  inset-inline: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+  z-index: 4;
+}
+.hud .pill {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid #e8b83d;
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.hud .pause {
+  pointer-events: auto;
+  margin-inline-start: auto;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #e8b83d;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.hud .pause svg {
+  width: 18px;
+  height: 18px;
+}
+.hud .shoot {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: #fbc63f;
+  color: #342312;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #634318;
+}
+.hud .shoot[hidden] {
+  display: none;
+}
+@media (max-width: 380px) {
+  .hud {
+    gap: 4px;
+    inset-inline: 6px;
+  }
+  .hud .pill {
+    padding: 2px 6px;
+    font-size: 13px;
+  }
+  .hud .shoot {
+    padding-inline: 8px;
+  }
+}
+/* feedback line: HTML (sharp, readable, announced by screen readers). Two lines: what you touched + why */
+.fb {
+  position: absolute;
+  bottom: 10px;
+  left: 50%; /* כיוון קבוע */
+  transform: translateX(-50%);
+  z-index: 5;
+  width: max-content;
+  max-width: min(560px, 94%);
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--pop);
+  pointer-events: none;
+  animation: fbIn 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.fb b {
+  display: block;
+  font-weight: 800;
+}
+.fb.good {
+  border-color: #26a396;
+}
+.fb.good b {
+  color: light-dark(#196962, #6dd8cb);
+}
+.fb.bad {
+  border-color: #fb8c69;
+}
+.fb.bad b {
+  color: light-dark(#b23a0e, #ffb4a2);
+}
+@keyframes fbIn {
+  from {
+    transform: translateX(-50%) translateY(14px);
+    opacity: 0;
+  }
+}
+.over {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 14, 40, 0.45);
+  padding: 12px;
+}
+.over .card {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--lift);
+  padding: 18px 22px;
+  text-align: center;
+  max-width: 440px;
+}
+.over h2 {
+  font-size: clamp(24px, 3.5vw, 32px);
+  margin-bottom: 6px;
+}
+.over p {
+  margin: 0 0 12px;
+}
+/* B13: the buddy bee must not catch drags over the arena. While flying on a narrow screen it
+   hides, and its hint bubbles move to the top. It comes back when the game is paused.
+   On a phone (.bd-docked, see Buddy.tsx) it sits in the header, out of the way, so it stays. */
+@media (max-width: 1180px) {
+  html:not(.bd-docked) body.playing .bd {
+    display: none;
+  }
+  body.playing .bd-say {
+    bottom: auto;
+    top: 12px;
+  }
+  body.playing .bd-say::after {
+    display: none;
+  }
+}
+
+.end {
+  display: none;
+  max-width: 880px;
+  margin: 2vh auto 0;
+  padding: clamp(22px, 4vw, 44px);
+  text-align: center;
+}
+.end.on {
+  display: block;
+  animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.6) rotate(-6deg);
+  }
+}
+.end-scene {
+  margin: 0 auto 10px;
+}
+.end-scene canvas {
+  display: block;
+  width: min(240px, 100%);
+  aspect-ratio: 1;
+  margin: auto;
+}
+.end-scene figcaption {
+  font-size: 13px;
+  color: var(--soft);
+}
+.end h2 {
+  font-size: clamp(32px, 5vw, 50px);
+  margin: 8px 0 6px;
+}
+.jars {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 14px;
+}
+.jars span {
+  display: inline-block;
+  animation: spin 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+  color: light-dark(#6f6474, #b9b0c7);
+  --jar-fill: light-dark(#e9e3da, #3c354b);
+}
+.jars svg {
+  display: block;
+  width: 52px;
+  height: 60px;
+}
+.jars .on {
+  color: light-dark(#815000, #ffd87b);
+  --jar-fill: light-dark(#fff3cb, #4a3927);
+}
+.jars .honey {
+  display: none;
+}
+.jars .on .honey {
+  display: block;
+}
+@keyframes spin {
+  from {
+    transform: scale(0) rotate(-180deg);
+  }
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.stat {
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 10px;
+  color: var(--ink);
+  background: light-dark(#fff3cb, #3b3344);
+}
+.stat:nth-child(2) {
+  background: light-dark(#e2f3e2, #2d4540);
+}
+.stat:nth-child(3) {
+  background: light-dark(#efe8fb, #3b334c);
+}
+.stat b {
+  font-family: Fredoka;
+  font-weight: 600;
+  font-size: clamp(24px, 4vw, 36px);
+  display: block;
+  line-height: 1.1;
+}
+.learn {
+  text-align: start;
+  margin: 0 0 20px;
+}
+.learn h3 {
+  font-size: 22px;
+  margin: 0 0 10px;
+}
+.learn ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.learn li {
+  border: 1.5px solid var(--line);
+  border-inline-start: 5px solid #26a396;
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: var(--card);
+}
+.learn.avoid li {
+  border-inline-start-color: #fb8c69;
+}
+.learn.more li {
+  border-inline-start-color: #8a6ee8;
+}
+.learn q {
+  font-weight: 800;
+  display: block;
+  quotes: none;
+}
+.learn span {
+  font-size: 15px;
+  color: var(--soft);
+}
+.learn .none {
+  border-inline-start-color: var(--line);
+  color: var(--soft);
+}
+.key {
+  background: var(--deep);
+  color: var(--yel);
+  border-radius: 16px;
+  padding: 16px 20px;
+  font-family: Fredoka;
+  font-weight: 600;
+  font-size: clamp(20px, 3vw, 26px);
+  margin: 0 auto 24px;
+  max-width: 640px;
+}
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+}
+.done .alt {
+  background: var(--card);
+  color: var(--ink);
+}
+.saved-note {
+  font-size: 14px;
+  color: var(--soft);
+  width: 100%;
+}
+@media (max-width: 560px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

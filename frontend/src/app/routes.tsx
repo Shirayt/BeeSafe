@@ -1,0 +1,96 @@
+import type { QueryClient } from '@tanstack/react-query';
+import { createBrowserRouter, data, type RouteObject } from 'react-router';
+import { feedQuery } from '../api/feed.ts';
+import { meQuery } from '../api/me.ts';
+import { scoresQuery, stageStateQuery } from '../api/progress.ts';
+import { unitQuery } from '../api/units.ts';
+import { RouteErrorPage } from '../pages/ErrorPage.tsx';
+import { LoadingPage } from '../pages/LoadingPage.tsx';
+import { NotFoundPage } from '../pages/NotFoundPage.tsx';
+import { parseStageNumber, stagePageFor, stageStateKeyOf } from '../pages/stage/stage-pages.ts';
+import { RootLayout } from './RootLayout.tsx';
+
+/* Every page is loaded the first time it is opened, so each is its own bundle */
+
+/** The app's routes. The loaders fetch through `queryClient`, so a page finds its data in the cache */
+export function createRoutes(queryClient: QueryClient): RouteObject[] {
+  /* A failure is not thrown in a loader: it shows when the page reads the query, on the error page */
+  const ignore = () => undefined;
+  /* The player and the scores, which the student pages need, start loading together with the page's code */
+  const loadPlayer = async () => {
+    await Promise.all([
+      queryClient.query(meQuery()).catch(ignore),
+      queryClient.query(scoresQuery()).catch(ignore),
+    ]);
+    return null;
+  };
+  return [
+    {
+      path: '/',
+      Component: RootLayout,
+      ErrorBoundary: RouteErrorPage,
+      HydrateFallback: LoadingPage,
+      children: [
+        {
+          index: true,
+          loader: loadPlayer,
+          lazy: { Component: async () => (await import('../pages/map/MapPage.tsx')).MapPage },
+        },
+        {
+          path: 'closet',
+          loader: loadPlayer,
+          lazy: { Component: async () => (await import('../pages/closet/ClosetPage.tsx')).ClosetPage },
+        },
+        {
+          path: 'units/:unitId/stages/:n',
+          /* A stage that does not exist is not found before anything loads; the unit is loaded before the page
+             shows, and a unit that does not exist is not found either (an ApiError 404, see RouteErrorPage) */
+          loader: async ({ params }) => {
+            const stage = parseStageNumber(params.n);
+            const { unitId } = params;
+            if (stage === null || unitId === undefined) throw data(null, { status: 404 });
+            /* The cached unit when there is one (units do not change once saved), else the API's; then what its
+               stage page saved, if it saves something. The player and the scores, for QueenB, load with them */
+            const loadUnit = async () => {
+              const { unit } = await queryClient.query({ ...unitQuery(unitId), staleTime: 'static' });
+              const key = stageStateKeyOf(stagePageFor(stage, unit));
+              if (key) await queryClient.query(stageStateQuery(unitId, key)).catch(ignore);
+            };
+            await Promise.all([loadUnit(), loadPlayer()]);
+            return null;
+          },
+          lazy: { Component: async () => (await import('../pages/stage/StageRoute.tsx')).StageRoute },
+        },
+        {
+          path: 'teacher/create-unit',
+          lazy: {
+            Component: async () => (await import('../pages/teacher/CreateUnitPage.tsx')).CreateUnitPage,
+          },
+        },
+        {
+          path: 'teacher/dashboard',
+          /* The dashboard names the unit of its sample class, so the unit is loaded with the page's code */
+          loader: async () => {
+            await queryClient.query(unitQuery('stranger')).catch(ignore);
+            return null;
+          },
+          lazy: { Component: async () => (await import('../pages/teacher/DashboardPage.tsx')).DashboardPage },
+        },
+        {
+          path: 'teacher/feed',
+          /* The feed is loaded with the page's code, so the page shows with its posts */
+          loader: async () => {
+            await queryClient.query(feedQuery()).catch(ignore);
+            return null;
+          },
+          lazy: {
+            Component: async () => (await import('../pages/teacher/EducatorFeedPage.tsx')).EducatorFeedPage,
+          },
+        },
+        { path: '*', Component: NotFoundPage },
+      ],
+    },
+  ];
+}
+
+export const createAppRouter = (queryClient: QueryClient) => createBrowserRouter(createRoutes(queryClient));

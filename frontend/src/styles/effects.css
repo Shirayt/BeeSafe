@@ -1,0 +1,16 @@
+/* Confetti. Pieces are created in effects/confetti.ts. */
+.confetti {
+  position: fixed;
+  top: -20px;
+  width: 12px;
+  height: 18px;
+  border: 1.5px solid var(--line);
+  z-index: 30;
+  animation: confetti-fall linear forwards;
+  pointer-events: none;
+}
+@keyframes confetti-fall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+  }
+}

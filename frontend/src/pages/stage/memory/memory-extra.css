@@ -1,0 +1,13 @@
+/* The time-up dialog (.timeup) is a native <dialog>, opened with showModal(): without the browser's own dialog box */
+dialog.timeup {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+}
+dialog.timeup::backdrop {
+  background: transparent;
+}

@@ -1,0 +1,75 @@
+/* הסרגל העליון של השלבים (<stage-header>, components/StageHeader.tsx): שם היחידה, השלב והמטרה, נקודות ההתקדמות,
+   ה־XP וכפתור ההשתקה. נטען ממש לפני ה־CSS של הדף, כך שדף יכול לשנות את המראה (שלב 3 ו־4 עושים זאת)
+   באותו selector, בלי !important. הצבעים מגיעים מהמשתנים של הדף (--card, --line, --mint...) */
+/* <stage-header> עצמו לא תופס מקום: התוכן שלו הוא <header class="top"> */
+stage-header {
+  display: contents;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 14px max(4vw, 14px);
+  border-bottom: 1.5px solid var(--line);
+  background: var(--card);
+}
+.top h1 {
+  font-size: 22px;
+}
+.top .sub {
+  font-size: 14px;
+  color: var(--soft);
+}
+.path {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+  align-items: center;
+}
+.path i {
+  width: 30px;
+  height: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  background: var(--card);
+}
+.path i.done {
+  background: var(--mint);
+}
+.path i.on {
+  background: var(--pink);
+}
+.xp {
+  font-weight: 800;
+  background: var(--mint);
+  color: #2d2545;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  padding: 4px 14px;
+  box-shadow: 0 3px 0 var(--pop);
+  transition: transform 0.2s;
+}
+.xp.bump {
+  transform: scale(1.25) rotate(-4deg);
+}
+.icon-btn {
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 3px 0 var(--pop);
+  display: grid;
+  place-items: center;
+}
+.icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+.back-link {
+  color: inherit;
+}
+.icon-btn[aria-pressed='true'] .sound-waves {
+  display: none;
+}

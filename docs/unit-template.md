@@ -1,20 +1,20 @@
-<!-- Generated from js/shared/unit-template.js by npm run docs. Do not edit: npm test fails when this file is out of date. -->
+<!-- Generated from shared/src/unit/schema.ts by npm run generate. Do not edit: npm test fails when this file is out of date. -->
 
 # The unit template, version 3
 
-Every unit except "stranger" is written in this template, so any topic plays in all five stages. The template is a JSON Schema in `js/shared/unit-template.js`; this page lists its fields in order. The demo units `bully`, `share` and `feed` in `js/content/he/units.js` are full examples.
+Every unit except "stranger" is written in this template, so any topic plays in all five stages. The template is a JSON Schema in `shared/src/unit/schema.ts`; this page lists its fields in order. The demo units `bully`, `share` and `feed` in `backend/content/he/units.json` are full examples.
 
-- **Required**: without it the unit is not valid, and `SQU.problems` says where. "Set by the site" fields are filled in by the site, not by whoever writes the unit.
+- **Required**: without it the unit is not valid, and `problems()` (`@beesafe/shared`) says where. "Set by the site" fields are filled in by the site, not by whoever writes the unit.
 - **Optional**: when it is missing, the game shows a general text from the stage's content file (`otherUnits`).
 - **Limits**: a list can be longer than the number the game uses; the game takes the first items. A text longer than its character limit is an error, because it would be cut or leave its box.
 - **Claude**: whether the unit creation page asks Claude to write the field. "no" means the general text is used.
 - A field the template does not have is an error, because it is most likely a misspelled field name.
 
-To change the template, raise `VERSION` in `js/shared/unit-template.js`, add a step to `migrations` that converts a unit from the previous version, then run `npm run docs` and `npm run check`.
+To change the template, raise `VERSION` in `shared/src/unit/schema.ts`, add a step to `shared/src/unit/migrations.ts` that converts a unit from the previous version, then run `npm run generate` and `npm run check`.
 
 | Field                    | Required              | Limits                                                                                                                     | Claude | What it is                                                                                                                   |
 | ------------------------ | --------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `templateVersion`        | set by the site       | must be `3`                                                                                                                |        | גרסת התבנית. SQU.upgrade ממלא אותה כשקוראים את היחידה                                                                        |
+| `templateVersion`        | set by the site       | must be `3`                                                                                                                |        | גרסת התבנית. הפונקציה upgrade ממלאת אותה כשקוראים את היחידה                                                                  |
 | `id`                     | set by the site       |                                                                                                                            |        | שם קבוע באנגלית. לא משנים אחרי שתלמידות התחילו, כי ההתקדמות נשמרת לפיו                                                       |
 | `n`                      | set by the site       | a whole number                                                                                                             |        | מספר היחידה                                                                                                                  |
 | `lang`                   | set by the site       |                                                                                                                            |        | השפה שהיחידה כתובה בה, כתג BCP 47 (למשל he). האתר ממלא אותה: היחידה המוכנה לפי הקובץ שלה, ויחידה חדשה לפי שפת הממשק של המורה |
