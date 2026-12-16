@@ -29,23 +29,29 @@ The request and response types are in `shared/src/api/`. Errors: 400 for a reque
 
 ## Data model
 
-What the repositories store. This is the shape the Supabase tables should have, so nothing above the repositories has to change. The file store keeps the same, except that a unit is saved whole, in one `unit` field (`UnitRow` in `local-data.ts`).
+What the repositories store. The Supabase tables are made by [supabase/migrations/](../supabase/migrations/), in snake_case (`best_xp`); the Postgres repositories turn them into the camelCase of the types (`bestXp`). The file store keeps the same shape, except that a unit is saved whole, in one `unit` field (`UnitRow` in `local-data.ts`).
 
 ```
-players        id (uuid), currentUnitId → units, streak, lastVisit (date), beeLook, beeChosen,
-               allBeeItemsOpen, allStagesOpen, closetSeen, createdAt
-units          id, lang, title, templateVersion, rich, content, createdBy → players (empty = ready-made), createdAt
-stageScores    playerId, unitId, stage (1–4), bestXp, updatedAt          one per (playerId, unitId, stage)
-stageState     playerId, unitId, key, value, updatedAt                  one per (playerId, unitId, key)
-feedPosts      id (uuid), kind ('unit' | 'lesson'), unitId → units, title, summary, authorName,
-               authorRole, color, grade, tags, classes, demoThanks, say, peek, gain, parts,
-               createdBy → players, createdAt
-feedReactions  playerId, postId → feedPosts, kind ('thanks' | 'save'), createdAt
+players            id (uuid), current_unit_id → units, streak, last_visit (date), bee_look, bee_chosen,
+                   all_bee_items_open, all_stages_open, closet_seen, created_at
+units              id, source ('ready' | 'teacher' | 'ai'), status ('draft' | 'review' | 'approved'),
+                   original_lang, topic, audience, position (ready-made only), created_by → players, created_at
+unit_translations  unit_id → units, lang, template_version, content (the whole unit, jsonb), status, updated_at
+                   one per (unit_id, lang)
+stage_scores       player_id, unit_id → units, stage (1–4), best_xp, updated_at     one per (player, unit, stage)
+stage_state        player_id, unit_id → units, key, value, updated_at              one per (player, unit, key)
+feed_posts         id, kind ('unit' | 'lesson'), unit_id → units, title, summary, author_name, author_role,
+                   color, grade, tags, classes, demo_thanks, say, peek, gain, parts,
+                   position (samples only), created_by → players, created_at
+feed_reactions     player_id, post_id → feed_posts, kind ('thanks' | 'save'), created_at
 ```
 
 - The types are in `shared/src/model/`, so the client, the services and every repository use the same ones.
 - Every repository method is `async`, even in the file store, so a database fits the same interface.
-- The ready-made units and the sample feed posts are not copied into the file. They are read from `backend/content/he/`, and what was saved is added, so a change in the content shows without resetting anything.
+- **A unit is one JSON document per language**, not a table per game: the template changes, and a document is upgraded when it is read (`shared/src/unit/migrations.ts`) and checked before it is saved. Progress is saved by unit, not by language, so a student who changes the language keeps it.
+- The ready-made units and the sample feed posts are written in `backend/content/he/`. The file store reads them from there and adds what was saved. On Supabase they are rows too (`created_by` null), so scores and reactions have real foreign keys: the server writes them into the tables when it starts (`syncReadyContent`), adding and updating only.
+- Only the server talks to the database. Row Level Security is on in every table, with no policies, so the browser's keys read nothing.
+- The Postgres repositories pass the same contract tests as the local ones, on PGlite (Postgres in memory) with the same migrations (`backend/test/repositories/postgres-repositories.test.ts`).
 
 ## Security
 
@@ -58,7 +64,7 @@ feedReactions  playerId, postId → feedPosts, kind ('thanks' | 'save'), created
 
 Each gets a plan of its own.
 
-1. **Supabase.** One project, the team's, which already serves the photos of the phone investigation from its public `phone-images` bucket. Migrations from the data model above, with Row Level Security on, and repositories that pass the same contract tests; then `DATA_STORE=supabase`. Services, controllers, routes and the client do not change.
+1. **Supabase.** The tables are in place in the team's project (the migration in `supabase/migrations/`), and the Postgres repositories are written and tested. To use it: `DATA_STORE=supabase` and `DATABASE_URL` in `backend/.env` (see `.env.example`). Next: make each game read its content from the unit, so the ready-made units need no content of their own in the client (`rich`), then the translations.
 2. **Login**, with the roles student and teacher. The player's ID is linked to the account. Real classes in the dashboard need it; until then the class there is a sample.
 3. **Hosting.**
 4. **AI.** It needs a paid Claude API key on the server, `/api/ai/*` endpoints with a rate limit, and login first, so only signed-in teachers can use what costs money. The old prompts are in git, at the tag `old-site`.
