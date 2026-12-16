@@ -1,4 +1,4 @@
-/* The apps' icons on the phone's home screen, as `ic` in legacy/js/pages/stage-1-generic.js */
+/* The apps' icons on the phone's home screen */
 import type { App } from './phone-case.ts';
 
 const NAVY = '#2D2545';

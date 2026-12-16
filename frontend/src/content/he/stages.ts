@@ -1,6 +1,6 @@
 import type { StageText } from '../types.ts';
 
-/* The stages, in order, as people see them: legacy/js/content/he/units.js (Content.stages) */
+/* The stages, in order, as people see them */
 export const stages: readonly StageText[] = [
   { name: 'תיק החקירה', game: 'חקירה בטלפון', goal: 'הבנת הבעיה' },
   { name: 'ממלכת הדבורה', game: 'משחק פלטפורמה', goal: 'דרכי זיהוי' },

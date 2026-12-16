@@ -1,5 +1,5 @@
 /**
- * Stage 1 for a unit in the template, as legacy/js/pages/stage-1-generic.js built it from the unit: the clues
+ * Stage 1 for a unit in the template, built from the unit: the clues
  * from its s1, hidden among ordinary messages from its s2, in three apps of the phone.
  */
 import { LIMITS, type SCREENS, type Unit } from '@beesafe/shared';

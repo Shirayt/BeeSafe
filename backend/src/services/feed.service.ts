@@ -4,7 +4,7 @@ import type { FeedRepository } from '../repositories/feed.repository.ts';
 import type { PlayersRepository } from '../repositories/players.repository.ts';
 import type { UnitsService } from './units.service.ts';
 
-/** The colour of a published post's circle, as on the old site */
+/** The colour of a published post's circle */
 export const PUBLISHED_POST_COLOR = '#FFD95A';
 
 interface PlayerReactions {

@@ -29,7 +29,7 @@ export function Flight({ flight, endScale, endOpacity }: FlightProps) {
       cancelAnimationFrame(second);
     };
   }, [from.left, from.top, to.left, to.top, endScale, endOpacity]);
-  /* Over the whole page, as the old pages added it to <body> */
+  /* In <body>, so it flies over the whole page */
   return createPortal(
     <div className="fly" ref={ref} style={{ left: from.left, top: from.top }}>
       {flight.text}

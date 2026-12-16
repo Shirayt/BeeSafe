@@ -1,4 +1,4 @@
-/* The small drawings of the dashboard, as on the old page. Decorative: the texts next to them say what they mean */
+/* The small drawings of the dashboard. Decorative: the texts next to them say what they mean */
 
 export function SendIcon() {
   return (

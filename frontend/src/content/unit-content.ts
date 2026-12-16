@@ -5,8 +5,8 @@ import { PSEUDO_LANG } from '../i18n/languages.ts';
 import { pseudoLocalize } from '../i18n/pseudo.ts';
 
 /**
- * A unit as a page shows it in `lang`. In the test language a ready-made unit is made pseudo whole, as the old
- * site's Content made it; a unit a teacher wrote is shown as written, as there
+ * A unit as a page shows it in `lang`. In the test language a ready-made unit is made pseudo whole; a unit a
+ * teacher wrote is shown as written
  */
 export const unitInLanguage = ({ unit, mine }: UnitView, lang: string | undefined): StoredUnit =>
   lang === PSEUDO_LANG && !mine ? pseudoLocalize(unit) : unit;

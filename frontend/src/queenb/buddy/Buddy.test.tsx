@@ -228,7 +228,7 @@ test('after a while without a touch, in a stage with a game on, she gives a hint
   await user.keyboard('{Escape}');
   expect(screen.queryByRole('dialog', { name: "צ'אט עם QueenB" })).not.toBeInTheDocument();
   await settle();
-  /* The brief is on: the game starts. The old page looked for a game that is on */
+  /* The brief is on: the game starts */
   const game = document.createElement('section');
   game.className = 'game on';
   document.body.append(game);

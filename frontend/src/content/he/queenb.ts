@@ -1,6 +1,6 @@
 import type { QueenBLines } from '../types.ts';
 
-/* Everything QueenB says: legacy/js/content/he/queenb-lines.js. On the map, in the closet and in the stages, and
+/* Everything QueenB says. On the map, in the closet and in the stages, and
    in the chat (queenb/buddy/): greetings, hints, her ready-made answers and her safety replies */
 export const queenb: QueenBLines = {
   /* The line next to the next stage on the map, in stage order */
@@ -131,7 +131,7 @@ export const queenb: QueenBLines = {
     afterSafetyReply: ['איך מספרים למבוגר?', 'איך חוסמים מישהו?'],
   },
   /* Her ready-made answers, checked in order; the first that matches is used. pattern = words in the question ·
-     useStageHint = answer with a hint for the stage. The old chat asked Claude first; there is no AI here */
+     useStageHint = answer with a hint for the stage. There is no AI here */
   answers: [
     {
       pattern: /התחזות|מתחז/,

@@ -4,7 +4,7 @@ import type { FullLook } from '../../../queenb/items.ts';
 import { pictureOf } from '../../../queenb/picture.ts';
 import { PICTURE_WIDTH, type BeePictures } from './bee-model.ts';
 
-/** The two wing angles of the pictures, as QB.sprite3D drew them */
+/** The two wing angles of the pictures */
 const WINGS = [12, -16] as const;
 
 export interface BeePictureSheetProps {

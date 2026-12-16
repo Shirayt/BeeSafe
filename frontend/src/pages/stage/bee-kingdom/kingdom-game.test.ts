@@ -88,8 +88,8 @@ describe('QueenB’s moves', () => {
 
   test('a jump needs a new press; held on the way down, she glides', () => {
     const { game, types } = newGame();
-    /* She starts above the roof, and lands first. Standing, she sinks a little and lands again every third step,
-       as on the old page; the steps she may still jump in cover it */
+    /* She starts above the roof, and lands first. Standing, she sinks a little and lands again every third step;
+       the steps she may still jump in cover it */
     steps(game, 30);
     expect(game.player.coyote).toBeGreaterThan(0);
     game.keys.J = true;

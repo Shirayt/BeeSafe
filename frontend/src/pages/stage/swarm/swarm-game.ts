@@ -1,4 +1,4 @@
-/* Stage 4's game, Bee Squad, as stage-4.js played it, without React, the DOM or a canvas: the page draws it
+/* Stage 4's game, Bee Squad, without React, the DOM or a canvas: the page draws it
    (swarm-draw.ts), runs its frames (SwarmArena.tsx), and turns what happens in it into text, sound and XP.
    Everything is measured in CSS pixels. U = the arena's short side (clamped): sizes and bubble speeds use it;
    QueenB's speed uses the arena's width.
@@ -162,13 +162,13 @@ export interface SwarmOptions {
   random?: () => number;
   /** The width of `text` in the canvas font `font` */
   measure: (text: string, font: string) => number;
-  /** Read on every frame, as the old page read the media query */
+  /** Read on every frame, so a change in the system's setting counts at once */
   reducedMotion?: () => boolean;
   onEvent?: (event: SwarmEvent) => void;
 }
 
 /* ===== XP and jars: collecting is worth 80 shared over the helpful actions, reaching the friend 15, the circle up
-   to 45 by the swarm's size, and 15 a jar. At most 185, as the old stage 4 ===== */
+   to 45 by the swarm's size, and 15 a jar. At most 185 ===== */
 export const COLLECT_XP = 80;
 export const ARRIVE_XP = 15;
 export const CIRCLE_XP = 45;

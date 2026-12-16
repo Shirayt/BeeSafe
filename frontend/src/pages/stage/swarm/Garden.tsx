@@ -1,7 +1,7 @@
 import { BLOOMS } from './swarm-game.ts';
 
 /**
- * The garden behind the arena: the sun, the clouds, the hills and the flowers (stage-4.html), drawn in HTML and
+ * The garden behind the arena: the sun, the clouds, the hills and the flowers, drawn in HTML and
  * SVG under the canvas
  */
 export function Garden({ open }: { open: number }) {

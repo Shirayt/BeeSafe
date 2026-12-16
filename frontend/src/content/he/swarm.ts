@@ -1,6 +1,6 @@
 import type { SwarmText } from '../types.ts';
 
-/* The texts of stage 4, Bee Squad (legacy/js/content/he/stage-4.js). The game itself is in
+/* The texts of stage 4, Bee Squad. The game itself is in
    pages/stage/swarm. The active unit's actions are in its s4; here is only what completes them */
 export const swarm: SwarmText = {
   /* Played only when a unit has no s4, or not enough actions in it. The same shape as s4 */

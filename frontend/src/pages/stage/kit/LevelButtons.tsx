@@ -11,7 +11,7 @@ export interface LevelButtonsProps {
 
 const LEVELS = ['easy', 'hard'] as const;
 
-/** The choice of level in a stage's brief: one button pressed at a time (Utils.setUpModeButtons) */
+/** The choice of level in a stage's brief: one button pressed at a time */
 export function LevelButtons({ level, onChange, hints }: LevelButtonsProps) {
   const { t } = useTranslation();
   return (

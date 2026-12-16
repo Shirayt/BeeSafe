@@ -2,7 +2,7 @@ import type { JsonValue } from '@beesafe/shared';
 import type { CasePair, PhoneInvestigationText } from '../../../content/types.ts';
 import type { CaseItem } from './case-items.ts';
 
-/* XP, as the old page gave it */
+/* XP */
 export const LINKS_TO_WIN = 3;
 export const XP_PER_LINK = 30;
 export const XP_UNLOCK = 30;

@@ -1,8 +1,7 @@
 import { useInsertionEffect } from 'react';
 
 /**
- * Puts the page's stylesheets in <head> while the page is shown, and takes them out when it goes, as each HTML
- * page of the old site had only its own. Their CSS is written per page and clashes between pages, so they cannot
+ * Puts the page's stylesheets in <head> while the page is shown, and takes them out when it goes. Their CSS is written per page and clashes between pages, so they cannot
  * all be loaded at once (docs/fullstack-plan.md, phase 6).
  *
  * `sheets` must be the same array on every render (a constant in the page's module): a new array puts them in

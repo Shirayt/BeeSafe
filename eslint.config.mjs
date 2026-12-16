@@ -12,10 +12,12 @@ import noHardcodedText from './eslint-rules/no-hardcoded-text.mjs';
 /* The project's own rules */
 const beesafe = { rules: { 'no-hardcoded-text': noHardcodedText } };
 
+const BROWSER_STORAGE = ['localStorage', 'sessionStorage'];
+const USE_THE_API = 'Save through the API (frontend/src/api/), not in the browser.';
+
 export default defineConfig([
   // Generated files are type-checked, not linted: their style is the generator's
   globalIgnores([
-    'legacy/assets/vendor/',
     '**/dist/',
     '**/coverage/',
     '**/*.generated.ts',
@@ -69,56 +71,29 @@ export default defineConfig([
     rules: { 'beesafe/no-hardcoded-text': 'error' },
   },
   {
+    // What the player does is saved through the API. Only the language and the player's ID are kept in the browser
+    // (the ID until there is login)
+    files: ['frontend/src/**/*.{ts,tsx}'],
+    ignores: [
+      'frontend/src/i18n/choose-lang.ts',
+      'frontend/src/api/player-id.ts',
+      'frontend/src/**/*.test.{ts,tsx}',
+      'frontend/src/test/**',
+    ],
+    rules: {
+      'no-restricted-globals': ['error', ...BROWSER_STORAGE.map((name) => ({ name, message: USE_THE_API }))],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis'].flatMap((object) =>
+          BROWSER_STORAGE.map((property) => ({ object, property, message: USE_THE_API })),
+        ),
+      ],
+    },
+  },
+  {
     // Config files and tests run in Node
     files: ['**/*.mjs'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
-  },
-  {
-    files: ['legacy/js/**/*.js', 'legacy/locales/**/*.js'],
-    extends: [js.configs.recommended],
-    languageOptions: {
-      // Classic scripts, not ES modules: modules do not load when index.html is opened from disk
-      sourceType: 'script',
-      globals: {
-        ...globals.browser,
-        // Set on window by legacy/assets/vendor, legacy/locales and legacy/js/shared
-        Buddy: 'readonly',
-        Content: 'readonly',
-        I18n: 'readonly',
-        i18next: 'readonly',
-        JsonSchema: 'readonly',
-        Locales: 'readonly',
-        Models3D: 'readonly',
-        QB: 'readonly',
-        SQU: 'readonly',
-        Sound: 'readonly',
-        StageProgress: 'readonly',
-        THREE: 'readonly',
-        UNIT: 'readonly',
-        UnitTemplate: 'readonly',
-        Utils: 'readonly',
-      },
-    },
-    rules: {
-      eqeqeq: ['error', 'always', { null: 'ignore' }],
-      'no-var': 'error',
-      'prefer-const': 'error',
-      // A classic script shares one global scope with every other script on the page. Only window.Name = ...
-      // adds to it, on purpose (see globals above)
-      'no-implicit-globals': 'error',
-    },
-  },
-  {
-    // Each page script and shared script runs inside its own function, in strict mode:
-    // (() => { 'use strict'; ... })();  A function declared in a bare { } block would become a global
-    files: ['legacy/js/pages/**/*.js', 'legacy/js/shared/**/*.js'],
-    rules: { strict: ['error', 'function'] },
-  },
-  {
-    // Text the user sees comes from legacy/locales/ (see legacy/js/shared/i18n.js); content files and locales are text
-    files: ['legacy/js/pages/**/*.js', 'legacy/js/shared/**/*.js'],
-    plugins: { beesafe },
-    rules: { 'beesafe/no-hardcoded-text': 'error' },
   },
 ]);

@@ -7,7 +7,7 @@ import type { SlotItem } from '../queenb/items.ts';
 import { beeStats, newlyEarned, scoresWith } from '../queenb/unlock.ts';
 import { useTimeouts } from './use-timeouts.ts';
 
-/** How long after the stage's end the items it opened are shown (as stage-progress.js waited) */
+/** How long after the stage's end the items it opened are shown */
 export const UNLOCK_DELAY_MS = 1600;
 
 /**

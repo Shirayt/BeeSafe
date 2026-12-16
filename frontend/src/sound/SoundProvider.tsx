@@ -4,7 +4,7 @@ import { createSounds } from './sounds.ts';
 
 /**
  * One AudioContext and one mute switch for the whole app. Muting lasts while the app is open, also from stage
- * to stage (the old site forgot it on every page)
+ * to stage
  */
 export function SoundProvider({ children }: { children: ReactNode }) {
   /* Made once, so there is one AudioContext. `muted` is the switch as the buttons show it; the sounds keep

@@ -8,7 +8,7 @@ export function localDate(date: Date): string {
 }
 
 /**
- * Counts today's visit for the streak, once when the page opens, as the old map did. The server counts a day
+ * Counts today's visit for the streak, once when the page opens. The server counts a day
  * once, so a second request the same day (React runs effects twice in development) changes nothing
  */
 export function useDailyVisit(): void {

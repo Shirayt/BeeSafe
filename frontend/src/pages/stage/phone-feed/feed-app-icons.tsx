@@ -1,5 +1,4 @@
-/* The apps' icons on the phone of stage 1 for the unit "feed" (IC in legacy/js/pages/stage-1-feed.js). A test
-   compares them with the old page's (frontend/test/feed-art-parity.test.tsx) */
+/* The apps' icons on the phone of stage 1 for the unit "feed" */
 import type { ReactNode } from 'react';
 import type { FeedAppId } from '../../../content/types.ts';
 

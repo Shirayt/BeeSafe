@@ -123,7 +123,7 @@ test('how long ago: whole days up to a week, then whole weeks, and nothing under
   expect(ago(14 * DAY)).toEqual({ value: 2, unit: 'week' });
 });
 
-test('"ago" is in the page’s language, and pseudo in the test language, as the old content was', () => {
+test('"ago" is in the page’s language, and pseudo in the test language', () => {
   expect(formatAge({ value: 2, unit: 'day' }, 'he')).toBe('לפני יומיים');
   expect(formatAge({ value: 3, unit: 'day' }, 'he')).toBe('לפני 3 ימים');
   expect(formatAge({ value: 1, unit: 'week' }, 'he')).toBe('לפני שבוע');

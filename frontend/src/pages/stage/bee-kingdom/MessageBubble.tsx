@@ -51,7 +51,7 @@ function ScannedText({ scan }: { scan: LensScan }) {
   });
 }
 
-/** The message over the nearest creature, as bubbles() and lensBubble() in stage-2.js showed it */
+/** The message over the nearest creature, also under the truth lens */
 export function MessageBubble({ bubble, scan, lang, ref }: MessageBubbleProps) {
   const { t } = useTranslation();
   const { message, scanned, dark } = bubble;

@@ -1,4 +1,4 @@
-/* QueenB's drawings as pictures for the canvas of stage 4, as svgToCanvas() in stage-4.js made them */
+/* QueenB's drawings as pictures for the canvas of stage 4 */
 import { DEFAULT_LOOK, type FullLook } from '../../../queenb/items.ts';
 import { pictureOf } from '../../../queenb/picture.ts';
 import type { Sprites } from './swarm-draw.ts';

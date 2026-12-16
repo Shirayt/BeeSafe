@@ -1,4 +1,4 @@
-/* The game of stage 2, The Bee Kingdom, as stage-2.js played it (build, collide, decide and update), without
+/* The game of stage 2, The Bee Kingdom, without
    three.js, React or the DOM. One step is 1/60 s (fixed-step.ts). Distances are in the game's pixels, TILE to a
    tile, y down. What happened is told through events; the page turns them into lines, sounds and XP */
 import type { KingdomMessage } from '../../../content/types.ts';
@@ -179,7 +179,7 @@ const MOVE = {
 /** Steps she blinks, safe, after a hit and after a fall */
 const HIT_SAFE = 100;
 const FALL_SAFE = 80;
-/** Steps from her last heart lost by a hit to "try again" (600 ms on the old page) */
+/** Steps from her last heart lost by a hit to "try again" (600 ms) */
 const OVER_DELAY = 36;
 /** A world's hive opens after this many decisions (or all of them, if there are fewer) */
 const HIVE_NEEDS = 7;

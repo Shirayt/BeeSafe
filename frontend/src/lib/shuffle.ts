@@ -1,4 +1,4 @@
-/** A copy of `list` in a random order (Fisher–Yates), as Utils.shuffle on the old site */
+/** A copy of `list` in a random order (Fisher–Yates) */
 export function shuffle<T>(list: readonly T[], random: () => number = Math.random): T[] {
   const result = [...list];
   for (let i = result.length - 1; i > 0; i--) {

@@ -1,4 +1,4 @@
-/* The stages' sounds, made with Web Audio, as the old site made them (legacy/js/shared/sound.js) */
+/* The stages' sounds, made with Web Audio */
 
 /* An exponential fall cannot reach 0 */
 const SILENT = 0.001;

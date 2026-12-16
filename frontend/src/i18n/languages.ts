@@ -11,5 +11,5 @@ export const PSEUDO_LANG = 'en-XA';
 /** The languages the site can be shown in */
 export const SUPPORTED_LANGS = [DEFAULT_LANG, PSEUDO_LANG] as const;
 
-/** Where the chosen language is kept between visits; the same key as the old site, so the choice carries over */
+/** Where the chosen language is kept between visits */
 export const LANG_STORAGE_KEY = 'sqLang';

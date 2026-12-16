@@ -1,4 +1,4 @@
-/* The messages of stage 2 for a unit, as stage-2.js chose them: a rich unit plays each world's messages from the
+/* The messages of stage 2 for a unit: a rich unit plays each world's messages from the
    content; a unit in the template plays its own s2 messages in every world */
 import { isRichUnit, LIMITS, type StoredUnit } from '@beesafe/shared';
 import type { KingdomMessage, BeeKingdomText, TitledText } from '../../../content/types.ts';
@@ -61,7 +61,7 @@ export const forLevel = (messages: readonly KingdomMessage[], level: Level): Kin
 
 /**
  * A world's creatures' messages: up to 5 safe and 6 red flags of the level's, shuffled, as many as the world has
- * places. `shuffle` decides the order, as Utils.shuffle did on the old page
+ * places. `shuffle` decides the order
  */
 export function pickWorldMessages(
   messages: readonly KingdomMessage[],

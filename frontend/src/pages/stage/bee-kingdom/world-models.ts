@@ -1,4 +1,4 @@
-/* The models of a world of stage 2, as stage-2.js built them: the creatures, the nectar, the platforms, the decor
+/* The models of a world of stage 2: the creatures, the nectar, the platforms, the decor
    of each theme, the checkpoint flower, the hive and the boss cloud. Units: one tile = 1; y up */
 import {
   BoxGeometry,
@@ -123,7 +123,7 @@ export function creatureModel({ kit, owner }: Workshop, kind: CreatureKind): Cre
         s: [0.24, 0.3, 1],
         r: [Math.PI / 2, 0, 0],
       });
-      /* As on the old page, which changed the shared materials */
+      /* The kit shares its materials, so this changes every mesh that uses them */
       front.material.side = DoubleSide;
       back.material.side = DoubleSide;
       pair.add(front, back);

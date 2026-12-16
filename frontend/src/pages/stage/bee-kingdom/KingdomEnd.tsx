@@ -25,7 +25,7 @@ export interface KingdomEndProps {
   onPlayAgain: () => void;
 }
 
-/** The end of stage 2, as finish() in stage-2.js filled it: the numbers, the mistakes and why, the lesson */
+/** The end of stage 2: the numbers, the mistakes and why, the lesson */
 export function KingdomEnd({
   unitId,
   stage,

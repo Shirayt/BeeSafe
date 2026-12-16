@@ -15,7 +15,7 @@ import type { TruthLens } from './truth-lens.ts';
 import { isWorldOpen } from './world-progress.ts';
 import type { WorldIndex } from './worlds.ts';
 
-/** The keys that move QueenB, as KM in stage-2.js: arrows, WASD, space and Z */
+/** The keys that move QueenB: arrows, WASD, space and Z */
 const KEY_MOVES: Readonly<Record<string, keyof HeldKeys>> = {
   ArrowLeft: 'L',
   a: 'L',
@@ -66,7 +66,7 @@ export interface KingdomArenaProps {
 
 /**
  * The 3D screen of stage 2 and what is over it: the lens's ring, the HUD and the message bubble. The game steps
- * here 60 times a second from the moment the page opens, as it did; it is drawn only while it is shown
+ * here 60 times a second from the moment the page opens; it is drawn only while it is shown
  */
 export function KingdomArena({
   game,
@@ -216,7 +216,7 @@ export function KingdomArena({
     viewRef.current?.showOpen((world) => isWorldOpen(world, finished, allOpen));
   }, [finished, allOpen]);
 
-  /* The keys: on the whole page while the game is shown, as on the old page */
+  /* The keys: on the whole page while the game is shown */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!shownRef.current) return;

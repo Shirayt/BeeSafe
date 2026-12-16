@@ -1,7 +1,6 @@
 /**
  * The dashboard's state and the rules that work on it, with no React in them: the filter, the search, the sort,
  * who is selected, and the cheers sent. Nothing here is saved: the class is a sample, and a reload starts again
- * (as on the old page)
  */
 import { STAGE_COUNT } from '@beesafe/shared';
 import { matchesText } from '../educator-feed/posts.ts';

@@ -114,7 +114,7 @@ test('the tools open every stage, start the unit again, and bring QueenB back', 
   expect(meetAgain).toHaveFocus();
 });
 
-test('a current unit that no longer exists gives way to the default unit, as on the old site', async () => {
+test('a current unit that no longer exists gives way to the default unit', async () => {
   mockStudentApi({ player: { beeChosen: true, currentUnitId: 'gone' } });
   renderApp('/');
   expect(await screen.findByRole('heading', { level: 1, name: 'הזר ברשת' })).toBeInTheDocument();

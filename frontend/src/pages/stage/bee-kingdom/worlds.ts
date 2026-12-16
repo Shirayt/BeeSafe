@@ -1,4 +1,4 @@
-/* The four worlds of stage 2 as the old page laid them out (legacy/js/pages/stage-2.js, LV). Places are in tiles
+/* The four worlds of stage 2. Places are in tiles
    of TILE pixels: c = a column from the start of the world, r = a row from the top */
 
 /** A tile's size, in the game's pixels */

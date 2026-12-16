@@ -15,7 +15,7 @@ import {
   type CertificateTexts,
 } from './certificate.ts';
 
-/* The name field is focused a moment after the certificate appears, as the old page did */
+/* The name field is focused a moment after the certificate appears */
 const FOCUS_NAME_MS = 400;
 const NAME_MAX_LENGTH = 28;
 const DATE_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'numeric', year: 'numeric' };

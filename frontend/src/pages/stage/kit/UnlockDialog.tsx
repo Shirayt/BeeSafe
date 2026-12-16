@@ -18,7 +18,7 @@ export interface UnlockDialogProps {
 }
 
 /**
- * The items a stage's score opened (qbUnlocks in stage-progress.js): the first on QueenB, with "wear now", the
+ * The items a stage's score opened: the first on QueenB, with "wear now", the
  * way to the closet and "later". A native modal <dialog>: the browser makes the page behind it inert, closes it
  * with Escape and gives focus back when it closes. A click outside the card closes it too
  */

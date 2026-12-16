@@ -23,7 +23,7 @@ const context = (overrides: Partial<ReplyContext> = {}): ReplyContext => ({
   ...overrides,
 });
 
-test('every phrase of the old safety lists gets its safety reply', () => {
+test('every phrase of the safety lists in the content gets its safety reply', () => {
   for (const phrase of hebrew.safety.selfHarm.words)
     expect(safetyKind(phrase, words), phrase).toBe('selfHarm');
   for (const phrase of hebrew.safety.danger.words) expect(safetyKind(phrase, words), phrase).toBe('danger');

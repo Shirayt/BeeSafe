@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PSEUDO_LANG } from './languages.ts';
 
-/** The locale for Intl. Intl does not know the test language, so its dates and numbers are in English, as on the old site */
+/** The locale for Intl. Intl does not know the test language, so its dates and numbers are in English */
 export const intlLocale = (lang: string): string => (lang === PSEUDO_LANG ? 'en' : lang);
 
 export interface Format {
@@ -11,7 +11,7 @@ export interface Format {
   list: (items: readonly string[], options?: Intl.ListFormatOptions) => string;
 }
 
-/** Dates, numbers and lists in the page's language (I18n.formatDate, formatNumber and formatList on the old site) */
+/** Dates, numbers and lists in the page's language */
 export function useFormat(): Format {
   const { i18n } = useTranslation();
   const locale = intlLocale(i18n.resolvedLanguage ?? i18n.language);

@@ -1,4 +1,4 @@
-/* The rules of stage 5's memory game, as stage-5.js had them: the levels, the deck of a unit, the deal, the board
+/* The rules of stage 5's memory game: the levels, the deck of a unit, the deal, the board
    and the XP. Nothing here plays a sound, waits or draws: the page does */
 import { isRichUnit, LIMITS, type StoredUnit } from '@beesafe/shared';
 import type { MemoryPair, MemoryText } from '../../../content/types.ts';

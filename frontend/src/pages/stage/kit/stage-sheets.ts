@@ -3,8 +3,8 @@ import stageQueenbExtra from './stage-queenb-extra.css?inline';
 import stageQueenb from './stage-queenb.css?inline';
 
 /**
- * A stage page's stylesheets, in the order the old page had them: the shared ones, the page's own (its copy of the
- * old CSS, then its extra file), and QueenB's, which stage-progress.js added last
+ * A stage page's stylesheets, in the order their rules count on: the shared ones, the page's own (its main file, then
+ * its extra file), and QueenB's last
  */
 export const stageSheets = (...page: readonly string[]): readonly string[] => [
   sheets.base,

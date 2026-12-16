@@ -84,7 +84,7 @@ export function summaryByDay(levels: readonly TimeMachineLevel[], caught: Readon
 
 const COLORS = ['#9B6BFF', '#FF7A45', '#11A37F', '#3A6BFF', '#E0447A'] as const;
 
-/** A colour that stays the same for a sender or an app, as on the old page */
+/** A colour that stays the same for a sender or an app */
 export const colorOf = (name: string): string => {
   let sum = 0;
   for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);

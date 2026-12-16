@@ -683,7 +683,7 @@
   flex-wrap: wrap;
   margin-top: 20px;
 }
-/* שדה עם בעיה שצריך לתקן לפני ההקצאה (create-unit.js, markProblems). באותו צבע כמו .err */
+/* שדה עם בעיה שצריך לתקן לפני ההקצאה (Editable.tsx). באותו צבע כמו .err */
 .ed[aria-invalid='true'],
 .ed[aria-invalid='true']:focus {
   border-bottom: 2px solid light-dark(#7354d1, #bfadfb);

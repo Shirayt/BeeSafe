@@ -29,7 +29,7 @@ const keepForChat = (event: KeyboardEvent) => {
 
 /**
  * The chat panel (.bdp): her messages and the child's, questions ready to press, and a field. It is a dialog
- * without a dark backdrop, as before: Tab stays inside it, Escape closes it, and the bee takes the focus back
+ * without a dark backdrop: Tab stays inside it, Escape closes it, and the bee takes the focus back
  */
 export function BuddyChat({
   look,
@@ -46,7 +46,7 @@ export function BuddyChat({
   const messagesRef = useRef<HTMLDivElement>(null);
   const [text, setText] = useState('');
   const { messages, thinking } = conversation;
-  /* Her welcome stays at the top of this chat once it was there, as on the old page; a chat opened again with
+  /* Her welcome stays at the top of this chat once it was there; a chat opened again with
      messages in it starts with them */
   const [welcomed] = useState(messages.length === 0);
 

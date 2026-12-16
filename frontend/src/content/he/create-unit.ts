@@ -1,7 +1,6 @@
 import type { CreateUnitText } from '../types.ts';
 
-/* The topics suggested on the unit creation page, and the author of a shared unit:
-   legacy/js/content/he/units.js (Content.unitTopics and Content.demoTeacher) */
+/* The topics suggested on the unit creation page, and the author of a shared unit */
 export const createUnit: CreateUnitText = {
   topics: [
     { label: 'בריונות ברשת', unitId: 'bully', words: /בריונ|חרם|החרמ|הצק|מציק|לעג|עלבו|קלל|פוגע/ },

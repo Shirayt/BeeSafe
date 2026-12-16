@@ -1,4 +1,4 @@
-/* The stage header's icons, as on the old site. Decorative: the buttons carry the labels */
+/* The stage header's icons. Decorative: the buttons carry the labels */
 
 export function MapIcon() {
   return (

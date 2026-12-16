@@ -1,6 +1,6 @@
 import type { PhoneInvestigationText } from '../types.ts';
 
-/* Stage 1 for the unit "stranger" (legacy/js/content/he/stage-1.js): everything written in Noa's phone, the links
+/* Stage 1 for the unit "stranger": everything written in Noa's phone, the links
    that can be found, and the witnesses. The game itself, with its drawings and icons, is in pages/stage/phone-investigation/.
    key = an item that is part of one of the links in pairs; an item without a key is an ordinary part of Noa's life.
    visual / art = the name of a drawing (art.tsx), an image file of images, or 'dani' for Dani's photo */

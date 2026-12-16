@@ -1,5 +1,5 @@
-/* What the truth lens shows on a message (scanMessage and scan in stage-2.js): the words that are warning signs,
-   marked, and the signs found. The old page built HTML; here the text comes in parts, for React to render */
+/* What the truth lens shows on a message: the words that are warning signs,
+   marked, and the signs found. The text comes in parts, for React to render */
 import type { KingdomMessage, WarningSign } from '../../../content/types.ts';
 
 /** A piece of the message's text, marked when it shows a warning sign */
@@ -27,7 +27,7 @@ interface Match {
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Every place a pattern matches; the first of those that overlap wins, as on the old page */
+/** Every place a pattern matches; the first of those that overlap wins */
 function matchesIn(text: string, patterns: readonly SignPattern[]): Match[] {
   const all = patterns.flatMap(({ sign, pattern }) =>
     [...text.matchAll(new RegExp(pattern, 'g'))]
@@ -83,6 +83,6 @@ export function scanMessage(
   const { sign, words, flag } = message;
   const patterns = flag && words ? [{ sign: sign ?? '', pattern: new RegExp(escapeRegExp(words)) }] : [];
   const scan = scanText(message.text, patterns, [...pretends, ...(flag && sign ? [sign] : [])]);
-  /* A red flag without a sign has nothing to name; the old page showed an empty one */
+  /* A red flag without a sign has nothing to name */
   return { ...scan, signs: scan.signs.filter(Boolean) };
 }

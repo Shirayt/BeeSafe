@@ -1,6 +1,6 @@
 /**
  * What QueenB answers in the chat, as rules with no React: the safety check, her ready-made answers, the greeting
- * and the hints. There is no AI; the old page asked Claude first and used these answers when it could not.
+ * and the hints. There is no AI.
  * Chance and the hour come in as arguments, so a test decides them.
  */
 import { isRichUnit, STAGES, type StageKey, type StageNumber, type StoredUnit } from '@beesafe/shared';
@@ -19,7 +19,7 @@ export interface SafetyWords {
 
 export type SafetyKind = 'selfHarm' | 'danger' | 'personalInfo';
 
-/** The old site's lists, from the Hebrew content, and the phrases added since, which nobody has reviewed yet */
+/** The lists of the Hebrew content (`safety` in queenb.ts), and the phrases added since, which nobody has reviewed yet */
 export function safetyWordsFrom(hebrew: QueenBLines): SafetyWords {
   const { selfHarm, danger, personalInfo } = hebrew.safety;
   return {
@@ -128,7 +128,7 @@ export function greetingText(
   return line.replace('{greeting}', greeting).replace('{days}', String(streak));
 }
 
-/** After nine at night she says goodnight with a sad face, as the old page did */
+/** After nine at night she says goodnight with a sad face */
 export const greetingExpression = (hour: number): Expression => (hour >= 21 ? 'sad' : 'joy');
 
 /* ===== Hints ===== */

@@ -1,6 +1,5 @@
-/* Materials, shapes and meshes for the 3D of stage 2, as legacy/js/shared/three-helpers.js made them. The old
-   helpers were global and kept everything for the page's life; here a kit belongs to one view, and what it made
-   is disposed of with it */
+/* Materials, shapes and meshes for the 3D of stage 2. A kit belongs to one view, and what it made is
+   disposed of with it */
 import {
   BufferGeometry,
   Color,
@@ -51,7 +50,7 @@ export class Disposer {
   }
 }
 
-/** A colour as the old page gave it to three.js: written in sRGB, used linear */
+/** A colour for three.js: written in sRGB, used linear */
 export const linearColor = (hex: string) => new Color(hex).convertSRGBToLinear();
 
 export class ThreeKit {

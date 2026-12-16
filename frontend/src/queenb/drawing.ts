@@ -3,7 +3,7 @@ import type { BeeSlot } from '@beesafe/shared';
 
 export type Expression = 'happy' | 'think' | 'sad' | 'wink' | 'joy';
 
-/** The part of the drawing (its viewBox) that shows one slot's item on its own, in the closet. As CROP in queenb.js */
+/** The part of the drawing (its viewBox) that shows one slot's item on its own, in the closet */
 export const CROPS = {
   eyes: '52 82 96 60',
   lashes: '52 80 96 60',

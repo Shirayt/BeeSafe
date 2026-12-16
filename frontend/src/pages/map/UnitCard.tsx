@@ -6,7 +6,7 @@ import { useLangAttributes } from '../../i18n/lang-attributes.ts';
 import { CalendarIcon } from './map-icons.tsx';
 import { isDemo, tintClass } from './units-on-map.ts';
 
-/** The due date of the sample assignment (DEMO_DUE in map.js) */
+/** The due date of the sample assignment */
 const DEMO_DUE = new Date(2026, 11, 20);
 
 export interface UnitCardProps {

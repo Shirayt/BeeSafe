@@ -24,12 +24,12 @@ export const MAX_TAG_BUTTONS = 8;
 /** How many posts the recommendations and the "most useful" list show */
 export const SHORT_LIST = 3;
 
-/** The class the old CSS colours a post's kind badge by */
+/** The class the CSS colours a post's kind badge by */
 export const BADGE_CLASS: Record<PostKind, 'u' | 'l'> = { unit: 'u', lesson: 'l' };
 
 /**
  * The posts as the page shows them in `lang`. In the test language the posts that are not the player's own are
- * pseudo, as the old site's content was; a post the player wrote is shown as written
+ * pseudo; a post the player wrote is shown as written
  */
 export const postsInLanguage = (posts: readonly FeedPostView[], lang: string | undefined): FeedPostView[] =>
   lang === PSEUDO_LANG ? posts.map((post) => (post.mine ? post : pseudoLocalize(post))) : [...posts];
@@ -107,8 +107,8 @@ export function ageOf(createdAt: string, now: number): Age | null {
 }
 
 /**
- * "2 days ago", "a week ago". The sample posts' time was a text in Hebrew on the old site, which the test language
- * made pseudo, so the test language has the Hebrew one made pseudo too
+ * "2 days ago", "a week ago". In the test language it is the Hebrew text made pseudo, as the rest
+ * of a sample post is
  */
 export function formatAge({ value, unit }: Age, lang: string): string {
   const pseudo = lang === PSEUDO_LANG;

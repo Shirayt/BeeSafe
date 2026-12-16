@@ -1,5 +1,5 @@
 /**
- * Which language to show, as the old site chose it (legacy/js/shared/i18n.js): ?lang= in the address (kept for
+ * Which language to show: ?lang= in the address (kept for
  * the next visits), then the kept choice, then the browser's languages, then Hebrew.
  *
  * Not i18next-browser-languagedetector: i18next matches a language to any supported one that starts with it, so

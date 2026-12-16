@@ -1,4 +1,4 @@
-/* Stage 4's drawing, as stage-4.js drew it: the arena on every frame, and the small scene at the end. Nothing here
+/* Stage 4's drawing: the arena on every frame, and the small scene at the end. Nothing here
    changes the game */
 import {
   clamp,

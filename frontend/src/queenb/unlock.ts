@@ -1,6 +1,5 @@
 /**
- * What opens QueenB's closet items: the player's progress, as legacy/js/shared/queenb.js counted it (stats,
- * earned, unlocked), but from the API instead of localStorage.
+ * What opens QueenB's closet items: the player's progress, from the API.
  */
 import { STAGE_COUNT, type Player, type ScoreView } from '@beesafe/shared';
 import type { ClosetItem, SlotItem, Unlock } from './items.ts';
@@ -11,7 +10,7 @@ export interface BeeStats {
   xp: number;
   /** Units whose last stage has a score */
   certificates: number;
-  /** Days in a row; 1 before the first visit is counted, as on the old site */
+  /** Days in a row; 1 before the first visit is counted */
   streak: number;
 }
 

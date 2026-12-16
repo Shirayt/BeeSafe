@@ -1,4 +1,4 @@
-/* Rules every page shares. Loaded first (stage-1.css carries its own copy). */
+/* Rules every page shares. Loaded first. */
 :root[data-theme='light'] {
   color-scheme: light;
 }

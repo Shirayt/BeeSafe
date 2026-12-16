@@ -22,7 +22,7 @@ interface StagePages {
   templatePages?: readonly { unit?: string; page: StagePageId }[];
 }
 
-/* As legacy/js/content/he/units.js: page and templatePages of each stage */
+/* The page of each stage for a rich unit, and for a unit in the template */
 const STAGE_PAGES: Record<StageNumber, StagePages> = {
   1: {
     page: 'phone-investigation',
@@ -43,7 +43,7 @@ const PAGE_STATE: Partial<Record<StagePageId, StageStateKey>> = {
 
 export const stageStateKeyOf = (page: StagePageId): StageStateKey | undefined => PAGE_STATE[page];
 
-/** The page that plays stage `stage` of `unit`, as SQU.stagePage chose it */
+/** The page that plays stage `stage` of `unit` */
 export function stagePageFor(stage: StageNumber, unit: StoredUnit): StagePageId {
   const { page, templatePages = [] } = STAGE_PAGES[stage];
   if (isRichUnit(unit)) return page;

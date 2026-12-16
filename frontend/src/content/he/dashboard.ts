@@ -1,7 +1,6 @@
 import type { DashboardText } from '../types.ts';
 
-/* The sample class of the teacher dashboard, its signs map and its sample lesson: legacy/js/content/he/dashboard.js
-   (Content.dashboard). Every name and number is made up. The page: pages/teacher/dashboard */
+/* The sample class of the teacher dashboard, its signs map and its sample lesson. Every name and number is made up. The page: pages/teacher/dashboard */
 export const dashboard: DashboardText = {
   students: [
     'נועה',

@@ -1,7 +1,6 @@
 /**
  * The sample class of the dashboard, with no React in it: the students (made by a seeded function, so every load
- * shows the same class), what each one's status is, and the numbers the page's cards and charts show. The same
- * numbers as the old page (legacy/js/pages/dashboard.js). Until there is login and a link between teachers and
+ * shows the same class), what each one's status is, and the numbers the page's cards and charts show. Until there is login and a link between teachers and
  * students, the dashboard shows this.
  */
 import { STAGE_COUNT } from '@beesafe/shared';

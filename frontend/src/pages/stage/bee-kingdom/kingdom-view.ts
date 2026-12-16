@@ -1,4 +1,4 @@
-/* The 3D of stage 2, as initGL(), render() and lensRender() in stage-2.js drew it: the world map, or the world
+/* The 3D of stage 2: the world map, or the world
    played with the truth lens over it. It reads the game and draws; it never changes the game. Made in the arena's
    effect and disposed of with it: every GPU resource it made is released */
 import {

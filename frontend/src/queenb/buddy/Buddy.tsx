@@ -1,5 +1,5 @@
 /**
- * QueenB's chat bee (legacy/js/shared/buddy.js): the floating bee, what she says (greeting, hints, praise), and the
+ * QueenB's chat bee: the floating bee, what she says (greeting, hints, praise), and the
  * chat. She answers with her ready-made lines; there is no AI. The chat is safe by design: a message goes through the
  * safety check first, nothing is sent to any server or saved, and the chat of the visit is kept in memory only.
  */
@@ -47,7 +47,7 @@ import { usePhone } from './use-phone.ts';
 
 const SHEETS = [buddyCss];
 
-/* The pauses, as the old page had them (ms) */
+/* The pauses (ms) */
 const GREETING_DELAY_MS = 900;
 const GREETING_MS = 4800;
 const SAY_MS = 5000;
@@ -62,7 +62,7 @@ const SAFETY_FACE_MS = 4000;
 const PRAISE_CHANCE = 0.25;
 /** Wrong lines in a row before she gives a hint */
 const MISSES_FOR_HINT = 2;
-/** Where a game is on, as the old page looked for it */
+/** Where a game is on */
 const GAME_ON = '.game.on,#game.on,.stage .on';
 /** The stages whose header holds the bee on a phone, so she does not cover the buttons of the game */
 const DOCKED_STAGES: readonly number[] = [2, 3, 4];
@@ -183,7 +183,7 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
     };
   }, [bubble]);
 
-  /** The next hint of the stage, with the bubble the old page showed: the title, "press me for more", and the question */
+  /** The next hint of the stage, with its bubble: the title, "press me for more", and the question */
   const nextHint = () => {
     if (!hints?.length) return undefined;
     return hints[hintIndexRef.current++ % hints.length];

@@ -1,5 +1,4 @@
-/* The certificate at the end of stage 5, drawn on a canvas as drawCert() in legacy/js/pages/stage-5.js drew it. A
-   test draws it with both and compares every call (frontend/test/certificate-parity.test.ts) */
+/* The certificate at the end of stage 5, drawn on a canvas */
 
 export const CERTIFICATE_WIDTH = 1600;
 export const CERTIFICATE_HEIGHT = 1130;

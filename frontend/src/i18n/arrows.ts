@@ -30,7 +30,7 @@ const LTR: Arrows = {
   backKey: 'ArrowLeft',
 };
 
-/** The arrows in the direction of the page's language, as I18n.arrows on the old site */
+/** The arrows in the direction of the page's language */
 export function useArrows(): Arrows {
   const { i18n } = useTranslation();
   return i18n.dir() === 'rtl' ? RTL : LTR;

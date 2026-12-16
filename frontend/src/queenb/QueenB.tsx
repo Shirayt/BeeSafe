@@ -1,7 +1,5 @@
 /**
- * QueenB's drawing: the same SVG as QB.svg() in legacy/js/shared/queenb.js, as JSX. A test draws every item with
- * both and compares the trees (frontend/test/queenb-parity.test.tsx), so a change here that the old drawing does
- * not have fails until phase 8.
+ * QueenB's drawing, an SVG: her body, her face, and the item she wears in each slot.
  */
 import type { BeeSlot } from '@beesafe/shared';
 import { Fragment, useId, type ReactNode, type SVGProps } from 'react';
@@ -30,7 +28,7 @@ export interface QueenBProps {
   decorative?: boolean;
 }
 
-/* ---- Small shapes, as star() and heart() in queenb.js ---- */
+/* ---- Small shapes ---- */
 
 function starPath(x: number, y: number, r: number): string {
   let d = '';

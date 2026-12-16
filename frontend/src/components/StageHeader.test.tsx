@@ -32,7 +32,7 @@ test('a finished stage marks its own dot done', () => {
   expect([...dots].map((dot) => dot.className)).toEqual(['done', 'done', 'done', 'done', 'done']);
 });
 
-test('the same markup as the old <stage-header>, so its CSS styles it unchanged', () => {
+test('the markup is the one its CSS styles', () => {
   const { container } = renderWithProviders(
     <StageHeader unit={unit({ id: 'bully' })} stage={4} xp={0} withStageName>
       <button type="button" id="extra" />

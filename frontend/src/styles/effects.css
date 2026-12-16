@@ -1,4 +1,4 @@
-/* Confetti. Pieces are created by Utils.throwConfetti in js/shared/utils.js. */
+/* Confetti. Pieces are created in effects/confetti.ts. */
 .confetti {
   position: fixed;
   top: -20px;

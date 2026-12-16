@@ -33,7 +33,7 @@ import {
 import { ShareDialog } from './educator-feed/ShareDialog.tsx';
 import { SideCards } from './educator-feed/SideCards.tsx';
 
-/* The old page's order: the shared sheets, then the page's own, which may change the shared look */
+/* In the order their rules count on: the shared sheets, then the page's own, which may change the shared look */
 const SHEETS = [...TEACHER_PAGE, feedCss, feedExtraCss];
 
 /* Every message on this page stays a little longer than the shared default: some have a link to click */

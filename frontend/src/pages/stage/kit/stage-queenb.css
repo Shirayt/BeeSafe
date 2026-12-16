@@ -1,5 +1,5 @@
 /* QueenB in the stages: her line in the brief and at the end (.qbb), and the dialog of the items a stage opened
-   (.qbu). The old site's qbCss, in legacy/js/shared/stage-progress.js, formatted */
+   (.qbu) */
 .qbb {
   display: flex;
   align-items: center;

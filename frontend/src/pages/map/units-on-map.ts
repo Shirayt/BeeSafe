@@ -51,6 +51,6 @@ export function stageStates(done: ReadonlyMap<StageNumber, number>, allOpen: boo
   return states;
 }
 
-/** How far each stage moves sideways on the path, in pixels; the pattern repeats (OFF in map.js) */
+/** How far each stage moves sideways on the path, in pixels; the pattern repeats */
 const OFFSETS = [0, 34, 58, 34, 0] as const;
 export const stageOffset = (index: number): number => OFFSETS[index % OFFSETS.length] ?? 0;

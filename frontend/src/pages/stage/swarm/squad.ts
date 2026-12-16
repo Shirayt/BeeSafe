@@ -1,4 +1,4 @@
-/* What stage 4 plays for a unit, as loadSquad() in stage-4.js chose it: the unit's s4, cleaned, or the content's
+/* What stage 4 plays for a unit: the unit's s4, cleaned, or the content's
    general set when the unit has too few actions */
 import { isRichUnit, LIMITS, type StoredUnit } from '@beesafe/shared';
 import type {

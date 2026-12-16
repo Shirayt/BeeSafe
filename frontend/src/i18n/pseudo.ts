@@ -1,4 +1,4 @@
-/* The test language (en-XA, see languages.ts), as the old site made it (legacy/js/shared/i18n.js) */
+/* The test language (en-XA, see languages.ts): Hebrew turned into longer Latin text in brackets */
 
 // prettier-ignore
 const PSEUDO_LETTERS: Record<string, string> = {

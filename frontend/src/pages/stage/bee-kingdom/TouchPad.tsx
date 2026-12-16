@@ -4,7 +4,7 @@ import type { HeldKeys, KingdomGame } from './kingdom-game.ts';
 
 type Key = keyof HeldKeys;
 
-/** The buttons under the screen on a phone, as #pad in stage-2.html: held down, they hold the key */
+/** The buttons under the screen on a phone: held down, they hold the key */
 export function TouchPad({ game }: { game: KingdomGame }) {
   const { t } = useTranslation();
   const [held, setHeld] = useState<ReadonlySet<Key>>(() => new Set());

@@ -60,7 +60,7 @@ type Phase = 'brief' | 'game' | 'end';
 type Screen = { kind: 'map' } | { kind: 'play' } | { kind: 'over' } | { kind: 'clear'; result: WorldResult };
 
 /**
- * Stage 2, The Bee Kingdom (legacy/pages/student/stage-2.html): a 3D platform game. QueenB lands on a creature to
+ * Stage 2, The Bee Kingdom: a 3D platform game. QueenB lands on a creature to
  * block its message, or touches it from the side to let it in; the truth lens shows a message's warning signs.
  * Four worlds on a map, each opened by the one before, the last with the cloud of messages
  */
@@ -90,13 +90,13 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
   const [line, setLine] = useState<MessageLine | null>(null);
   const [result, setResult] = useState<KingdomResult | null>(null);
   const [pictures, setPictures] = useState<BeePictures | null>(null);
-  /* Without WebGL the game says so when it starts, as it did */
+  /* Without WebGL the game says so when it starts */
   const [supported] = useState(() => KingdomView.isSupported());
   const screenRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<HTMLElement>(null);
   const [lens] = useState(() => new TruthLens());
 
-  /* ===== Sounds, as sfx in stage-2.js ===== */
+  /* ===== Sounds ===== */
   const tone = (frequency: number, seconds: number, type?: OscillatorType, volume?: number) => {
     sound.tone(frequency, seconds, type, volume);
   };
@@ -148,7 +148,7 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
     if (!prefersReducedMotion()) screenRef.current?.animate(SHAKE.keyframes, { duration: SHAKE.ms });
   };
 
-  /* ===== The game: made once with the page, so its time runs from the page's start, as it did ===== */
+  /* ===== The game: made once with the page, so its time runs from the page's start ===== */
   const onEvent = (event: KingdomEvent) => {
     switch (event.type) {
       case 'decided': {
@@ -342,7 +342,7 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
           />
         )}
 
-        {/* Always there, as on the old page: the game's time runs from the page's start */}
+        {/* Always there: the game's time runs from the page's start */}
         <section className={phase === 'game' ? 'game on' : 'game'} id="game" ref={gameRef}>
           <div className="screen" id="screen" ref={screenRef}>
             <KingdomArena

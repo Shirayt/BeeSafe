@@ -1,5 +1,4 @@
-/* QueenB's animations: the CSS legacy/js/shared/queenb.js puts on every page that draws her. Every class starts with .qb,
-   so it is loaded with <QueenB> and not per page. frontend/test/queenb-parity.test.tsx compares it with the old one */
+/* QueenB's animations. Every class starts with .qb, so it is loaded with <QueenB> and not per page */
 .qb {
   display: block;
   overflow: visible;

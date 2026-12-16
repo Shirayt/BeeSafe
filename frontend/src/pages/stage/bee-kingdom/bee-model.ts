@@ -1,5 +1,4 @@
-/* QueenB in the 3D world: a cardboard figure that always faces the camera, as QB.sprite3D in the old queenb.js
-   made her. Her pictures (happy and sad, two wing positions each) come from <QueenB>, drawn by the page */
+/* QueenB in the 3D world: a cardboard figure that always faces the camera. Her pictures (happy and sad, two wing positions each) come from <QueenB>, drawn by the page */
 import {
   CanvasTexture,
   DoubleSide,

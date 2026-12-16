@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
- * The time is up: the game goes on without the clock (#timeup on the old page). A native modal <dialog>: the page
+ * The time is up: the game goes on without the clock. A native modal <dialog>: the page
  * behind it is inert, focus goes to "continue" and comes back where it was when it closes, and Escape continues too
  */
 export function TimeUpDialog({ onContinue }: { onContinue: () => void }) {

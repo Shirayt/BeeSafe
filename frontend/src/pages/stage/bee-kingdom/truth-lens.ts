@@ -1,4 +1,4 @@
-/* The truth lens of stage 2, as LENS, lensStart() and lensRender() in stage-2.js moved it: a circle on the
+/* The truth lens of stage 2: a circle on the
    screen that shows the world as a hologram and a message's warning signs. When a world starts it sweeps across
    the screen once; then it stays where the pointer or the finger put it. Sizes are in CSS pixels */
 

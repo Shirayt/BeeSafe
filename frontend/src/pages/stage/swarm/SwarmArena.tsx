@@ -148,7 +148,7 @@ export function SwarmArena({ game, sprites, dark, onSpriteWidth, onPauseKey, onA
     };
   }, [game]);
 
-  /* The keys: on the whole page while the game is shown, as on the old page */
+  /* The keys: on the whole page while the game is shown */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : null;

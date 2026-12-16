@@ -1,6 +1,6 @@
 import type { TimeMachineText } from '../types.ts';
 
-/* The texts of stage 3, the time machine (legacy/js/content/he/stage-3.js), and the messages of the week. The game
+/* The texts of stage 3, the time machine, and the messages of the week. The game
    itself is in pages/stage/time-machine. The first level is a private chat, the second a group, the third the
    notifications of several apps (shira's game: PR #5) */
 export const timeMachine: TimeMachineText = {

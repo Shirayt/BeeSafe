@@ -14,7 +14,7 @@ import { CHART_HOURS, itemId, PHOTO_YEAR, threadPhoto } from './case-items.ts';
 import { Collectible } from './Collectible.tsx';
 import type { Screen } from './collect-context.ts';
 
-/* The screens of Noa's phone, as the screen functions of legacy/js/pages/stage-1.js built them */
+/* The screens of Noa's phone */
 
 export interface ScreenProps {
   story: PhoneInvestigationText;
@@ -78,7 +78,7 @@ function Avatar({ thread, pictures }: { thread: CaseThread; pictures: StoryPictu
   );
 }
 
-/** A button that opens a screen; its data-go and data-arg are the old page's */
+/** A button that opens a screen; its data-go and data-arg say which, for the tests */
 function GoButton({
   to,
   go,

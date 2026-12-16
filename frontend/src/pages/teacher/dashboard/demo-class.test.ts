@@ -24,9 +24,9 @@ const student = (index: number) => {
   return found;
 };
 
-test('the class is the old page’s: the same dice give the same stages, days and XP', () => {
-  /* [stages done, days since last visit, XP, in the middle of the next stage], made by the old page's own code */
-  const old = [
+test('the class never changes: the same dice give the same stages, days and XP', () => {
+  /* [stages done, days since last visit, XP, in the middle of the next stage] */
+  const expected = [
     [3, 2, 484, 1],
     [1, 1, 173, 1],
     [5, 2, 796, 0],
@@ -57,7 +57,7 @@ test('the class is the old page’s: the same dice give the same stages, days an
     [0, null, 0, 0],
     [0, null, 0, 0],
   ];
-  expect(students.map((s) => [s.done, s.last, s.xp, s.inProgress ? 1 : 0])).toEqual(old);
+  expect(students.map((s) => [s.done, s.last, s.xp, s.inProgress ? 1 : 0])).toEqual(expected);
 });
 
 test('the class is the same on every call', () => {
@@ -90,7 +90,7 @@ test('the funnel counts who got through each stage, and marks the step that lost
   expect(funnel(students)).toEqual({ counts: [24, 18, 15, 6, 4], weakest: 3 });
 });
 
-test('the activity of the last 14 days is the old page’s', () => {
+test('the activity of the last 14 days never changes', () => {
   expect(activityByDay(students)).toEqual([10, 17, 12, 15, 7, 9, 8, 8, 9, 6, 1, 2, 2, 1]);
 });
 

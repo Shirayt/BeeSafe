@@ -39,7 +39,7 @@ function useTimeLeft(deadline: number | null, onTimeUp: () => void): number | nu
   return deadline === null ? null : Math.max(0, deadline - now);
 }
 
-/** The seconds left and their bar (#secs and #clock in the old page's hud); without a clock, ∞ and an empty bar */
+/** The seconds left and their bar; without a clock, ∞ and an empty bar */
 export function Clock({ seconds, clock, onTimeUp }: ClockProps) {
   const { t } = useTranslation();
   const msLeft = useTimeLeft(clock.status === 'running' ? clock.deadline : null, onTimeUp);

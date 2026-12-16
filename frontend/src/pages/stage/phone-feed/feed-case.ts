@@ -1,5 +1,5 @@
 /**
- * The rules of stage 1 for the unit "feed", as legacy/js/pages/stage-1-feed.js had them: how many clues are
+ * The rules of stage 1 for the unit "feed": how many clues are
  * needed, the stars, the meter of the feed being fixed, its preview, the XP at the end, and where a clue is.
  */
 import type { FeedActionId, FeedAppId, PreviewPost, PhoneFeedText } from '../../../content/types.ts';

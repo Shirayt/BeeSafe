@@ -1,5 +1,4 @@
-/* The apps' icons on Noa's phone in stage 1 for the unit "stranger" (ICONS in legacy/js/pages/stage-1.js): a drawing,
-   or an emoji. A test compares them with the old page's (frontend/test/phone-investigation-art-parity.test.tsx) */
+/* The apps' icons on Noa's phone in stage 1 for the unit "stranger": a drawing, or an emoji */
 import type { ReactNode } from 'react';
 import type { CaseAppId } from '../../../content/types.ts';
 

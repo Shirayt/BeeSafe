@@ -5,7 +5,7 @@ import { useToast } from '../../../components/toast-context.ts';
 import type { DashboardText } from '../../../content/types.ts';
 import { lessonAsText, lessonSigns, sampleLesson, type Lesson } from './lesson.ts';
 
-/** How long the lesson "takes to prepare", as it did on the old page without AI */
+/** How long the lesson "takes to prepare"; there is no AI, the lesson is a sample */
 const PREPARING_MS = 1400;
 const TOAST_MS = 2800;
 
@@ -30,7 +30,7 @@ export function LessonDialog({ content, names, onClose }: LessonDialogProps) {
     if (!first) return;
     const timer = setTimeout(() => {
       setLesson(sampleLesson(content.sampleLesson, content.impersonationSign, first, second));
-      /* The old page moved the focus to "close" once the lesson was there */
+      /* The focus moves to "close" once the lesson is there */
       if (dialogRef.current?.contains(document.activeElement))
         dialogRef.current.querySelector<HTMLElement>('#lclose')?.focus();
     }, PREPARING_MS);

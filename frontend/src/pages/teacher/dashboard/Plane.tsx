@@ -13,7 +13,7 @@ export interface PlaneProps {
   onLanded: (id: number) => void;
 }
 
-/** The paper plane that flies up and away from the cheer button, and fades (the old page's .plane) */
+/** The paper plane that flies up and away from the cheer button, and fades */
 export function Plane({ id, left, top, onLanded }: PlaneProps) {
   const [flying, setFlying] = useState(false);
   useEffect(() => {

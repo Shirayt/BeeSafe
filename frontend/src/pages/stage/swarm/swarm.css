@@ -440,7 +440,7 @@ body {
 }
 /* B13: the buddy bee must not catch drags over the arena. While flying on a narrow screen it
    hides, and its hint bubbles move to the top. It comes back when the game is paused.
-   On a phone (.bd-docked, see buddy.js) it sits in the header, out of the way, so it stays. */
+   On a phone (.bd-docked, see Buddy.tsx) it sits in the header, out of the way, so it stays. */
 @media (max-width: 1180px) {
   html:not(.bd-docked) body.playing .bd {
     display: none;

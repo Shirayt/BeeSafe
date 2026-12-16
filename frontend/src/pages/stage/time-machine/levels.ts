@@ -1,4 +1,4 @@
-/* What the time machine plays for a unit, as stage-3.js chose it: the content's three screens for a rich unit, or
+/* What the time machine plays for a unit: the content's three screens for a rich unit, or
    the unit's own warning signs and tricky messages among the ordinary messages of `otherUnits` for a unit in the
    template */
 import { isRichUnit, LIMITS, SCREENS, type StoredUnit } from '@beesafe/shared';

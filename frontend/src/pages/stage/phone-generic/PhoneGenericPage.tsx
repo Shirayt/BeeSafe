@@ -28,7 +28,7 @@ import page from './phone-generic.css?inline';
 
 const SHEETS = stageSheets(page, pageExtra);
 
-/* XP and timing, as the old page had them */
+/* XP and timing */
 const CLUE_XP = 20;
 const WRONG_XP = -5;
 const END_XP = 50;
@@ -44,7 +44,7 @@ const scrollIntoView = (element: HTMLElement | null) => {
 };
 
 /**
- * Stage 1 for a unit in the template (legacy/pages/student/stage-1-generic.html): an investigation in the phone of
+ * Stage 1 for a unit in the template: an investigation in the phone of
  * someone in trouble. The unit's clues hide among ordinary messages in three apps; each found clue goes up on the
  * board, and the end shows the pattern they make
  */

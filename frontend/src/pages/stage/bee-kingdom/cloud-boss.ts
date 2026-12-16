@@ -1,5 +1,4 @@
-/* The boss of stage 2, a cloud that rains messages from every world (bossInit, bossSpawn, bossHit and bossUpdate
-   in stage-2.js). Each right decision weakens it, each wrong one strengthens it; from its second phase it also
+/* The boss of stage 2, a cloud that rains messages from every world. Each right decision weakens it, each wrong one strengthens it; from its second phase it also
    throws lightning */
 import type { KingdomMessage } from '../../../content/types.ts';
 import { TILE } from './worlds.ts';

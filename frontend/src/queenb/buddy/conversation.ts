@@ -1,6 +1,6 @@
 /**
  * The chat as data: the messages of this visit, which live in memory only. Nothing here is saved or sent anywhere,
- * so a reload starts a new chat (the old site kept it in sessionStorage; docs/fullstack-plan.md, step 11)
+ * so a reload starts a new chat (docs/fullstack-plan.md, step 11)
  */
 import type { Call, Reply } from './answers.ts';
 
@@ -27,7 +27,7 @@ export type ConversationAction =
 
 export const EMPTY_CONVERSATION: Conversation = { messages: [], thinking: false, nextId: 0 };
 
-/** How many messages are kept, as the old chat kept the last 20 */
+/** How many messages are kept: the last ones */
 const KEPT = 20;
 
 export function conversationReducer(state: Conversation, action: ConversationAction): Conversation {

@@ -1,4 +1,4 @@
-/* One world of stage 2 in 3D, as buildWorld() and render() in stage-2.js made and moved it: built when a world
+/* One world of stage 2 in 3D: built when a world
    starts, moved on every frame of the screen from the game, and disposed of when the next world is built */
 import {
   Group,
@@ -299,7 +299,7 @@ export class WorldScene {
       const platform = game.platforms[i];
       if (platform) model.position.set(X(platform.x), Y(platform.y), 0);
     });
-    /* The clouds drift on every frame of the screen, as they did */
+    /* The clouds drift on every frame of the screen */
     for (const cloud of this.clouds) {
       cloud.position.x -= (cloud.userData as { speed: number }).speed;
       if (cloud.position.x < follow.x - 30) cloud.position.x += 60;

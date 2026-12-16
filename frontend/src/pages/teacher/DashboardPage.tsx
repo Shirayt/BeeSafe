@@ -41,7 +41,7 @@ import { StudentTable } from './dashboard/StudentTable.tsx';
 import { TodayCards } from './dashboard/TodayCards.tsx';
 import { DEMO_CLASSES } from './demo-classes.ts';
 
-/* The old page's order: the shared sheets, then the page's own, which may change the shared look */
+/* In the order their rules count on: the shared sheets, then the page's own, which may change the shared look */
 const SHEETS = [...TEACHER_PAGE, dashboardCss, dashboardExtraCss];
 
 /** The unit and the class the dashboard shows. It is a sample, until there is login (docs/fullstack-plan.md) */

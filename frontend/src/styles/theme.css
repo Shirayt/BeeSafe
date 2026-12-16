@@ -1,7 +1,6 @@
 /* ==========================================================================
-   BeeSafe theme for the SafeQuest pages.
-   Linked after the shared files and before the page's own file. (stage-1.css is
-   linked before it.)
+   BeeSafe theme for every page.
+   Comes after the shared files and before the page's own file.
    Change the palette here, not in each page.
    ========================================================================== */
 

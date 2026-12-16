@@ -1,6 +1,6 @@
 /**
- * The stylesheets as text, for usePageStyles. Each page names the ones it uses, in the order its HTML page
- * loaded them on the old site. Vite rewrites the font addresses in them, as in any CSS it builds.
+ * The stylesheets as text, for usePageStyles. Each page names the ones it uses, in the order
+ * their rules count on. Vite rewrites the font addresses in them, as in any CSS it builds.
  */
 import base from './base.css?inline';
 import effects from './effects.css?inline';

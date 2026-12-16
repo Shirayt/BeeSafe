@@ -25,7 +25,7 @@ import { ReviewStep } from './create-unit/ReviewStep.tsx';
 import { Steps } from './create-unit/Steps.tsx';
 import { DEMO_CLASSES } from './demo-classes.ts';
 
-/* The old page's order: the shared sheets, then the page's own, which may change the shared look */
+/* In the order their rules count on: the shared sheets, then the page's own, which may change the shared look */
 const SHEETS = [sheets.base, sheets.teacher, sheets.effects, sheets.theme, createUnitCss];
 
 /* Making the unit takes a moment on screen, as when the AI wrote it: each template is "working" in turn, and the
@@ -146,7 +146,7 @@ function CreateUnitFlow({ onNew }: { onNew: () => void }) {
         queryClient.query({ ...unitQuery(unitId), staleTime: 'static' }),
         minimum,
       ]);
-      /* In the test language the copy is pseudo too, as the old page made it: it is the sample's own text */
+      /* In the test language the copy is pseudo too: it is the sample's own text */
       const copy = draftFrom(unitInLanguage(sample, i18n.resolvedLanguage));
       if (!copy) throw new Error(`The unit "${unitId}" has no template content to copy`);
       setTemplates(STAGES.map(() => 'ok'));

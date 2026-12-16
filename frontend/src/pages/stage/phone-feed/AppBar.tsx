@@ -13,7 +13,7 @@ export interface AppBarProps {
 
 const HOME: Screen = { app: 'home' };
 
-/** The bar at the top of an app (bar() on the old page) */
+/** The bar at the top of an app */
 export function AppBar({ title, subtitle, avatar, back = HOME, go }: AppBarProps) {
   const { t } = useTranslation();
   return (

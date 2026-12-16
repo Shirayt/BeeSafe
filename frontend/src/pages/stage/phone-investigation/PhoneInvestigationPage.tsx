@@ -47,7 +47,7 @@ import { useCaseBoard } from './use-case-board.ts';
 
 const SHEETS = stageSheets(page);
 
-/* Timing, as the old page had it */
+/* Timing */
 const UNLOCKED_DELAY_MS = 400;
 const WRONG_CODE_MS = 450;
 const END_SCROLL_DELAY_MS = 300;
@@ -59,7 +59,7 @@ const NO_EDITOR: LinkEditor = { kind: 'none' };
 type Phase = 'brief' | 'game';
 
 /**
- * Stage 1 for the unit "stranger" (legacy/pages/student/stage-1.html): an investigation in Noa's phone and with the
+ * Stage 1 for the unit "stranger": an investigation in Noa's phone and with the
  * witnesses. Items go up on the board, and two cards whose link is explained right make a link; three links solve
  * the case. The board is saved for the player in the unit, so it is there the next time; solving it ends the stage,
  * and links found after that add their XP
@@ -103,7 +103,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     sound.chirp(frequency, seconds, type);
   };
 
-  /** Adds XP; once the case is solved, each addition is saved too, as on the old page */
+  /** Adds XP; once the case is solved, each addition is saved too */
   const awardXp = (amount: number) => {
     const total = addXp(amount);
     if (solvedLinks) saveXp(total);
@@ -142,7 +142,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     if (loaded.links.length >= LINKS_TO_WIN) solve(loaded.links);
   };
 
-  /** Empties the board and goes back to the brief, as the old page did by reloading */
+  /** Empties the board and goes back to the brief */
   const playAgain = () => {
     timeouts.clear();
     changeBoard(() => ({ cards: [], links: [] }));
@@ -206,7 +206,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
 
   /* ---- The board ---- */
 
-  /** QueenB's guiding question, in the board and in the bee's bubble (askBee in the old page) */
+  /** QueenB's guiding question, in the board and in the bee's bubble */
   const askBee = () => {
     const asked = guidingQuestion(board, items, story);
     setQuestion(asked);

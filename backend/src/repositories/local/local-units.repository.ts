@@ -44,7 +44,7 @@ export class LocalUnitsRepository implements UnitsRepository {
   }
 
   /* A saved unit is upgraded to the current template when it is read. One that no longer fits it is left out and
-     reported, as the old site did: one broken unit must not break the list of all of them */
+     reported: one broken unit must not break the list of all of them */
   #toRecord(row: UnitRow): UnitRecord | null {
     const parsed = parseUnit(row.unit);
     if (parsed.ok)

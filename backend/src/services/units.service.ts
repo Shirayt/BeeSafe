@@ -30,7 +30,7 @@ export class UnitsService {
 
   /**
    * The units the map shows the player: the ready-made ones and the ones the player made, in `lang`. When none is
-   * in `lang`, the ones in the default language, as the old site did (SQU.listed)
+   * in `lang`, the ones in the default language
    */
   async list(playerId: string, lang: string = DEFAULT_LANG): Promise<UnitView[]> {
     const visible = await this.#units.listForPlayer(playerId);

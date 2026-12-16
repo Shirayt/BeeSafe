@@ -37,7 +37,7 @@ export const unitQuery = (unitId: string) =>
 
 /**
  * The player's current unit: `currentUnitId`, or the default unit when it is null, or when that unit no longer
- * exists (a unit gone with a reset of the data), as the old site fell back to it
+ * exists (a unit gone with a reset of the data)
  */
 export const currentUnitQuery = (currentUnitId: string | null) =>
   queryOptions({

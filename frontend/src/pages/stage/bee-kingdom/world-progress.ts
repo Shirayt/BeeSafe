@@ -1,4 +1,4 @@
-/* Which worlds of stage 2 are open, as wDone() and unlocked() in stage-2.js: the worlds finished are saved under
+/* Which worlds of stage 2 are open: the worlds finished are saved under
    the unit's 'worlds' state (a number), and each opens the next */
 import type { JsonValue } from '@beesafe/shared';
 import { WORLD_COUNT, type WorldIndex } from './worlds.ts';

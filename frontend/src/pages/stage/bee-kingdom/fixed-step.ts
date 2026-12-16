@@ -1,4 +1,4 @@
-/* The game of stage 2 moves in steps of 1/60 s whatever the screen's frame rate, as the loop of stage-2.js did:
+/* The game of stage 2 moves in steps of 1/60 s whatever the screen's frame rate:
    each frame adds its time, and as many steps are played as fit */
 
 /** One step of the game, in ms */

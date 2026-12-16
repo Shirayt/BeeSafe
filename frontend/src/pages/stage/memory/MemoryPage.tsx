@@ -40,7 +40,7 @@ import { TimeUpDialog } from './TimeUpDialog.tsx';
 
 const SHEETS = stageSheets(page, pageExtra);
 
-/* Timing, as the old page had it */
+/* Timing */
 const PEEK_START_MS = 300;
 const PEEK_EACH_MS = 40;
 const PEEK_END_MS = 2600;
@@ -63,7 +63,7 @@ interface Combo {
 const EMPTY_BOARD = newBoard([], { peeking: false });
 
 /**
- * Stage 5 (legacy/pages/student/stage-5.html): a memory game of situations and the right responses, against the
+ * Stage 5: a memory game of situations and the right responses, against the
  * clock, and a certificate at the end. A rich unit plays the content's pairs, a unit in the template its own
  */
 export function MemoryPage({ unit, stage }: StagePageProps) {

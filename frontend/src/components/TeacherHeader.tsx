@@ -4,7 +4,7 @@ import { BeeSafeLogo } from './BeeSafeLogo.tsx';
 
 /**
  * The top bar of the teacher pages: the logo, the three pages, and the way back to the student side. Until there
- * is login, the person on the right is the demo teacher. The old pages had two looks: the unit creation page's,
+ * is login, the person on the right is the demo teacher. There are two looks: the unit creation page's,
  * and the other two's, which show her school under her name (`school`) and do not style the student link as a tab
  */
 export function TeacherHeader({ school = false }: { school?: boolean }) {

@@ -1,6 +1,6 @@
 import type { BeeKingdomText } from '../types.ts';
 
-/* The texts of stage 2, The Bee Kingdom (legacy/js/content/he/stage-2.js). The game itself is in
+/* The texts of stage 2, The Bee Kingdom. The game itself is in
    pages/stage/bee-kingdom */
 export const beeKingdom: BeeKingdomText = {
   /* The four worlds, in order. intro = the line on entering the world · completed = the title at its end.

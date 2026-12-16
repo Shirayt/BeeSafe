@@ -1,4 +1,4 @@
-/* The icons on a post's thanks and save buttons, as on the old page. Decorative: the buttons carry the labels */
+/* The icons on a post's thanks and save buttons. Decorative: the buttons carry the labels */
 
 export function ThanksIcon() {
   return (

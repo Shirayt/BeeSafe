@@ -11,8 +11,8 @@ interface Shown {
 }
 
 /**
- * The message at the bottom of the page (the old site's #toast and Utils.showToast). The element is always
- * there, so screen readers announce each message (role="status"); each page's CSS styles .toast, as before
+ * The message at the bottom of the page. The element is always
+ * there, so screen readers announce each message (role="status"); each page's CSS styles .toast
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState<Shown | null>(null);

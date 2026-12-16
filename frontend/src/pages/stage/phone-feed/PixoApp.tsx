@@ -5,7 +5,7 @@ import { FeedArt, GalleryPicture } from './feed-art.tsx';
 import type { PhoneNavigation, PixoState } from './screen.ts';
 import { Tap } from './Tap.tsx';
 
-/* The clue of the small "sponsored" label (T('ad') on the old page) */
+/* The clue of the small "sponsored" label */
 const AD_CLUE = 'ad';
 
 export interface PixoAppProps {

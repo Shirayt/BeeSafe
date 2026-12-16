@@ -18,7 +18,7 @@ export interface ThemeSwitch {
 }
 
 /**
- * Stage 4's light and dark look, as its old page had it: the system's until the switch is pressed, then the one
+ * Stage 4's light and dark look: the system's until the switch is pressed, then the one
  * chosen, as data-theme on <html> (base.css). Not saved: it is taken away when the page closes
  */
 export function useThemeSwitch(): ThemeSwitch {

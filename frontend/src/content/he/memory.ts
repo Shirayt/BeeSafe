@@ -1,6 +1,6 @@
 import type { MemoryText } from '../types.ts';
 
-/* The texts of stage 5, the summary and the certificate (legacy/js/content/he/stage-5.js). A unit in the template
+/* The texts of stage 5, the summary and the certificate. A unit in the template
    plays its own s5.pairs, and its s5.skills or the skills of otherUnits */
 export const memory: MemoryText = {
   /* The memory game's pairs: situation = the "situation" card, response = the "what to do" card. lesson = the line

@@ -1,5 +1,5 @@
 /**
- * The interface texts (locales/he.json), with i18next. The language is chosen as on the old site: ?lang= in the
+ * The interface texts (locales/he.json), with i18next. The language: ?lang= in the
  * address (and kept for the next visits), then the saved choice, then the browser's languages, then Hebrew. A
  * language the site does not have becomes Hebrew. <html lang dir> follow the language.
  *
@@ -27,7 +27,7 @@ function applyToDocument(instance: I18n): void {
 /**
  * A new i18next set up for the site. The app makes one (main.tsx); each test can make its own.
  *
- * The language is fixed for the life of the page, as on the old site: another language is another visit
+ * The language is fixed for the life of the page: another language is another visit
  * (?lang=). So the test language's texts are made only when it is the one shown, not on every visit
  */
 export function createI18n({ lng = chooseLang() }: CreateI18nOptions = {}): I18n {

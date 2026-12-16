@@ -57,7 +57,7 @@ const minutes = (seconds: number) =>
   `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`;
 
 /**
- * Stage 4, Bee Squad (legacy/pages/student/stage-4.html): QueenB collects the actions that help a friend, marks with
+ * Stage 4, Bee Squad: QueenB collects the actions that help a friend, marks with
  * honey the ones that don't, and flies her swarm to the friend. The unit's s4 gives the friend and the actions
  */
 export function SwarmPage({ unit, stage }: StagePageProps) {
@@ -204,7 +204,7 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
     setPhase('game');
   };
 
-  /* A new game: the arena comes into view, as on the old page */
+  /* A new game: the arena comes into view */
   useEffect(() => {
     if (!game) return;
     const top = gameRef.current?.getBoundingClientRect().top ?? 0;
@@ -228,7 +228,7 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
     else if (game?.state === 'pause') resume();
   };
 
-  /* While she flies, the bee is out of the way on a narrow screen; pressing the bee pauses the game, as before */
+  /* While she flies, the bee is out of the way on a narrow screen; pressing the bee pauses the game */
   useFlying(phase === 'game' && card === null);
   useBuddyListener((event) => {
     if (event.type === 'engaged') pause();

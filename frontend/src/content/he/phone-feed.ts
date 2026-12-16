@@ -1,6 +1,6 @@
 import type { PhoneFeedText } from '../types.ts';
 
-/* Stage 1 for the unit "feed" (legacy/js/content/he/stage-1-feed.js): Noa's phone and her feed. The game itself,
+/* Stage 1 for the unit "feed": Noa's phone and her feed. The game itself,
    with its drawings, is in pages/stage/phone-feed/.
    clue = the clue a tap finds (a key of `clues`) · ordinary = what a tap on an ordinary item explains */
 export const phoneFeed: PhoneFeedText = {

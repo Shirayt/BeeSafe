@@ -1,5 +1,5 @@
 /**
- * Phrases that make QueenB answer as if the child were in danger (the 105 reply), added on top of the old site's list
+ * Phrases that make QueenB answer as if the child were in danger (the 105 reply), added on top of the first list
  * (`queenb.ts` in this folder, `safety`).
  *
  * NOT REVIEWED. These were written by the team, not approved by a professional. The chat must not go to children

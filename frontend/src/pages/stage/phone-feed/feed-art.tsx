@@ -1,6 +1,4 @@
-/* The drawings of stage 1 for the unit "feed", as art() and pic() in legacy/js/pages/stage-1-feed.js: the posts'
-   pictures and Noa's gallery (the apps' icons are in feed-app-icons.tsx). Things and places, no people. A test draws each with both and
-   compares the trees (frontend/test/feed-art-parity.test.tsx) */
+/* The drawings of stage 1 for the unit "feed": the posts' pictures and Noa's gallery (the apps' icons are in feed-app-icons.tsx). Things and places, no people. */
 import { useId, type ReactNode } from 'react';
 import type { FeedArtName } from '../../../content/types.ts';
 

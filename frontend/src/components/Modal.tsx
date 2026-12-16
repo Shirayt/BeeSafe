@@ -16,7 +16,7 @@ export interface ModalProps {
 }
 
 /**
- * A dialog over the page (the old pages' .modal). It moves the focus into the dialog, keeps Tab inside it, closes
+ * A dialog over the page, styled by each page's .modal. It moves the focus into the dialog, keeps Tab inside it, closes
  * on Escape or a click on the dark backdrop, and gives the focus back to what opened it
  */
 export function Modal({ id, titleId, onClose, className, focus = FIRST_FIELD, children }: ModalProps) {

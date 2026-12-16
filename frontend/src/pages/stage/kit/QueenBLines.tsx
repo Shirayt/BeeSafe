@@ -8,7 +8,7 @@ import { QueenB } from '../../../queenb/QueenB.tsx';
 import { useBuddyReport } from '../../../queenb/buddy/use-buddy.ts';
 import { useBee } from '../../../queenb/use-bee.ts';
 
-/* She speaks at the end a moment after it appears, as stage-progress.js did */
+/* She speaks at the end a moment after it appears */
 const ENDING_DELAY_MS = 350;
 
 /** QueenB at the top of a stage's brief. A unit in the template has its own line for some stages */
@@ -46,7 +46,7 @@ export function QueenBEnding({ stars = 0 }: { stars?: number }) {
   const { look } = useBee();
   const tier = tierOf(stars);
   const report = useBuddyReport();
-  /* The bee says the stage is finished, as the old page's qb-end event told her */
+  /* Tells the bee that the stage is finished */
   useEffect(() => {
     report({ type: 'finished' });
   }, [report]);

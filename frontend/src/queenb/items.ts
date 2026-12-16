@@ -1,6 +1,6 @@
 /**
- * QueenB's closet: the items of each part of the bee, in the order the closet shows them. As
- * legacy/js/shared/queenb.js (ITEMS). An item's name is the text `queenb.items.<slot>.<id>`.
+ * QueenB's closet: the items of each part of the bee, in the order the closet shows them. An
+ * item's name is the text `queenb.items.<slot>.<id>`.
  *
  * `unlock`: what opens the item. Every condition given must be met. An item without `unlock` is open from the
  * start.

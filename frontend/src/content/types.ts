@@ -538,7 +538,7 @@ export interface TimeMachineText {
   whySendBack: { title: string; text: string };
   afterReplay: string;
   photoCaptions: readonly string[];
-  /** The three steps of the tour; `target` is a part of the old machine, and is not used any more */
+  /** The three steps of the tour; `target` is a part of an earlier machine, and is not used */
   tour: readonly { target: string; title: string; text: string }[];
   /** The language the browser's speech recognition listens in, and the words that stop the time */
   speechLang: string;

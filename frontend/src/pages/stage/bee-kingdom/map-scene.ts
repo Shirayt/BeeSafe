@@ -1,4 +1,4 @@
-/* The world map of stage 2 in 3D, as buildMap(), refreshMap() and render() in stage-2.js made and moved it: an
+/* The world map of stage 2 in 3D: an
    island with the four worlds on a path, a lock on each world not open yet, and QueenB over the one chosen */
 import {
   CylinderGeometry,

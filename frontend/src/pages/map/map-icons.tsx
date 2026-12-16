@@ -1,4 +1,4 @@
-/* The icons of the stage path, as IC in legacy/js/pages/map.js. Decorative: each stage's button says its state */
+/* The icons of the stage path. Decorative: each stage's button says its state */
 
 export const DoneIcon = () => (
   <svg

@@ -72,8 +72,7 @@ export const threadPhoto = (
   photo === 'dani' || (photo !== undefined && Object.hasOwn(story.images, photo)) ? photo : undefined;
 
 /**
- * Every item that can be put on the board, by ID. A card's text is the item's texts, one per line, as the old
- * page read it from the screen (innerText)
+ * Every item that can be put on the board, by ID. A card's text is the item's texts, one per line
  */
 export function caseItems(story: PhoneInvestigationText, t: TFunction): ReadonlyMap<string, CaseItem> {
   const items = new Map<string, CaseItem>();

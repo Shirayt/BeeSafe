@@ -1,4 +1,4 @@
-/* Confetti, as Utils.throwConfetti on the old site. The pieces are styled by .confetti in styles/effects.css, which
+/* Confetti. The pieces are styled by .confetti in styles/effects.css, which
    the page must load. They are added to <body> directly: they fall over the whole page, whatever is shown */
 
 const COLORS = ['#8A6EE8', '#26A396', '#3FC0B2', '#FFD95A', '#fff'];

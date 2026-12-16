@@ -17,7 +17,7 @@ export function WorldMapBar({ chosen, name, open, onChoose, onPlay }: WorldMapBa
   const { t } = useTranslation();
   const arrows = useArrows();
   const playRef = useRef<HTMLButtonElement>(null);
-  /* The map opens with "play" in focus, as it did */
+  /* The map opens with "play" in focus */
   useEffect(() => {
     playRef.current?.focus();
   }, []);

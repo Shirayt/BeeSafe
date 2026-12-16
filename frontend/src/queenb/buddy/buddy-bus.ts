@@ -1,7 +1,7 @@
 /**
  * How a page and QueenB's chat bee talk, with no React in it. A page says where it is (the map, the closet, a stage
- * with its unit) and what happened in it (a right or a wrong line, the end, a question to say), and the bee listens.
- * The old site did this by watching every change of the page with two MutationObservers.
+ * with its unit) and what happened in it (a right or a wrong line, the end, a question to say), and the bee listens:
+ * she never watches the page itself.
  */
 import type { StageNumber, StoredUnit } from '@beesafe/shared';
 import type { Expression } from '../drawing.ts';

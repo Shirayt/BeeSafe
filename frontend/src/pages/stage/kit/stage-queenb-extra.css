@@ -3,8 +3,7 @@
   display: contents;
 }
 
-/* The unlock dialog (.qbu) is a native <dialog>, opened with showModal(): without the browser's own dialog box,
-   so it looks as the old page's <div> did */
+/* The unlock dialog (.qbu) is a native <dialog>, opened with showModal(): without the browser's own dialog box */
 dialog.qbu {
   width: auto;
   height: auto;

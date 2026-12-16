@@ -1,7 +1,6 @@
-/* What the old map set in inline style="…" (legacy/js/pages/map.js), as classes. map.css is a copy of the old
-   file and stays one until phase 8, so changes go here */
+/* Rules of the page added to map.css when it was moved to React */
 
-/* A unit in the template has the colour of its place on the map (UC in map.js); a rich unit keeps map.css's */
+/* A unit in the template has the colour of its place on the map; a rich unit keeps map.css's */
 .unit.tint-0,
 .unitbtn .n.tint-0 {
   background: #e4dbff;

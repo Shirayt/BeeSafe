@@ -8,7 +8,7 @@ import { itemId } from './case-items.ts';
 import { Collectible } from './Collectible.tsx';
 import { AppBar, type ScreenProps } from './PhoneScreens.tsx';
 
-/* How long a scan takes, as on the old page */
+/* How long a scan takes */
 const SCAN_MS = 1500;
 
 export interface ImageSearchProps extends ScreenProps {

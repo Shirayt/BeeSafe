@@ -4,7 +4,7 @@ import { friendLook, makeSprites } from './sprites.ts';
 import type { FullLook } from '../../../queenb/items.ts';
 import type { Sprites } from './swarm-draw.ts';
 
-/** The two wing angles of the pictures, as QB.sprite3D drew them */
+/** The two wing angles of the pictures */
 const WINGS = [12, -16] as const;
 
 export interface SpriteSheetProps {
@@ -36,7 +36,7 @@ export function SpriteSheet({ look, width, onChange }: SpriteSheetProps) {
         if (current) report(sprites);
       },
       () => {
-        /* Without pictures the canvas draws QueenB and the friend as circles, as the old page did */
+        /* Without pictures the canvas draws QueenB and the friend as circles */
       },
     );
     return () => {

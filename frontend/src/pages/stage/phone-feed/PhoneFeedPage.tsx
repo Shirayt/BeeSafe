@@ -33,7 +33,7 @@ import { TapContext, type TapValue } from './tap-context.ts';
 
 const SHEETS = stageSheets(page, pageExtra);
 
-/* XP and timing, as the old page had them */
+/* XP and timing */
 const CLUE_XP = 20;
 const WRONG_XP = -5;
 const UNLOCK_XP = 30;
@@ -55,7 +55,7 @@ const toggled = <T,>(set: ReadonlySet<T>, value: T): ReadonlySet<T> => {
 };
 
 /**
- * Stage 1 for the unit "feed" (legacy/pages/student/stage-1-feed.html): an investigation in Noa's phone, why her
+ * Stage 1 for the unit "feed": an investigation in Noa's phone, why her
  * feed makes her feel bad. Enough clues open fixing her feed, and the end rates the investigation with stars
  */
 export function PhoneFeedPage({ unit, stage }: StagePageProps) {

@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useToast } from '../../../components/toast-context.ts';
 
-/* A titled message stays longer, as Utils.showTitledToast */
+/* A titled message stays longer */
 const TITLED_DURATION_MS = 3800;
 
 /** A message with a bold title and a line under it (a clue found: its name, and why it is one) */

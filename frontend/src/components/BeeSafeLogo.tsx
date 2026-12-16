@@ -1,4 +1,4 @@
-/** The BeeSafe bee, as in the top bar of the old site's student pages. Decorative: the name is next to it */
+/** The BeeSafe bee of the top bars. Decorative: the name is next to it */
 export function BeeSafeLogo() {
   return (
     <svg viewBox="0 0 120 120" aria-hidden="true">

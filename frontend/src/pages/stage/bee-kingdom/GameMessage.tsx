@@ -12,7 +12,7 @@ export interface MessageLine {
   ms: number;
 }
 
-/** The line at the top of the screen, as msg() in stage-2.js showed it. Screen readers announce it, and QueenB hears it */
+/** The line at the top of the screen. Screen readers announce it, and QueenB hears it */
 export function GameMessage({ line }: { line: MessageLine | null }) {
   const [goneId, setGoneId] = useState<number | null>(null);
   const report = useBuddyReport();

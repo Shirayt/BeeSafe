@@ -596,7 +596,7 @@ a.btn {
   width: 30px;
   height: 30px;
 }
-/* לא לקצר ל-bd: זה שם המחלקה של הדבורה הצפה ב-buddy.js */
+/* לא לקצר ל-bd: זה שם המחלקה של הדבורה הצפה ב-Buddy.tsx */
 .app .badge {
   position: absolute;
   top: -6px;
@@ -1149,7 +1149,7 @@ span.thumb {
 }
 
 /* ---- לוח החקירה ----
-   בלי שמות כלליים כמו card או row: stage-progress.js משתמש בהם בחלון "פריט חדש" שנפתח באותו דף. */
+   בלי שמות כלליים כמו card או row: UnlockDialog.tsx משתמש בהם בחלון "פריט חדש" שנפתח באותו דף. */
 .board {
   grid-column: 1;
   grid-row: 2;

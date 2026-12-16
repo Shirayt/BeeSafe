@@ -1,6 +1,5 @@
-/* The pictures of stage 1 for the unit "stranger", as ART, DANI_PHOTO and visualHtml() in
-   legacy/js/pages/stage-1.js: the gallery's drawings, Dani's photo, and the story's photos. A test draws each
-   with both and compares the trees (frontend/test/phone-investigation-art-parity.test.tsx) */
+/* The pictures of stage 1 for the unit "stranger": the gallery's drawings, Dani's photo, and the
+   story's photos */
 import { useId, type ReactNode } from 'react';
 import type { CaseArtName, CaseVisual, PhoneInvestigationText } from '../../../content/types.ts';
 import { phoneImageUrl } from './phone-images.ts';

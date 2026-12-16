@@ -1,5 +1,4 @@
-/* QueenB's drawing as a picture for a canvas or for 3D, as the old pages made it (svgToCanvas() in stage-4.js,
-   QB.sprite3D in queenb.js): the SVG that <QueenB> drew, without her floor shadow, drawn into a canvas */
+/* QueenB's drawing as a picture for a canvas or for 3D: the SVG that <QueenB> drew, without her floor shadow, drawn into a canvas */
 
 /** The drawing's height for its width (it is 200 × 215) */
 export const PICTURE_RATIO = 215 / 200;

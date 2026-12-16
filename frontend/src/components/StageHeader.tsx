@@ -14,7 +14,7 @@ const TITLE_MARK = '\u0000';
 /* How long the XP stays bigger after it changes (.xp.bump in stage-header.css) */
 const BUMP_MS = 220;
 
-/** The XP badge grows for a moment when the XP changes, as Utils.showXp did; not when the page opens */
+/** The XP badge grows for a moment when the XP changes, not when the page opens */
 function useBump(xp: number) {
   const badgeRef = useRef<HTMLDivElement>(null);
   const shownRef = useRef(xp);
@@ -48,8 +48,7 @@ export interface StageHeaderProps {
 
 /**
  * The bar at the top of a stage: a link to the map, the unit, "stage N of 5" and its goal, the progress dots, the
- * XP and the mute button. The same markup as the old <stage-header>, so styles/stage-header.css and each stage's
- * CSS style it unchanged
+ * XP and the mute button. styles/stage-header.css and each stage's CSS style it by its element, <stage-header>
  */
 export function StageHeader({
   unit,
