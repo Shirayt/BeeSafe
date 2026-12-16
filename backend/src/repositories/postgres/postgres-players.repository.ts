@@ -60,7 +60,7 @@ export class PostgresPlayersRepository implements PlayersRepository {
     if (changes.beeLook !== undefined) {
       /* One step: the slots given are written over the saved ones, then the slots given as null are removed */
       params.push(json(changes.beeLook));
-      sets.push(`bee_look = jsonb_strip_nulls(bee_look || $${String(params.length)}::jsonb)`);
+      sets.push(`bee_look = jsonb_strip_nulls(bee_look || $${String(params.length)}::text::jsonb)`);
     }
     if (sets.length === 0) return this.findById(id);
     const [row] = await this.#db.query<Player>(

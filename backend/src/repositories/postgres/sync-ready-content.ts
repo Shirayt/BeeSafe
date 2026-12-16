@@ -19,7 +19,7 @@ export async function syncReadyContent(db: Db, { units, feedPosts }: ReadyConten
          returning id
        )
        insert into unit_translations (unit_id, lang, template_version, content, status)
-       select id, $2, $4, $5::jsonb, 'approved' from unit
+       select id, $2, $4, $5::text::jsonb, 'approved' from unit
        on conflict (unit_id, lang) do update
          set template_version = excluded.template_version, content = excluded.content, updated_at = now()
          where unit_translations.content is distinct from excluded.content`,

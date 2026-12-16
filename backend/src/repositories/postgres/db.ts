@@ -32,5 +32,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** A player's ID is a uuid column, so an ID that is not a UUID is a player that does not exist */
 export const isUuid = (id: string): boolean => UUID.test(id);
 
-/** A value for a jsonb parameter ($1::jsonb): sent as its JSON text, so a string or a number stays JSON */
+/**
+ * A value for a jsonb parameter, written `$1::text::jsonb`: sent as its JSON text and read as JSON by Postgres.
+ * The `::text` matters: given a jsonb parameter, the `postgres` client encodes the text as JSON again, and the
+ * row would hold a JSON string in place of the object. PGlite does not, so only Supabase showed it
+ */
 export const json = (value: unknown): string => JSON.stringify(value);

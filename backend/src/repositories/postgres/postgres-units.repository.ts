@@ -55,7 +55,7 @@ export class PostgresUnitsRepository implements UnitsRepository {
          insert into units (id, source, original_lang, created_by) values ($1, 'teacher', $2, $3)
          returning created_at
        ), translation as (
-         insert into unit_translations (unit_id, lang, template_version, content) values ($1, $2, $4, $5::jsonb)
+         insert into unit_translations (unit_id, lang, template_version, content) values ($1, $2, $4, $5::text::jsonb)
          returning 1
        )
        select ${iso('unit.created_at')} as "createdAt" from unit, translation`,

@@ -26,7 +26,7 @@ export class PostgresStageStateRepository implements StageStateRepository {
 
   async save({ playerId, unitId, key, value }: StageStateId & { value: JsonValue }): Promise<StageState> {
     const [row] = await this.#db.query<StageState>(
-      `insert into stage_state (player_id, unit_id, key, value) values ($1, $2, $3, $4::jsonb)
+      `insert into stage_state (player_id, unit_id, key, value) values ($1, $2, $3, $4::text::jsonb)
        on conflict (player_id, unit_id, key) do update set value = excluded.value, updated_at = now()
        returning ${STATE}`,
       [playerId, unitId, key, json(value)],
