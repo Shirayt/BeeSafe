@@ -2,7 +2,7 @@
 // same on every run.
 import { expect, type Locator, type Page } from '@playwright/test';
 
-/** Moves a paused clock on, a little at a time, until `locator` shows: the new app loads its data with timers */
+/** Moves a paused clock on, a little at a time, until `locator` shows: the app loads its data with timers */
 export async function untilShown(page: Page, locator: Locator) {
   for (let step = 0; step < 200 && !(await locator.isVisible()); step++) await page.clock.runFor(50);
   await expect(locator).toBeVisible();
@@ -10,7 +10,7 @@ export async function untilShown(page: Page, locator: Locator) {
 
 /**
  * Where the friend appears when the time to collect is over, with chance fixed at .42: the same point in each of the
- * game's 40 tries. The arena's measures as in swarm-game.ts (and the old stage-4.js)
+ * game's 40 tries. The arena's measures as in swarm-game.ts
  */
 export async function friendSpot(page: Page): Promise<{ x: number; y: number }> {
   const arena = await page.locator('#arena').boundingBox();

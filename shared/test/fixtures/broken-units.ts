@@ -1,5 +1,4 @@
-// Ways to break the demo unit "bully", each with the problem it must cause. problems.test.ts checks each one,
-// and legacy-parity.test.ts checks that the old site finds the same problems.
+// Ways to break the demo unit "bully", each with the problem it must cause. problems.test.ts checks each one.
 import type { ProblemCode } from '../../src/unit/problems.ts';
 import { VERSION } from '../../src/unit/schema.ts';
 import type { Unit } from '../../src/unit/unit.generated.ts';

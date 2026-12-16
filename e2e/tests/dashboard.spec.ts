@@ -52,7 +52,7 @@ test('a cheer is written from a template, sent with a plane and a toast, and the
   await expect(page.locator('.plane')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'נשלח היום' })).toHaveCount(1);
   await expect(page.locator('#strip')).toContainText('1 הודעות עידוד נשלחו');
-  /* The class is a sample: a reload starts again, as on the old page */
+  /* The class is a sample: a reload starts again */
   await page.reload();
   await expect(page.getByRole('button', { name: 'נשלח היום' })).toHaveCount(0);
 });
@@ -89,5 +89,6 @@ test('on a phone the dashboard fits the screen, and the page does not scroll sid
   await page.getByRole('button', { name: 'תמר' }).click();
   await expect(page.locator('#drawer')).toBeVisible();
   const box = await page.locator('#drawer').boundingBox();
-  expect(box?.width).toBeLessThanOrEqual(390);
+  /* Whole pixels: the browser measures an element that slides in as 390.00001 */
+  expect(Math.round(box?.width ?? Infinity)).toBeLessThanOrEqual(390);
 });

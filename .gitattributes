@@ -2,6 +2,3 @@
 * text=auto eol=lf
 
 *.woff2 binary
-
-# Third-party code: leave out of GitHub's language statistics
-legacy/assets/vendor/** linguist-vendored

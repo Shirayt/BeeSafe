@@ -7,8 +7,7 @@
  * Each game has its part in `games`, and STAGES (stages.ts) says where in a unit each game's part sits.
  *
  * To change the template: raise VERSION, add a step to migrations.ts that converts a unit from the previous
- * version, then run `npm run generate` and `npm run check`. Until the old site is gone, make the same change in
- * legacy/js/shared/unit-template.js: the parity tests (test/legacy-parity.test.ts) fail while the two differ.
+ * version, then run `npm run generate` and `npm run check`.
  *
  * The descriptions are the template's documentation, for the people who write units, so they are in Hebrew.
  */
@@ -299,7 +298,7 @@ export const unitSchema: SchemaNode = deepFreeze({
         type: 'integer',
         const: VERSION,
         readOnly: true,
-        description: 'גרסת התבנית. SQU.upgrade ממלא אותה כשקוראים את היחידה',
+        description: 'גרסת התבנית. הפונקציה upgrade ממלאת אותה כשקוראים את היחידה',
       },
       id: {
         type: 'string',

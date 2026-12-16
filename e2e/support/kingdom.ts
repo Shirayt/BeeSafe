@@ -1,11 +1,11 @@
-// Stage 2 under Playwright's paused clock. Its game steps from the moment the page shows, on the old site as in
-// the new app, so two pages that are run the same time after their brief shows draw the same frame.
+// Stage 2 under Playwright's paused clock. Its game steps from the moment the page shows, so two
+// runs that stop the same time after the brief shows draw the same frame.
 import { expect, type Page } from '@playwright/test';
 
 /* QueenB's pictures are made from SVG, which the browser decodes on its own time, not the page's clock */
 const PICTURES_MS = 400;
 
-/* How finely the moment the brief shows is found: well under a frame, so both pages step on the same frames */
+/* How finely the moment the brief shows is found: well under a frame, so every run steps on the same frames */
 const BRIEF_STEP_MS = 4;
 
 /** Moves the clock in small steps until the brief shows, and gives the page's time then */

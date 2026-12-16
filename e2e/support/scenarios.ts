@@ -1,6 +1,5 @@
-// The pages to look at: each with a player set up through the API, and what she does before the screenshot. Two tests
-// use them: tests/legacy-compare.spec.ts compares each page with the old site's, and screens/screens.spec.ts with a
-// screenshot made earlier on the same computer.
+// The pages to look at: each with a player set up through the API, and what she does before the screenshot.
+// screens/screens.spec.ts compares each with a screenshot made earlier on the same computer.
 import { expect, type Page } from '@playwright/test';
 import { openMap, playWorld } from './kingdom.ts';
 import type { TestPlayer } from './player.ts';
@@ -8,25 +7,21 @@ import { friendSpot, untilShown } from './swarm.ts';
 
 export interface Scenario {
   name: string;
-  /** The page in the new app and in legacy/ */
   path: string;
-  legacyPath: string;
-  /** What the old site keeps in localStorage */
-  legacyStorage: Record<string, unknown>;
   /** The same, through the API; a page that needs no player has none */
   setUp?: (player: TestPlayer) => Promise<void>;
   /** Something on the page that says it is ready */
   ready: (page: Page) => ReturnType<Page['locator']>;
-  /** What the player does before the screenshot, the same on both pages */
+  /** What the player does before the screenshot */
   act?: (page: Page) => Promise<void>;
-  /** The same "random" numbers on both pages (a shuffle, QueenB's line), and Playwright's clock instead of time */
+  /** The same "random" numbers on every run (a shuffle, QueenB's line), and Playwright's clock instead of time */
   fixedChance?: boolean;
   /**
-   * A canvas drawn on every frame (stages 2 and 4): chance fixed, and each page in its own browser context with a clock
-   * paused at the same time, so both draw the same frames when a test moves the clock
+   * A canvas drawn on every frame (stages 2 and 4): chance fixed, and a clock paused at the same time on
+   * every run, so the same frames are drawn when a test moves the clock
    */
   frames?: true;
-  /** A long act (a whole stage, on both pages): three times Playwright's usual time limit */
+  /** A long act (a whole stage): three times Playwright's usual time limit */
   slow?: true;
   /** A 3D scene drawn with WebGL (stage 2): tagged, so it runs one at a time, and not on GitHub (playwright.config.ts) */
   webgl?: true;
@@ -35,13 +30,12 @@ export interface Scenario {
    * the pages that read the feed and one at a time (playwright.config.ts), and it takes its reactions back
    */
   feedReacts?: true;
-  /** A screen of another size than the desktop's (a phone), the same on both pages */
+  /** A screen of another size than the desktop's (a phone) */
   viewport?: { width: number; height: number };
   /** What to undo through the API after the comparison */
   tearDown?: (player: TestPlayer) => Promise<void>;
 }
 
-const PROGRESS = { stranger: { 1: 40, 2: 25 } };
 const withProgress = async (player: TestPlayer) => {
   await player.update({ beeChosen: true });
   await player.saveScore('stranger', 1, 40);
@@ -51,13 +45,11 @@ const withProgress = async (player: TestPlayer) => {
 /* The educator feed with its sample posts and nothing done in it. A player who has made no unit has no posts of her own */
 const EDUCATOR_FEED = {
   path: '/teacher/feed',
-  legacyPath: '/pages/teacher/educator-feed.html',
-  legacyStorage: {} as Record<string, unknown>,
 };
 
 /* The before and after bars of the feed are drawn on the frame after the posts, and a screenshot taken before that has no bars */
 /* The dialogs cover the part of the page that is on screen, and a full-page screenshot is taken from wherever the page
-   was scrolled to by the click that opened them, which varies by a few pixels: so both pages start from the top */
+   was scrolled to by the click that opened them, which varies by a few pixels: so every run starts from the top */
 async function scrollToTop(page: Page): Promise<void> {
   await page.evaluate(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -70,11 +62,9 @@ async function barsDrawn(page: Page): Promise<void> {
   );
 }
 
-/* The teacher dashboard: a sample class, so there is nothing to set up on either side */
+/* The teacher dashboard: a sample class, so there is nothing to set up */
 const DASHBOARD = {
   path: '/teacher/dashboard',
-  legacyPath: '/pages/teacher/dashboard.html',
-  legacyStorage: {} as Record<string, unknown>,
 };
 
 /* The bars of the dashboard (the funnel, the signs, the activity) start at 0 and grow on the frame after the page
@@ -95,8 +85,6 @@ async function barsGrown(page: Page): Promise<void> {
 /* Stage 1 of a unit in the template, with QueenB chosen */
 const STAGE_1_GENERIC = {
   path: '/units/bully/stages/1',
-  legacyPath: '/pages/student/stage-1-generic.html',
-  legacyStorage: { sqBee: { done: true }, sq: { cur: 'bully' } },
   setUp: async (player: TestPlayer) => {
     await player.update({ beeChosen: true, currentUnitId: 'bully' });
   },
@@ -105,8 +93,6 @@ const STAGE_1_GENERIC = {
 /* Stage 1 of the unit "feed", which has a page of its own */
 const STAGE_1_FEED = {
   path: '/units/feed/stages/1',
-  legacyPath: '/pages/student/stage-1-feed.html',
-  legacyStorage: { sqBee: { done: true }, sq: { cur: 'feed' } },
   setUp: async (player: TestPlayer) => {
     await player.update({ beeChosen: true, currentUnitId: 'feed' });
   },
@@ -122,8 +108,6 @@ async function startFeed(page: Page, level: 'easy' | 'hard') {
 /* Stage 1 of the unit "stranger", the default unit */
 export const STAGE_1 = {
   path: '/units/stranger/stages/1',
-  legacyPath: '/pages/student/stage-1.html',
-  legacyStorage: { sqBee: { done: true } },
   setUp: async (player: TestPlayer) => {
     await player.update({ beeChosen: true });
   },
@@ -143,8 +127,8 @@ export async function openApp(page: Page, app: string, arg?: string) {
   if (arg) await page.locator(`#view [data-go="${app}"][data-arg="${arg}"]`).click();
 }
 
-/** Puts items of several kinds on the board, links two of them, and goes back to the top. The old page's
-    data-collect is not an item ID, so items are found by their place on their screen */
+/** Puts items of several kinds on the board, links two of them, and goes back to the top. Items are found by
+    their place on their screen */
 async function fillBoard(page: Page) {
   const add = page.locator('#view .add-btn');
   await startCase(page, 'easy');
@@ -211,8 +195,6 @@ async function toFixFeed(page: Page) {
 /* Stage 2 of the rich unit: a player who has finished one world, and one who has finished three */
 const STAGE_2 = {
   path: '/units/stranger/stages/2',
-  legacyPath: '/pages/student/stage-2.html',
-  legacyStorage: { sqBee: { done: true }, sqWorlds: { stranger: 1 } },
   setUp: async (player: TestPlayer) => {
     await player.update({ beeChosen: true });
     await player.saveStageState('stranger', 'worlds', 1);
@@ -220,7 +202,6 @@ const STAGE_2 = {
 };
 const STAGE_2_LATER = {
   ...STAGE_2,
-  legacyStorage: { sqBee: { done: true }, sqWorlds: { stranger: 3 } },
   setUp: async (player: TestPlayer) => {
     await player.update({ beeChosen: true });
     await player.saveStageState('stranger', 'worlds', 3);
@@ -237,8 +218,6 @@ async function playKingdom(page: Page, world: number, ms: number) {
 /* Stage 4 of the rich unit */
 const STAGE_4 = {
   path: '/units/stranger/stages/4',
-  legacyPath: '/pages/student/stage-4.html',
-  legacyStorage: { sqBee: { done: true } },
   setUp: async (player: TestPlayer) => {
     await player.update({ beeChosen: true });
   },
@@ -295,8 +274,6 @@ async function toSwarmEnd(page: Page) {
 /* Stage 5 of the rich unit */
 const STAGE_5 = {
   path: '/units/stranger/stages/5',
-  legacyPath: '/pages/student/stage-5.html',
-  legacyStorage: { sqBee: { done: true } },
   setUp: async (player: TestPlayer) => {
     await player.update({ beeChosen: true });
   },
@@ -359,17 +336,13 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'map-first-visit',
     path: '/',
-    legacyPath: '/index.html',
-    legacyStorage: {},
     setUp: () => Promise.resolve(),
-    /* The old page focuses its button 100 ms after it shows; under load the screenshot could come first */
+    /* Under load the screenshot could come before the focus */
     ready: (page) => page.locator('#obNext:focus'),
   },
   {
     name: 'map-new-player',
     path: '/',
-    legacyPath: '/index.html',
-    legacyStorage: { sqBee: { done: true } },
     setUp: async (player) => {
       await player.update({ beeChosen: true });
     },
@@ -378,8 +351,6 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'map-with-progress',
     path: '/',
-    legacyPath: '/index.html',
-    legacyStorage: { sqBee: { done: true, color: 'pink', head: 'crown' }, sq: { prog: PROGRESS } },
     setUp: async (player) => {
       await withProgress(player);
       await player.update({ beeLook: { color: 'pink', head: 'crown' } });
@@ -389,16 +360,12 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'closet-with-progress',
     path: '/closet',
-    legacyPath: '/pages/student/closet.html',
-    legacyStorage: { sqBee: { done: true }, sq: { prog: PROGRESS } },
     setUp: withProgress,
     ready: (page) => page.locator('.cell').first(),
   },
   {
     name: 'map-chat-open',
     path: '/',
-    legacyPath: '/index.html',
-    legacyStorage: { sqBee: { done: true } },
     setUp: async (player) => {
       await player.update({ beeChosen: true });
     },
@@ -408,8 +375,6 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'map-chat-answer',
     path: '/',
-    legacyPath: '/index.html',
-    legacyStorage: { sqBee: { done: true } },
     setUp: async (player) => {
       await player.update({ beeChosen: true });
     },
@@ -419,8 +384,6 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'map-chat-open-phone',
     path: '/',
-    legacyPath: '/index.html',
-    legacyStorage: { sqBee: { done: true } },
     setUp: async (player) => {
       await player.update({ beeChosen: true });
     },
@@ -431,8 +394,6 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'closet-chat-open',
     path: '/closet',
-    legacyPath: '/pages/student/closet.html',
-    legacyStorage: { sqBee: { done: true }, sq: { prog: PROGRESS } },
     setUp: withProgress,
     act: openChat,
     ready: (page) => page.locator('.bdp.on'),
@@ -459,15 +420,11 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'create-unit-details',
     path: '/teacher/create-unit',
-    legacyPath: '/pages/teacher/create-unit.html',
-    legacyStorage: {},
     ready: (page) => page.locator('#topic'),
   },
   {
     name: 'create-unit-details-filled',
     path: '/teacher/create-unit',
-    legacyPath: '/pages/teacher/create-unit.html',
-    legacyStorage: {},
     /* A suggested topic, and another grade */
     act: async (page) => {
       await page.locator('.sugg button').nth(1).click();
@@ -478,8 +435,6 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'create-unit-review',
     path: '/teacher/create-unit',
-    legacyPath: '/pages/teacher/create-unit.html',
-    legacyStorage: {},
     /* A ready-made unit is made in about four seconds, as the templates fill in; then the review opens */
     act: async (page) => {
       await page.locator('#topic').fill('בריונות ברשת');
@@ -522,13 +477,12 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'educator-feed-assign',
     ...EDUCATOR_FEED,
-    /* The due date is chosen, as the old page's own is a fixed date and the new one's is two weeks from today */
+    /* The due date is chosen, as the page's own is two weeks from today */
     act: async (page) => {
       await page.locator('#p1 .sbtn').click();
       await scrollToTop(page);
       await page.locator('#maDue').fill('2026-12-27');
-      /* The old page moves the focus into the dialog after a moment, and the new one at once: the focus is put on the
-         first field again, so both end the same */
+      /* Back to the first field, where the dialog puts the focus when it opens */
       await page.locator('#maCls').focus();
       await barsDrawn(page);
     },
@@ -546,7 +500,6 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'educator-feed-reacted',
     ...EDUCATOR_FEED,
-    legacyStorage: { sqFeed: { thx: { p1: true }, save: { p3: true }, mine: [] } },
     setUp: async (player) => {
       await player.react('p1', 'thanks', true);
       await player.react('p3', 'save', true);
@@ -608,8 +561,7 @@ export const SCENARIOS: Scenario[] = [
       await page.locator('#signs .mini').first().click();
       await page.locator('#lbody .take').waitFor({ timeout: 10_000 });
       await expect(page.locator('#lclose')).toBeFocused();
-      /* The old page's focus on "close" scrolls the lesson down to its buttons once it is there; the new one has the
-         focus there already, and the lesson stays at its title. Both start from the top */
+      /* The focus on "close" can scroll the lesson down to its buttons: every run starts from the top */
       await page.locator('#lesson .card').evaluate((card) => {
         card.scrollTop = 0;
       });
@@ -760,7 +712,7 @@ export const SCENARIOS: Scenario[] = [
   },
 ];
 
-/** The same "random" numbers on both pages, and Playwright's clock: running, or paused for a `frames` scenario */
+/** The same "random" numbers on every run, and Playwright's clock: running, or paused for a `frames` scenario */
 export async function fixTimeAndChance(page: Page, { fixedChance, frames }: Scenario) {
   if (!fixedChance && !frames) return;
   if (frames) {

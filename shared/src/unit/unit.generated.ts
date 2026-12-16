@@ -6,7 +6,7 @@
  */
 export interface Unit {
   /**
-   * גרסת התבנית. SQU.upgrade ממלא אותה כשקוראים את היחידה
+   * גרסת התבנית. הפונקציה upgrade ממלאת אותה כשקוראים את היחידה
    */
   templateVersion: 3;
   /**

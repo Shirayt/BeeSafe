@@ -7,8 +7,7 @@
     "shared",
     "backend",
     "frontend",
-    "e2e",
-    "legacy"
+    "e2e"
   ],
   "scripts": {
     "lint": "eslint .",
@@ -17,7 +16,7 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present && node --test \"eslint-rules/*.test.mjs\"",
-    "test:e2e": "npm run test:e2e --workspace @beesafe/e2e",
+    "test:e2e": "npm run test:e2e --workspace @beesafe/e2e --",
     "test:screens": "npm run test:screens --workspace @beesafe/e2e --",
     "generate": "npm run generate --workspace @beesafe/shared",
     "dev": "concurrently --names backend,frontend --prefix-colors blue,green --kill-others-on-fail \"npm:dev:backend\" \"npm:dev:frontend\"",
