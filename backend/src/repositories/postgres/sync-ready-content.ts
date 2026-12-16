@@ -1,0 +1,62 @@
+/**
+ * Writes the content that comes with the app into the database: the ready-made units and the sample posts of the
+ * educator feed. The server runs it when it starts, so the files in backend/content/ stay the place to change
+ * them, and a change shows without touching the database. It only adds and updates: a ready-made unit that left
+ * the files stays in the database, so the progress saved in it is not deleted.
+ *
+ * Each unit and its content are written in one statement. The sample posts get their date again each time, from
+ * their age in the file (daysAgo), so they keep their age.
+ */
+import type { ReadyContent } from '../../content/ready-content.ts';
+import { json, type Db } from './db.ts';
+
+export async function syncReadyContent(db: Db, { units, feedPosts }: ReadyContent): Promise<void> {
+  for (const [position, { unit }] of units.entries()) {
+    await db.query(
+      `with unit as (
+         insert into units (id, source, status, original_lang, position) values ($1, 'ready', 'approved', $2, $3)
+         on conflict (id) do update set original_lang = excluded.original_lang, position = excluded.position
+         returning id
+       )
+       insert into unit_translations (unit_id, lang, template_version, content, status)
+       select id, $2, $4, $5::text::jsonb, 'approved' from unit
+       on conflict (unit_id, lang) do update
+         set template_version = excluded.template_version, content = excluded.content, updated_at = now()
+         where unit_translations.content is distinct from excluded.content`,
+      [unit.id, unit.lang, position, unit.templateVersion, json(unit)],
+    );
+  }
+  for (const [position, post] of feedPosts.entries()) {
+    await db.query(
+      `insert into feed_posts (id, kind, unit_id, title, summary, author_name, author_role, color, grade, tags,
+                               classes, demo_thanks, say, peek, gain, parts, position, created_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+       on conflict (id) do update set
+         kind = excluded.kind, unit_id = excluded.unit_id, title = excluded.title, summary = excluded.summary,
+         author_name = excluded.author_name, author_role = excluded.author_role, color = excluded.color,
+         grade = excluded.grade, tags = excluded.tags, classes = excluded.classes,
+         demo_thanks = excluded.demo_thanks, say = excluded.say, peek = excluded.peek, gain = excluded.gain,
+         parts = excluded.parts, position = excluded.position, created_at = excluded.created_at`,
+      [
+        post.id,
+        post.kind,
+        post.unitId,
+        post.title,
+        post.summary,
+        post.authorName,
+        post.authorRole,
+        post.color,
+        post.grade,
+        post.tags,
+        post.classes,
+        post.demoThanks,
+        post.say ?? null,
+        post.peek ?? null,
+        post.gain ?? null,
+        post.parts ?? null,
+        position,
+        post.createdAt,
+      ],
+    );
+  }
+}

@@ -1,7 +1,7 @@
 import type { NewFeedPost } from '@beesafe/shared';
 import { describe, expect, test } from 'vitest';
 import { content } from '../../fixtures/content.ts';
-import { ISO_DATE_TIME, type SetUp } from './setup.ts';
+import { ISO_DATE_TIME, PLAYER_1, PLAYER_2, type SetUp } from './setup.ts';
 
 const newPost = (title: string): NewFeedPost => ({
   kind: 'unit',
@@ -15,10 +15,10 @@ const newPost = (title: string): NewFeedPost => ({
   tags: ['שלי'],
   classes: 1,
   say: 'ציטוט',
-  createdBy: 'player-1',
+  createdBy: PLAYER_1,
 });
 
-const thanks = { playerId: 'player-1', postId: 'p1', kind: 'thanks' } as const;
+const thanks = { playerId: PLAYER_1, postId: 'p1', kind: 'thanks' } as const;
 
 export function feedRepositoryContract(setUp: SetUp): void {
   describe('FeedRepository: posts', () => {
@@ -56,22 +56,22 @@ export function feedRepositoryContract(setUp: SetUp): void {
       const added = await feed.addReaction(thanks);
       expect(added).toEqual({ ...thanks, createdAt: expect.stringMatching(ISO_DATE_TIME) as unknown });
       expect(await feed.addReaction(thanks)).toEqual(added);
-      expect(await feed.listReactions('player-1')).toEqual([added]);
+      expect(await feed.listReactions(PLAYER_1)).toEqual([added]);
     });
 
     test('lists only the reactions of the player it is asked about', async () => {
       const { feed } = await setUp();
       const thanked = await feed.addReaction(thanks);
       const saved = await feed.addReaction({ ...thanks, kind: 'save' });
-      await feed.addReaction({ ...thanks, playerId: 'player-2' });
-      expect(await feed.listReactions('player-1')).toEqual(expect.arrayContaining([thanked, saved]));
-      expect(await feed.listReactions('player-1')).toHaveLength(2);
+      await feed.addReaction({ ...thanks, playerId: PLAYER_2 });
+      expect(await feed.listReactions(PLAYER_1)).toEqual(expect.arrayContaining([thanked, saved]));
+      expect(await feed.listReactions(PLAYER_1)).toHaveLength(2);
     });
 
     test('counts the reactions of one kind on each post, from every player', async () => {
       const { feed } = await setUp();
       await feed.addReaction(thanks);
-      await feed.addReaction({ ...thanks, playerId: 'player-2' });
+      await feed.addReaction({ ...thanks, playerId: PLAYER_2 });
       await feed.addReaction({ ...thanks, postId: 'p2' });
       await feed.addReaction({ ...thanks, kind: 'save' });
       expect(await feed.countReactions('thanks')).toEqual(
@@ -89,7 +89,7 @@ export function feedRepositoryContract(setUp: SetUp): void {
       const saved = await feed.addReaction({ ...thanks, kind: 'save' });
       expect(await feed.removeReaction(thanks)).toBe(true);
       expect(await feed.removeReaction(thanks)).toBe(false);
-      expect(await feed.listReactions('player-1')).toEqual([saved]);
+      expect(await feed.listReactions(PLAYER_1)).toEqual([saved]);
     });
   });
 }

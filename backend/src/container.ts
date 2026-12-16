@@ -12,6 +12,9 @@ import type { Logger } from './logger.ts';
 import { createLocalRepositories } from './repositories/local/create-local-repositories.ts';
 import { FileStore } from './repositories/local/file-store.ts';
 import { MemoryStore } from './repositories/local/memory-store.ts';
+import { createPostgresRepositories } from './repositories/postgres/create-postgres-repositories.ts';
+import { postgresDb } from './repositories/postgres/db.ts';
+import { syncReadyContent } from './repositories/postgres/sync-ready-content.ts';
 import type { Repositories } from './repositories/repositories.ts';
 import { FeedService } from './services/feed.service.ts';
 import { PlayersService } from './services/players.service.ts';
@@ -33,22 +36,30 @@ export interface ContainerOptions {
 }
 
 export async function createContainer(
-  { DATA_STORE, DATA_FILE }: Pick<Config, 'DATA_STORE' | 'DATA_FILE'>,
+  { DATA_STORE, DATA_FILE, DATABASE_URL }: Pick<Config, 'DATA_STORE' | 'DATA_FILE' | 'DATABASE_URL'>,
   logger: Logger,
   { now = () => new Date() }: ContainerOptions = {},
 ): Promise<Container> {
   const content = await loadReadyContent();
-  const store = DATA_STORE === 'file' ? await FileStore.open(DATA_FILE) : new MemoryStore();
   logger.info(
     { dataStore: DATA_STORE, ...(DATA_STORE === 'file' && { dataFile: DATA_FILE }) },
     `Data: ${String(content.units.length)} ready-made units and ${String(content.feedPosts.length)} sample posts`,
   );
-  const repositories = createLocalRepositories(store, content, {
-    now,
-    warn: (message) => {
-      logger.warn(message);
-    },
-  });
+  const warn = (message: string): void => {
+    logger.warn(message);
+  };
+  const repositories = await createRepositories();
+  async function createRepositories(): Promise<Repositories> {
+    if (DATA_STORE === 'supabase') {
+      if (!DATABASE_URL) throw new Error('DATA_STORE=supabase needs DATABASE_URL');
+      /* The database gives the IDs and the times, so `now` does not reach it */
+      const db = postgresDb(DATABASE_URL);
+      await syncReadyContent(db, content);
+      return createPostgresRepositories(db, warn);
+    }
+    const store = DATA_STORE === 'file' ? await FileStore.open(DATA_FILE) : new MemoryStore();
+    return createLocalRepositories(store, content, { now, warn });
+  }
   const { players } = repositories;
   const units = new UnitsService(repositories);
   const playersService = new PlayersService({ players, units, now });

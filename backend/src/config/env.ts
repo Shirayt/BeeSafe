@@ -11,26 +11,33 @@ import { DEFAULT_DATA_FILE } from './paths.ts';
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  /* Only this computer by default: the app is not put on a network before there is login */
-  HOST: z.string().min(1).default('127.0.0.1'),
-  PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
-  /* The client's address, the one origin allowed to call the API from a browser (CORS) */
-  /* Kept as an origin (scheme, host and port), as a browser sends it: a trailing slash or a path would match
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+    /* Only this computer by default: the app is not put on a network before there is login */
+    HOST: z.string().min(1).default('127.0.0.1'),
+    PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+    /* The client's address, the one origin allowed to call the API from a browser (CORS) */
+    /* Kept as an origin (scheme, host and port), as a browser sends it: a trailing slash or a path would match
      no request */
-  CLIENT_ORIGIN: z
-    .url({ protocol: /^https?$/ })
-    .default('http://localhost:5173')
-    .transform((url) => new URL(url).origin),
-  DATA_STORE: z.enum(['file', 'memory']).default('file'),
-  DATA_FILE: z
-    .string()
-    .min(1)
-    .default(DEFAULT_DATA_FILE)
-    .transform((file) => resolve(file)),
-  LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
-});
+    CLIENT_ORIGIN: z
+      .url({ protocol: /^https?$/ })
+      .default('http://localhost:5173')
+      .transform((url) => new URL(url).origin),
+    DATA_STORE: z.enum(['file', 'memory', 'supabase']).default('file'),
+    DATA_FILE: z
+      .string()
+      .min(1)
+      .default(DEFAULT_DATA_FILE)
+      .transform((file) => resolve(file)),
+    /* Supabase's connection string, with its password: only in backend/.env, never in git */
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }).optional(),
+    LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+  })
+  .refine((env) => env.DATA_STORE !== 'supabase' || env.DATABASE_URL !== undefined, {
+    error: 'DATA_STORE=supabase needs DATABASE_URL, the connection string from Supabase',
+    path: ['DATABASE_URL'],
+  });
 
 export type Config = z.infer<typeof envSchema>;
 export type LogLevel = Config['LOG_LEVEL'];

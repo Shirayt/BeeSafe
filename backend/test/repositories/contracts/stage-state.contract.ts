@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { ISO_DATE_TIME, type SetUp } from './setup.ts';
+import { ISO_DATE_TIME, PLAYER_1, PLAYER_2, type SetUp } from './setup.ts';
 
-const key = { playerId: 'player-1', unitId: 'bully', key: 'case' } as const;
+const key = { playerId: PLAYER_1, unitId: 'bully', key: 'case' } as const;
 const board = { cards: [{ id: 'c1', x: 10, y: 20 }], links: [['c1', 'c2']], open: true, note: null };
 
 export function stageStateRepositoryContract(setUp: SetUp): void {
@@ -29,11 +29,11 @@ export function stageStateRepositoryContract(setUp: SetUp): void {
       await stageState.save({ ...key, value: board });
       await stageState.save({ ...key, key: 'worlds', value: 3 });
       const otherUnit = await stageState.save({ ...key, unitId: 'share', value: 2 });
-      const otherPlayer = await stageState.save({ ...key, playerId: 'player-2', value: 4 });
-      expect(await stageState.deleteByUnit('player-1', 'bully')).toBe(2);
+      const otherPlayer = await stageState.save({ ...key, playerId: PLAYER_2, value: 4 });
+      expect(await stageState.deleteByUnit(PLAYER_1, 'bully')).toBe(2);
       expect(await stageState.find(key)).toBeNull();
       expect(await stageState.find({ ...key, unitId: 'share' })).toEqual(otherUnit);
-      expect(await stageState.find({ ...key, playerId: 'player-2' })).toEqual(otherPlayer);
+      expect(await stageState.find({ ...key, playerId: PLAYER_2 })).toEqual(otherPlayer);
     });
 
     test('gives copies: changing the value it was given, or returned, changes nothing stored', async () => {

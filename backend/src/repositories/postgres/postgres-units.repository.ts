@@ -1,0 +1,84 @@
+import { randomUUID } from 'node:crypto';
+import { isRecord, parseRichUnit, parseUnit, type NewUnit, type UnitRecord } from '@beesafe/shared';
+import type { UnitsRepository } from '../units.repository.ts';
+import { iso, json, type Db } from './db.ts';
+
+interface UnitRow {
+  id: string;
+  createdBy: string | null;
+  createdAt: string;
+  ready: boolean;
+  content: unknown;
+}
+
+/* A unit with its content in the language it was written in. The other languages come with translation */
+const UNIT = `
+  select u.id, u.created_by::text as "createdBy", ${iso('u.created_at')} as "createdAt",
+         u.source = 'ready' as "ready", t.content
+  from units u
+  join unit_translations t on t.unit_id = u.id and t.lang = u.original_lang`;
+
+export class PostgresUnitsRepository implements UnitsRepository {
+  readonly #db: Db;
+  readonly #warn: (message: string) => void;
+  /* The broken saved units already reported, so each is reported once */
+  readonly #reported = new Set<string>();
+
+  constructor(db: Db, warn: (message: string) => void) {
+    this.#db = db;
+    this.#warn = warn;
+  }
+
+  async listForPlayer(playerId: string): Promise<UnitRecord[]> {
+    /* The ready-made ones in their order, then the player's own in the order they were saved. created_by is
+       compared as text, so an ID that is not a UUID finds no units rather than failing */
+    const rows = await this.#db.query<UnitRow>(
+      `${UNIT}
+       where u.source = 'ready' or u.created_by::text = $1
+       order by u.source <> 'ready', u.position, u.created_at`,
+      [playerId],
+    );
+    return rows.map((row) => this.#toRecord(row)).filter((record) => record !== null);
+  }
+
+  async findById(id: string): Promise<UnitRecord | null> {
+    const [row] = await this.#db.query<UnitRow>(`${UNIT} where u.id = $1`, [id]);
+    return row ? this.#toRecord(row) : null;
+  }
+
+  async create({ unit, createdBy }: NewUnit): Promise<UnitRecord> {
+    const id = randomUUID();
+    const saved = { ...structuredClone(unit), id };
+    /* The unit and its content in one statement, so there is never one without the other */
+    const [row] = await this.#db.query<{ createdAt: string }>(
+      `with unit as (
+         insert into units (id, source, original_lang, created_by) values ($1, 'teacher', $2, $3)
+         returning created_at
+       ), translation as (
+         insert into unit_translations (unit_id, lang, template_version, content) values ($1, $2, $4, $5::text::jsonb)
+         returning 1
+       )
+       select ${iso('unit.created_at')} as "createdAt" from unit, translation`,
+      [id, unit.lang, createdBy, unit.templateVersion, json(saved)],
+    );
+    if (!row) throw new Error(`The unit "${id}" was not saved`);
+    return { unit: saved, createdBy, createdAt: row.createdAt };
+  }
+
+  /* A unit is upgraded to the current template when it is read. One that no longer fits it is left out and
+     reported: one broken unit must not break the list of all of them */
+  #toRecord({ id, createdBy, createdAt, ready, content }: UnitRow): UnitRecord | null {
+    const parsed = isRecord(content) && content.rich === true ? parseRichUnit(content) : parseUnit(content);
+    if (parsed.ok)
+      return ready
+        ? { unit: { ...parsed.unit, id }, createdBy: null, createdAt: null }
+        : { unit: { ...parsed.unit, id }, createdBy, createdAt };
+    if (!this.#reported.has(id)) {
+      this.#reported.add(id);
+      this.#warn(
+        `The saved unit "${id}" is left out, it does not fit the unit template: ${parsed.problems.map((p) => `${p.path} ${p.code}`).join(', ')}`,
+      );
+    }
+    return null;
+  }
+}
