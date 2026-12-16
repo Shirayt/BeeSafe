@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Tailwind, for the regular screens: map, closet, sign-in, dashboard and the
+   teachers' feed (decision of 14/12). Inside a game the screen is drawn with
+   Pixi or 3D, and the game keeps its own CSS.
+
+   Every class starts with tw: (tw:bg-pink tw:ps-4 tw:md:flex). The site's own
+   CSS already has classes such as .grid, .grow and .ring; without the prefix
+   Tailwind would style those elements too.
+
+   Loaded once, in main.tsx, unlike the page sheets (usePageStyles). That is
+   safe because Tailwind writes only the tw: classes the code uses, and nothing
+   else: no reset (preflight), since base.css already sets the page.
+
+   - Colors and fonts are the site's own, from the variables of student.css,
+     teacher.css and theme.css. Tailwind's own palette is turned off, so
+     tw:bg-pink works and tw:bg-blue-500 does not: one look across the site.
+   - Sides follow the reading direction: tw:ms-4, tw:pe-2, tw:start-0,
+     tw:text-start, tw:rounded-s. ml-, pr-, left-, text-right… fail the test
+     in test/tailwind-direction.test.ts.
+   - The utilities are in a layer, so a page's own CSS wins over them. On a
+     screen built with Tailwind, leave the page sheet out of what it styles.
+   ========================================================================== */
+
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme) prefix(tw);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* The tests name classes as examples; they are not part of the app */
+@source not '../../test';
+
+/* inline: the class uses the variable itself (tw:bg-pink → var(--pink)), so the
+   value stays in one place and light-dark() still switches it */
+@theme inline {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-bg: var(--bg);
+  --color-line: var(--line);
+  --color-rule: var(--rule);
+  --color-deep: var(--deep);
+  --color-pink: var(--pink);
+  --color-pink-strong: var(--pink-strong);
+  --color-pink-light: var(--pinkL);
+  --color-blue: var(--blue);
+  --color-blue-strong: var(--blue-strong);
+  --color-blue-light: var(--blueL);
+  --color-mint: var(--mint);
+  --color-mint-light: var(--mintL);
+  --color-yel: var(--yel);
+  --color-yel-light: var(--yelL);
+
+  --font-*: initial;
+  /* Headings: Fredoka, as h1–h3 in student.css */
+  --font-heading: Fredoka, Rubik, Nunito, sans-serif;
+  /* Text: as body in base.css */
+  --font-body: Rubik, Nunito, system-ui, sans-serif;
+
+  --shadow-lift: var(--lift);
+}
+
+/* dark: follows the site's switch (data-theme on <html>, base.css), and the
+   system setting when the switch is not set. Most colors need no dark: at all,
+   since they switch by themselves with light-dark() */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme='light'], [data-theme='light'] *)) {
+      @slot;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -6,7 +7,8 @@ import { defineConfig } from 'vite';
 const API_PROXY_TARGET = process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3000';
 
 export default defineConfig({
-  plugins: [react()],
+  // Tailwind for the regular screens (src/styles/tailwind.css)
+  plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
     // Another app on 5173 is an error, not a quiet move to 5174, which the server's CLIENT_ORIGIN would not allow
