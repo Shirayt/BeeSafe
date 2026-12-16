@@ -1,10 +1,15 @@
 // Before every test file of the app: Testing Library's matchers (toBeInTheDocument…), the fake API (MSW), what
 // jsdom lacks, and a clean page, storage and player ID after each test.
-import '@testing-library/jest-dom/vitest';
+import type {} from '@testing-library/jest-dom/vitest';
+import * as matchers from '@testing-library/jest-dom/matchers';
 import { cleanup, configure } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect } from 'vitest';
 import { resetPlayerIdForTests } from '../api/player-id.ts';
 import { server } from './server.ts';
+
+/* Not by importing jest-dom/vitest: on Windows, in a terminal whose folder starts with c: and not C:, that import gets a
+   second copy of Vitest, and the matchers are missing from the tests' own expect */
+expect.extend(matchers);
 
 /* A page loads its code and its data before it shows (lazy routes); on a busy machine that takes more than the
    default second of findBy… and waitFor, and the first test of a page's file also waits for its code to be built */
