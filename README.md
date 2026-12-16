@@ -186,14 +186,14 @@ To run one package's script, name the package: `npm test -w @beesafe/backend`.
 
 Settings come from the environment, and from `backend/.env` when there is one (copy `backend/.env.example`). Every setting has a default, and a wrong value stops the server with what is wrong.
 
-| Variable        | Default               | Description                                                                                       |
-| --------------- | --------------------- | ------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`      | development           | `development` (readable logs), `production` or `test`                                             |
-| `HOST`          | 127.0.0.1             | Where the API listens: this computer only                                                         |
-| `PORT`          | 3000                  | API port                                                                                          |
-| `CLIENT_ORIGIN` | http://localhost:5173 | The one origin a browser may call the API from                                                    |
-| `DATA_STORE`    | file                  | `file` (`backend/data/dev-data.json`, kept between runs) or `memory` (gone when the server stops) |
-| `LOG_LEVEL`     | info                  | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`                                    |
+| Variable        | Default                 | Description                                                                                       |
+| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`      | development             | `development` (readable logs), `production` or `test`                                             |
+| `HOST`          | 127.0.0.1               | Where the API listens: this computer only                                                         |
+| `PORT`          | 3000                    | API port                                                                                          |
+| `CLIENT_ORIGIN` | `http://localhost:5173` | The one origin a browser may call the API from                                                    |
+| `DATA_STORE`    | file                    | `file` (`backend/data/dev-data.json`, kept between runs) or `memory` (gone when the server stops) |
+| `LOG_LEVEL`     | info                    | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`                                    |
 
 ### Languages
 
