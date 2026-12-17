@@ -6,7 +6,6 @@ import type {
   StageStateKey,
   StageStateView,
 } from '@beesafe/shared';
-import type { PlayersRepository } from '../repositories/players.repository.ts';
 import type { ScoresRepository } from '../repositories/scores.repository.ts';
 import type { StageStateRepository } from '../repositories/stage-state.repository.ts';
 import type { UnitsService } from './units.service.ts';
@@ -17,18 +16,15 @@ const toStateView = ({ key, value, updatedAt }: StageState): StageStateView => (
 export class ProgressService {
   readonly #scores: ScoresRepository;
   readonly #stageState: StageStateRepository;
-  readonly #players: PlayersRepository;
   readonly #units: UnitsService;
 
   constructor(dependencies: {
     scores: ScoresRepository;
     stageState: StageStateRepository;
-    players: PlayersRepository;
     units: UnitsService;
   }) {
     this.#scores = dependencies.scores;
     this.#stageState = dependencies.stageState;
-    this.#players = dependencies.players;
     this.#units = dependencies.units;
   }
 
@@ -46,11 +42,10 @@ export class ProgressService {
    * a write in the usual case; saveBest decides, so two saves at the same time keep the higher
    */
   async saveScore(playerId: string, unitId: string, stage: StageNumber, xp: number): Promise<ScoreView> {
-    await this.#units.require(unitId);
+    await this.#units.requireVisible(playerId, unitId);
     const saved = await this.#scores.find({ playerId, unitId, stage });
     if (saved && saved.bestXp >= xp)
       return { unitId, stage, bestXp: saved.bestXp, updatedAt: saved.updatedAt };
-    await this.#players.findOrCreate(playerId);
     const { bestXp, updatedAt } = await this.#scores.saveBest({ playerId, unitId, stage, bestXp: xp });
     return { unitId, stage, bestXp, updatedAt };
   }
@@ -66,7 +61,7 @@ export class ProgressService {
 
   /** What the stage saved under `key` in the unit, or null */
   async getState(playerId: string, unitId: string, key: StageStateKey): Promise<StageStateView | null> {
-    await this.#units.require(unitId);
+    await this.#units.requireVisible(playerId, unitId);
     const state = await this.#stageState.find({ playerId, unitId, key });
     return state && toStateView(state);
   }
@@ -77,8 +72,7 @@ export class ProgressService {
     key: StageStateKey,
     value: JsonValue,
   ): Promise<StageStateView> {
-    await this.#units.require(unitId);
-    await this.#players.findOrCreate(playerId);
+    await this.#units.requireVisible(playerId, unitId);
     return toStateView(await this.#stageState.save({ playerId, unitId, key, value }));
   }
 }

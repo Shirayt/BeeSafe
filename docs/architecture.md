@@ -4,19 +4,19 @@ What the API, the saved data and the security rules are, for whoever changes the
 
 ## API
 
-All under `/api`, JSON. Every route but `/health` and the login routes (below) needs `X-Player-Id`: a random ID the browser creates once. Until there is login it tells players apart; it is not security.
+All routes are under `/api` and return JSON. Health and login are public. All other routes require an active account authenticated by the session cookie. Every write checks the browser Origin.
 
 | Method       | Path                           | Does                                                                         |
 | ------------ | ------------------------------ | ---------------------------------------------------------------------------- |
 | GET          | `/health`                      | the server is up                                                             |
 | POST         | `/auth/login`                  | check an ID number and a password, and start a session (a cookie)            |
 | POST         | `/auth/logout`                 | end the session → 204                                                        |
-| GET          | `/auth/session`                | who is signed in: display name, role, form of address                        |
+| GET          | `/auth/session`                | who is signed in: player ID, display name, role and form of address          |
 | PUT          | `/me/address-form`             | change the form of address of who is signed in                               |
 | GET          | `/units?lang=he`               | the units the map shows: the ready-made ones and the player's own            |
 | GET          | `/units/:unitId`               | one unit                                                                     |
 | POST         | `/units`                       | save a unit a teacher created (checked with the template) → 201 + `Location` |
-| GET          | `/me`                          | the player: current unit, streak, bee look (created on first request)        |
+| GET          | `/me`                          | the player: current unit, streak and bee look                                |
 | PATCH        | `/me`                          | change the player: current unit, bee look, what is open (merge patch)        |
 | POST         | `/me/visits`                   | count today's visit for the streak                                           |
 | GET          | `/me/scores`                   | best XP of every unit and stage                                              |
@@ -29,7 +29,7 @@ All under `/api`, JSON. Every route but `/health` and the login routes (below) n
 | PUT / DELETE | `/feed/posts/:postId/thanks`   | thank / take back → 204                                                      |
 | PUT / DELETE | `/feed/posts/:postId/save`     | save / take back → 204                                                       |
 
-The request and response types are in `shared/src/api/`. Errors: 400 for a request in the wrong shape (`invalid_request`, with every problem) or without a player ID, 403 for publishing a unit that is not yours, 404 for a unit or a post that does not exist, 422 for a unit outside the template (`invalid_unit`, with its problems) or a visit date that is not today (`invalid_date`). The login routes also answer 401 (`invalid_credentials`, the same for every reason, or `session_required`), 403 for a change from another site (`origin_forbidden`), 429 (`login_rate_limited`) and 503 when login cannot work now (`auth_unavailable`). Every code is in `shared/src/api/errors.ts`.
+The request and response types are in `shared/src/api/`. Errors: 400 for a request in the wrong shape (`invalid_request`, with every problem), 403 for teacher-only actions or publishing a unit that is not yours, 404 for a unit or a post that does not exist, 422 for a unit outside the template (`invalid_unit`, with its problems) or a visit date that is not today (`invalid_date`). The login routes also answer 401 (`invalid_credentials`, the same for every reason, or `session_required`), 403 for a change from another site (`origin_forbidden`), 429 (`login_rate_limited`) and 503 when login cannot work now (`auth_unavailable`). Every code is in `shared/src/api/errors.ts`.
 
 ## Data model
 
@@ -66,7 +66,7 @@ feed_reactions     player_id, post_id → feed_posts, kind ('thanks' | 'save'), 
 
 ### Accounts, classes and assignments
 
-These repositories prepare the data model for [login and class assignments](plan.md). The existing HTTP API still uses browser player IDs. New and legacy players start inactive. Activation requires a unique provider UUID, a nonblank display name and a student or teacher role. The login service must verify that the provider UUID matches the expected player before issuing a session. The database has no dependency on a provider-specific users table.
+These repositories prepare the data model for [login and class assignments](plan.md). New and legacy players start inactive. Activation requires a unique provider UUID, a nonblank display name and a student or teacher role. The login service must verify that the provider UUID matches the expected player before issuing a session. The database has no dependency on a provider-specific users table.
 
 The server reads account fields separately from game profiles. All three profile responses pass through the public player schema before serialization. The private table `private.login_identities` stores a player reference, a unique 32-byte keyed digest, an opaque alias, a key version and a creation timestamp. Local storage represents the digest as 64 lowercase hexadecimal characters. Use fictional identities for local development.
 
@@ -78,11 +78,9 @@ Apply migrations in filename order. After deploying, verify in Supabase that `pr
 
 ### Login
 
-The standalone `/login` page uses the session cookie. It restores the session with `GET /api/auth/session`. A 401 shows the sign-in form and a service failure offers a retry. The client keeps the returned profile in memory. Credentials never go into the query or mutation cache.
+The `/login` page restores the session with `GET /api/auth/session`. A 401 shows the sign-in form and a service failure offers a retry. The client keeps the returned account profile in memory. Credentials never go into the query or mutation cache.
 
-When `addressForm` is null, either role can choose how to be addressed or skip. Skipping saves `neutral` through `PUT /api/me/address-form`. The page then shows account settings, where the preference can be changed. The Hebrew strings under `login` are drafts for team approval. Arabic and English are available on this page only.
-
-The other routes still go by `X-Player-Id`. Until they switch to sessions, signing in does not navigate to a map or dashboard belonging to a different identity.
+When `addressForm` is null, either role can choose how to be addressed or skip. Skipping saves `neutral` through `PUT /api/me/address-form`. The preference can also be changed from the account page after login. The Hebrew strings under `login` are drafts for team approval. Arabic and English are available on this page only.
 
 1. The ID number becomes a digest with a secret key (`LOGIN_ID_HMAC_KEY`), and the digest leads to the account in `login_identities`. The number itself is never saved or logged.
 2. Supabase Auth checks the password, under an email address made up for the account. Its session ends at once, and its tokens are not kept.
@@ -95,9 +93,17 @@ The other routes still go by `X-Player-Id`. Until they switch to sessions, signi
 - A 503 is logged with a `reason`, a fixed code such as `provider_sign_in_429` or `PostgresError:42P01`; messages of Supabase and the database may quote credentials and are never logged.
 - `npm run db:seed:demo` makes the demo accounts in the Supabase project named in `DEMO_PROJECT_REF`. Apply the migrations first.
 
+### Temporary access rules
+
+Both roles can use the map, closet, games, certificates, and their own profile, scores and stage state. The teacher dashboard, unit creation and educator feed are teacher-only. Express applies the teacher check to unit creation and all feed endpoints. The dashboard still shows sample data.
+
+The map lists ready-made units and the signed-in player's own units as before. Both roles can open and play a unit shared through the feed. A private unit belongs to its creator. The feed's **Try as student** link opens the teacher's own map and uses that teacher's progress. Certificate URLs are available to either role for units they can open. The map still shows completion before offering its certificate link.
+
+After the address-form prompt, students land on the map and teachers on the dashboard. The account page handles preferences and sign-out. At a session boundary the client discards private queries, cancels in-flight reads and drops the old browser player ID. Existing anonymous rows and progress stay under their original UUIDs, pending a trusted migration. Expiry during a game returns to login with a warning about unsaved progress.
+
 ## Security
 
-- **The app is not put on the internet before there is login.** Until then, anyone who knows the address can call the teacher endpoints.
+- The hosted API uses Supabase Auth and should serve from the same origin as the client. The local login launcher uses fictional accounts and loopback.
 - Before it is on the internet it also needs a rate limit on the rest of the API (login has one; per player and per IP, stricter on the endpoints that write), and pages in `GET /feed`, which can grow without end.
 - Keep local secrets in the ignored `backend/.env`. See `backend/.env.example` for setting names.
 - In place today: security headers (`helmet`), CORS only for the client's address, and a limit on the size of a body.
@@ -107,7 +113,7 @@ The other routes still go by `X-Player-Id`. Until they switch to sessions, signi
 Each gets a plan of its own.
 
 1. **Supabase.** The tables are in place in the team's project (the migration in `supabase/migrations/`), and the Postgres repositories are written and tested. To use it: `DATA_STORE=supabase` and `DATABASE_URL` in `backend/.env` (see `.env.example`). Next: make each game read its content from the unit, so the ready-made units need no content of their own in the client (`rich`), then the translations.
-2. **Require login** and use the session in place of `X-Player-Id` on every route, with the roles student and teacher. Real classes in the dashboard need it; until then the class there is a sample.
+2. **Class and assignment permissions.** Replace demonstration class data and apply the class and assignment rules in [the plan](plan.md).
 3. **Hosting.**
 4. **AI.** It needs a paid Claude API key on the server, `/api/ai/*` endpoints with a rate limit, and login first, so only signed-in teachers can use what costs money. The old prompts are in git, at the tag `old-site`.
 

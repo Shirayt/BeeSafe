@@ -1,8 +1,3 @@
-/**
- * A player: one browser, until there is login. The client creates the ID once and sends it with every request
- * (X-Player-Id). It tells players apart; it is not security.
- */
-
 /** The parts of the bee a player dresses (QueenB's closet). The values are the IDs of closet items */
 export const BEE_SLOTS = [
   'color',

@@ -16,7 +16,11 @@ for (const lang of LANGS) {
       test.slow(scenario.slow === true);
       await fixTimeAndChance(page, scenario);
       if (scenario.viewport) await page.setViewportSize(scenario.viewport);
-      const player = await newPlayer(page, request);
+      const player = await newPlayer(
+        page,
+        request,
+        scenario.path.startsWith('/teacher/') ? 'teacher' : 'student',
+      );
       try {
         await scenario.setUp?.(player);
         await page.goto(`${scenario.path}${lang === 'he' ? '' : `?lang=${lang}`}`);

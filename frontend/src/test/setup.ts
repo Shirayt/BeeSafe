@@ -4,7 +4,6 @@ import type {} from '@testing-library/jest-dom/vitest';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect } from 'vitest';
-import { resetPlayerIdForTests } from '../api/player-id.ts';
 import { server } from './server.ts';
 
 /* Not by importing jest-dom/vitest: on Windows, in a terminal whose folder starts with c: and not C:, that import gets a
@@ -73,7 +72,6 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   localStorage.clear();
-  resetPlayerIdForTests();
   document.head.querySelectorAll('[data-page-style]').forEach((element) => {
     element.remove();
   });

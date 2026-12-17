@@ -7,7 +7,7 @@ test('the dashboard shows the sample class, filters it, and opens a student in a
   page,
   request,
 }) => {
-  await newPlayer(page, request);
+  await newPlayer(page, request, 'teacher');
   await page.goto('/teacher/dashboard');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("הזר הנחמד מדי · ח'2");
   await expect(page.locator('#rows tr')).toHaveCount(29);
@@ -36,7 +36,7 @@ test('a cheer is written from a template, sent with a plane and a toast, and the
   page,
   request,
 }) => {
-  await newPlayer(page, request);
+  await newPlayer(page, request, 'teacher');
   await page.goto('/teacher/dashboard');
   await page.getByRole('button', { name: 'עידוד', exact: true }).first().click();
   const dialog = page.getByRole('dialog', { name: 'הודעת עידוד' });
@@ -61,7 +61,7 @@ test('the lesson for the weakest sign is prepared and shown, with its parts, rea
   page,
   request,
 }) => {
-  await newPlayer(page, request);
+  await newPlayer(page, request, 'teacher');
   await page.goto('/teacher/dashboard');
   await page.getByRole('button', { name: 'להכין את השיעור' }).click();
   const dialog = page.getByRole('dialog');
@@ -78,7 +78,7 @@ test('on a phone the dashboard fits the screen, and the page does not scroll sid
   page,
   request,
 }) => {
-  await newPlayer(page, request);
+  await newPlayer(page, request, 'teacher');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/teacher/dashboard');
   await expect(page.locator('#rows tr').first()).toBeVisible();

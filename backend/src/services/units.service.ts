@@ -8,7 +8,7 @@ import {
   type UnitView,
 } from '@beesafe/shared';
 import { NotFoundError, UnprocessableError } from '../errors/app-error.ts';
-import type { PlayersRepository } from '../repositories/players.repository.ts';
+import type { FeedRepository } from '../repositories/feed.repository.ts';
 import type { UnitsRepository } from '../repositories/units.repository.ts';
 
 /* Fields of the template that the site fills, never the one who writes the unit: they are dropped from a new unit */
@@ -21,11 +21,11 @@ export const toUnitView = ({ unit, createdBy }: UnitRecord, playerId: string): U
 
 export class UnitsService {
   readonly #units: UnitsRepository;
-  readonly #players: PlayersRepository;
+  readonly #feed: FeedRepository;
 
-  constructor({ units, players }: { units: UnitsRepository; players: PlayersRepository }) {
+  constructor({ units, feed }: { units: UnitsRepository; feed: FeedRepository }) {
     this.#units = units;
-    this.#players = players;
+    this.#feed = feed;
   }
 
   /**
@@ -41,7 +41,14 @@ export class UnitsService {
 
   /** Any unit by its ID, also one another player made: a post in the feed can share it */
   async get(playerId: string, unitId: string): Promise<UnitView> {
-    return toUnitView(await this.require(unitId), playerId);
+    return toUnitView(await this.requireVisible(playerId, unitId), playerId);
+  }
+
+  async requireVisible(playerId: string, unitId: string): Promise<UnitRecord> {
+    const record = await this.require(unitId);
+    if (!record.createdBy || record.createdBy === playerId) return record;
+    if (await this.#feed.hasSharedUnit(unitId)) return record;
+    throw new NotFoundError('unit_not_found', 'Unit not found');
   }
 
   /** The unit, or NotFoundError. For the services that work in a unit */
@@ -66,7 +73,6 @@ export class UnitsService {
         'The unit does not fit the unit template',
         parsed.problems,
       );
-    await this.#players.findOrCreate(playerId);
     return toUnitView(await this.#units.create({ unit: parsed.unit, createdBy: playerId }), playerId);
   }
 }

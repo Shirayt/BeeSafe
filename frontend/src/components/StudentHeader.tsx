@@ -45,6 +45,9 @@ export function StudentHeader({ inert = false }: { inert?: boolean }) {
           <QueenB look={look} still decorative />
         </span>
       </Link>
+      <Link className="account-link" to="/account">
+        {t('login.account')}
+      </Link>
     </header>
   );
 }

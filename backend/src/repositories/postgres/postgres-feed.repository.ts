@@ -48,6 +48,14 @@ export class PostgresFeedRepository implements FeedRepository {
     return row ? toPost(row) : null;
   }
 
+  async hasSharedUnit(unitId: string): Promise<boolean> {
+    const [row] = await this.#db.query<{ shared: boolean }>(
+      'select exists (select from feed_posts where unit_id = $1) as shared',
+      [unitId],
+    );
+    return row?.shared ?? false;
+  }
+
   async createPost(input: NewFeedPost): Promise<FeedPost> {
     const [row] = await this.#db.query<PostRow>(
       `insert into feed_posts (id, kind, unit_id, title, summary, author_name, author_role, color, grade, tags,

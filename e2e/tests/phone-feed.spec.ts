@@ -58,7 +58,7 @@ test('stage 1 of the unit "feed": the phone unlocked, the clues found, the feed 
   await expect(page.locator('#xpEnd')).toHaveText('240 XP');
   await expect(page.getByRole('img', { name: 'דירוג: 2 מתוך 3 כוכבים' })).toBeVisible();
   await expect(page.locator('#fixDone')).toBeDisabled();
-  const scores = await request.get('/api/me/scores', { headers: { 'X-Player-Id': player.id } });
+  const scores = await page.request.get('/api/me/scores', { headers: player.headers });
   expect(await scores.json()).toMatchObject({ scores: [{ unitId: 'feed', stage: 1, bestXp: 240 }] });
 
   await page.getByRole('dialog').getByRole('button', { name: 'אחר כך' }).click();

@@ -59,7 +59,7 @@ test('stage 4: the time runs out, QueenB flies to the friend, the score is saved
   const xp = Number((await page.locator('#xpEnd').textContent())?.replace(/\D/g, ''));
   /* At least the jar's 15 and the arrival's 15 */
   expect(xp).toBeGreaterThanOrEqual(30);
-  const scores = await request.get('/api/me/scores', { headers: { 'X-Player-Id': player.id } });
+  const scores = await page.request.get('/api/me/scores', { headers: player.headers });
   expect(await scores.json()).toMatchObject({
     scores: expect.arrayContaining([
       { unitId: 'stranger', stage: 4, bestXp: xp, updatedAt: expect.any(String) },

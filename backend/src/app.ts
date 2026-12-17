@@ -9,7 +9,7 @@ import type { Config } from './config/env.ts';
 import type { Container } from './container.ts';
 import type { Logger } from './logger.ts';
 import { errorHandler, notFound } from './middleware/error-handler.ts';
-import { PLAYER_ID_HEADER } from './middleware/player-id.ts';
+import { checkOrigin, requireTeacher } from './middleware/session.ts';
 import { REQUEST_ID_HEADER, requestLogger } from './middleware/request-logger.ts';
 import { authRouter } from './routes/auth.routes.ts';
 import { feedRouter } from './routes/feed.routes.ts';
@@ -38,7 +38,7 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
   app.use(
     cors({
       origin: config.CLIENT_ORIGIN,
-      allowedHeaders: ['Content-Type', PLAYER_ID_HEADER, REQUEST_ID_HEADER],
+      allowedHeaders: ['Content-Type', REQUEST_ID_HEADER],
       exposedHeaders: [REQUEST_ID_HEADER, 'Location'],
       maxAge: 600,
     }),
@@ -54,9 +54,10 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
   app.use('/api/health', healthRouter);
   /* Before /api/me: it has /api/me/address-form, which needs a session */
   app.use('/api', authRouter(container.controllers.auth, config.CLIENT_ORIGIN));
+  app.use('/api', container.controllers.auth.authenticate, checkOrigin(config.CLIENT_ORIGIN));
   app.use('/api/units', unitsRouter(container.controllers.units));
   app.use('/api/me', meRouter(container.controllers.me));
-  app.use('/api/feed', feedRouter(container.controllers.feed));
+  app.use('/api/feed', requireTeacher, feedRouter(container.controllers.feed));
 
   app.use(notFound);
   app.use(errorHandler);

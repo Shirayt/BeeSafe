@@ -63,12 +63,13 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npm run start --workspace @beesafe/backend',
+      command: 'npm run dev:login --workspace @beesafe/backend',
       cwd: '..',
       url: `http://127.0.0.1:${String(SERVER_PORT)}/api/health`,
       env: {
         PORT: String(SERVER_PORT),
         DATA_STORE: 'memory',
+        NODE_ENV: 'test',
         CLIENT_ORIGIN: CLIENT_URL,
         LOG_LEVEL: 'warn',
       },
@@ -80,7 +81,7 @@ export default defineConfig({
       url: CLIENT_URL,
       /* The build first */
       timeout: 180_000,
-      env: { API_PROXY_TARGET: `http://127.0.0.1:${String(SERVER_PORT)}` },
+      env: { BEESAFE_E2E: '1', API_PROXY_TARGET: `http://127.0.0.1:${String(SERVER_PORT)}` },
       reuseExistingServer: false,
     },
   ],

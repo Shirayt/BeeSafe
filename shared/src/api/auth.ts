@@ -17,6 +17,7 @@ export interface SetAddressFormRequest {
  * itself is only in the cookie, which the client's code cannot read. `addressForm` is null until one is chosen
  */
 export interface SessionResponse {
+  playerId: string;
   displayName: string;
   role: UserRole;
   addressForm: AddressForm | null;

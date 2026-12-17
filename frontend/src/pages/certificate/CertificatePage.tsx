@@ -47,8 +47,7 @@ async function loadFonts(sample: string) {
 
 /**
  * /units/:unitId/certificate : QueenB, the name form and the certificate drawn with the name, to download. If the
- * browser cannot make the file, the image is shown with how to save it (#saved). The route's loader has already
- * sent a player whose unit is not finished back to the map
+ * browser cannot make the file, the image is shown with how to save it (#saved).
  */
 export function CertificatePage() {
   const { t, i18n } = useTranslation();

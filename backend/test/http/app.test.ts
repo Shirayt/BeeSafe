@@ -2,7 +2,6 @@ import request from 'supertest';
 import { expect, test } from 'vitest';
 import { BODY_LIMIT } from '../../src/app.ts';
 import { CLIENT_ORIGIN, testApp } from '../fixtures/app.ts';
-import { ME } from '../fixtures/services.ts';
 
 test('GET /api/health answers that the server is up', async () => {
   const { app } = await testApp();
@@ -12,8 +11,8 @@ test('GET /api/health answers that the server is up', async () => {
 });
 
 test('a route that does not exist is a 404 in the shape of every error', async () => {
-  const { app } = await testApp();
-  const response = await request(app).get('/api/nope').expect(404);
+  const { app, meCookie } = await testApp();
+  const response = await request(app).get('/api/nope').set('Cookie', meCookie).expect(404);
   expect(response.body).toEqual({ error: { code: 'route_not_found', message: 'There is no GET /api/nope' } });
 });
 
@@ -43,7 +42,7 @@ test('sends the security headers (helmet), and not the name of the framework', a
   expect(response.headers).not.toHaveProperty('x-powered-by');
 });
 
-test('lets only the client call it from a browser (CORS), with the player ID header', async () => {
+test('lets only the client call it from a browser (CORS), without the old player ID header', async () => {
   const { app } = await testApp();
   const preflight = await request(app)
     .options('/api/health')
@@ -52,7 +51,7 @@ test('lets only the client call it from a browser (CORS), with the player ID hea
     .set('Access-Control-Request-Headers', 'x-player-id, content-type')
     .expect(204);
   expect(preflight.headers['access-control-allow-origin']).toBe(CLIENT_ORIGIN);
-  expect(preflight.headers['access-control-allow-headers']).toContain('X-Player-Id');
+  expect(preflight.headers['access-control-allow-headers']).not.toContain('X-Player-Id');
   const other = await request(app).get('/api/health').set('Origin', 'https://evil.example');
   expect(other.headers['access-control-allow-origin']).not.toBe('https://evil.example');
 });
@@ -92,26 +91,44 @@ test('CORS lets the client send the API’s methods and its headers, and read Lo
     expect.stringMatching(/PATCH.*DELETE|DELETE.*PATCH/),
   );
   expect(preflight.headers['access-control-allow-methods']).toContain('PUT');
-  expect(preflight.headers['access-control-allow-headers']).toContain('X-Player-Id');
+  expect(preflight.headers['access-control-allow-headers']).not.toContain('X-Player-Id');
   const response = await request(app).get('/api/health').set('Origin', CLIENT_ORIGIN);
   expect(response.headers['access-control-expose-headers']).toContain('Location');
 });
 
 test('no API answer is kept in a cache, errors included: each is about the player asking', async () => {
-  const { app } = await testApp();
-  const units = await request(app).get('/api/units').set('X-Player-Id', ME).expect(200);
+  const { app, meCookie } = await testApp();
+  const units = await request(app).get('/api/units').set('Cookie', meCookie).expect(200);
   expect(units.headers['cache-control']).toBe('no-store');
-  const missing = await request(app).get('/api/units/nope').set('X-Player-Id', ME).expect(404);
+  const missing = await request(app).get('/api/units/nope').set('Cookie', meCookie).expect(404);
   expect(missing.headers['cache-control']).toBe('no-store');
 });
 
-test('the routes that work by X-Player-Id do not depend on the address the site was opened at', async () => {
-  /* Such as a phone on the same network, through Vite's proxy. Another site cannot send the header (CORS) */
-  const { app } = await testApp();
-  await request(app)
+test('cookie writes require the configured origin and students cannot use teacher endpoints', async () => {
+  const { app, studentCookie } = await testApp();
+  const agent = request(app);
+  for (const origin of ['http://192.168.1.20:5173', null]) {
+    const patch = agent.patch('/api/me').set('Cookie', studentCookie);
+    if (origin) patch.set('Origin', origin);
+    await patch.send({ closetSeen: 1 }).expect(403);
+  }
+  await agent.get('/api/feed').set('Cookie', studentCookie).expect(403);
+  await agent
+    .post('/api/feed/posts')
+    .set('Cookie', studentCookie)
+    .set('Origin', CLIENT_ORIGIN)
+    .send({})
+    .expect(403);
+  await agent
+    .post('/api/units')
+    .set('Cookie', studentCookie)
+    .set('Origin', CLIENT_ORIGIN)
+    .send({})
+    .expect(403);
+  await agent
     .patch('/api/me')
-    .set('Origin', 'http://192.168.1.20:5173')
-    .set('X-Player-Id', '0b1f6a1e-5c3d-4e2a-9f10-6a7b8c9d0e01')
+    .set('Cookie', studentCookie)
+    .set('Origin', CLIENT_ORIGIN)
     .send({ closetSeen: 1 })
     .expect(200);
 });

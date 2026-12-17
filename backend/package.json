@@ -11,7 +11,8 @@
     "test": "vitest run",
     "data:reset": "node --env-file-if-exists=.env scripts/reset-data.ts",
     "auth:check": "node --env-file-if-exists=.env scripts/check-auth.ts",
-    "db:seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.ts"
+    "db:seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.ts",
+    "dev:login": "node scripts/dev-login.ts"
   },
   "dependencies": {
     "@beesafe/shared": "^0.1.0",

@@ -1,7 +1,6 @@
 import type { FeedPost, FeedPostView, PublishPostRequest, ReactionKind } from '@beesafe/shared';
 import { ForbiddenError, NotFoundError } from '../errors/app-error.ts';
 import type { FeedRepository } from '../repositories/feed.repository.ts';
-import type { PlayersRepository } from '../repositories/players.repository.ts';
 import type { UnitsService } from './units.service.ts';
 
 /** The colour of a published post's circle */
@@ -29,20 +28,10 @@ function toPostView(
 
 export class FeedService {
   readonly #feed: FeedRepository;
-  readonly #players: PlayersRepository;
   readonly #units: UnitsService;
 
-  constructor({
-    feed,
-    players,
-    units,
-  }: {
-    feed: FeedRepository;
-    players: PlayersRepository;
-    units: UnitsService;
-  }) {
+  constructor({ feed, units }: { feed: FeedRepository; units: UnitsService }) {
     this.#feed = feed;
-    this.#players = players;
     this.#units = units;
   }
 
@@ -64,7 +53,6 @@ export class FeedService {
     const { unit, createdBy } = await this.#units.require(request.unitId);
     if (createdBy !== playerId)
       throw new ForbiddenError('not_your_unit', 'Only a unit you made can be published');
-    await this.#players.findOrCreate(playerId);
     const say = request.say?.trim();
     const post = await this.#feed.createPost({
       kind: 'unit',
@@ -88,7 +76,6 @@ export class FeedService {
     if (!(await this.#feed.findPost(postId)))
       throw new NotFoundError('post_not_found', `There is no post "${postId}"`);
     if (on) {
-      await this.#players.findOrCreate(playerId);
       await this.#feed.addReaction({ playerId, postId, kind });
     } else await this.#feed.removeReaction({ playerId, postId, kind });
   }

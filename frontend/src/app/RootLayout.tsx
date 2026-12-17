@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
+import { sessionQuery } from '../api/session.ts';
 import { Suspense } from 'react';
-import { Outlet, ScrollRestoration } from 'react-router';
+import { Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { BuddyProvider } from '../queenb/buddy/BuddyProvider.tsx';
 import { LazyBuddy } from '../queenb/buddy/LazyBuddy.tsx';
 import { ToastProvider } from '../components/ToastProvider.tsx';
@@ -11,8 +13,17 @@ import { SaveErrorToast } from './SaveErrorToast.tsx';
  * data loads, QueenB's chat bee (loaded after the first page that has her), and the scroll put back on Back
  */
 export function RootLayout() {
+  const session = useQuery(sessionQuery());
+  const { pathname } = useLocation();
+  if (session.data === null)
+    return (
+      <Navigate replace to={pathname.includes('/stages/') ? '/login?expired=game' : '/login?expired=1'} />
+    );
+  if (!session.data) return <LoadingPage />;
+  if (session.data.addressForm === null) return <Navigate replace to="/login" />;
+  if (pathname.startsWith('/teacher/') && session.data.role !== 'teacher') return <Navigate replace to="/" />;
   return (
-    <ToastProvider>
+    <ToastProvider key={session.data.playerId}>
       <BuddyProvider>
         <SaveErrorToast />
         <Suspense fallback={<LoadingPage />}>

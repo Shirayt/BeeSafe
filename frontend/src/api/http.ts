@@ -1,9 +1,9 @@
 /**
- * The one way the app calls the API: JSON in and out, the player's ID on legacy requests, and every failure as an
+ * The one way the app calls the API: JSON in and out, the session cookie on same-origin requests, and every failure as an
  * ApiError with the API's error code, so a component can act on `error.code` without reading responses itself.
  */
 import type { ErrorBody, ErrorCode } from '@beesafe/shared';
-import { getPlayerId } from './player-id.ts';
+import { notifySessionExpired, privateDataGeneration } from './session-boundary.ts';
 
 export const API_BASE = '/api';
 
@@ -64,8 +64,6 @@ async function errorOf(response: Response): Promise<ApiError> {
 }
 
 export interface RequestOptions {
-  /** Cookie-only routes reject the temporary player header. */
-  session?: boolean;
   body?: unknown;
   /** From TanStack Query, so a request no one waits for any more is cancelled */
   signal?: AbortSignal | undefined;
@@ -76,30 +74,45 @@ export interface RequestOptions {
 /** Sends a request to the API and returns its JSON, or undefined for 204. Throws ApiError, or the abort */
 export async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
   const { body, signal, contentType = 'application/json' } = options;
+  const generation = privateDataGeneration();
+  const checkSession = () => {
+    if (generation !== privateDataGeneration()) throw new DOMException('Session changed', 'AbortError');
+  };
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (!options.session) headers['X-Player-Id'] = getPlayerId();
+
   if (body !== undefined) headers['Content-Type'] = contentType;
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
-      ...(options.session && { cache: 'no-store' }),
+      credentials: 'same-origin',
+      cache: 'no-store',
       ...(body !== undefined && { body: JSON.stringify(body) }),
       ...(signal && { signal }),
     });
   } catch (error) {
     /* A cancelled request is not a failure: TanStack Query expects the abort as it is */
     if (signal?.aborted) throw error;
+    checkSession();
     throw new ApiError(0, 'network_error', 'The server could not be reached', { cause: error });
   }
-  if (!response.ok) throw await errorOf(response);
+  checkSession();
+  if (!response.ok) {
+    const error = await errorOf(response);
+    checkSession();
+    if (error.code === 'session_required' && !path.startsWith('/auth/')) notifySessionExpired();
+    throw error;
+  }
   if (response.status === 204) return undefined as T;
+  let json: unknown;
   try {
-    return (await response.json()) as T;
+    json = await response.json();
   } catch (error) {
     throw new ApiError(response.status, 'unexpected_response', 'The answer is not JSON', { cause: error });
   }
+  checkSession();
+  return json as T;
 }
 
 /** A path segment from a value: an ID with any character in it stays one segment */

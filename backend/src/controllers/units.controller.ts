@@ -1,7 +1,7 @@
 import type { ListUnitsResponse, UnitResponse } from '@beesafe/shared';
 import type { RequestHandler } from 'express';
 import { parseRequest } from '../http/parse-request.ts';
-import { playerIdOf } from '../middleware/player-id.ts';
+import { playerIdOf } from '../middleware/session.ts';
 import { createUnitBody, listUnitsQuery, unitParams } from '../schemas/requests.ts';
 import type { UnitsService } from '../services/units.service.ts';
 

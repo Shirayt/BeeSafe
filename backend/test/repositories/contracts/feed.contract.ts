@@ -47,6 +47,8 @@ export function feedRepositoryContract(setUp: SetUp): void {
     test('finds a post by its ID, sample or published, and gives null for one that does not exist', async () => {
       const { feed } = await setUp();
       const published = await feed.createPost(newPost('ראשון'));
+      expect(await feed.hasSharedUnit('bully')).toBe(true);
+      expect(await feed.hasSharedUnit('no-such-unit')).toBe(false);
       expect(await feed.findPost(published.id)).toEqual(published);
       expect(await feed.findPost(content.feedPosts[0]?.id ?? '')).toEqual(content.feedPosts[0]);
       expect(await feed.findPost('no-such-post')).toBeNull();

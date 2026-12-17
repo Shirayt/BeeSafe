@@ -42,6 +42,9 @@ export function TeacherHeader({ school = false }: { school?: boolean }) {
           <b>{t('teacher.demoUser.name')}</b>
         )}
       </div>
+      <Link className="account-link" to="/account">
+        {t('login.account')}
+      </Link>
     </header>
   );
 }

@@ -44,7 +44,7 @@ test('stage 1 of a unit in the template: every clue found, the score saved, and 
   await expect(dialog).toBeHidden();
   expect(await canFocusBehind()).toBe(true);
 
-  const scores = await request.get('/api/me/scores', { headers: { 'X-Player-Id': player.id } });
+  const scores = await page.request.get('/api/me/scores', { headers: player.headers });
   expect(await scores.json()).toMatchObject({ scores: [{ unitId: 'bully', stage: 1, bestXp: 170 }] });
 
   await page.locator('#reveal .tomap').click();
@@ -64,7 +64,7 @@ test('"wear now" in the unlock dialog dresses QueenB at the end of the stage', a
   await expect(dialog).toBeHidden();
   await expect
     .poll(async () => {
-      const me = await request.get('/api/me', { headers: { 'X-Player-Id': player.id } });
+      const me = await page.request.get('/api/me', { headers: player.headers });
       return Object.keys(((await me.json()) as { player: { beeLook: object } }).player.beeLook).length;
     })
     .toBe(1);

@@ -1,11 +1,8 @@
-// A new player for each test, so tests do not share progress: the ID the client keeps in localStorage, and the
-// API called directly with it to set the player up before the page opens.
-import { randomUUID } from 'node:crypto';
 import type { APIRequestContext, Page } from '@playwright/test';
 import type { JsonValue, StageStateKey, UpdatePlayerRequest } from '@beesafe/shared';
 
 export interface TestPlayer {
-  id: string;
+  headers: { Origin: string };
   /** Changes the player through the API, as the app would */
   update: (changes: UpdatePlayerRequest) => Promise<void>;
   saveScore: (unitId: string, stage: number, xp: number) => Promise<void>;
@@ -17,17 +14,37 @@ export interface TestPlayer {
   saveStageState: (unitId: string, key: StageStateKey, value: JsonValue) => Promise<void>;
 }
 
-export async function newPlayer(page: Page, request: APIRequestContext): Promise<TestPlayer> {
-  const id = randomUUID();
-  await page.addInitScript((playerId) => {
-    localStorage.setItem('sqPlayerId', playerId);
-  }, id);
-  const headers = { 'X-Player-Id': id };
+export async function credentialsFor(
+  request: APIRequestContext,
+  origin: string,
+  role: 'teacher' | 'student',
+  firstLogin = false,
+) {
+  const provision = await request.post('/__test/accounts', {
+    headers: { Origin: origin },
+    data: { role, firstLogin },
+  });
+  if (!provision.ok()) throw new Error('Local account provisioning failed: ' + String(provision.status()));
+  return (await provision.json()) as { idNumber: string; password: string };
+}
+
+export async function newPlayer(
+  page: Page,
+  setup: APIRequestContext,
+  role: 'teacher' | 'student' = 'student',
+): Promise<TestPlayer> {
+  const health = await setup.get('/api/health');
+  const origin = new URL(health.url()).origin;
+  const headers = { Origin: origin };
+  const request = page.request;
+  const credentials = await credentialsFor(setup, origin, role);
+  const login = await request.post('/api/auth/login', { headers, data: credentials });
+  if (!login.ok()) throw new Error('Local sign-in failed: ' + String(login.status()));
   const ok = (response: { ok: () => boolean; status: () => number; url: () => string }) => {
     if (!response.ok()) throw new Error(`${response.url()}: ${String(response.status())}`);
   };
   return {
-    id,
+    headers,
     update: async (changes) => {
       ok(await request.patch('/api/me', { headers, data: changes }));
     },

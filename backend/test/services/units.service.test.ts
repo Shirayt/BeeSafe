@@ -7,7 +7,7 @@ const readyIds = content.units.map(({ unit }) => unit.id);
 
 describe('list', () => {
   test('the ready-made units, then the player’s own, in the language asked for', async () => {
-    const { units } = setUpServices();
+    const { units } = await setUpServices();
     const mine = await units.create(ME, newUnit('שלי'));
     await units.create(OTHER, newUnit('של מישהי אחרת'));
     const listed = await units.list(ME, 'he');
@@ -16,43 +16,44 @@ describe('list', () => {
   });
 
   test('without a language, or in one with no units, the units in the default language', async () => {
-    const { units } = setUpServices();
+    const { units } = await setUpServices();
     const inDefault = await units.list(ME, DEFAULT_LANG);
     expect(await units.list(ME)).toEqual(inDefault);
     expect(await units.list(ME, 'en')).toEqual(inDefault);
   });
 
   test('a language with units of its own shows only those', async () => {
-    const { units } = setUpServices();
+    const { units } = await setUpServices();
     const english = await units.create(ME, { ...newUnit('English'), lang: 'en' });
     expect(await units.list(ME, 'en')).toEqual([english]);
   });
 });
 
 describe('get', () => {
-  test('any unit by its ID, also one another player made, which is not mine', async () => {
-    const { units } = setUpServices();
+  test('an unshared unit belongs to its creator', async () => {
+    const { units } = await setUpServices();
     const theirs = await units.create(OTHER, newUnit());
-    expect(await units.get(ME, theirs.unit.id)).toEqual({ ...theirs, mine: false });
+    await expect(units.get(ME, theirs.unit.id)).rejects.toMatchObject({ code: 'unit_not_found' });
+    expect(await units.get(OTHER, theirs.unit.id)).toEqual(theirs);
     expect((await units.get(ME, 'bully')).unit.id).toBe('bully');
   });
 
   test('a unit that does not exist is a 404', async () => {
-    const { units } = setUpServices();
+    const { units } = await setUpServices();
     await expect(units.get(ME, 'nope')).rejects.toMatchObject({ status: 404, code: 'unit_not_found' });
   });
 });
 
 describe('create', () => {
   test('saves the unit with a new ID, as the player’s, and creates the player', async () => {
-    const { units, repositories } = setUpServices();
+    const { units, repositories } = await setUpServices();
     const created = await units.create(ME, newUnit());
     expect(created).toEqual({ unit: { ...newUnit(), id: expect.any(String) as unknown }, mine: true });
     expect(await repositories.players.findById(ME)).not.toBeNull();
   });
 
   test('drops the fields the site fills and the ones the template does not have', async () => {
-    const { units } = setUpServices();
+    const { units } = await setUpServices();
     const created = await units.create(ME, {
       ...newUnit(),
       id: 'mine-now',
@@ -66,14 +67,14 @@ describe('create', () => {
   });
 
   test('upgrades a unit written in an older template', async () => {
-    const { units } = setUpServices();
+    const { units } = await setUpServices();
     const { lang: _lang, templateVersion: _version, ...version2 } = newUnit();
     const created = await units.create(ME, { ...version2, templateVersion: 2 });
     expect(created.unit).toEqual({ ...newUnit(), id: created.unit.id });
   });
 
   test('a unit that does not fit the template is a 422 with every problem, and nothing is saved', async () => {
-    const { units, repositories } = setUpServices();
+    const { units, repositories } = await setUpServices();
     const { title: _title, ...noTitle } = newUnit();
     await expect(units.create(ME, { ...noTitle, summary: ' ' })).rejects.toMatchObject({
       status: 422,
@@ -84,6 +85,5 @@ describe('create', () => {
       ],
     });
     expect(await repositories.units.listForPlayer(ME)).toEqual(content.units);
-    expect(await repositories.players.findById(ME)).toBeNull();
   });
 });

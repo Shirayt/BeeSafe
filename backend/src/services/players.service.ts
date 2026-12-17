@@ -1,5 +1,5 @@
 import type { Player, UpdatePlayerRequest } from '@beesafe/shared';
-import { UnprocessableError } from '../errors/app-error.ts';
+import { AppError, UnprocessableError } from '../errors/app-error.ts';
 import type { PlayersRepository } from '../repositories/players.repository.ts';
 import type { UnitsService } from './units.service.ts';
 
@@ -19,17 +19,18 @@ export class PlayersService {
     this.#now = now;
   }
 
-  /** The player, created with the starting values on the first request */
+  /** The provisioned player behind the session. */
   async get(playerId: string): Promise<Player> {
-    return this.#players.findOrCreate(playerId);
+    const player = await this.#players.findById(playerId);
+    if (!player) throw new AppError(401, 'session_required', 'Sign in to continue');
+    return player;
   }
 
   /** Changes the fields sent (JSON Merge Patch); the bee's look by slot. A current unit must exist */
   async update(playerId: string, changes: UpdatePlayerRequest): Promise<Player> {
-    if (typeof changes.currentUnitId === 'string') await this.#units.require(changes.currentUnitId);
-    await this.#players.findOrCreate(playerId);
+    if (typeof changes.currentUnitId === 'string')
+      await this.#units.requireVisible(playerId, changes.currentUnitId);
     const updated = await this.#players.update(playerId, changes);
-    /* The player was found or created above, and players are never deleted */
     if (!updated) throw new Error(`The player "${playerId}" disappeared during an update`);
     return updated;
   }

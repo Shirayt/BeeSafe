@@ -16,7 +16,12 @@ const SESSION_BYTES = 32;
 /* What the client sees of an account; null when the account may not be used */
 function profile(account: Account | null): SessionResponse | null {
   if (!account?.isActive || !account.authUserId || !account.displayName || !account.role) return null;
-  return { displayName: account.displayName, role: account.role, addressForm: account.addressForm };
+  return {
+    playerId: account.playerId,
+    displayName: account.displayName,
+    role: account.role,
+    addressForm: account.addressForm,
+  };
 }
 
 const unauthorized = () => new AppError(401, 'session_required', 'Sign in to continue');
@@ -93,8 +98,7 @@ export class AuthService {
   }
 
   /** How the app speaks to the person: feminine, masculine or neutral */
-  async setAddressForm(token: string | null, addressForm: AddressForm) {
-    const { playerId } = await this.session(token);
+  async setAddressForm(playerId: string, addressForm: AddressForm) {
     const user = profile(await this.#repos.accounts.setAddressForm(playerId, addressForm));
     if (!user) throw unauthorized();
     return user;

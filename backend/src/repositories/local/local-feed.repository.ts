@@ -43,6 +43,13 @@ export class LocalFeedRepository implements FeedRepository {
     return structuredClone(post);
   }
 
+  async hasSharedUnit(unitId: string): Promise<boolean> {
+    return (
+      this.#samples.some((post) => post.unitId === unitId) ||
+      (await this.#store.read((data) => data.feedPosts.some((post) => post.unitId === unitId)))
+    );
+  }
+
   async listReactions(playerId: string): Promise<FeedReaction[]> {
     const reactions = await this.#store.read((data) =>
       data.feedReactions.filter((reaction) => reaction.playerId === playerId),

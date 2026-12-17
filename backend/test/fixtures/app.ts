@@ -1,4 +1,8 @@
 // The app as the server builds it, on a memory store, and a logger whose lines the tests can read.
+import { randomBytes } from 'node:crypto';
+import { sessionDigest } from '../../src/auth/digests.ts';
+import { ME, OTHER } from './services.ts';
+import type { UserRole } from '@beesafe/shared';
 import { Writable } from 'node:stream';
 import express, { type Express } from 'express';
 import { pino } from 'pino';
@@ -28,16 +32,39 @@ export async function testContainer(logger: Logger, options: ContainerOptions = 
 }
 
 /** The whole API on a memory store, empty but for the ready-made content */
-export async function testApp(
-  options: ContainerOptions = {},
-): Promise<{ app: Express; lines: Record<string, unknown>[] }> {
+export async function testApp(options: ContainerOptions = {}): Promise<{
+  app: Express;
+  lines: Record<string, unknown>[];
+  meCookie: string;
+  otherCookie: string;
+  studentCookie: string;
+}> {
   const { logger, lines } = memoryLogger();
+  const container = await testContainer(logger, options);
+  const { players, accounts, sessions } = container.repositories;
+  async function provision(playerId: string, role: UserRole) {
+    await players.findOrCreate(playerId);
+    await accounts.save({
+      playerId,
+      role,
+      displayName: role,
+      authUserId: playerId,
+      isActive: true,
+      addressForm: 'neutral',
+    });
+    const token = randomBytes(32).toString('base64url');
+    await sessions.create(sessionDigest(token), playerId, options.now?.() ?? new Date());
+    return 'beesafe=' + token;
+  }
+  const meCookie = await provision(ME, 'teacher');
+  const otherCookie = await provision(OTHER, 'teacher');
+  const studentCookie = await provision('df74893b-6dd0-455f-92df-a9fe045aaa43', 'student');
   const app = createApp({
     config: { CLIENT_ORIGIN, TRUST_PROXY_HOPS: 0 },
-    container: await testContainer(logger, options),
+    container,
     logger,
   });
-  return { app, lines };
+  return { app, lines, meCookie, otherCookie, studentCookie };
 }
 
 /**

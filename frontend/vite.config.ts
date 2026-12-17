@@ -13,7 +13,10 @@ export default defineConfig({
     port: 5173,
     // Another app on 5173 is an error, not a quiet move to 5174, which the server's CLIENT_ORIGIN would not allow
     strictPort: true,
-    proxy: { '/api': { target: API_PROXY_TARGET, changeOrigin: true } },
+    proxy: {
+      '/api': { target: API_PROXY_TARGET, changeOrigin: true },
+      ...(process.env.BEESAFE_E2E === '1' && { '/__test': { target: API_PROXY_TARGET, changeOrigin: true } }),
+    },
   },
   build: { sourcemap: true },
   test: {

@@ -1,10 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { createBrowserRouter, data, redirect, type RouteObject } from 'react-router';
+import { createBrowserRouter, data, type RouteObject } from 'react-router';
 import { feedQuery } from '../api/feed.ts';
 import { meQuery } from '../api/me.ts';
 import { scoresQuery, stageStateQuery } from '../api/progress.ts';
 import { unitQuery } from '../api/units.ts';
-import { isUnitFinished } from '../lib/finished-units.ts';
+import { requirePageSession } from './session-routes.ts';
 import { RouteErrorPage } from '../pages/ErrorPage.tsx';
 import { LoadingPage } from '../pages/LoadingPage.tsx';
 import { NotFoundPage } from '../pages/NotFoundPage.tsx';
@@ -25,13 +25,19 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
     ]);
     return null;
   };
+  const signedIn = () => requirePageSession(queryClient);
+  const teacher = () => requirePageSession(queryClient, true);
+  const loadGameProfile = async () => {
+    await signedIn();
+    return loadPlayer();
+  };
   return [
-    {
-      path: '/login',
+    ...['/login', '/account'].map((path) => ({
+      path,
       ErrorBoundary: RouteErrorPage,
       HydrateFallback: LoadingPage,
       lazy: { Component: async () => (await import('../pages/login/LoginPage.tsx')).LoginPage },
-    },
+    })),
     {
       path: '/',
       Component: RootLayout,
@@ -40,12 +46,12 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
       children: [
         {
           index: true,
-          loader: loadPlayer,
+          loader: loadGameProfile,
           lazy: { Component: async () => (await import('../pages/map/MapPage.tsx')).MapPage },
         },
         {
           path: 'closet',
-          loader: loadPlayer,
+          loader: loadGameProfile,
           lazy: { Component: async () => (await import('../pages/closet/ClosetPage.tsx')).ClosetPage },
         },
         {
@@ -53,6 +59,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
           /* A stage that does not exist is not found before anything loads; the unit is loaded before the page
              shows, and a unit that does not exist is not found either (an ApiError 404, see RouteErrorPage) */
           loader: async ({ params }) => {
+            await signedIn();
             const stage = parseStageNumber(params.n);
             const { unitId } = params;
             if (stage === null || unitId === undefined) throw data(null, { status: 404 });
@@ -70,19 +77,14 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
         },
         {
           path: 'units/:unitId/certificate',
-          /* The certificate is for a finished unit (or when the switch that opens every stage is on): another
-             player goes back to the map. The unit and the player load with the page's code, as for a stage */
           loader: async ({ params }) => {
+            await signedIn();
             const { unitId } = params;
             if (unitId === undefined) throw data(null, { status: 404 });
             await Promise.all([
               queryClient.query({ ...unitQuery(unitId), staleTime: 'static' }),
               loadPlayer(),
             ]);
-            const player = queryClient.getQueryData(meQuery().queryKey);
-            const scores = queryClient.getQueryData(scoresQuery().queryKey);
-            if (player && scores && !player.allStagesOpen && !isUnitFinished(scores, unitId))
-              return redirect('/');
             return null;
           },
           lazy: {
@@ -91,6 +93,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
         },
         {
           path: 'teacher/create-unit',
+          loader: teacher,
           lazy: {
             Component: async () => (await import('../pages/teacher/CreateUnitPage.tsx')).CreateUnitPage,
           },
@@ -99,6 +102,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
           path: 'teacher/dashboard',
           /* The dashboard names the unit of its sample class, so the unit is loaded with the page's code */
           loader: async () => {
+            await teacher();
             await queryClient.query(unitQuery('stranger')).catch(ignore);
             return null;
           },
@@ -108,6 +112,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
           path: 'teacher/feed',
           /* The feed is loaded with the page's code, so the page shows with its posts */
           loader: async () => {
+            await teacher();
             await queryClient.query(feedQuery()).catch(ignore);
             return null;
           },
@@ -115,7 +120,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
             Component: async () => (await import('../pages/teacher/EducatorFeedPage.tsx')).EducatorFeedPage,
           },
         },
-        { path: '*', Component: NotFoundPage },
+        { path: '*', loader: signedIn, Component: NotFoundPage },
       ],
     },
   ];
