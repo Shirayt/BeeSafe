@@ -6,6 +6,7 @@
 import {
   BEE_SLOTS,
   STAGE_STATE_KEYS,
+  type AssignClassUnitRequest,
   type ListUnitsQuery,
   type LoginRequest,
   type PublishPostRequest,
@@ -24,6 +25,9 @@ const id = z.string().min(1).max(100);
 const shortText = z.string().trim().min(1).max(100);
 
 /* ===== Path parameters ===== */
+
+export const classParams = z.object({ classId: z.uuid() });
+export const assignClassUnitBody = z.strictObject({ unitId: id }) satisfies z.ZodType<AssignClassUnitRequest>;
 
 export const unitParams = z.object({ unitId: id });
 export const scoreParams = z.object({ unitId: id, stage: z.coerce.number().pipe(stageNumber) });

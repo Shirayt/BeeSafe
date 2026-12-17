@@ -137,7 +137,7 @@ A unit written in the template plays stage 1 on a generic page (`phone-generic`)
 
 ### Local login without Supabase
 
-Run `npm run dev:login` and open <http://localhost:5173>. Use password `beesafe-local` with fictional ID `000000001` for a student or `000000002` for a teacher. Progress is in memory and resets on restart. The launcher binds to loopback, rejects production and Supabase settings, and runs independently of `backend/.env`.
+Run `npm run dev:login` and open <http://localhost:5173>. Use password `beesafe-local` with fictional ID `000000001` for a student or `000000002` for a teacher. All ready-made units are assigned to the local demo student. Use `npm run dev:login:empty` to start with an empty assignment list for the walkthrough. Progress and assignments are in memory and reset on restart. The launcher binds to loopback, rejects production and Supabase settings, and runs independently of `backend/.env`.
 
 ## 🌐 API
 

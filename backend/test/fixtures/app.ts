@@ -38,6 +38,7 @@ export async function testApp(options: ContainerOptions = {}): Promise<{
   meCookie: string;
   otherCookie: string;
   studentCookie: string;
+  repositories: Container['repositories'];
 }> {
   const { logger, lines } = memoryLogger();
   const container = await testContainer(logger, options);
@@ -64,7 +65,7 @@ export async function testApp(options: ContainerOptions = {}): Promise<{
     container,
     logger,
   });
-  return { app, lines, meCookie, otherCookie, studentCookie };
+  return { app, lines, meCookie, otherCookie, studentCookie, repositories: container.repositories };
 }
 
 /**

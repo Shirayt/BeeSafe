@@ -26,6 +26,7 @@ export type ErrorCode =
   | 'invalid_request'
   | 'internal_error'
   | 'teacher_required'
+  | 'class_not_found'
   | 'unit_not_found'
   | 'invalid_unit'
   | 'post_not_found'

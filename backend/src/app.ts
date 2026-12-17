@@ -12,6 +12,7 @@ import { errorHandler, notFound } from './middleware/error-handler.ts';
 import { checkOrigin, requireTeacher } from './middleware/session.ts';
 import { REQUEST_ID_HEADER, requestLogger } from './middleware/request-logger.ts';
 import { authRouter } from './routes/auth.routes.ts';
+import { classAssignmentsRouter } from './routes/class-assignments.routes.ts';
 import { feedRouter } from './routes/feed.routes.ts';
 import { healthRouter } from './routes/health.routes.ts';
 import { meRouter } from './routes/me.routes.ts';
@@ -58,6 +59,11 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
   app.use('/api/units', unitsRouter(container.controllers.units));
   app.use('/api/me', meRouter(container.controllers.me));
   app.use('/api/feed', requireTeacher, feedRouter(container.controllers.feed));
+  app.use(
+    '/api/teacher/classes',
+    requireTeacher,
+    classAssignmentsRouter(container.controllers.classAssignments),
+  );
 
   app.use(notFound);
   app.use(errorHandler);

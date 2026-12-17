@@ -89,3 +89,12 @@ export type {
   StageStateView,
 } from './api/progress.ts';
 export type { FeedPostView, FeedResponse, PostResponse, PublishPostRequest } from './api/feed.ts';
+
+export type {
+  ClassUnit,
+  ClassAssignmentView,
+  TeacherClassView,
+  TeacherClassesResponse,
+  AssignClassUnitRequest,
+  AssignClassUnitResponse,
+} from './api/class-assignments.ts';

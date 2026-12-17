@@ -1129,3 +1129,67 @@ textarea {
   transform: translate(-50%, 0);
   visibility: visible;
 }
+
+/* Class assignments use the same card and button as the rest of the dashboard. */
+.class-assignments {
+  margin-block-end: 24px;
+}
+.class-assignment-card {
+  padding: clamp(14px, 3vw, 24px);
+  margin-block-start: 12px;
+}
+.class-assignment-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin-block-start: 14px;
+}
+.class-assignment-form label {
+  display: block;
+  margin-block-end: 5px;
+  font-weight: 700;
+}
+.class-assignment-form select {
+  inline-size: 100%;
+  min-block-size: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: var(--card);
+}
+.class-assignment-form .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.class-assignment-confirmation:not(:empty) {
+  padding: 10px 12px;
+  margin-block-start: 12px;
+  border-radius: 10px;
+  background: var(--mintL);
+  color: var(--deep);
+}
+.class-assignment-list {
+  border-block-start: 1px solid var(--rule);
+  margin-block-start: 16px;
+  padding-block-start: 12px;
+}
+.class-assignment-list h4 {
+  margin: 0;
+}
+.class-assignment-list ul {
+  padding-inline-start: 24px;
+}
+.class-assignment-sample {
+  padding: 10px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--soft);
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .class-assignment-form {
+    grid-template-columns: 1fr;
+  }
+}

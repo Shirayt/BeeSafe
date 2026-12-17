@@ -31,6 +31,10 @@ All routes are under `/api` and return JSON. Health and login are public. Logout
 
 The request and response types are in `shared/src/api/`. Errors: 400 for a request in the wrong shape (`invalid_request`, with every problem), 403 for teacher-only actions or publishing a unit that is not yours, 404 for a unit or a post that does not exist, 422 for a unit outside the template (`invalid_unit`, with its problems) or a visit date that is not today (`invalid_date`). The login routes also answer 401 (`invalid_credentials`, the same for every reason, or `session_required`), 403 for a change from another site (`origin_forbidden`), 429 (`login_rate_limited`) and 503 when login cannot work now (`auth_unavailable`). Every code is in `shared/src/api/errors.ts`.
 
+### Demo class assignments
+
+`GET /api/teacher/classes` lists the signed-in teacher's active classes and their assignments, along with ready-made units. `POST /api/teacher/classes/:classId/assignments` assigns one ready-made unit. It returns 201 for a new assignment and 200 with `already_assigned` for a repeat. Both routes require a teacher session. The server checks active memberships, classes and organizations and takes the acting teacher from the session. The dashboard labels sample data separately. The Hebrew class assignment strings are drafts for team approval. Student assignment enforcement and class progress follow in later slices.
+
 ## Data model
 
 What the repositories store. The Supabase tables are made by [supabase/migrations/](../supabase/migrations/), in snake_case (`best_xp`); the Postgres repositories turn them into the camelCase of the types (`bestXp`). The file store keeps the same shape, except that a unit is saved whole, in one `unit` field (`UnitRow` in `local-data.ts`).
