@@ -12,6 +12,11 @@ export interface ErrorBody {
 
 /** Every error code the API answers with, so the client can handle each one */
 export type ErrorCode =
+  | 'invalid_credentials'
+  | 'session_required'
+  | 'login_rate_limited'
+  | 'origin_forbidden'
+  | 'auth_unavailable'
   | 'route_not_found'
   | 'invalid_json'
   | 'payload_too_large'

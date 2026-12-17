@@ -33,7 +33,7 @@ export async function testApp(
 ): Promise<{ app: Express; lines: Record<string, unknown>[] }> {
   const { logger, lines } = memoryLogger();
   const app = createApp({
-    config: { CLIENT_ORIGIN },
+    config: { CLIENT_ORIGIN, TRUST_PROXY_HOPS: 0 },
     container: await testContainer(logger, options),
     logger,
   });

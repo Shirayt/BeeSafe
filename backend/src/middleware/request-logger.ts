@@ -16,7 +16,9 @@ export function requestLogger(logger: Logger) {
     logger,
     genReqId(req, res) {
       const sent = req.headers[REQUEST_ID_HEADER.toLowerCase()];
-      const id = typeof sent === 'string' && REQUEST_ID.test(sent) ? sent : randomUUID();
+      /* The login routes make their own: a client could put an ID number in this header, and it would be logged */
+      const sensitive = /^\/api\/(auth|me\/address-form)(?:[/?]|$)/i.test(req.url ?? '');
+      const id = !sensitive && typeof sent === 'string' && REQUEST_ID.test(sent) ? sent : randomUUID();
       res.setHeader(REQUEST_ID_HEADER, id);
       return id;
     },
@@ -26,7 +28,8 @@ export function requestLogger(logger: Logger) {
       req: (req: { id: unknown; method: string; url: string }) => ({
         id: req.id,
         method: req.method,
-        url: req.url,
+        /* Without the query, and without an unknown path under /api/auth: either could hold an ID number */
+        url: req.url.split('?')[0]?.replace(/^\/api\/auth\/(?!(?:login|logout|session)$).*/i, '/api/auth'),
       }),
       res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
     },

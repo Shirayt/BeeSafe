@@ -49,6 +49,8 @@ At the root:
 | `npm run dev`          | Starts the server (<http://127.0.0.1:3000/api>) and the client (<http://localhost:5173>); each restarts or reloads on every change. `dev:backend` / `dev:frontend` start one                        |
 | `npm run build`        | Builds the client for production, in `frontend/dist/`                                                                                                                                               |
 | `npm run data:reset`   | Deletes the server's development data, leaving only the ready-made content                                                                                                                          |
+| `npm run auth:check`   | Checks login against the real Supabase project, with an account it makes and deletes                                                                                                                |
+| `npm run db:seed:demo` | Makes the demo accounts and their class in Supabase ([architecture.md](architecture.md#login))                                                                                                      |
 
 To run one package's script, name the package: `npm test -w @beesafe/backend`. To add a dependency to one package: `npm install <name> -w @beesafe/backend`; a tool for every package goes at the root with `npm install -D <name>`.
 
@@ -84,7 +86,7 @@ The services read and save through the repositories in `backend/src/repositories
 - A controller checks its request with `parseRequest(req, { params, query, body })` (zod schemas) and reads the player with `playerIdOf(res)` after the `playerId` middleware.
 - `src/container.ts` is the one place that builds the implementations: the repositories that `DATA_STORE` names, then the services and the controllers.
 
-The API is under `/api` and needs an `X-Player-Id` header (a UUID the client makes once) on every route but `/health`. The table of endpoints is in [architecture.md](architecture.md#api), and the request and response types in `shared/src/api/`. Each request goes through the layers in one direction:
+The API is under `/api` and needs an `X-Player-Id` header (a UUID the client makes once) on every route but `/health` and the [login routes](architecture.md#login), which use a session cookie. The table of endpoints is in [architecture.md](architecture.md#api), and the request and response types in `shared/src/api/`. Each request goes through the layers in one direction:
 
 - `routes/` connect a method and a path to a controller handler, after the `playerId` middleware.
 - `controllers/` check the request (`parseRequest`), call one service and send the response. No rules.

@@ -2,6 +2,7 @@
 // is internal to the package.
 
 export { DEFAULT_LANG } from './languages.ts';
+export type { LoginRequest, SessionResponse, SetAddressFormRequest } from './api/auth.ts';
 export type {
   UserRole,
   AddressForm,

@@ -11,11 +11,13 @@ import { educationContract } from './contracts/education.contract.ts';
 import { feedRepositoryContract } from './contracts/feed.contract.ts';
 import { playersRepositoryContract } from './contracts/players.contract.ts';
 import { scoresRepositoryContract } from './contracts/scores.contract.ts';
+import { sessionsContract } from './contracts/sessions.contract.ts';
 import type { SetUp } from './contracts/setup.ts';
 import { stageStateRepositoryContract } from './contracts/stage-state.contract.ts';
 import { unitsRepositoryContract } from './contracts/units.contract.ts';
 
 const contracts = [
+  sessionsContract,
   educationContract,
   unitsRepositoryContract,
   playersRepositoryContract,

@@ -137,11 +137,12 @@ A unit written in the template plays stage 1 on a generic page (`phone-generic`)
 
 ## 🌐 API
 
-All routes are under `/api`, return JSON, and need an `X-Player-Id` header except `/health`. The full table, the saved data and the error codes are in [docs/architecture.md](docs/architecture.md).
+All routes are under `/api`, return JSON, and need an `X-Player-Id` header except `/health` and the login routes, which use a session cookie. The client does not use login yet. The full table, the saved data and the error codes are in [docs/architecture.md](docs/architecture.md).
 
 | Area          | Endpoints                                                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Health        | `GET /health`                                                                                                                  |
+| Login         | `POST /auth/login`, `POST /auth/logout`, `GET /auth/session`, `PUT /me/address-form`                                           |
 | Units         | `GET /units`, `GET /units/:unitId`, `POST /units`                                                                              |
 | Player        | `GET /me`, `PATCH /me`, `POST /me/visits`                                                                                      |
 | Progress      | `GET /me/scores`, `PUT /me/scores/:unitId/:stage`, `DELETE /me/units/:unitId/progress`, `GET/PUT /me/units/:unitId/state/:key` |
@@ -186,14 +187,16 @@ To run one package's script, name the package: `npm test -w @beesafe/backend`.
 
 Settings come from the environment, and from `backend/.env` when there is one (copy `backend/.env.example`). Every setting has a default, and a wrong value stops the server with what is wrong.
 
-| Variable        | Default                 | Description                                                                                       |
-| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`      | development             | `development` (readable logs), `production` or `test`                                             |
-| `HOST`          | 127.0.0.1               | Where the API listens: this computer only                                                         |
-| `PORT`          | 3000                    | API port                                                                                          |
-| `CLIENT_ORIGIN` | `http://localhost:5173` | The one origin a browser may call the API from                                                    |
-| `DATA_STORE`    | file                    | `file` (`backend/data/dev-data.json`, kept between runs) or `memory` (gone when the server stops) |
-| `LOG_LEVEL`     | info                    | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`                                    |
+| Variable                                                        | Default                 | Description                                                                                                                          |
+| --------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`                                                      | development             | `development` (readable logs), `production` or `test`                                                                                |
+| `HOST`                                                          | 127.0.0.1               | Where the API listens: this computer only                                                                                            |
+| `PORT`                                                          | 3000                    | API port                                                                                                                             |
+| `CLIENT_ORIGIN`                                                 | `http://localhost:5173` | The one origin a browser may call the API from                                                                                       |
+| `DATA_STORE`                                                    | file                    | `file` (`backend/data/dev-data.json`, kept between runs), `memory` (gone when the server stops) or `supabase` (needs `DATABASE_URL`) |
+| `TRUST_PROXY_HOPS`                                              | 0                       | How many proxies stand in front of the server                                                                                        |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `LOGIN_ID_HMAC_KEY` | none                    | Login. Without them it answers 503, and the server does not start in production                                                      |
+| `LOG_LEVEL`                                                     | info                    | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`                                                                       |
 
 ### Languages
 

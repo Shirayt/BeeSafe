@@ -89,7 +89,7 @@ Use BeeSafe's existing typography, colors, QueenB artwork, RTL layout and respon
 
 ## 4. Authentication provider and identity mapping
 
-### Provider decision to validate
+### Provider decision
 
 | Option                 | Fit for BeeSafe                                                                                      | Trade-off                                                                   |
 | ---------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -97,7 +97,7 @@ Use BeeSafe's existing typography, colors, QueenB artwork, RTL layout and respon
 | Clerk                  | Native username support and managed authentication                                                   | Adds a provider and requires a separate identity mapping strategy           |
 | Custom password system | Full control of identifiers                                                                          | Adds password storage, recovery and session maintenance responsibilities    |
 
-Start with a **Supabase Auth proof of concept**. Verify the complete flow with a fictional account before committing to the provider. See [Supabase password login](https://supabase.com/docs/reference/javascript/auth-signinwithpassword), [server-side user creation](https://supabase.com/docs/reference/javascript/auth-admin-createuser) and [Clerk sign-in options](https://clerk.com/docs/guides/configure/auth-strategies/sign-up-sign-in-options).
+**Decided on 17 December 2026: Supabase Auth.** The proof of concept (`npm run auth:check`) passed with a fictional account. See [Supabase password login](https://supabase.com/docs/reference/javascript/auth-signinwithpassword), [server-side user creation](https://supabase.com/docs/reference/javascript/auth-admin-createuser) and [Clerk sign-in options](https://clerk.com/docs/guides/configure/auth-strategies/sign-up-sign-in-options).
 
 ### Three identifiers
 
@@ -135,25 +135,26 @@ sequenceDiagram
     B->>A: Verify credentials
     A-->>B: Provider session
     B->>P: Resolve active player and create session
+    B->>A: End provider session
     B-->>F: Set opaque session cookie
     F->>B: GET /api/me
     B-->>F: Authorized profile
     F-->>U: Open map or dashboard
 ```
 
-React handles presentation, session-aware navigation and TanStack Query caching. Express owns identity resolution, session checks, permissions and application operations. Supabase Auth handles password verification and provider tokens. PostgreSQL holds educational relationships and game data.
+React handles presentation, session-aware navigation and TanStack Query caching. Express owns identity resolution, session checks, permissions and application operations. Supabase Auth handles password verification only. PostgreSQL holds educational relationships and game data.
 
 ### Recommended session design
 
 - Use a high-entropy opaque session ID in a host-only `HttpOnly`, `Secure` cookie with an appropriate `SameSite` policy and path. Prefer a same-origin frontend and API.
-- Keep provider tokens in protected server-side storage. Store a digest of the app session ID. Rotate the session ID on login, check expiry and active account status on requests and serialize concurrent refreshes per session.
+- Use Supabase only to verify the password. End its session immediately and never store its tokens. Store a digest of the app session ID. Rotate the session ID on login and check expiry and active account status on every request.
 - Protect state-changing requests against CSRF, including login and logout. Restrict allowed origins. Configure credentialed requests explicitly if frontend and API run on different origins.
-- Start with no persistent “remember me”, 30 minutes of inactivity and a maximum of one school day. Validate these defaults with actual lesson lengths. Account for active gameplay that makes no API calls. Background polling should not keep abandoned sessions alive.
-- Outside a game, clear private client state on expiry and return to login with an explanation. During a game, follow the recovery flow below before any global redirect or cache reset.
+- Start with no persistent “remember me”, 2 hours of inactivity and a maximum of 8 hours. Validate these defaults with actual lesson lengths. Account for active gameplay that makes no API calls. Background polling should not keep abandoned sessions alive.
+- Outside a game, clear private client state on expiry and return to login with an explanation. During a game, do the same until the deferred recovery flow below exists, and warn that unsaved progress may be lost.
 
 ### Session expiry during a game
 
-Section 20 tracks whether the team will defer this flow until after the first demo.
+**Deferred until after the first demo** (decided on 17 December 2026). The rest of this section describes the later work.
 
 1. When a game starts, issue a short-lived recovery handle bound to the session and player. Renew it during authorized play. Send a throttled activity signal only after recent input in a visible game. Keep the absolute session limit.
 2. On expiry or a session-related 401, pause gameplay and block interaction with an opaque password dialog over the mounted game. Suspend other authenticated requests. Keep the game and any pending final score in memory only.
@@ -161,7 +162,7 @@ Section 20 tracks whether the team will defer this flow until after the first de
 4. Retry a pending best-score save once for the same player and unit. Show success only after server confirmation. If the save fails, show the unsaved status and offer a manual retry while authorized.
 5. On cancellation, logout, account change, lost access or recovery timeout, discard the result and clear private state before leaving the game. Warn before voluntary cancellation. Closing or reloading the tab loses unsaved in-memory progress.
 
-- On logout, invalidate the local session immediately, revoke the relevant provider session, expire the cookie, cancel outstanding queries and mutations where possible, clear caches and reset user-specific state. Prevent late responses from repopulating a previous user's cache. Test other tabs and browser back navigation.
+- On logout, invalidate the local session immediately, expire the cookie, cancel outstanding queries and mutations where possible, clear caches and reset user-specific state. Prevent late responses from repopulating a previous user's cache. Test other tabs and browser back navigation.
 
 See [Supabase sessions](https://supabase.com/docs/guides/auth/sessions) and [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
 
@@ -208,14 +209,14 @@ Preserve `id`, `current_unit_id`, `streak`, `last_visit`, `bee_look`, `bee_chose
 
 ### New tables
 
-| Table                                      | Fields and constraints                                                                                                                                                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Private `login_identities`                 | `player_id uuid` primary key referencing players, `identifier_digest bytea` unique, `auth_alias text` unique, `key_version smallint`, `created_at timestamptz`                                                                        |
-| `organizations`                            | `id uuid` primary key, `name text`, `type text` constrained to school/program/other, `is_active boolean`, created and updated timestamps                                                                                              |
-| `classes`                                  | `id uuid` primary key, `organization_id uuid` FK, `name text`, optional `academic_year text`, creation and optional archive timestamps                                                                                                |
-| `class_members`                            | `id uuid` primary key, `class_id uuid` FK, `player_id uuid` FK, `joined_at timestamptz`, optional `left_at timestamptz`                                                                                                               |
-| `assignments`                              | `id uuid` primary key, `class_id uuid` FK, `unit_id text` FK, `assigned_by uuid` FK to players, `assigned_at timestamptz`, optional `due_at` and `archived_at` timestamps                                                             |
-| Private `app_sessions` if using PostgreSQL | Session ID digest, player FK, protected provider tokens, created, last-active, absolute expiry and revocation timestamps. For game recovery add nullable `recovery_handle_digest bytea unique` and `recovery_expires_at timestamptz`. |
+| Table                      | Fields and constraints                                                                                                                                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Private `login_identities` | `player_id uuid` primary key referencing players, `identifier_digest bytea` unique, `auth_alias text` unique, `key_version smallint`, `created_at timestamptz`                                                                                           |
+| `organizations`            | `id uuid` primary key, `name text`, `type text` constrained to school/program/other, `is_active boolean`, created and updated timestamps                                                                                                                 |
+| `classes`                  | `id uuid` primary key, `organization_id uuid` FK, `name text`, optional `academic_year text`, creation and optional archive timestamps                                                                                                                   |
+| `class_members`            | `id uuid` primary key, `class_id uuid` FK, `player_id uuid` FK, `joined_at timestamptz`, optional `left_at timestamptz`                                                                                                                                  |
+| `assignments`              | `id uuid` primary key, `class_id uuid` FK, `unit_id text` FK, `assigned_by uuid` FK to players, `assigned_at timestamptz`, optional `due_at` and `archived_at` timestamps                                                                                |
+| Private `app_sessions`     | Session ID digest, player FK, created and last-active timestamps. The server applies both time limits and deletes ended sessions. When game recovery is built, add nullable `recovery_handle_digest bytea unique` and `recovery_expires_at timestamptz`. |
 
 Keep the raw recovery handle only in game memory. Retain the digest through a short grace period after ordinary session expiry without extending session access. Clear it atomically on successful use and invalidate it on replacement, logout, revocation or recovery timeout.
 
@@ -321,14 +322,14 @@ Keep the existing routes → controllers → services → repositories structure
 | Location under `backend/`            | Proposed work                                                                                          |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `scripts/seed-demo.ts`               | Provision fictional users, memberships, assignments and progress                                       |
-| `src/auth/`                          | Provider interface, Supabase adapter, identity lookup, session store and renewal                       |
+| `src/auth/`                          | Provider interface, Supabase adapter, digests and login limits                                         |
 | `src/middleware/`                    | Replace `player-id.ts` with authentication and role checks                                             |
 | `src/routes/` and `src/controllers/` | Auth, classes, assignments and dashboard endpoints                                                     |
 | `src/services/`                      | Access, classes, assignments and dashboard services. Update players, progress, units and feed services |
 | `src/repositories/`                  | Identity, organization, membership and assignment contracts with PostgreSQL and local implementations  |
 | `src/app.ts`                         | Cookie handling, CSRF and origin checks, public login and health routes, protected API routes          |
 
-Use a provider interface with sign-in, refresh and sign-out operations. Supply a deterministic test provider through dependency injection. Keep test authentication unavailable in deployed production settings. A future federated provider may need a redirect and callback while reusing player resolution and permissions.
+Use a provider interface with one operation: verify an alias and a password. Supply a deterministic test provider through dependency injection. Keep test authentication unavailable in deployed production settings. A future federated provider may need a redirect and callback while reusing player resolution and permissions.
 
 Replace the browser-generated `X-Player-Id` flow. Remove the header from CORS configuration, HTTP clients and tests. Requests supplying only the old header must fail. Stop implicitly creating authenticated players on reads or score writes. Resolve an existing provisioned account instead.
 
@@ -336,22 +337,24 @@ Replace the browser-generated `X-Player-Id` flow. Remove the header from CORS co
 
 All paths below include the existing `/api` prefix in deployment.
 
-| Method | Path                                 | Behavior                                                                                                                    |
-| ------ | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/auth/login`                        | Verify ID and password, establish session                                                                                   |
-| POST   | `/auth/logout`                       | End the current session                                                                                                     |
-| POST   | `/auth/reauthenticate`               | Game recovery only. Verify the original player's password and consume the single-use handle before issuing a fresh session. |
-| GET    | `/me`                                | Safe authenticated profile and role                                                                                         |
-| PATCH  | `/me`                                | Allowlisted personal preferences                                                                                            |
-| GET    | `/me/classes`                        | Own active classes                                                                                                          |
-| GET    | `/me/assignments`                    | Student map grouped by unit                                                                                                 |
-| GET    | `/classes/:classId`                  | Authorized class details                                                                                                    |
-| GET    | `/classes/:classId/students`         | Class teacher roster                                                                                                        |
-| GET    | `/classes/:classId/progress`         | Class teacher progress summary                                                                                              |
-| GET    | `/classes/:classId/assignments`      | Class teacher assignment list                                                                                               |
-| POST   | `/assignments`                       | Assign one unit to one or more classes                                                                                      |
-| PATCH  | `/assignments/:assignmentId`         | Update a deadline                                                                                                           |
-| POST   | `/assignments/:assignmentId/archive` | Archive an authorized assignment                                                                                            |
+| Method | Path                                 | Behavior                                                                                                                             |
+| ------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| POST   | `/auth/login`                        | Verify ID and password, establish session                                                                                            |
+| POST   | `/auth/logout`                       | End the current session                                                                                                              |
+| GET    | `/auth/session`                      | Display name, role and form of address of the signed-in person                                                                       |
+| PUT    | `/me/address-form`                   | Save the form of address                                                                                                             |
+| POST   | `/auth/reauthenticate`               | Deferred with game recovery. Verify the original player's password and consume the single-use handle before issuing a fresh session. |
+| GET    | `/me`                                | Safe authenticated profile and role                                                                                                  |
+| PATCH  | `/me`                                | Allowlisted personal preferences                                                                                                     |
+| GET    | `/me/classes`                        | Own active classes                                                                                                                   |
+| GET    | `/me/assignments`                    | Student map grouped by unit                                                                                                          |
+| GET    | `/classes/:classId`                  | Authorized class details                                                                                                             |
+| GET    | `/classes/:classId/students`         | Class teacher roster                                                                                                                 |
+| GET    | `/classes/:classId/progress`         | Class teacher progress summary                                                                                                       |
+| GET    | `/classes/:classId/assignments`      | Class teacher assignment list                                                                                                        |
+| POST   | `/assignments`                       | Assign one unit to one or more classes                                                                                               |
+| PATCH  | `/assignments/:assignmentId`         | Update a deadline                                                                                                                    |
+| POST   | `/assignments/:assignmentId/archive` | Archive an authorized assignment                                                                                                     |
 
 Example profile response, with identifiers shortened for readability:
 
@@ -424,7 +427,7 @@ Follow the current [React Router configuration](../frontend/src/app/routes.tsx) 
 | `/teacher/feed`              | Teacher                                                               |
 | `/teacher/preview/:unitId`   | Authorized teacher, isolated from student saves                       |
 
-- Add session state and helpers under `frontend/src/auth/`. Model loading, anonymous, authenticated and in-game reauthentication states. Use one authoritative profile query.
+- Add session state and helpers under `frontend/src/auth/`. Model loading, anonymous and authenticated states. In-game reauthentication comes with the deferred recovery. Use one authoritative profile query.
 - Extend `frontend/src/api/` with auth, classes, assignments and dashboard clients. Remove the browser identity helper. Centralize credentialed requests and expiry handling.
 - Add a login page, account menu and class selector. Replace demonstration data in the map, teacher dashboard, creator and educator feed assignment flows.
 - Scope TanStack Query keys by player and class. Clear private data on account changes. Invalidate changed assignment and dashboard queries. Refetch on map entry and focus. Consider periodic refresh for the demo before adding realtime subscriptions.
@@ -469,7 +472,7 @@ Use Vitest, Supertest, PGlite and Playwright. Keep the core suite independent of
 | Area          | Acceptance tests                                                                                                                                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Login         | Both roles, leading zeros, malformed input, incorrect password, unknown ID, disabled account, rate limits and generic failures                   |
-| Sessions      | Expiry during gameplay, concurrent refresh, logout, stale browser tabs, back navigation, CSRF checks and account isolation                       |
+| Sessions      | Expiry during gameplay, logout, stale browser tabs, back navigation, CSRF checks and account isolation                                           |
 | Authorization | Deny student teacher actions, unassigned direct links, cross-student data access, unrelated teachers, ended memberships and old identity headers |
 | Assignments   | Single and multiple classes, transaction failure, duplicate requests, distinct deadlines, archiving, new members and map empty state             |
 | Progress      | Preserve best score, count zero scores, require all four stages, avoid duplicate XP, preserve replay rewards and restrict teacher reporting      |
@@ -495,7 +498,7 @@ Deliver the first demo milestone in section 20 across these PRs before taking on
 - [ ] Confirm the browser receives no private mapping or provider credentials.
 - [ ] Confirm provider settings, administrative recovery and the approach for shared devices before committing to the adapter.
 
-The standalone `npm run auth:check` passed the first two checks and deleted the test account. Public signup was still open on the last run. The script reports this as TODO even when it exits successfully. Before PR 2, confirm Supabase Auth versus Clerk and decide when to implement in-game recovery. Neither decision blocks PR 1.
+The standalone `npm run auth:check` passed the first two checks and deleted the test account. Public signup was still open on the last run. The script reports this as TODO even when it exits successfully. Supabase Auth was chosen, and in-game recovery was deferred until after the first demo.
 
 ### PR 1 — Educational data model
 
@@ -527,13 +530,16 @@ Branch `data/classes-and-assignments`. Keep the existing player UUIDs and game r
 
 Suggested branch `auth/login-and-sessions`.
 
-- [ ] Add `app_sessions` here if using PostgreSQL session storage. Check the verified provider UUID against the expected active account before creating a session.
-- [ ] Implement provider integration, identity lookup, sessions, login, logout and fictional account provisioning.
+Part 1 is the server, and part 2 the login page and the removal of `X-Player-Id`.
+
+- [x] Add `app_sessions`. Check the verified provider UUID against the expected active account before creating a session.
+- [x] Implement provider integration, identity lookup, sessions, login, logout and fictional account provisioning on the server.
 - [ ] Replace browser-generated identity, add the login UI and resolve the role before navigation.
 - [ ] Add the first-login לשון פנייה prompt, profile field, settings control and localized wording for both roles.
 - [ ] Test each choice and skipping in Hebrew and Arabic, switching languages, save failure, later changes, persistence across devices and isolation between accounts on a shared computer.
-- [ ] Force idle and absolute expiry during gameplay and at final save. Verify the game stays mounted, only the original player can resume, and cancellation clears the result.
-- [ ] Test session renewal, account changes and cache isolation.
+- [ ] Force idle and absolute expiry during gameplay and at final save. Verify a return to login with a warning.
+- [ ] Require the client's Origin on every change that uses the session cookie, as the login routes do.
+- [ ] Test account changes and cache isolation.
 
 ### PR 3 — Roles and classes
 
@@ -575,15 +581,15 @@ Suggested branch `test/auth-demo-and-e2e`.
 | Priority              | Scope                                                                                                                                                                                                              |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | First demo            | One fictional class, one teacher and one student completing the workflow below                                                                                                                                     |
-| After the demo passes | Expand to multiple organizations and classes, co-teachers, duplicate assignments, full roster and dashboard views                                                                                                  |
+| After the demo passes | Expand to multiple organizations and classes, co-teachers, duplicate assignments, full roster and dashboard views, in-game recovery                                                                                |
 | If time permits       | Deadline indicators, archive UI, filters, additional class metrics, improved preview, new-assignment indicators, password-change UI and live dashboard updates                                                     |
 | Later                 | Ministry integration, roster synchronization, organization administrators, provisioning UI, transfers, academic-year rollover, institution reporting, invitations, assignment attempts and independent exploration |
 
 ### First demo milestone
 
-**Team decision pending.** The current milestone includes in-game recovery. The proposed alternative moves the recovery handle, activity signal, password dialog, endpoint and recovery tests to **After the demo passes**. For the supervised fictional demo, start with a fresh, time-limited session long enough for the walkthrough. Keep logout, account isolation and server-side expiry checks. If the session unexpectedly expires, return to login and warn that unsaved progress may be lost.
+**In-game recovery is deferred** (decided on 17 December 2026). The recovery handle, activity signal, password dialog, endpoint and recovery tests move to **After the demo passes**. For the supervised fictional demo, start with a fresh, time-limited session long enough for the walkthrough. Keep logout, account isolation and server-side expiry checks. If the session unexpectedly expires, return to login and warn that unsaved progress may be lost.
 
-**Start here. Expand scope only after this workflow passes end to end.** Verify the provider, seed one fictional class and test login, לשון פנייה and logout. A teacher assigns one unit. A student opens it from the map, completes it and saves progress. The teacher sees completion in a minimal class view. Require server-side authorization, account isolation and the in-game recovery tests in section 5 before moving on.
+**Start here. Expand scope only after this workflow passes end to end.** Verify the provider, seed one fictional class and test login, לשון פנייה and logout. A teacher assigns one unit. A student opens it from the map, completes it and saves progress. The teacher sees completion in a minimal class view. Require server-side authorization, account isolation and safe session expiry before moving on.
 
 Defer automated lookup-key rotation, legacy account linking and advanced dashboard metrics.
 
