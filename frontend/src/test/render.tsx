@@ -1,6 +1,7 @@
 // Rendering for the app's tests, inside the same providers as the app, each test with its own
 import { http, HttpResponse } from 'msw';
 import { server } from './server.ts';
+import type { UserRole } from '@beesafe/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, type RenderResult } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
@@ -22,6 +23,7 @@ export const testQueryClient = () =>
 export interface ProvidersOptions {
   lang?: string;
   queryClient?: QueryClient;
+  role?: UserRole;
 }
 
 /** A component inside the app's providers and a router at `/` */
@@ -47,15 +49,15 @@ export function renderWithProviders(
 /** The whole app at `path`, with its real routes */
 export function renderApp(
   path: string,
-  { lang = DEFAULT_LANG, queryClient = testQueryClient() }: ProvidersOptions = {},
+  { lang = DEFAULT_LANG, queryClient = testQueryClient(), role = 'teacher' }: ProvidersOptions = {},
 ) {
   if (!path.startsWith('/login') && !path.startsWith('/account'))
     server.use(
       http.get('/api/auth/session', () =>
         HttpResponse.json({
           playerId: 'test-player',
-          displayName: 'Teacher',
-          role: 'teacher',
+          displayName: role === 'teacher' ? 'Teacher' : 'Student',
+          role,
           addressForm: 'neutral',
         }),
       ),

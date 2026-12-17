@@ -20,12 +20,18 @@ export interface UnitCardProps {
 /** The current unit: its number, kind, title and summary, the assignment, and how far the player got */
 export function UnitCard({ view, index, doneCount }: UnitCardProps) {
   const unit = useUnitContent(view);
-  const { mine } = view;
+  const { mine, assignment } = view;
   const { t } = useTranslation();
   const format = useFormat();
   const unitLang = useLangAttributes(unit.lang);
   const rich = isRichUnit(unit);
-  const kind = mine ? t('map.unit.byTeacher') : isDemo(unit) ? t('map.unit.sample') : t('map.unit.topic');
+  const kind = assignment
+    ? t('map.unit.assignedKind')
+    : mine
+      ? t('map.unit.byTeacher')
+      : isDemo(unit)
+        ? t('map.unit.sample')
+        : t('map.unit.topic');
   return (
     <section className={rich ? 'unit box' : `unit box ${tintClass(index)}`} id="ucard">
       <span className="big" aria-hidden="true" id="ubig">
@@ -41,7 +47,17 @@ export function UnitCard({ view, index, doneCount }: UnitCardProps) {
         {unit.summary}
       </p>
       <span id="uas">
-        {rich || mine ? (
+        {assignment ? (
+          <span className="assign">
+            <CalendarIcon />
+            {assignment.dueAt
+              ? t('map.unit.classDue', {
+                  className: assignment.className,
+                  due: format.date(new Date(assignment.dueAt), { day: 'numeric', month: 'numeric' }),
+                })
+              : t('map.unit.classAssigned', { className: assignment.className })}
+          </span>
+        ) : rich || mine ? (
           <>
             <span className="assign">
               <CalendarIcon />

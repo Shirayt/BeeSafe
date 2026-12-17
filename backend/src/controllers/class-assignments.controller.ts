@@ -4,6 +4,7 @@ import { playerIdOf } from '../middleware/session.ts';
 import { assignClassUnitBody, classParams } from '../schemas/requests.ts';
 import type { ClassAssignmentsService } from '../services/class-assignments.service.ts';
 
+/** HTTP adapter for a teacher's classes and ready-made unit assignments. */
 export class ClassAssignmentsController {
   readonly #classes: ClassAssignmentsService;
 
@@ -11,10 +12,12 @@ export class ClassAssignmentsController {
     this.#classes = classes;
   }
 
+  /** GET /api/teacher/classes */
   list: RequestHandler = async (_req, res) => {
     res.json(await this.#classes.list(playerIdOf(res)));
   };
 
+  /** POST /api/teacher/classes/:classId/assignments */
   assign: RequestHandler = async (req, res) => {
     const { params, body } = parseRequest(req, { params: classParams, body: assignClassUnitBody });
     const result = await this.#classes.assign(playerIdOf(res), params.classId, body.unitId);

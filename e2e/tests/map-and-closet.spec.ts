@@ -3,6 +3,58 @@
 import { expect, test } from '@playwright/test';
 import { newPlayer } from '../support/player.ts';
 
+for (const width of [1280, 390]) {
+  test(`an assigned student switches units by keyboard and keeps the choice after reload (${String(width)}px)`, async ({
+    page,
+    request,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: width === 1280 ? 800 : 844 });
+    const player = await newPlayer(page, request);
+    await player.update({ beeChosen: true });
+    const unitsResponse = await page.request.get('/api/units');
+    expect(unitsResponse.ok()).toBe(true);
+    const { units } = (await unitsResponse.json()) as {
+      units: { unit: { id: string; title: string } }[];
+    };
+    const firstUnit = units[0]?.unit;
+    const secondUnit = units[1]?.unit;
+    if (!firstUnit || !secondUnit) throw new Error('The assigned student needs at least two units');
+    const switchByKeyboard = async (title: string) => {
+      const saved = page.waitForResponse(
+        (response) => response.url().endsWith('/api/me') && response.request().method() === 'PATCH',
+      );
+      const button = page.locator('.unitbtn').filter({ hasText: title });
+      await button.focus();
+      await page.keyboard.press('Enter');
+      expect((await saved).ok()).toBe(true);
+    };
+
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: firstUnit.title })).toBeVisible();
+    await expect(page.locator('.more')).toBeVisible();
+    const second = page.locator('.unitbtn').filter({ hasText: secondUnit.title });
+    await expect(second).not.toContainText('דוגמה');
+    await switchByKeyboard(secondUnit.title);
+    await expect(page.getByRole('heading', { level: 1, name: secondUnit.title })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: secondUnit.title })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath(`assigned-map-${String(width)}.png`), fullPage: true });
+
+    await switchByKeyboard(firstUnit.title);
+    await expect(page.getByRole('heading', { level: 1, name: firstUnit.title })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: firstUnit.title })).toBeVisible();
+
+    if (width === 390) {
+      await page.goto('/units/not-assigned/stages/1');
+      const card = page.locator('.status-page');
+      await expect(page.getByRole('heading', { name: 'הדף לא נמצא' })).toBeVisible();
+      await expect(card).toHaveCSS('padding', '20px');
+      await page.screenshot({ path: testInfo.outputPath('not-found-390.png'), fullPage: true });
+    }
+  });
+}
+
 test('the first visit: QueenB is dressed, and the map remembers her on the next visit', async ({
   page,
   request,

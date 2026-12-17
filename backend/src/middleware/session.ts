@@ -27,3 +27,10 @@ export function playerIdOf(res: Response): string {
   if (!res.locals.playerId) throw new Error('Route is missing session authentication');
   return res.locals.playerId;
 }
+
+/** The role and player ID set by session authentication. */
+export function unitViewerOf(res: Response) {
+  const role = res.locals.role;
+  if (!role) throw new Error('Route is missing session authentication');
+  return { playerId: playerIdOf(res), role };
+}

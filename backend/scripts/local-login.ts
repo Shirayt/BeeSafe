@@ -65,34 +65,49 @@ export async function startLocalLogin(env: NodeJS.ProcessEnv, { emptyAssignments
   const classroom = await classes.create({ name: 'כיתת הדמו', organizationId: org.id, academicYear: null });
   await memberships.join(classroom.id, student.id);
   await memberships.join(classroom.id, teacher.id);
-  if (!emptyAssignments) {
+  /** Assign the ready-made units to one local class without duplicating setup logic for test accounts. */
+  async function assignReadyUnits(classId: string) {
     for (const { unit, createdBy } of await units.listForPlayer(teacher.id)) {
       if (createdBy === null)
         await assignments.createMany({
-          classIds: [classroom.id],
+          classIds: [classId],
           unitId: unit.id,
           assignedBy: teacher.id,
           dueAt: null,
         });
     }
   }
+  if (!emptyAssignments) await assignReadyUnits(classroom.id);
   const launcher = express();
   if (config.NODE_ENV === 'test') {
     // Only the isolated Playwright launcher can create fresh, independent fictional accounts.
     let nextId = 1000;
     launcher.post('/__test/accounts', express.json(), async (req, res) => {
-      const { role, firstLogin } = req.body as { role?: unknown; firstLogin?: unknown };
+      const { role, firstLogin, withAssignments } = req.body as {
+        role?: unknown;
+        firstLogin?: unknown;
+        withAssignments?: unknown;
+      };
       if (req.get('Origin') !== config.CLIENT_ORIGIN || (role !== 'student' && role !== 'teacher')) {
         res.sendStatus(400);
         return;
       }
       const id = String(nextId++).padStart(9, '0');
-      const { idNumber, password } = await provision(
-        id,
-        randomBytes(18).toString('base64url'),
-        role,
-        firstLogin === true,
-      );
+      const {
+        id: playerId,
+        idNumber,
+        password,
+      } = await provision(id, randomBytes(18).toString('base64url'), role, firstLogin === true);
+      if (role === 'student' && withAssignments !== false) {
+        const fixtureClass = await classes.create({
+          name: 'Test class ' + id,
+          organizationId: org.id,
+          academicYear: null,
+        });
+        await memberships.join(fixtureClass.id, playerId);
+        await memberships.join(fixtureClass.id, teacher.id);
+        await assignReadyUnits(fixtureClass.id);
+      }
       res.json({ idNumber, password });
     });
   }

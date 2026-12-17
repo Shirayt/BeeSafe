@@ -31,7 +31,7 @@ function UnitButton({
       <span>
         <b>
           <span {...lang}>{unit.title}</span>
-          {view.mine ? (
+          {view.assignment ? null : view.mine ? (
             <span className="tag">{t('map.unit.byTeacher')}</span>
           ) : (
             isDemo(view.unit) && <span className="tag sample">{t('map.unit.sampleTag')}</span>
@@ -47,20 +47,22 @@ function UnitButton({
 }
 
 /**
- * The map's other units; choosing one makes it the current unit. Hidden for now
+ * The map's other assigned units; choosing one makes it the current unit.
  */
 export function OtherUnits({
   units,
   currentId,
   scores,
+  hidden,
 }: {
   units: readonly UnitView[];
   currentId: string;
   scores: readonly ScoreView[];
+  hidden: boolean;
 }) {
   const { t } = useTranslation();
   return (
-    <section className="more" hidden>
+    <section className="more" hidden={hidden}>
       <h2>{t('map.otherUnits')}</h2>
       <div className="others" id="others">
         {units.map(

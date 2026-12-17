@@ -17,7 +17,7 @@ export function ErrorPage() {
   const { t } = useTranslation();
   usePageStyles(STUDENT_PAGE);
   return (
-    <main className="box" role="alert">
+    <main className="box status-page" role="alert">
       <title>{t('app.error.pageTitle')}</title>
       <h1>{t('app.error.title')}</h1>
       <p>{t('app.error.text')}</p>

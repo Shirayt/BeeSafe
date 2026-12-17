@@ -27,7 +27,11 @@ export const createUnit = async (unit: CreateUnitRequest['unit']): Promise<UnitV
 
 /** The units the map shows, in `lang` */
 export const unitsQuery = (lang: string) =>
-  queryOptions({ queryKey: queryKeys.units.list(lang), queryFn: ({ signal }) => listUnits(lang, signal) });
+  queryOptions({
+    queryKey: queryKeys.units.list(lang),
+    staleTime: 0,
+    queryFn: ({ signal }) => listUnits(lang, signal),
+  });
 
 export const unitQuery = (unitId: string) =>
   queryOptions({

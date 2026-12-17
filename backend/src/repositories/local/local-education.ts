@@ -130,6 +130,33 @@ export function localEducation(
         });
       },
       listByClass: (id) => read((data) => data.assignments.filter((a) => a.classId === id && !a.archivedAt)),
+      listActiveByStudent: (id) =>
+        read((data) => {
+          const current = new Set(
+            data.memberships
+              .filter((membership) => membership.playerId === id && membership.leftAt === null)
+              .map((membership) => membership.classId),
+          );
+          const activeOrganizations = new Set(
+            data.organizations.filter((organization) => organization.isActive).map(({ id }) => id),
+          );
+          const classes = new Map(
+            data.classes
+              .filter(
+                (classroom) =>
+                  current.has(classroom.id) &&
+                  classroom.archivedAt === null &&
+                  activeOrganizations.has(classroom.organizationId),
+              )
+              .map((classroom) => [classroom.id, classroom.name]),
+          );
+          return data.assignments.flatMap((assignment) => {
+            const className = classes.get(assignment.classId);
+            return assignment.archivedAt === null && className !== undefined
+              ? [{ unitId: assignment.unitId, dueAt: assignment.dueAt, className }]
+              : [];
+          });
+        }),
       archive: (id) => write((data) => archive(data.assignments, id, now())),
     },
   };

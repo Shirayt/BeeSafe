@@ -1,28 +1,34 @@
+/** A ready-made unit as the teacher's assignment picker names it. */
 export interface ClassUnit {
   id: string;
   title: string;
 }
 
+/** One active assignment in a teacher's class. */
 export interface ClassAssignmentView {
   id: string;
   unit: ClassUnit;
 }
 
+/** A teacher's active class and its current ready-made assignments. */
 export interface TeacherClassView {
   id: string;
   name: string;
   assignments: ClassAssignmentView[];
 }
 
+/** Data for the class-assignment section of the teacher dashboard. */
 export interface TeacherClassesResponse {
   classes: TeacherClassView[];
   readyUnits: ClassUnit[];
 }
 
+/** A request to assign one ready-made unit to a class. */
 export interface AssignClassUnitRequest {
   unitId: string;
 }
 
+/** Whether the class received a new assignment or already had it. */
 export interface AssignClassUnitResponse {
   outcome: 'assigned' | 'already_assigned';
 }

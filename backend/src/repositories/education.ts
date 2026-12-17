@@ -52,6 +52,9 @@ export function prepareBatch(input: AssignmentBatch): AssignmentBatch {
   return batch;
 }
 
+/** An active assignment as shown to one of the class's students. */
+export type ActiveStudentAssignment = Pick<Assignment, 'unitId' | 'dueAt'> & { className: string };
+
 export interface EducationRepositories {
   accounts: {
     find(playerId: string): Promise<Account | null>;
@@ -82,6 +85,8 @@ export interface EducationRepositories {
   assignments: {
     createMany(input: AssignmentBatch): Promise<Assignment[]>;
     listByClass(classId: string): Promise<Assignment[]>;
+    /** Active assignments across the player's current memberships, oldest first. */
+    listActiveByStudent(playerId: string): Promise<ActiveStudentAssignment[]>;
     archive(id: string): Promise<Assignment | null>;
   };
 }

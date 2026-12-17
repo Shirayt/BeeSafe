@@ -76,6 +76,7 @@ export type {
   ListUnitsQuery,
   ListUnitsResponse,
   UnitResponse,
+  UnitAssignmentSummary,
   UnitView,
 } from './api/units.ts';
 export type { PlayerResponse, RecordVisitRequest, UpdatePlayerRequest } from './api/me.ts';

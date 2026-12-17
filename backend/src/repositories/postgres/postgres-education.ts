@@ -10,6 +10,7 @@ import {
   prepareBatch,
   DuplicateAssignmentError,
   DuplicateMembershipError,
+  type ActiveStudentAssignment,
   type EducationRepositories,
   type Account,
   type LoginIdentity,
@@ -165,6 +166,17 @@ export function postgresEducation(db: Db): EducationRepositories {
       listByClass: (id) =>
         listByIds<Assignment>(
           `select ${ASSIGNMENT} from assignments where class_id = $1 and archived_at is null order by assigned_at, id`,
+          [id],
+        ),
+      listActiveByStudent: (id) =>
+        listByIds<ActiveStudentAssignment>(
+          `select a.unit_id as "unitId", c.name as "className", ${iso('a.due_at')} as "dueAt"
+           from class_members m
+           join classes c on c.id=m.class_id and c.archived_at is null
+           join organizations o on o.id=c.organization_id and o.is_active
+           join assignments a on a.class_id=c.id and a.archived_at is null
+           where m.player_id=$1 and m.left_at is null
+           order by a.assigned_at, a.id`,
           [id],
         ),
       archive: (id) =>

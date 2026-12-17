@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { teacherClassesQuery, useAssignClassUnit } from '../../../api/class-assignments.ts';
 
+/** The teacher's real classes and ready-made unit assignments on the dashboard. */
 export function ClassAssignments() {
   const { t } = useTranslation();
   const classes = useQuery(teacherClassesQuery());

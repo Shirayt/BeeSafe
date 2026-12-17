@@ -10,22 +10,45 @@ describe('list', () => {
     const { units } = await setUpServices();
     const mine = await units.create(ME, newUnit('שלי'));
     await units.create(OTHER, newUnit('של מישהי אחרת'));
-    const listed = await units.list(ME, 'he');
+    const listed = await units.list({ playerId: ME, role: 'teacher' }, 'he');
     expect(listed.map(({ unit }) => unit.id)).toEqual([...readyIds, mine.unit.id]);
     expect(listed.filter(({ mine }) => mine)).toEqual([mine]);
   });
 
   test('without a language, or in one with no units, the units in the default language', async () => {
     const { units } = await setUpServices();
-    const inDefault = await units.list(ME, DEFAULT_LANG);
-    expect(await units.list(ME)).toEqual(inDefault);
-    expect(await units.list(ME, 'en')).toEqual(inDefault);
+    const inDefault = await units.list({ playerId: ME, role: 'teacher' }, DEFAULT_LANG);
+    expect(await units.list({ playerId: ME, role: 'teacher' })).toEqual(inDefault);
+    expect(await units.list({ playerId: ME, role: 'teacher' }, 'en')).toEqual(inDefault);
   });
 
   test('a language with units of its own shows only those', async () => {
     const { units } = await setUpServices();
     const english = await units.create(ME, { ...newUnit('English'), lang: 'en' });
-    expect(await units.list(ME, 'en')).toEqual([english]);
+    expect(await units.list({ playerId: ME, role: 'teacher' }, 'en')).toEqual([english]);
+  });
+
+  test('a student lists only an active assignment, with its class and deadline', async () => {
+    const { units, repositories } = await setUpServices();
+    const organization = await repositories.organizations.create({ name: 'School', type: 'school' });
+    const classroom = await repositories.classes.create({
+      organizationId: organization.id,
+      name: 'A',
+      academicYear: null,
+    });
+    await repositories.memberships.join(classroom.id, ME);
+    await repositories.assignments.createMany({
+      classIds: [classroom.id],
+      unitId: 'stranger',
+      assignedBy: OTHER,
+      dueAt: '2026-12-24T12:00:00.000Z',
+    });
+    expect(await units.list({ playerId: ME, role: 'student' })).toMatchObject([
+      {
+        unit: { id: 'stranger' },
+        assignment: { className: 'A', dueAt: '2026-12-24T12:00:00.000Z' },
+      },
+    ]);
   });
 });
 
@@ -33,14 +56,36 @@ describe('get', () => {
   test('an unshared unit belongs to its creator', async () => {
     const { units } = await setUpServices();
     const theirs = await units.create(OTHER, newUnit());
-    await expect(units.get(ME, theirs.unit.id)).rejects.toMatchObject({ code: 'unit_not_found' });
-    expect(await units.get(OTHER, theirs.unit.id)).toEqual(theirs);
-    expect((await units.get(ME, 'bully')).unit.id).toBe('bully');
+    await expect(units.get({ playerId: ME, role: 'teacher' }, theirs.unit.id)).rejects.toMatchObject({
+      code: 'unit_not_found',
+    });
+    expect(await units.get({ playerId: OTHER, role: 'teacher' }, theirs.unit.id)).toEqual(theirs);
+    expect((await units.get({ playerId: ME, role: 'teacher' }, 'bully')).unit.id).toBe('bully');
   });
 
   test('a unit that does not exist is a 404', async () => {
     const { units } = await setUpServices();
-    await expect(units.get(ME, 'nope')).rejects.toMatchObject({ status: 404, code: 'unit_not_found' });
+    await expect(units.get({ playerId: ME, role: 'teacher' }, 'nope')).rejects.toMatchObject({
+      status: 404,
+      code: 'unit_not_found',
+    });
+  });
+
+  test('students cannot open an unassigned ready-made unit, even when it is in the feed', async () => {
+    const { units, feed } = await setUpServices();
+    const mine = await units.create(OTHER, newUnit());
+    await feed.publish(OTHER, {
+      unitId: mine.unit.id,
+      authorName: 'Teacher',
+      authorRole: 'Teacher',
+      grade: 'ו',
+    });
+    await expect(units.get({ playerId: ME, role: 'student' }, 'bully')).rejects.toMatchObject({
+      code: 'unit_not_found',
+    });
+    await expect(units.get({ playerId: ME, role: 'student' }, mine.unit.id)).rejects.toMatchObject({
+      code: 'unit_not_found',
+    });
   });
 });
 

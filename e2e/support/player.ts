@@ -19,10 +19,11 @@ export async function credentialsFor(
   origin: string,
   role: 'teacher' | 'student',
   firstLogin = false,
+  withAssignments = true,
 ) {
   const provision = await request.post('/__test/accounts', {
     headers: { Origin: origin },
-    data: { role, firstLogin },
+    data: { role, firstLogin, withAssignments },
   });
   if (!provision.ok()) throw new Error('Local account provisioning failed: ' + String(provision.status()));
   return (await provision.json()) as { idNumber: string; password: string };
