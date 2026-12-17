@@ -2,6 +2,7 @@ import type { PlayerResponse, ScoreResponse, ScoresResponse, StageStateResponse 
 import type { RequestHandler } from 'express';
 import { parseRequest } from '../http/parse-request.ts';
 import { playerIdOf } from '../middleware/player-id.ts';
+import { playerSchema } from '../schemas/records.ts';
 import {
   recordVisitBody,
   saveScoreBody,
@@ -13,6 +14,8 @@ import {
 } from '../schemas/requests.ts';
 import type { PlayersService } from '../services/players.service.ts';
 import type { ProgressService } from '../services/progress.service.ts';
+
+const publicPlayer = playerSchema.strip();
 
 /** /api/me: the player asking, and what they saved */
 export class MeController {
@@ -26,20 +29,24 @@ export class MeController {
 
   /** GET /api/me */
   get: RequestHandler = async (_req, res) => {
-    res.json({ player: await this.#players.get(playerIdOf(res)) } satisfies PlayerResponse);
+    res.json({
+      player: publicPlayer.parse(await this.#players.get(playerIdOf(res))),
+    } satisfies PlayerResponse);
   };
 
   /** PATCH /api/me */
   update: RequestHandler = async (req, res) => {
     const { body } = parseRequest(req, { body: updatePlayerBody });
-    res.json({ player: await this.#players.update(playerIdOf(res), body) } satisfies PlayerResponse);
+    res.json({
+      player: publicPlayer.parse(await this.#players.update(playerIdOf(res), body)),
+    } satisfies PlayerResponse);
   };
 
   /** POST /api/me/visits */
   recordVisit: RequestHandler = async (req, res) => {
     const { body } = parseRequest(req, { body: recordVisitBody });
     res.json({
-      player: await this.#players.recordVisit(playerIdOf(res), body.today),
+      player: publicPlayer.parse(await this.#players.recordVisit(playerIdOf(res), body.today)),
     } satisfies PlayerResponse);
   };
 

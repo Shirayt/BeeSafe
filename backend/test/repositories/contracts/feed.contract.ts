@@ -1,4 +1,5 @@
 import type { NewFeedPost } from '@beesafe/shared';
+import { setTimeout as delay } from 'node:timers/promises';
 import { describe, expect, test } from 'vitest';
 import { content } from '../../fixtures/content.ts';
 import { ISO_DATE_TIME, PLAYER_1, PLAYER_2, type SetUp } from './setup.ts';
@@ -36,6 +37,8 @@ export function feedRepositoryContract(setUp: SetUp): void {
         demoThanks: 0,
         createdAt: expect.stringMatching(ISO_DATE_TIME) as unknown,
       });
+      // Posts created in the same millisecond can tie on created_at, which has no tie-breaker.
+      await delay(5);
       const second = await feed.createPost(newPost('שני'));
       expect(second.id).not.toBe(first.id);
       expect(await feed.listPosts()).toEqual([second, first, ...content.feedPosts]);

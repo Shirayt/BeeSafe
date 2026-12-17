@@ -7,6 +7,7 @@ import { emptyData } from '../../src/repositories/local/local-data.ts';
 import { MemoryStore } from '../../src/repositories/local/memory-store.ts';
 import { content, newUnit } from '../fixtures/content.ts';
 import { temporaryFolder } from '../fixtures/temporary-folder.ts';
+import { educationContract } from './contracts/education.contract.ts';
 import { feedRepositoryContract } from './contracts/feed.contract.ts';
 import { playersRepositoryContract } from './contracts/players.contract.ts';
 import { scoresRepositoryContract } from './contracts/scores.contract.ts';
@@ -15,6 +16,7 @@ import { stageStateRepositoryContract } from './contracts/stage-state.contract.t
 import { unitsRepositoryContract } from './contracts/units.contract.ts';
 
 const contracts = [
+  educationContract,
   unitsRepositoryContract,
   playersRepositoryContract,
   scoresRepositoryContract,

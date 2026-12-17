@@ -67,6 +67,8 @@ In VS Code, install the recommended extensions when it asks (`.vscode/extensions
 
 ### The server's data
 
+**Switching branches with `DATA_STORE=file`** — Back up `backend/data/dev-data.json` (or your configured `DATA_FILE`) before running this branch. The first successful write upgrades the file to format 3. Older branches cannot read it. Use a separate `DATA_FILE` per branch to keep both copies usable.
+
 The services read and save through the repositories in `backend/src/repositories/`: one interface per resource (`units.repository.ts` and the rest). The services know only these interfaces, so the storage can change without changing them. For now the repositories in `local/` implement them on a store in memory (the tests) or in a JSON file, `backend/data/dev-data.json` (development, git-ignored). Supabase comes next, with its own repositories.
 
 - Every implementation must pass the contract tests in `backend/test/repositories/contracts/`, so they all behave the same.

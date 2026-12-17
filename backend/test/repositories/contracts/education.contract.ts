@@ -1,0 +1,196 @@
+import { describe, expect, test } from 'vitest';
+import { DuplicateAssignmentError, DuplicateMembershipError } from '../../../src/repositories/education.ts';
+import { PLAYER_1, PLAYER_2, type SetUp } from './setup.ts';
+
+export function educationContract(setUp: SetUp) {
+  async function fixture() {
+    const repos = await setUp();
+    for (const id of [PLAYER_1, PLAYER_2]) await repos.players.findOrCreate(id);
+    const org = await repos.organizations.create({ name: 'QueenB', type: 'program' });
+    const make = (name: string) => repos.classes.create({ organizationId: org.id, name, academicYear: null });
+    const a = await make('A');
+    const b = await make('B');
+    const batch = { unitId: 'stranger', assignedBy: PLAYER_1, dueAt: null };
+    return { ...repos, org, a, b, batch };
+  }
+  describe('accounts and education', () => {
+    test('malformed IDs behave like absent records and leave active memberships intact', async () => {
+      const { accounts, organizations, classes, memberships, assignments, a } = await fixture();
+      const member = await memberships.join(a.id, PLAYER_1);
+      const invalid = 'abc';
+      expect(await accounts.find(invalid)).toBeNull();
+      expect(await accounts.setAddressForm(invalid, 'neutral')).toBeNull();
+      expect(await organizations.find(invalid)).toBeNull();
+      expect(await organizations.deactivate(invalid)).toBeNull();
+      expect(await classes.find(invalid)).toBeNull();
+      expect(await classes.archive(invalid)).toBeNull();
+      expect(await memberships.leave(invalid, PLAYER_1)).toBeNull();
+      expect(await memberships.leave(a.id, invalid)).toBeNull();
+      expect(await memberships.listByClass(invalid)).toEqual([]);
+      expect(await memberships.listByPlayer(invalid)).toEqual([]);
+      expect(await assignments.listByClass(invalid)).toEqual([]);
+      expect(await assignments.archive(invalid)).toBeNull();
+      expect(await memberships.listByClass(a.id)).toEqual([member]);
+    });
+    test('an address preference edit cannot undo a concurrent administrative change', async () => {
+      const { accounts } = await fixture();
+      const original = await accounts.save({
+        playerId: PLAYER_1,
+        authUserId: PLAYER_2,
+        role: 'teacher',
+        displayName: 'Original',
+        isActive: true,
+        addressForm: null,
+      });
+      const disabled = await accounts.save({
+        ...original,
+        isActive: false,
+        displayName: 'Updated',
+        role: 'student',
+      });
+      const updated = await accounts.setAddressForm(original.playerId, 'feminine');
+      expect(updated).toEqual({
+        ...disabled,
+        addressForm: 'feminine',
+        updatedAt: expect.any(String) as unknown,
+      });
+      expect(await accounts.find(original.playerId)).toEqual(updated);
+    });
+    test('concurrent joins leave one membership and one typed conflict', async () => {
+      const { memberships, a } = await fixture();
+      const join = () => memberships.join(a.id, PLAYER_1);
+      const results = await Promise.allSettled([join(), join()]);
+      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+      expect(results.find((r) => r.status === 'rejected')?.reason).toBeInstanceOf(DuplicateMembershipError);
+      expect(await memberships.listByClass(a.id)).toHaveLength(1);
+    });
+    test('queued writes snapshot their arguments and return detached records', async () => {
+      const { organizations, assignments, a, b, batch } = await fixture();
+      const input = { name: 'Original', type: 'school' as const };
+      const pending = organizations.create(input);
+      input.name = 'Changed';
+      const organization = await pending;
+      expect(organization.name).toBe('Original');
+      organization.name = 'Edited';
+      expect((await organizations.find(organization.id))?.name).toBe('Original');
+      const classIds = [a.id];
+      const saving = assignments.createMany({ ...batch, classIds });
+      classIds.push(b.id);
+      expect(await saving).toHaveLength(1);
+      expect(await assignments.listByClass(b.id)).toEqual([]);
+    });
+    test('only canonical digests can resolve an identity', async () => {
+      const { identities } = await fixture();
+      const digest = 'ab'.repeat(32);
+      await identities.create({
+        playerId: PLAYER_1,
+        identifierDigest: digest,
+        authAlias: 'demo@example.invalid',
+        keyVersion: 1,
+      });
+      for (const invalid of ['bad', digest.toUpperCase(), digest + ' ']) {
+        expect(await identities.findByDigest(invalid)).toBeNull();
+      }
+    });
+    test('deadlines require a valid instant and are returned in UTC', async () => {
+      const { assignments, a, batch } = await fixture();
+      const create = (dueAt: string) => assignments.createMany({ ...batch, classIds: [a.id], dueAt });
+      for (const invalid of ['2026-12-24', '2026-02-30T12:00:00Z', '2026-12-24T14:00:00']) {
+        await expect(create(invalid)).rejects.toThrow();
+      }
+      const [created] = await create('2026-12-24T14:00:00+02:00');
+      expect(created?.dueAt).toBe('2026-12-24T12:00:00.000Z');
+    });
+    test('inactive by default, provisioning requires a name, role and unique provider link', async () => {
+      const { accounts, players, identities } = await fixture();
+      const player = await players.findById(PLAYER_1);
+      expect(await accounts.find(PLAYER_1)).toMatchObject({
+        isActive: false,
+        authUserId: null,
+        role: null,
+        displayName: null,
+      });
+      const input = {
+        playerId: PLAYER_1,
+        authUserId: PLAYER_2,
+        role: 'teacher' as const,
+        displayName: 'Teacher',
+        addressForm: null,
+        isActive: true,
+      };
+      for (const invalid of [
+        { role: null },
+        { authUserId: null },
+        { displayName: null },
+        { displayName: '  ' },
+      ])
+        await expect(accounts.save({ ...input, ...invalid })).rejects.toThrow();
+      const saved = await accounts.save(input);
+      expect(await accounts.find(PLAYER_1)).toEqual(saved);
+      await expect(accounts.save({ ...input, playerId: PLAYER_2 })).rejects.toThrow();
+      const identity = {
+        playerId: PLAYER_1,
+        identifierDigest: 'ab'.repeat(32),
+        authAlias: 'demo@example.invalid',
+        keyVersion: 1,
+      };
+      await expect(identities.create({ ...identity, identifierDigest: 'ab' })).rejects.toThrow();
+      const created = await identities.create(identity);
+      expect(await identities.findByDigest(identity.identifierDigest)).toEqual(created);
+      expect(await players.findById(PLAYER_1)).toEqual(player);
+    });
+    test('active memberships are unique and can be ended and renewed', async () => {
+      const { organizations, org, classes, memberships, a, b } = await fixture();
+      await expect(organizations.create({ name: '  ', type: 'program' })).rejects.toThrow();
+      await expect(
+        classes.create({ organizationId: org.id, name: '\t', academicYear: null }),
+      ).rejects.toThrow();
+      expect(await organizations.find(org.id)).toEqual(org);
+      expect(await classes.find(a.id)).toEqual(a);
+      const first = await memberships.join(a.id, PLAYER_1);
+      await expect(memberships.join(a.id, PLAYER_1)).rejects.toThrow(DuplicateMembershipError);
+      await memberships.join(b.id, PLAYER_1);
+      await memberships.join(a.id, PLAYER_2);
+      expect(await memberships.listByPlayer(PLAYER_1)).toHaveLength(2);
+      expect(await memberships.listByClass(a.id)).toHaveLength(2);
+      expect((await memberships.leave(a.id, PLAYER_1))?.leftAt).toBeTruthy();
+      expect(await memberships.listByPlayer(PLAYER_1)).toHaveLength(1);
+      expect((await memberships.join(a.id, PLAYER_1)).id).not.toBe(first.id);
+      expect((await classes.archive(a.id))?.archivedAt).toBeTruthy();
+      expect((await organizations.deactivate(org.id))?.isActive).toBe(false);
+    });
+    test('a duplicate anywhere in a batch rejects every assignment', async () => {
+      const { assignments, a, b, batch } = await fixture();
+      const create = (...classIds: string[]) => assignments.createMany({ ...batch, classIds });
+      await expect(create()).rejects.toThrow();
+      await expect(create(a.id, a.id)).rejects.toThrow(DuplicateAssignmentError);
+      const [first] = await create(a.id);
+      await expect(create(b.id, a.id)).rejects.toThrow(DuplicateAssignmentError);
+      expect(await assignments.listByClass(b.id)).toEqual([]);
+      expect(await assignments.listByClass(a.id)).toEqual([first]);
+      if (!first) throw new Error('Expected assignment');
+      expect((await assignments.archive(first.id))?.archivedAt).toBeTruthy();
+      expect(await assignments.listByClass(a.id)).toEqual([]);
+      const dueAt = '2026-12-24T21:59:59.000Z';
+      const rows = await assignments.createMany({ ...batch, dueAt, classIds: [a.id, b.id] });
+      expect(rows.map((r) => r.classId).sort()).toEqual([a.id, b.id].sort());
+      for (const row of rows) expect(row.dueAt).toBe(dueAt);
+    });
+    test('two concurrent assignments of the same unit produce one winner', async () => {
+      const { assignments, a, batch } = await fixture();
+      const assign = () => assignments.createMany({ ...batch, classIds: [a.id] });
+      const results = await Promise.allSettled([assign(), assign()]);
+      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+      expect(results.find((r) => r.status === 'rejected')?.reason).toBeInstanceOf(DuplicateAssignmentError);
+      expect(await assignments.listByClass(a.id)).toHaveLength(1);
+    });
+    test('missing references cannot leave partial writes', async () => {
+      const { assignments, a, batch } = await fixture();
+      await expect(assignments.createMany({ ...batch, classIds: [a.id, PLAYER_2] })).rejects.toThrow();
+      await expect(
+        assignments.createMany({ ...batch, unitId: 'missing', classIds: [a.id] }),
+      ).rejects.toThrow();
+      expect(await assignments.listByClass(a.id)).toEqual([]);
+    });
+  });
+}

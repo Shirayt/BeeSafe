@@ -11,6 +11,7 @@
  * - Repositories hold no rules (who may do what, best XP wins). Those are the services'.
  */
 import type { FeedRepository } from './feed.repository.ts';
+import type { EducationRepositories } from './education.ts';
 import type { PlayersRepository } from './players.repository.ts';
 import type { ScoresRepository } from './scores.repository.ts';
 import type { StageStateRepository } from './stage-state.repository.ts';
@@ -23,7 +24,7 @@ export type { StageStateId, StageStateRepository } from './stage-state.repositor
 export type { UnitsRepository } from './units.repository.ts';
 
 /** Every repository, as the services get them */
-export interface Repositories {
+export interface Repositories extends EducationRepositories {
   units: UnitsRepository;
   players: PlayersRepository;
   scores: ScoresRepository;

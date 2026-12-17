@@ -15,6 +15,7 @@ import {
   type StageState,
 } from '@beesafe/shared';
 import { z } from 'zod';
+import { educationFields } from '../../schemas/education.ts';
 import {
   dateTime,
   feedPostSchema,
@@ -23,6 +24,9 @@ import {
   stageScoreSchema,
   stageStateSchema,
 } from '../../schemas/records.ts';
+import type { Account } from '../education.ts';
+import { validEducation } from './education-integrity.ts';
+
 /** A unit as saved. Its content is read as plain JSON: the units repository upgrades and checks it */
 export interface UnitRow {
   id: string;
@@ -31,9 +35,9 @@ export interface UnitRow {
   createdAt: string;
 }
 
-export interface LocalData {
+export interface LocalData extends z.infer<z.ZodObject<typeof educationFields>> {
   /** The version of this shape. Raise it, with a way to read the old shape, when the shape changes */
-  format: 2;
+  format: 3;
   players: Player[];
   units: UnitRow[];
   stageScores: StageScore[];
@@ -44,7 +48,13 @@ export interface LocalData {
 }
 
 export const emptyData = (): LocalData => ({
-  format: 2,
+  format: 3,
+  accounts: [],
+  identities: [],
+  organizations: [],
+  classes: [],
+  memberships: [],
+  assignments: [],
   players: [],
   units: [],
   stageScores: [],
@@ -60,7 +70,7 @@ const unitRowSchema = z.strictObject({
   createdAt: dateTime,
 }) satisfies z.ZodType<UnitRow>;
 
-export const localDataSchema = z.strictObject({
+const legacySchema = z.strictObject({
   format: z.literal(2),
   players: z.array(playerSchema),
   units: z.array(unitRowSchema),
@@ -68,7 +78,23 @@ export const localDataSchema = z.strictObject({
   stageState: z.array(stageStateSchema),
   feedPosts: z.array(feedPostSchema),
   feedReactions: z.array(feedReactionSchema),
-}) satisfies z.ZodType<LocalData>;
+});
+
+export const localDataSchema = legacySchema
+  .extend({ format: z.literal(3), ...educationFields })
+  .refine(validEducation, 'Invalid education references or duplicate records') satisfies z.ZodType<LocalData>;
+
+export function inactiveAccount(player: Player): Account {
+  return {
+    playerId: player.id,
+    authUserId: null,
+    displayName: null,
+    role: null,
+    addressForm: null,
+    isActive: false,
+    updatedAt: player.createdAt,
+  };
+}
 
 /* The stage that was removed when the file went from format 1 to 2 (2026-12-16): the memory game */
 const REMOVED_STAGE = 5;
@@ -78,7 +104,7 @@ const REMOVED_STAGE = 5;
  * are dropped, since there is no such stage any more. Anything that is not a format 1 file is returned as it is,
  * and the check reports what is wrong with it
  */
-export function upgradeData(json: unknown): unknown {
+function upgradeStages(json: unknown): unknown {
   if (!isRecord(json) || json.format !== 1) return json;
   const { stageScores } = json;
   return {
@@ -88,6 +114,18 @@ export function upgradeData(json: unknown): unknown {
       ? stageScores.filter((score) => !(isRecord(score) && score.stage === REMOVED_STAGE))
       : stageScores,
   };
+}
+
+/** Validate the old shape before adding collections so unknown fields cannot be silently overwritten. */
+export function upgradeData(json: unknown): unknown {
+  const old = upgradeStages(json);
+  if (!isRecord(old) || old.format !== 2) return old;
+  const parsed = legacySchema.safeParse(old);
+  if (!parsed.success)
+    throw new InvalidDataError(
+      'Legacy file is not in the shape the store keeps: ' + z.prettifyError(parsed.error),
+    );
+  return { ...emptyData(), ...parsed.data, format: 3, accounts: parsed.data.players.map(inactiveAccount) };
 }
 
 /** Data that is not in the shape of LocalData, so it is never saved, and never read as if it were */

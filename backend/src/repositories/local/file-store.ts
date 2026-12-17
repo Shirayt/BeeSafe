@@ -68,8 +68,8 @@ async function readData(file: string): Promise<LocalData> {
     });
   }
   /* A file in an older format is read as the current one; it is saved in the current one at the next write */
-  json = upgradeData(json);
   try {
+    json = upgradeData(json);
     assertValidData(json, file);
   } catch (error) {
     if (!(error instanceof InvalidDataError)) throw error;

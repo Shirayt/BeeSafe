@@ -1,5 +1,6 @@
 import type { BeeLook, BeeLookPatch, Player, PlayerChanges } from '@beesafe/shared';
 import type { PlayersRepository } from '../players.repository.ts';
+import { inactiveAccount } from './local-data.ts';
 import { timestamp, type LocalOptions } from './options.ts';
 import type { Store } from './store.ts';
 
@@ -47,6 +48,7 @@ export class LocalPlayersRepository implements PlayersRepository {
         createdAt: timestamp(this.#options),
       };
       data.players.push(created);
+      data.accounts.push(inactiveAccount(created));
       return created;
     });
     return structuredClone(player);
