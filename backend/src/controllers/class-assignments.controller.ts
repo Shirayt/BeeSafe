@@ -17,6 +17,12 @@ export class ClassAssignmentsController {
     res.json(await this.#classes.list(playerIdOf(res)));
   };
 
+  /** GET /api/teacher/classes/:classId/progress */
+  progress: RequestHandler = async (req, res) => {
+    const { params } = parseRequest(req, { params: classParams });
+    res.json(await this.#classes.progress(playerIdOf(res), params.classId));
+  };
+
   /** POST /api/teacher/classes/:classId/assignments */
   assign: RequestHandler = async (req, res) => {
     const { params, body } = parseRequest(req, { params: classParams, body: assignClassUnitBody });

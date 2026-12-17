@@ -1193,3 +1193,58 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+.class-progress {
+  border-block-start: 1px solid var(--rule);
+  padding-block-start: 16px;
+  margin-block-start: 16px;
+}
+.class-progress h4,
+.class-progress h5 {
+  margin: 0;
+}
+.class-progress h5 {
+  font-size: 1rem;
+}
+.class-progress-unit {
+  margin-block-start: 12px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.class-progress-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+}
+.class-progress-entry + .class-progress-entry {
+  border-block-start: 1px solid var(--rule);
+}
+.class-progress-count {
+  display: grid;
+  gap: 4px;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+.class-progress-count progress {
+  inline-size: min(112px, 100%);
+  block-size: 8px;
+  accent-color: var(--blue-strong);
+}
+.class-progress-done {
+  color: var(--ink);
+  background: var(--mintL);
+  border-radius: 8px;
+  padding: 2px 8px;
+}
+@media (max-width: 430px) {
+  .class-progress-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .class-progress-count {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}

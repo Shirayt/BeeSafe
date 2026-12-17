@@ -39,6 +39,8 @@ The student map uses the same assignment rules. An assignment grants access only
 
 Assignment access never filters `GET /api/me/scores`: the player still receives every score she earned, so total XP, closet unlocks and certificate counts survive an archived assignment or ended membership. Unit access remains restricted. A stale saved current unit is harmless: the student map chooses the first currently assigned unit, or the empty state.
 
+`GET /api/teacher/classes/:classId/progress` is available to a teacher with an active membership in that active class and organization. Other classes return 404. It returns the assigned unit IDs and active students’ display names, completed stage counts and completion statuses. All four distinct saved stages count, including zero scores. Raw scores, answers, game state and player identifiers stay server-side. Hebrew progress copy is a draft for team approval.
+
 ## Data model
 
 What the repositories store. The Supabase tables are made by [supabase/migrations/](../supabase/migrations/), in snake_case (`best_xp`); the Postgres repositories turn them into the camelCase of the types (`bestXp`). The file store keeps the same shape, except that a unit is saved whole, in one `unit` field (`UnitRow` in `local-data.ts`).
@@ -105,7 +107,7 @@ When `addressForm` is null, either role can choose how to be addressed or skip. 
 
 Students can use the map, closet, games and certificates for actively assigned units. Their own profile and historical scores remain available even when an assignment ends. Teachers keep ready-made, owned and feed-shared unit access, including the feed's **Try as student** link, and use their own progress. Sharing a unit in the educator feed does not open it to a student without a class assignment.
 
-The teacher dashboard, unit creation and educator feed are teacher-only. Express applies the teacher check to unit creation and all feed endpoints. The dashboard still shows sample progress data alongside the real class-assignment section. The client opens the certificate after all stages are complete or when the player has all stages open, and direct certificate visits still require access to the unit.
+The teacher dashboard, unit creation and educator feed are teacher-only. Express applies the teacher check to unit creation and all feed endpoints. The dashboard shows real assignment progress above the clearly labeled sample dashboard. The client opens the certificate after all stages are complete or when the player has all stages open, and direct certificate visits still require access to the unit.
 
 After the address-form prompt, students land on the map and teachers on the dashboard. The account page handles preferences and sign-out. At a session boundary the client discards private queries, cancels in-flight reads and drops the old browser player ID. Existing anonymous rows and progress stay under their original UUIDs, pending a trusted migration. Expiry during a game returns to login with a warning about unsaved progress.
 

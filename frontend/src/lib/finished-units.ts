@@ -1,12 +1,14 @@
-import { STAGES, type ScoreView } from '@beesafe/shared';
+import { completedStageCount, STAGE_COUNT, type ScoreView } from '@beesafe/shared';
 
 /**
  * The one rule for a finished unit: every one of its stages has a score. The last stage alone is not enough, as any
  * stage can be opened by its address
  */
 export function isUnitFinished(scores: readonly ScoreView[], unitId: string): boolean {
-  const done = new Set(scores.filter((score) => score.unitId === unitId).map((score) => score.stage));
-  return STAGES.every(({ n }) => done.has(n));
+  return (
+    completedStageCount(scores.filter((score) => score.unitId === unitId).map((score) => score.stage)) ===
+    STAGE_COUNT
+  );
 }
 
 /** How many units the player finished: each gives a certificate */

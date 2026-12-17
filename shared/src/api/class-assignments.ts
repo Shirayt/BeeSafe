@@ -32,3 +32,15 @@ export interface AssignClassUnitRequest {
 export interface AssignClassUnitResponse {
   outcome: 'assigned' | 'already_assigned';
 }
+
+/** The only student fields shown in the teacher's progress card. */
+export interface StudentUnitCompletion {
+  name: string;
+  stagesCompleted: number;
+  done: boolean;
+}
+
+/** Completion for active students, grouped by the class's active assigned units. */
+export interface ClassProgressResponse {
+  units: { unitId: string; students: StudentUnitCompletion[] }[];
+}

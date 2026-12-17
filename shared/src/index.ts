@@ -99,3 +99,5 @@ export type {
   AssignClassUnitRequest,
   AssignClassUnitResponse,
 } from './api/class-assignments.ts';
+export { completedStageCount } from './progress/completion.ts';
+export type { StudentUnitCompletion, ClassProgressResponse } from './api/class-assignments.ts';

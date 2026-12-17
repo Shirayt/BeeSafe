@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { teacherClassesQuery, useAssignClassUnit } from '../../../api/class-assignments.ts';
+import { ClassProgress } from './ClassProgress.tsx';
 
 /** The teacher's real classes and ready-made unit assignments on the dashboard. */
 export function ClassAssignments() {
@@ -107,6 +108,7 @@ function ClassCard({ classroom, units }: { classroom: TeacherClassView; units: C
           </ul>
         )}
       </div>
+      {classroom.assignments.length > 0 && <ClassProgress classroom={classroom} />}
     </section>
   );
 }

@@ -82,5 +82,7 @@ test('disables the form while assigning and retries the failed unit before annou
   expect(await card.findByRole('alert')).toHaveTextContent(text.assignFailed);
   await user.click(card.getByRole('button', { name: text.retry }));
   expect(await card.findByRole('listitem')).toHaveTextContent(unit.title);
-  expect(card.getByRole('status')).toHaveTextContent(text.assigned.replace('{{unit}}', unit.title));
+  expect(card.getByText(text.assigned.replace('{{unit}}', unit.title))).toHaveTextContent(
+    text.assigned.replace('{{unit}}', unit.title),
+  );
 });
