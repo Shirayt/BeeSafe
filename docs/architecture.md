@@ -78,7 +78,11 @@ Apply migrations in filename order. After deploying, verify in Supabase that `pr
 
 ### Login
 
-The server side of login is ready; the client does not use it yet, and the other routes still go by `X-Player-Id`.
+The standalone `/login` page uses the session cookie. It restores the session with `GET /api/auth/session`. A 401 shows the sign-in form and a service failure offers a retry. The client keeps the returned profile in memory. Credentials never go into the query or mutation cache.
+
+When `addressForm` is null, either role can choose how to be addressed or skip. Skipping saves `neutral` through `PUT /api/me/address-form`. The page then shows account settings, where the preference can be changed. The Hebrew strings under `login` are drafts for team approval. Arabic and English are available on this page only.
+
+The other routes still go by `X-Player-Id`. Until they switch to sessions, signing in does not navigate to a map or dashboard belonging to a different identity.
 
 1. The ID number becomes a digest with a secret key (`LOGIN_ID_HMAC_KEY`), and the digest leads to the account in `login_identities`. The number itself is never saved or logged.
 2. Supabase Auth checks the password, under an email address made up for the account. Its session ends at once, and its tokens are not kept.
@@ -103,7 +107,7 @@ The server side of login is ready; the client does not use it yet, and the other
 Each gets a plan of its own.
 
 1. **Supabase.** The tables are in place in the team's project (the migration in `supabase/migrations/`), and the Postgres repositories are written and tested. To use it: `DATA_STORE=supabase` and `DATABASE_URL` in `backend/.env` (see `.env.example`). Next: make each game read its content from the unit, so the ready-made units need no content of their own in the client (`rich`), then the translations.
-2. **The login page**, and the session in place of `X-Player-Id` on every route, with the roles student and teacher. Real classes in the dashboard need it; until then the class there is a sample.
+2. **Require login** and use the session in place of `X-Player-Id` on every route, with the roles student and teacher. Real classes in the dashboard need it; until then the class there is a sample.
 3. **Hosting.**
 4. **AI.** It needs a paid Claude API key on the server, `/api/ai/*` endpoints with a rate limit, and login first, so only signed-in teachers can use what costs money. The old prompts are in git, at the tag `old-site`.
 
