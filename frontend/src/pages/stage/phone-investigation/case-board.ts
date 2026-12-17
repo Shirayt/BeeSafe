@@ -2,7 +2,6 @@ import type { JsonValue } from '@beesafe/shared';
 import type { CasePair, PhoneInvestigationText } from '../../../content/types.ts';
 import type { CaseItem } from './case-items.ts';
 
-/* XP */
 export const LINKS_TO_WIN = 3;
 export const XP_PER_LINK = 30;
 export const XP_UNLOCK = 30;
@@ -40,6 +39,13 @@ export const linkPair = (
   items: ReadonlyMap<string, CaseItem>,
   pairs: readonly CasePair[],
 ): CasePair | undefined => pairOf(items.get(link.a), items.get(link.b), pairs);
+
+/** The case needs enough links and evidence of pressure or secrecy. */
+export const isCaseSolved = (
+  links: readonly CaseLink[],
+  items: ReadonlyMap<string, CaseItem>,
+  pairs: readonly CasePair[],
+): boolean => links.length >= LINKS_TO_WIN && links.some((link) => linkPair(link, items, pairs)?.warningSign);
 
 export const isLinked = (board: CaseBoard, cardId: string): boolean =>
   board.links.some((link) => link.a === cardId || link.b === cardId);

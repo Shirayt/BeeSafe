@@ -1,5 +1,5 @@
 // Stage 1 of the unit "stranger" with the real server: the lock screen, items collected (with ＋ and by dragging),
-// three links that solve the case, the score saved, and the board saved for the next visit.
+// a warning-sign link to solve the case, the score saved, and the board saved for the next visit.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { newPlayer } from '../support/player.ts';
 
@@ -51,7 +51,7 @@ async function link(page: Page, a: string, b: string, answer: string) {
   await expect(page.locator('#linkEditor .link-status')).toContainText('כל הכבוד!');
 }
 
-test('stage 1 of the unit "stranger": the phone unlocked, three links, the score saved and the board kept', async ({
+test('stage 1 of the unit "stranger": a warning sign solves the case and saves the score and board', async ({
   page,
   request,
 }) => {
@@ -87,21 +87,34 @@ test('stage 1 of the unit "stranger": the phone unlocked, three links, the score
   await expect(page.locator('#cards .evidence')).toHaveCount(4);
   await link(page, 'instagram/post/0', 'msgs/dani/2/0', 'הפוסט הציבורי הוא מקור אפשרי לתאריך יום ההולדת.');
   await expect(page.locator('#reveal')).toHaveCount(0);
-  await link(page, 'msgs/class/0/0', 'notes/diary/1', 'ההודעה הפוגענית פגעה בביטחון העצמי של נועה.');
+  await link(
+    page,
+    'msgs/class/0/0',
+    'notes/diary/1',
+    'היומן מראה שההודעה פגעה בנועה. זה חלק ממה שעבר עליה באותו שבוע.',
+  );
+  await expect(page.getByText('נשאר למצוא קשר שמראה לחץ או ניסיון להסתיר את השיחות.')).toBeVisible();
+  await expect(page.locator('#reveal')).toHaveCount(0);
+  await open(page, 'msgs', 'dani');
+  await page.locator('[data-collect="msgs/dani/6/0"]').click();
+  await page.locator('[data-collect="msgs/dani/7/0"]').click();
+  await link(page, 'msgs/dani/6/0', 'msgs/dani/7/0', 'שתי ההודעות מצביעות על ניסיון להסתיר את התקשורת.');
 
-  /* 30 for the lock, 3 links × 30, and 50 for solving the case */
+  /* 30 for the lock, 4 links × 30, and 50 for solving the case */
   await expect(page.locator('#reveal')).toBeVisible();
-  await expect(page.locator('#xpEnd')).toHaveText('170 XP');
+  await expect(page.locator('#xpEnd')).toHaveText('200 XP');
   const headers = player.headers;
   await expect
     .poll(async () => (await page.request.get('/api/me/scores', { headers })).json() as Promise<unknown>)
-    .toMatchObject({ scores: [{ unitId: 'stranger', stage: 1, bestXp: 170 }] });
+    .toMatchObject({ scores: [{ unitId: 'stranger', stage: 1, bestXp: 200 }] });
   await expect
     .poll(
       async () =>
         (await page.request.get('/api/me/units/stranger/state/case', { headers })).json() as Promise<unknown>,
     )
-    .toMatchObject({ state: { value: { version: 1, links: [{ a: 'pixo/me' }, {}, {}] } } });
+    .toMatchObject({
+      state: { value: { version: 1, links: [{ a: 'pixo/me' }, {}, {}, { a: 'msgs/dani/6/0' }] } },
+    });
   await page.getByRole('dialog').getByRole('button', { name: 'אחר כך' }).click();
 
   /* The next visit finds the board as it was, and the case solved */
@@ -109,6 +122,6 @@ test('stage 1 of the unit "stranger": the phone unlocked, three links, the score
   await page.getByRole('button', { name: 'התחלת החקירה' }).click();
   /* Every card collected is in a link found, so none is left being worked on */
   await expect(page.locator('#cards .evidence')).toHaveCount(0);
-  await expect(page.locator('#links .linked')).toHaveCount(3);
+  await expect(page.locator('#links .linked')).toHaveCount(4);
   await expect(page.locator('#reveal')).toBeVisible();
 });

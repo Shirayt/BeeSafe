@@ -1,6 +1,6 @@
 import type { PhoneFeedText } from '../types.ts';
 
-/* Stage 1 for the unit "feed": Noa's phone and her feed. The game itself,
+/* Stage 1 for the unit "feed": Noy's phone and her feed. The game itself,
    with its drawings, is in pages/stage/phone-feed/.
    clue = the clue a tap finds (a key of `clues`) · ordinary = what a tap on an ordinary item explains */
 export const phoneFeed: PhoneFeedText = {
@@ -8,13 +8,13 @@ export const phoneFeed: PhoneFeedText = {
   clues: {
     edited: {
       app: 'pixo',
-      title: 'הכול ערוך',
-      why: 'מחוץ לפריים יש בלגן, והתמונה צולמה 30 פעמים. "מושלם" זה עבודה, לא מציאות.',
+      title: 'מה נשאר מחוץ לפריים?',
+      why: 'לפוסט הזה בחרו צילום אחד מתוך 30 והוסיפו פילטרים. נוי רואה את התוצאה, בלי הבלגן שמסביב.',
     },
     highlight: {
       app: 'pixo',
       title: 'רק רגע אחד נבחר',
-      why: 'רואים את השקיעה, לא את ארבעת ימי הגשם. ברשת מראים רק את הרגעים הטובים.',
+      why: 'הפוסט מראה את השקיעה מתוך חופשה שלמה. ארבעת ימי הגשם נשארו מחוץ לתמונה.',
     },
     ad: {
       app: 'pixo',
@@ -24,13 +24,13 @@ export const phoneFeed: PhoneFeedText = {
     algo: {
       app: 'pixo',
       title: 'האלגוריתם מביא עוד',
-      why: 'עצרת על פוסט דומה, אז הפיד מביא עוד מאותו דבר, גם אם זה לא עושה לך טוב.',
+      why: 'בפיקסו, הזמן שנוי עצרה על פוסטים דומים הוא אחד הרמזים שהפיד משתמש בהם כדי להציע עוד.',
     },
     deleted: {
       app: 'pixo',
       tab: 'me',
       title: 'פוסטים שהוסתרו',
-      why: 'נוי הסתירה 6 פוסטים כי קיבלו פחות מ־15 לייקים. הלייקים מחליטים בשבילה.',
+      why: 'נוי הסתירה 6 פוסטים שקיבלו פחות מ־15 לייקים. הכמות השפיעה על מה שהיא בחרה להשאיר בפרופיל.',
     },
     likes: {
       app: 'pixo',
@@ -51,18 +51,18 @@ export const phoneFeed: PhoneFeedText = {
     night: {
       app: 'time',
       title: 'גלילה בלילה',
-      why: 'שעתיים של גלילה אחרי חצות. עייפות מגבירה את התחושה הרעה.',
+      why: 'פעילות בפיקסו אחרי חצות נותנת לנוי רמז מתי היא ממשיכה לגלול. זה זמן שאפשר לבחור בו הפסקה.',
     },
     takes: {
       app: 'gallery',
       title: '23 צילומים לפוסט אחד',
-      why: 'גם נוי עצמה מנסה להיראות מושלמת, ומוחקת את כל השאר.',
+      why: 'גם נוי בחרה צילום אחד של הקפה שלה. מי שרואה את הפוסט מקבל רגע אחד, בלי כל הניסיונות שקדמו לו.',
     },
   },
 
   clock: '23:58',
   lockScreen: {
-    /* Noa's birthday, written in the brief's file */
+    /* Noy's birthday, written in the brief's file */
     code: '2208',
     date: 'יום רביעי, 2 בדצמבר',
     notices: [
@@ -452,7 +452,7 @@ export const phoneFeed: PhoneFeedText = {
     done: 'זה הפיד החדש של נוי',
   },
   conclusion:
-    'מאחורי כל פוסט "מושלם" יש עריכה, רגע אחד שנבחר מתוך יום שלם, ולפעמים גם תשלום. והאלגוריתם מביא עוד ממה שגורם לנו להישאר, גם כשזה לא עושה טוב.',
+    'פוסט יכול להראות רגע אמיתי, תמונה ערוכה או פרסומת ממומנת. גם רגע אמיתי הוא רק חלק מהיום. נוי יכולה לבחור למה לתת מקום בפיד שלה ואיך להגיב כשהגלילה גורמת לה להשוות את עצמה לאחרים.',
 
   /* ===== The brief and the end ===== */
   /* file = Noa's card. Her birthday is the lock code of the challenging level (lockScreen), so it must be here

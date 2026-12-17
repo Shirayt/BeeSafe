@@ -88,7 +88,7 @@ test('QueenB asks about a pair half on the board, until its link is found', () =
   const linked = withLink(withCard(half, KNOW), { a: PROFILE, b: KNOW });
   expect(guidingQuestion(linked, items, story)).toBe(story.hints.noPair);
   /* A pair without its own question */
-  expect(guidingQuestion(withCard(EMPTY_BOARD, itemId.record('mail', 1)), items, story)).toBe(
+  expect(guidingQuestion(withCard(EMPTY_BOARD, itemId.message('dani', 6, 0)), items, story)).toBe(
     story.hints.otherPair,
   );
 });

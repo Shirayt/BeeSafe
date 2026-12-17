@@ -347,6 +347,8 @@ export interface CasePair {
   b: string;
   answer: string;
   wrong: readonly string[];
+  /** Shows contact pressure or an attempt to keep the contact secret. */
+  warningSign?: true;
 }
 
 export interface CaseWitness {

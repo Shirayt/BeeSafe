@@ -18,6 +18,8 @@ const BIRTHDAY = itemId.instagramPost(0);
 const BIRTHDAY_MESSAGE = itemId.message('dani', 2, 0);
 const BULLY = itemId.message('class', 0, 0);
 const SAD = itemId.noteEntry('diary', 1);
+const SECRET = itemId.message('dani', 6, 0);
+const MOVE = itemId.message('dani', 7, 0);
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 /** An app on the home screen. Its name can have its badge after it ("הודעות3"), and some are in the dock too */
@@ -475,38 +477,42 @@ test('a saved board comes back when the investigation starts, without what no lo
   expect(document.querySelector('#reveal')).not.toBeInTheDocument();
 });
 
-test('the third link solves the case: the end, the XP saved, and play again empties the board', async () => {
+test('three supporting links need a warning sign before the case ends and saves XP', async () => {
   const api = await open({
     stageState: {
       'stranger/case': {
         version: 1,
-        cards: [PROFILE, KNOW, BIRTHDAY, BIRTHDAY_MESSAGE, BULLY, SAD],
+        cards: [PROFILE, KNOW, BIRTHDAY, BIRTHDAY_MESSAGE, BULLY, SAD, SECRET, MOVE],
         links: [
           { a: PROFILE, b: KNOW },
           { a: BIRTHDAY, b: BIRTHDAY_MESSAGE },
+          { a: BULLY, b: SAD },
         ],
       },
     },
   });
   const user = userEvent.setup();
   await start(user);
-  expect(xp()).toBe('60 XP');
-  await user.click(within(card('מיה: אני יותר חכמה')).getByRole('button', { name: 'קישור' }));
-  await user.click(within(card('19.11\nאני מרגישה טיפשה')).getByRole('button', { name: 'קישור' }));
-  await user.click(screen.getByRole('radio', { name: 'ההודעה הפוגענית פגעה בביטחון העצמי של נועה.' }));
+  expect(xp()).toBe('90 XP');
+  expect(screen.getByText('נשאר למצוא קשר שמראה לחץ או ניסיון להסתיר את השיחות.')).toBeVisible();
+  expect(document.querySelector('#reveal')).not.toBeInTheDocument();
+  expect(api.changes.some((change) => change.startsWith('PUT /api/me/scores/'))).toBe(false);
+  await user.click(linkButton('רק אל תספרי'));
+  await user.click(linkButton('בואי נעבור'));
+  await user.click(screen.getByRole('radio', { name: 'שתי ההודעות מצביעות על ניסיון להסתיר את התקשורת.' }));
   await user.click(button('בדיקת הקשר'));
 
   expect(screen.getByRole('heading', { level: 2, name: 'תיק החקירה פוענח!' })).toBeInTheDocument();
-  expect(document.querySelector('#lead')).toHaveTextContent('מצאת 3 קשרים נכונים.');
-  expect(document.querySelectorAll('#findings p')).toHaveLength(4);
-  /* 3 links × 30, and 50 for solving it */
-  expect(document.querySelector('#xpEnd')).toHaveTextContent('140 XP');
+  expect(document.querySelector('#lead')).toHaveTextContent('מצאת 4 קשרים נכונים.');
+  expect(document.querySelectorAll('#findings p')).toHaveLength(5);
+  /* 4 links × 30, and 50 for solving it */
+  expect(document.querySelector('#xpEnd')).toHaveTextContent('170 XP');
   await waitFor(() => {
-    expect(api.changes).toContain('PUT /api/me/scores/stranger/1 {"xp":140}');
+    expect(api.changes).toContain('PUT /api/me/scores/stranger/1 {"xp":170}');
   });
   expect(screen.getByRole('link', { name: /^לשלב 2/ })).toHaveAttribute('href', '/units/stranger/stages/2');
   expect(
-    await screen.findByRole('dialog', { name: 'פריט חדש נפתח' }, { timeout: UNLOCK_DELAY_MS + 1000 }),
+    await screen.findByRole('dialog', { name: 'פריט חדש נפתח' }, { timeout: UNLOCK_DELAY_MS + 4500 }),
   ).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'אחר כך' }));
 
@@ -525,11 +531,11 @@ test('a board saved solved ends the stage again when the investigation starts', 
     stageState: {
       'stranger/case': {
         version: 1,
-        cards: [PROFILE, KNOW, BIRTHDAY, BIRTHDAY_MESSAGE, BULLY, SAD],
+        cards: [PROFILE, KNOW, BIRTHDAY, BIRTHDAY_MESSAGE, SECRET, MOVE],
         links: [
           { a: PROFILE, b: KNOW },
           { a: BIRTHDAY, b: BIRTHDAY_MESSAGE },
-          { a: BULLY, b: SAD },
+          { a: SECRET, b: MOVE },
         ],
       },
     },
