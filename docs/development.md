@@ -49,6 +49,8 @@ At the root:
 | `npm run dev`          | Starts the server (<http://127.0.0.1:3000/api>) and the client (<http://localhost:5173>); each restarts or reloads on every change. `dev:backend` / `dev:frontend` start one                        |
 | `npm run build`        | Builds the client for production, in `frontend/dist/`                                                                                                                                               |
 | `npm run data:reset`   | Deletes the server's development data, leaving only the ready-made content                                                                                                                          |
+| `npm run auth:check`   | Checks login against the real Supabase project, with an account it makes and deletes                                                                                                                |
+| `npm run db:seed:demo` | Makes the demo accounts and their class in Supabase ([architecture.md](architecture.md#login))                                                                                                      |
 
 To run one package's script, name the package: `npm test -w @beesafe/backend`. To add a dependency to one package: `npm install <name> -w @beesafe/backend`; a tool for every package goes at the root with `npm install -D <name>`.
 

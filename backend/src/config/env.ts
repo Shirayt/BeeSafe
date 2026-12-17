@@ -32,6 +32,16 @@ const envSchema = z
       .transform((file) => resolve(file)),
     /* Supabase's connection string, with its password: only in backend/.env, never in git */
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }).optional(),
+    /* How many proxies stand in front of the server: 0 on this computer, usually 1 at a hosting service. Too high
+       a number lets a client make up its address, and so pass the login limit */
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+    /* Login. Optional in development, where login then answers 503; production does not start without them */
+    SUPABASE_URL: z.url({ protocol: /^https$/ }).optional(),
+    SUPABASE_PUBLISHABLE_KEY: z.string().startsWith('sb_publishable_').optional(),
+    LOGIN_ID_HMAC_KEY: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional(),
     LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
   })
   .refine((env) => env.DATA_STORE !== 'supabase' || env.DATABASE_URL !== undefined, {

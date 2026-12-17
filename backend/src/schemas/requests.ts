@@ -7,10 +7,12 @@ import {
   BEE_SLOTS,
   STAGE_STATE_KEYS,
   type ListUnitsQuery,
+  type LoginRequest,
   type PublishPostRequest,
   type RecordVisitRequest,
   type SaveScoreRequest,
   type SaveStageStateRequest,
+  type SetAddressFormRequest,
   type UpdatePlayerRequest,
 } from '@beesafe/shared';
 import { z } from 'zod';
@@ -27,6 +29,19 @@ export const unitParams = z.object({ unitId: id });
 export const scoreParams = z.object({ unitId: id, stage: z.coerce.number().pipe(stageNumber) });
 export const stageStateParams = z.object({ unitId: id, key: z.enum(STAGE_STATE_KEYS) });
 export const postParams = z.object({ postId: id });
+
+/* ===== Login ===== */
+
+export const loginBody = z.strictObject({
+  /* Nine digits as text, so leading zeros stay. The check digit is not checked: the demo's numbers have a wrong
+     one on purpose, so they belong to nobody */
+  idNumber: z.string().regex(/^[0-9]{9}$/),
+  password: z.string().min(1).max(1024),
+}) satisfies z.ZodType<LoginRequest>;
+
+export const addressFormBody = z.strictObject({
+  addressForm: z.enum(['feminine', 'masculine', 'neutral']),
+}) satisfies z.ZodType<SetAddressFormRequest>;
 
 /* ===== Units ===== */
 

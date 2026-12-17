@@ -11,6 +11,7 @@ import type { Logger } from './logger.ts';
 import { errorHandler, notFound } from './middleware/error-handler.ts';
 import { PLAYER_ID_HEADER } from './middleware/player-id.ts';
 import { REQUEST_ID_HEADER, requestLogger } from './middleware/request-logger.ts';
+import { authRouter } from './routes/auth.routes.ts';
 import { feedRouter } from './routes/feed.routes.ts';
 import { healthRouter } from './routes/health.routes.ts';
 import { meRouter } from './routes/me.routes.ts';
@@ -20,13 +21,15 @@ import { unitsRouter } from './routes/units.routes.ts';
 export const BODY_LIMIT = '100kb';
 
 export interface AppDependencies {
-  config: Pick<Config, 'CLIENT_ORIGIN'>;
+  config: Pick<Config, 'CLIENT_ORIGIN' | 'TRUST_PROXY_HOPS'>;
   container: Container;
   logger: Logger;
 }
 
 export function createApp({ config, container, logger }: AppDependencies): Express {
   const app = express();
+  /* req.ip, which the login limit counts by: the user's address, not that of the proxy in front of the server */
+  app.set('trust proxy', config.TRUST_PROXY_HOPS);
 
   app.use(requestLogger(logger));
   /* Security headers. The API sends only JSON, so the default CSP (nothing may load) fits it */
@@ -49,6 +52,8 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
   });
 
   app.use('/api/health', healthRouter);
+  /* Before /api/me: it has /api/me/address-form, which needs a session */
+  app.use('/api', authRouter(container.controllers.auth, config.CLIENT_ORIGIN));
   app.use('/api/units', unitsRouter(container.controllers.units));
   app.use('/api/me', meRouter(container.controllers.me));
   app.use('/api/feed', feedRouter(container.controllers.feed));

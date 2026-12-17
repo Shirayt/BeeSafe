@@ -3,7 +3,10 @@
  * once, when the server starts: the repositories, then the services that use them, then the controllers that use
  * the services. Nothing else imports an implementation; everything else gets what it needs passed in.
  */
+import type { AuthProvider } from './auth/auth-provider.ts';
+import { supabaseAuthProvider } from './auth/supabase-auth-provider.ts';
 import type { Config } from './config/env.ts';
+import { AuthController } from './controllers/auth.controller.ts';
 import { FeedController } from './controllers/feed.controller.ts';
 import { MeController } from './controllers/me.controller.ts';
 import { UnitsController } from './controllers/units.controller.ts';
@@ -16,6 +19,7 @@ import { createPostgresRepositories } from './repositories/postgres/create-postg
 import { postgresDb } from './repositories/postgres/db.ts';
 import { syncReadyContent } from './repositories/postgres/sync-ready-content.ts';
 import type { Repositories } from './repositories/repositories.ts';
+import { AuthService } from './services/auth.service.ts';
 import { FeedService } from './services/feed.service.ts';
 import { PlayersService } from './services/players.service.ts';
 import { ProgressService } from './services/progress.service.ts';
@@ -24,6 +28,7 @@ import { UnitsService } from './services/units.service.ts';
 export interface Container {
   repositories: Repositories;
   controllers: {
+    auth: AuthController;
     units: UnitsController;
     me: MeController;
     feed: FeedController;
@@ -33,13 +38,36 @@ export interface Container {
 /** The parts the container takes from outside, so tests can fix them */
 export interface ContainerOptions {
   now?: () => Date;
+  /** Checks passwords in place of Supabase. Refused unless NODE_ENV is `test` */
+  testProvider?: AuthProvider;
 }
 
 export async function createContainer(
-  { DATA_STORE, DATA_FILE, DATABASE_URL }: Pick<Config, 'DATA_STORE' | 'DATA_FILE' | 'DATABASE_URL'>,
+  config: Pick<
+    Config,
+    | 'DATA_STORE'
+    | 'DATA_FILE'
+    | 'DATABASE_URL'
+    | 'SUPABASE_URL'
+    | 'SUPABASE_PUBLISHABLE_KEY'
+    | 'LOGIN_ID_HMAC_KEY'
+  > &
+    Partial<Pick<Config, 'NODE_ENV'>>,
   logger: Logger,
-  { now = () => new Date() }: ContainerOptions = {},
+  { now = () => new Date(), testProvider }: ContainerOptions = {},
 ): Promise<Container> {
+  const { DATA_STORE, DATA_FILE, DATABASE_URL, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, LOGIN_ID_HMAC_KEY } =
+    config;
+  const production = config.NODE_ENV === 'production';
+  if (testProvider && config.NODE_ENV !== 'test')
+    throw new Error('Test authentication is restricted to tests');
+  const provider =
+    testProvider ??
+    (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY
+      ? supabaseAuthProvider(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null);
+  if (production && (!provider || !LOGIN_ID_HMAC_KEY))
+    throw new Error('Production needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and LOGIN_ID_HMAC_KEY');
   const content = await loadReadyContent();
   logger.info(
     { dataStore: DATA_STORE, ...(DATA_STORE === 'file' && { dataFile: DATA_FILE }) },
@@ -68,6 +96,7 @@ export async function createContainer(
   return {
     repositories,
     controllers: {
+      auth: new AuthController(new AuthService(repositories, provider, LOGIN_ID_HMAC_KEY, now), production),
       units: new UnitsController(units),
       me: new MeController(playersService, progress),
       feed: new FeedController(feed),

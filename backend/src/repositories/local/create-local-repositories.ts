@@ -1,6 +1,7 @@
 import type { ReadyContent } from '../../content/ready-content.ts';
 import type { Repositories } from '../repositories.ts';
 import { localEducation } from './local-education.ts';
+import { MemorySessionsRepository } from './memory-sessions.repository.ts';
 import { LocalFeedRepository } from './local-feed.repository.ts';
 import { LocalPlayersRepository } from './local-players.repository.ts';
 import { LocalScoresRepository } from './local-scores.repository.ts';
@@ -20,6 +21,7 @@ export function createLocalRepositories(
 ): Repositories {
   const all: LocalOptions = { ...defaultOptions, ...options };
   return {
+    sessions: new MemorySessionsRepository(),
     ...localEducation(store, new Set(content.units.map(({ unit }) => unit.id)), all),
     units: new LocalUnitsRepository(store, content.units, all),
     players: new LocalPlayersRepository(store, all),

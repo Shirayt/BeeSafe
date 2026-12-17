@@ -9,6 +9,7 @@ import { educationContract } from './contracts/education.contract.ts';
 import { feedRepositoryContract } from './contracts/feed.contract.ts';
 import { playersRepositoryContract } from './contracts/players.contract.ts';
 import { scoresRepositoryContract } from './contracts/scores.contract.ts';
+import { sessionsContract } from './contracts/sessions.contract.ts';
 import { PLAYER_1, PLAYER_2, type SetUp } from './contracts/setup.ts';
 import { stageStateRepositoryContract } from './contracts/stage-state.contract.ts';
 import { unitsRepositoryContract } from './contracts/units.contract.ts';
@@ -46,6 +47,7 @@ const setUp: SetUp = async () => {
 };
 
 describe('the Postgres repositories', () => {
+  sessionsContract(setUp);
   educationContract(setUp);
   unitsRepositoryContract(setUp);
   playersRepositoryContract(setUp);
@@ -110,8 +112,14 @@ test('a unit a player saves is a draft by a teacher, in its own language', async
 
 test('the browser’s keys can read nothing: every table has Row Level Security on', async () => {
   expect(
-    await db.query("select relrowsecurity from pg_class where oid='private.login_identities'::regclass"),
-  ).toEqual([{ relrowsecurity: true }]);
+    await db.query(
+      `select relname, relrowsecurity from pg_class
+       where relnamespace = 'private'::regnamespace and relkind = 'r' order by relname`,
+    ),
+  ).toEqual([
+    { relname: 'app_sessions', relrowsecurity: true },
+    { relname: 'login_identities', relrowsecurity: true },
+  ]);
   const rows = await db.query<{ relname: string; relrowsecurity: boolean }>(
     `select relname, relrowsecurity from pg_class
      where relnamespace = 'public'::regnamespace and relkind = 'r' order by relname`,

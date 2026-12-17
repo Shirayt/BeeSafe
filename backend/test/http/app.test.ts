@@ -104,3 +104,14 @@ test('no API answer is kept in a cache, errors included: each is about the playe
   const missing = await request(app).get('/api/units/nope').set('X-Player-Id', ME).expect(404);
   expect(missing.headers['cache-control']).toBe('no-store');
 });
+
+test('the routes that work by X-Player-Id do not depend on the address the site was opened at', async () => {
+  /* Such as a phone on the same network, through Vite's proxy. Another site cannot send the header (CORS) */
+  const { app } = await testApp();
+  await request(app)
+    .patch('/api/me')
+    .set('Origin', 'http://192.168.1.20:5173')
+    .set('X-Player-Id', '0b1f6a1e-5c3d-4e2a-9f10-6a7b8c9d0e01')
+    .send({ closetSeen: 1 })
+    .expect(200);
+});

@@ -1,6 +1,7 @@
 import type { Repositories } from '../repositories.ts';
 import type { Db } from './db.ts';
 import { postgresEducation } from './postgres-education.ts';
+import { postgresSessions } from './postgres-sessions.repository.ts';
 import { PostgresFeedRepository } from './postgres-feed.repository.ts';
 import { PostgresPlayersRepository } from './postgres-players.repository.ts';
 import { PostgresScoresRepository } from './postgres-scores.repository.ts';
@@ -19,6 +20,7 @@ export function createPostgresRepositories(
   },
 ): Repositories {
   return {
+    sessions: postgresSessions(db),
     ...postgresEducation(db),
     units: new PostgresUnitsRepository(db, warn),
     players: new PostgresPlayersRepository(db),

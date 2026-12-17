@@ -11,6 +11,7 @@ test('every setting has a default, safe for running on this computer', () => {
     CLIENT_ORIGIN: 'http://localhost:5173',
     DATA_STORE: 'file',
     DATA_FILE: DEFAULT_DATA_FILE,
+    TRUST_PROXY_HOPS: 0,
     LOG_LEVEL: 'info',
   });
 });

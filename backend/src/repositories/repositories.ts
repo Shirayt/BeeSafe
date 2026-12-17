@@ -13,6 +13,7 @@
 import type { FeedRepository } from './feed.repository.ts';
 import type { EducationRepositories } from './education.ts';
 import type { PlayersRepository } from './players.repository.ts';
+import type { SessionsRepository } from './sessions.repository.ts';
 import type { ScoresRepository } from './scores.repository.ts';
 import type { StageStateRepository } from './stage-state.repository.ts';
 import type { UnitsRepository } from './units.repository.ts';
@@ -25,6 +26,7 @@ export type { UnitsRepository } from './units.repository.ts';
 
 /** Every repository, as the services get them */
 export interface Repositories extends EducationRepositories {
+  sessions: SessionsRepository;
   units: UnitsRepository;
   players: PlayersRepository;
   scores: ScoresRepository;

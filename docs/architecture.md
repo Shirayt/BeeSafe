@@ -4,11 +4,15 @@ What the API, the saved data and the security rules are, for whoever changes the
 
 ## API
 
-All under `/api`, JSON. Every route but `/health` needs `X-Player-Id`: a random ID the browser creates once. Until there is login it tells players apart; it is not security.
+All under `/api`, JSON. Every route but `/health` and the login routes (below) needs `X-Player-Id`: a random ID the browser creates once. Until there is login it tells players apart; it is not security.
 
 | Method       | Path                           | Does                                                                         |
 | ------------ | ------------------------------ | ---------------------------------------------------------------------------- |
 | GET          | `/health`                      | the server is up                                                             |
+| POST         | `/auth/login`                  | check an ID number and a password, and start a session (a cookie)            |
+| POST         | `/auth/logout`                 | end the session → 204                                                        |
+| GET          | `/auth/session`                | who is signed in: display name, role, form of address                        |
+| PUT          | `/me/address-form`             | change the form of address of who is signed in                               |
 | GET          | `/units?lang=he`               | the units the map shows: the ready-made ones and the player's own            |
 | GET          | `/units/:unitId`               | one unit                                                                     |
 | POST         | `/units`                       | save a unit a teacher created (checked with the template) → 201 + `Location` |
@@ -25,7 +29,7 @@ All under `/api`, JSON. Every route but `/health` needs `X-Player-Id`: a random 
 | PUT / DELETE | `/feed/posts/:postId/thanks`   | thank / take back → 204                                                      |
 | PUT / DELETE | `/feed/posts/:postId/save`     | save / take back → 204                                                       |
 
-The request and response types are in `shared/src/api/`. Errors: 400 for a request in the wrong shape (`invalid_request`, with every problem) or without a player ID, 403 for publishing a unit that is not yours, 404 for a unit or a post that does not exist, 422 for a unit outside the template (`invalid_unit`, with its problems) or a visit date that is not today (`invalid_date`). Every code is in `shared/src/api/errors.ts`.
+The request and response types are in `shared/src/api/`. Errors: 400 for a request in the wrong shape (`invalid_request`, with every problem) or without a player ID, 403 for publishing a unit that is not yours, 404 for a unit or a post that does not exist, 422 for a unit outside the template (`invalid_unit`, with its problems) or a visit date that is not today (`invalid_date`). The login routes also answer 401 (`invalid_credentials`, the same for every reason, or `session_required`), 403 for a change from another site (`origin_forbidden`), 429 (`login_rate_limited`) and 503 when login cannot work now (`auth_unavailable`). Every code is in `shared/src/api/errors.ts`.
 
 ## Data model
 
@@ -39,6 +43,8 @@ organizations      id, name, type, is_active, created_at, updated_at
 classes            id, organization_id → organizations, name, academic_year, created_at, archived_at
 class_members      id, class_id → classes, player_id → players, joined_at, left_at
 assignments        id, class_id → classes, unit_id → units, assigned_by → players, assigned_at, due_at, archived_at
+login_identities   player_id → players, identifier_digest, auth_alias, key_version, created_at       in `private`
+app_sessions       session_digest, player_id → players, created_at, last_active_at                   in `private`
 units              id, source ('ready' | 'teacher' | 'ai'), status ('draft' | 'review' | 'approved'),
                    original_lang, topic, audience, position (ready-made only), created_by → players, created_at
 unit_translations  unit_id → units, lang, template_version, content (the whole unit, jsonb), status, updated_at
@@ -68,12 +74,26 @@ Each class belongs to one organization. Memberships connect players to classes. 
 
 `assignments.createMany` uses one parameterized PostgreSQL insert for the entire batch. A conflicting active class and unit pair rejects the whole batch with `DuplicateAssignmentError` for the future HTTP 409 response. Local stores validate the draft before replacing the old data. Format 3 adds separate account, identity and education collections. Older files upgrade from 1 through 2 to 3 in memory and persist on the next successful write.
 
-Apply migrations in filename order. After deploying, verify in Supabase that `private` is absent from the exposed schemas. Run the [read-only access check](../supabase/checks/education_access.sql) in the SQL editor. Both role rows must show false for every privilege, including inherited grants. PGlite exercises migrations and RLS flags without those hosted roles. Session storage belongs to the login phase.
+Apply migrations in filename order. After deploying, verify in Supabase that `private` is absent from the exposed schemas. Run the [read-only access check](../supabase/checks/education_access.sql) in the SQL editor. Both role rows must show false for every privilege, including inherited grants. PGlite exercises migrations and RLS flags without those hosted roles.
+
+### Login
+
+The server side of login is ready; the client does not use it yet, and the other routes still go by `X-Player-Id`.
+
+1. The ID number becomes a digest with a secret key (`LOGIN_ID_HMAC_KEY`), and the digest leads to the account in `login_identities`. The number itself is never saved or logged.
+2. Supabase Auth checks the password, under an email address made up for the account. Its session ends at once, and its tokens are not kept.
+3. The account must be active and linked to the user Supabase found. Any refusal is the same 401, so the answer does not tell which ID numbers have an account.
+4. The server starts a session of its own: 32 random bytes in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production), and only their SHA-256 digest in `app_sessions`. It ends after 2 hours without a request or 8 hours in all, at logout, at the next login in that browser, or when the account is disabled. The local stores keep sessions in memory, so a restart signs everyone out.
+
+- A change that goes by the cookie is taken only from `CLIENT_ORIGIN` (CSRF).
+- Limits, in 15 minutes: 5 attempts for an ID number, 300 for an address, since a school often has one. They are counted in the memory of one server. Behind a proxy set `TRUST_PROXY_HOPS`, or everyone counts as one address.
+- A 503 is logged with a `reason`, a fixed code such as `provider_sign_in_429` or `PostgresError:42P01`; messages of Supabase and the database may quote credentials and are never logged.
+- `npm run db:seed:demo` makes the demo accounts in the Supabase project named in `DEMO_PROJECT_REF`. Apply the migrations first.
 
 ## Security
 
 - **The app is not put on the internet before there is login.** Until then, anyone who knows the address can call the teacher endpoints.
-- Before it is on the internet it also needs a rate limit (per player and per IP, stricter on the endpoints that write), and pages in `GET /feed`, which can grow without end.
+- Before it is on the internet it also needs a rate limit on the rest of the API (login has one; per player and per IP, stricter on the endpoints that write), and pages in `GET /feed`, which can grow without end.
 - Keep local secrets in the ignored `backend/.env`. See `backend/.env.example` for setting names.
 - In place today: security headers (`helmet`), CORS only for the client's address, and a limit on the size of a body.
 
@@ -82,7 +102,7 @@ Apply migrations in filename order. After deploying, verify in Supabase that `pr
 Each gets a plan of its own.
 
 1. **Supabase.** The tables are in place in the team's project (the migration in `supabase/migrations/`), and the Postgres repositories are written and tested. To use it: `DATA_STORE=supabase` and `DATABASE_URL` in `backend/.env` (see `.env.example`). Next: make each game read its content from the unit, so the ready-made units need no content of their own in the client (`rich`), then the translations.
-2. **Login**, with the roles student and teacher. The player's ID is linked to the account. Real classes in the dashboard need it; until then the class there is a sample.
+2. **The login page**, and the session in place of `X-Player-Id` on every route, with the roles student and teacher. Real classes in the dashboard need it; until then the class there is a sample.
 3. **Hosting.**
 4. **AI.** It needs a paid Claude API key on the server, `/api/ai/*` endpoints with a rate limit, and login first, so only signed-in teachers can use what costs money. The old prompts are in git, at the tag `old-site`.
 
