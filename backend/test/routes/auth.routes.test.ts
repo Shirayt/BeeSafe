@@ -14,8 +14,8 @@ const key = '13'.repeat(32);
 const credentials = { idNumber: '000000001', password: 'not-a-real-password' };
 const alias = 'fictional@example.invalid';
 const digest = identityDigest(credentials.idNumber, key);
-const profile = { displayName: 'Bee', role: 'teacher' as const, addressForm: null };
-const account = { ...profile, playerId: PLAYER_1, authUserId: PLAYER_2, isActive: true };
+const profile = { playerId: PLAYER_1, displayName: 'Bee', role: 'teacher' as const, addressForm: null };
+const account = { ...profile, authUserId: PLAYER_2, isActive: true };
 const config = loadConfig({ NODE_ENV: 'test', DATA_STORE: 'memory', LOGIN_ID_HMAC_KEY: key });
 const cookie = (res: request.Response) => String(res.headers['set-cookie']?.[0]).split(';')[0] ?? '';
 
@@ -81,7 +81,6 @@ test('new cookie on login, public session fields only, preference update and log
     sessionDigest(raw),
     digest,
     alias,
-    PLAYER_1,
     PLAYER_2,
     current,
   ]) {
@@ -129,7 +128,20 @@ test('idle, absolute expiry and deactivation invalidate sessions', async () => {
   await accounts.save(account);
   await session(disabled).expect(401);
 });
-test('foreign and absent origins cannot mutate cookies or preferences, legacy header is refused', async () => {
+test('logout clears an expired cookie and succeeds when repeated without a cookie', async () => {
+  const { app, login, advance, session } = await fixture();
+  const value = cookie(await login());
+  advance(2);
+  await session(value).expect(401);
+  for (const previous of [value, undefined]) {
+    const req = request(app).post('/api/auth/logout').set('Origin', CLIENT_ORIGIN);
+    if (previous) req.set('Cookie', previous);
+    const response = await req.expect(204);
+    expect(response.headers['set-cookie']?.[0]).toMatch(/^beesafe=;.*Expires=.*HttpOnly/);
+  }
+});
+
+test('foreign and absent origins cannot mutate cookies or preferences, legacy header alone does not authenticate', async () => {
   const { app, login, session, provider } = await fixture();
   const value = cookie(await login());
   for (const origin of ['https://foreign.example', 'null', '']) {
@@ -142,13 +154,8 @@ test('foreign and absent origins cannot mutate cookies or preferences, legacy he
       await req.set('Cookie', value).send({}).expect(403);
     }
   }
-  for (const req of [
-    login(),
-    session(value),
-    request(app).post('/api/auth/logout'),
-    request(app).put('/api/me/address-form'),
-  ]) {
-    await req.set('Origin', CLIENT_ORIGIN).set('X-Player-Id', PLAYER_1).expect(400);
+  for (const req of [request(app).get('/api/auth/session'), request(app).put('/api/me/address-form')]) {
+    await req.set('Origin', CLIENT_ORIGIN).set('X-Player-Id', PLAYER_1).expect(401);
   }
   await request(app)
     .put('/api/me/address-form')

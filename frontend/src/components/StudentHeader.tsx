@@ -4,6 +4,7 @@ import { useFormat } from '../i18n/format.ts';
 import { QueenB } from '../queenb/QueenB.tsx';
 import { useBee } from '../queenb/use-bee.ts';
 import { BeeSafeLogo } from './BeeSafeLogo.tsx';
+import { HeaderAccountLink } from './HeaderAccountLink.tsx';
 
 /** The top bar of the map and the closet: the logo, the streak, the XP, the certificates, and QueenB, who opens the closet */
 export function StudentHeader({ inert = false }: { inert?: boolean }) {
@@ -11,7 +12,7 @@ export function StudentHeader({ inert = false }: { inert?: boolean }) {
   const format = useFormat();
   const { look, stats } = useBee();
   return (
-    <header className="top" inert={inert}>
+    <header className="top student-header" inert={inert}>
       <div className="logo">
         <BeeSafeLogo />
         BeeSafe
@@ -45,6 +46,7 @@ export function StudentHeader({ inert = false }: { inert?: boolean }) {
           <QueenB look={look} still decorative />
         </span>
       </Link>
+      <HeaderAccountLink />
     </header>
   );
 }

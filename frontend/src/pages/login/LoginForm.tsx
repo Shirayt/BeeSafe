@@ -12,7 +12,7 @@ function failure(error: unknown) {
 }
 type Issue = ReturnType<typeof failure> | 'login.invalid' | 'login.required';
 
-export function LoginForm({ expired }: { expired: boolean }) {
+export function LoginForm({ expired, duringGame }: { expired: boolean; duringGame: boolean }) {
   const { t } = useTranslation();
   const actions = useSessionActions();
   const idRef = useRef<HTMLInputElement>(null);
@@ -56,7 +56,7 @@ export function LoginForm({ expired }: { expired: boolean }) {
       }}
     >
       <h1 tabIndex={-1}>{t('login.welcome')}</h1>
-      {expired && <p role="status">{t('login.expired')}</p>}
+      {expired && <p role="status">{t(duringGame ? 'login.expiredGame' : 'login.expired')}</p>}
       <label htmlFor="login-id">{t('login.id')}</label>
       <span id="login-hint" className="tw:text-sm tw:text-soft">
         {t('login.hint')}

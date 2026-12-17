@@ -158,6 +158,40 @@
   --blue-strong: #1c8379; /* teal-600: fills behind white text (4.6:1) */
 }
 
+.header-account {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--pop);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.header-account:hover {
+  background: var(--rule);
+}
+.header-account svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+@media (max-width: 600px) {
+  .header-account span {
+    display: none;
+  }
+  .top.student-header {
+    column-gap: 8px;
+  }
+}
+
 /* ---- Page background: lavender with two soft glows (lavender top, teal bottom) ---- */
 body {
   background-image:

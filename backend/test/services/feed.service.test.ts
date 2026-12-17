@@ -6,7 +6,7 @@ import { ME, OTHER, setUpServices } from '../fixtures/services.ts';
 const author = { authorName: "המחנכת של ח'2", authorRole: 'חטיבת ביניים', grade: "ח'" };
 
 test('the sample posts, with their made-up thanks, and nothing done by the player', async () => {
-  const { feed } = setUpServices();
+  const { feed } = await setUpServices();
   const posts = await feed.list(ME);
   expect(posts.map(({ id }) => id)).toEqual(content.feedPosts.map(({ id }) => id));
   const [first] = posts;
@@ -21,7 +21,7 @@ test('the sample posts, with their made-up thanks, and nothing done by the playe
 });
 
 test('thanks count everyone’s, on top of the made-up ones; the player sees their own thanks and saves', async () => {
-  const { feed } = setUpServices();
+  const { feed } = await setUpServices();
   const base = content.feedPosts[0]?.demoThanks ?? 0;
   await feed.react(ME, 'p1', 'thanks', true);
   await feed.react(ME, 'p1', 'thanks', true);
@@ -36,12 +36,12 @@ test('thanks count everyone’s, on top of the made-up ones; the player sees the
 });
 
 test('a reaction to a post that does not exist is a 404', async () => {
-  const { feed } = setUpServices();
+  const { feed } = await setUpServices();
   await expect(feed.react(ME, 'nope', 'thanks', true)).rejects.toMatchObject({ code: 'post_not_found' });
 });
 
 test('publishes the player’s own unit, with its title and summary, first in the feed', async () => {
-  const { feed, units } = setUpServices();
+  const { feed, units } = await setUpServices();
   const { unit } = await units.create(ME, newUnit('יחידה שלי'));
   const post = await feed.publish(ME, { unitId: unit.id, say: '  עבד מצוין  ', ...author });
   expect(post).toEqual({
@@ -67,7 +67,7 @@ test('publishes the player’s own unit, with its title and summary, first in th
 });
 
 test('a ready-made unit, or one another player made, cannot be published', async () => {
-  const { feed, units } = setUpServices();
+  const { feed, units } = await setUpServices();
   const theirs = await units.create(OTHER, newUnit());
   await expect(feed.publish(ME, { unitId: 'bully', ...author })).rejects.toMatchObject({
     status: 403,
@@ -82,7 +82,7 @@ test('a ready-made unit, or one another player made, cannot be published', async
 });
 
 test('a quote that is only spaces is left out', async () => {
-  const { feed, units } = setUpServices();
+  const { feed, units } = await setUpServices();
   const { unit } = await units.create(ME, newUnit());
   expect(await feed.publish(ME, { unitId: unit.id, say: '   ', ...author })).not.toHaveProperty('say');
 });

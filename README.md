@@ -31,10 +31,10 @@ You need [Node.js](https://nodejs.org/) 24 (the version is in `.nvmrc`; 22.22 an
 
 ```bash
 npm ci          # install, from the repository root
-npm run dev     # start the server and the client
+npm run dev:login # start the client and local login
 ```
 
-The site opens at `http://localhost:5173` and the API at `http://127.0.0.1:3000/api`. Pick a unit on the map and play its four stages. Progress is saved by the server in `backend/data/dev-data.json`, which is not in git; `npm run data:reset` deletes it. Server settings are optional (see Configuration below).
+The site opens at `http://localhost:5173`. See [local login](#local-login-without-supabase) for fictional student and teacher accounts.
 
 ## 📐 Architecture
 
@@ -135,9 +135,13 @@ Every unit has the same four stages, listed once in `shared/src/stages.ts`. The 
 
 A unit written in the template plays stage 1 on a generic page (`phone-generic`); the unit `feed` has its own (`phone-feed`). When every stage of a unit has a score, the certificate opens as a page of its own (`/units/:unitId/certificate`).
 
+### Local login without Supabase
+
+Run `npm run dev:login` and open <http://localhost:5173>. Use password `beesafe-local` with fictional ID `000000001` for a student or `000000002` for a teacher. Progress is in memory and resets on restart. The launcher binds to loopback, rejects production and Supabase settings, and runs independently of `backend/.env`.
+
 ## 🌐 API
 
-All routes are under `/api`, return JSON, and need an `X-Player-Id` header except `/health` and the login routes, which use a session cookie. The client does not use login yet. The full table, the saved data and the error codes are in [docs/architecture.md](docs/architecture.md).
+All routes are under `/api` and return JSON. Health and login are public. The rest use the session cookie. See [docs/architecture.md](docs/architecture.md) for the routes and access rules.
 
 | Area          | Endpoints                                                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -168,6 +172,7 @@ At the repository root:
 | Command                | What it does                                                                                      |
 | ---------------------- | ------------------------------------------------------------------------------------------------- |
 | `npm run dev`          | Starts the server and the client (`dev:backend` and `dev:frontend` start one of them)             |
+| `npm run dev:login`    | Starts the client and isolated local login without Supabase keys                                  |
 | `npm run build`        | Builds the client for production, in `frontend/dist/`                                             |
 | `npm run check`        | Formatting, lint, types and every test, in every package                                          |
 | `npm test`             | Every package's unit and component tests                                                          |
@@ -239,7 +244,6 @@ How to add a page, an endpoint, a repository or a game is in the [development gu
 ## 🗺️ What Comes Next
 
 - **Supabase** for the data and the photos
-- **Login**, with the roles student and teacher
 - **AI chat** for QueenB through a paid API
 - **Arabic and English**, in the interface and in the units
 - **A unit generator**: the teacher gives a topic, an audience and sources, and the AI writes the unit
@@ -248,7 +252,7 @@ The open tasks are in [docs/todo.md](docs/todo.md), and the plan in [docs/archit
 
 ## 🛡️ Security Notice
 
-⚠️ **The app must not be put on the internet before there is login.** A random player ID tells players apart; it is not security, so anyone who knows the address can call the teacher endpoints. A rate limit is also needed first. Secrets go only in `backend/.env`, which is git-ignored.
+Real accounts require Supabase Auth, the session migration and same-origin hosting. Keep the local login launcher on loopback. Store secrets in the ignored `backend/.env`.
 
 ## 📄 License
 

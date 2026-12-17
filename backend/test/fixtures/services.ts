@@ -14,8 +14,10 @@ export const OTHER = 'c4a1f0d2-8e3b-4c6a-9f7e-2b5d8a1c3e40';
 /** The time the tests run at, unless they set another: 10:00 UTC on 2026-12-14 */
 export const NOW = new Date('2026-12-14T10:00:00.000Z');
 
-export function setUpServices(now: () => Date = () => NOW) {
+export async function setUpServices(now: () => Date = () => NOW) {
   const repositories = createLocalRepositories(new MemoryStore(), content, { now });
+  await repositories.players.findOrCreate(ME);
+  await repositories.players.findOrCreate(OTHER);
   const units = new UnitsService(repositories);
   return {
     repositories,

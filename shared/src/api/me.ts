@@ -1,4 +1,4 @@
-/** /api/me: the player asking (by X-Player-Id), created on the first request */
+/** /api/me: the current signed-in player. */
 import type { BeeLookPatch, Player } from '../model/player.ts';
 
 /** GET /api/me, and the answer to PATCH /api/me and POST /api/me/visits */

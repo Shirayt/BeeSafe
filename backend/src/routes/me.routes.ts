@@ -1,11 +1,9 @@
 import { Router } from 'express';
 import type { MeController } from '../controllers/me.controller.ts';
-import { playerId } from '../middleware/player-id.ts';
 
 /** /api/me */
 export const meRouter = (me: MeController): Router =>
   Router()
-    .use(playerId)
     .get('/', me.get)
     .patch('/', me.update)
     .post('/visits', me.recordVisit)

@@ -10,7 +10,7 @@ test(
   'a teacher makes a unit, approves every stage, assigns it and plays it from the map',
   { tag: '@feed-publishes' },
   async ({ page, request }) => {
-    const player = await newPlayer(page, request);
+    const player = await newPlayer(page, request, 'teacher');
     await player.update({ beeChosen: true });
     await page.goto('/teacher/create-unit');
 
@@ -46,7 +46,7 @@ test('on a phone the form fits the screen, and the page does not scroll sideways
   page,
   request,
 }) => {
-  await newPlayer(page, request);
+  await newPlayer(page, request, 'teacher');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/teacher/create-unit');
   await expect(page.getByLabel('על מה היחידה?')).toBeVisible();

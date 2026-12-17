@@ -5,7 +5,15 @@ import { useResetUnitProgress } from '../../api/progress.ts';
 import { useToast } from '../../components/toast-context.ts';
 
 /** The tools for showing the site: every stage open, starting the unit again, and meeting QueenB again */
-export function MapTools({ unitId, allOpen }: { unitId: string; allOpen: boolean }) {
+export function MapTools({
+  unitId,
+  allOpen,
+  teacher,
+}: {
+  unitId: string;
+  allOpen: boolean;
+  teacher: boolean;
+}) {
   const { t } = useTranslation();
   const toast = useToast();
   const { mutate: updateMe } = useUpdateMe();
@@ -46,7 +54,7 @@ export function MapTools({ unitId, allOpen }: { unitId: string; allOpen: boolean
       >
         {t('map.tools.meetAgain')}
       </button>
-      <Link to="/teacher/dashboard">{t('map.tools.teachers')}</Link>
+      {teacher && <Link to="/teacher/dashboard">{t('map.tools.teachers')}</Link>}
     </div>
   );
 }

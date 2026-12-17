@@ -7,7 +7,7 @@ export type SetUp = () => Promise<Repositories>;
 export const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
 /**
- * The players the contracts save for. Player IDs are UUIDs, as the server checks (X-Player-Id). A setUp on a
+ * The players the contracts save for. Player IDs are UUIDs, as in the database. A setUp on a
  * database creates them first, since a score or a unit points to its player there, and the services always
  * create the player before they save anything of hers
  */

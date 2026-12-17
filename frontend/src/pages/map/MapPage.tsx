@@ -1,6 +1,7 @@
-import { useSuspenseQueries } from '@tanstack/react-query';
+import { useQuery, useSuspenseQueries } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { currentUnitQuery, unitsQuery } from '../../api/units.ts';
+import { sessionQuery } from '../../api/session.ts';
 import { StudentHeader } from '../../components/StudentHeader.tsx';
 import { useDailyVisit } from '../../hooks/use-daily-visit.ts';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
@@ -24,6 +25,7 @@ const SHEETS = [...STUDENT_PAGE, map, mapExtra];
 /** / : the player's current unit and its stages, the way to QueenB's closet, and QueenB herself on the first visit */
 export function MapPage() {
   const { t, i18n } = useTranslation();
+  const teacher = useQuery({ ...sessionQuery(), enabled: false }).data?.role === 'teacher';
   usePageStyles(SHEETS);
   useDailyVisit();
   useBuddyPlace('map');
@@ -52,9 +54,9 @@ export function MapPage() {
         />
         <ClosetCard bee={bee} />
         <OtherUnits units={units} currentId={current.unit.id} scores={bee.scores} />
-        <MapTools unitId={current.unit.id} allOpen={player.allStagesOpen} />
+        <MapTools unitId={current.unit.id} allOpen={player.allStagesOpen} teacher={teacher} />
       </main>
-      {onboarding && <Onboarding bee={bee} />}
+      {onboarding && <Onboarding bee={bee} teacher={teacher} />}
     </>
   );
 }

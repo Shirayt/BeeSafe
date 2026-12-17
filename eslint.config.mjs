@@ -71,15 +71,9 @@ export default defineConfig([
     rules: { 'beesafe/no-hardcoded-text': 'error' },
   },
   {
-    // What the player does is saved through the API. Only the language and the player's ID are kept in the browser
-    // (the ID until there is login)
+    // Player data is saved through the API. The language choice is a device preference.
     files: ['frontend/src/**/*.{ts,tsx}'],
-    ignores: [
-      'frontend/src/i18n/choose-lang.ts',
-      'frontend/src/api/player-id.ts',
-      'frontend/src/**/*.test.{ts,tsx}',
-      'frontend/src/test/**',
-    ],
+    ignores: ['frontend/src/i18n/choose-lang.ts', 'frontend/src/**/*.test.{ts,tsx}', 'frontend/src/test/**'],
     rules: {
       'no-restricted-globals': ['error', ...BROWSER_STORAGE.map((name) => ({ name, message: USE_THE_API }))],
       'no-restricted-properties': [

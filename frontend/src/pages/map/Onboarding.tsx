@@ -24,7 +24,7 @@ function useNoBodyScroll(): void {
  * The first visit: QueenB introduces herself, and the player chooses her colour, a hat and one more item. The
  * choice is saved, with `beeChosen`, only at the end; "meet again" on the map starts it over
  */
-export function Onboarding({ bee }: { bee: Bee }) {
+export function Onboarding({ bee, teacher = false }: { bee: Bee; teacher?: boolean }) {
   const { t } = useTranslation();
   const { data: lines } = useContent('queenb');
   const steps = lines.onboarding;
@@ -137,8 +137,13 @@ export function Onboarding({ bee }: { bee: Bee }) {
           </div>
         </div>
         <p className="ob-foot">
-          <span>{t('map.onboarding.forTeachers')}</span>{' '}
-          <Link to="/teacher/dashboard">{t('map.onboarding.toTeachers')}</Link>
+          {teacher && (
+            <>
+              <span>{t('map.onboarding.forTeachers')}</span>{' '}
+              <Link to="/teacher/dashboard">{t('map.onboarding.toTeachers')}</Link>{' '}
+            </>
+          )}
+          <Link to="/account">{t('login.account')}</Link>
         </p>
       </div>
     </div>

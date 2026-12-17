@@ -2,28 +2,8 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
 import { server } from '../test/server.ts';
 import { ApiError, isApiError, request } from './http.ts';
-import { getPlayerId, PLAYER_ID_STORAGE_KEY, resetPlayerIdForTests } from './player-id.ts';
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-
-describe('the player ID', () => {
-  test('is made once, as a UUID, and kept for the next visits', () => {
-    const id = getPlayerId();
-    expect(id).toMatch(UUID);
-    expect(getPlayerId()).toBe(id);
-    resetPlayerIdForTests();
-    expect(getPlayerId()).toBe(id);
-    expect(localStorage.getItem(PLAYER_ID_STORAGE_KEY)).toBe(id);
-  });
-
-  test('a saved value that is not a UUID is replaced', () => {
-    localStorage.setItem(PLAYER_ID_STORAGE_KEY, 'not-an-id');
-    expect(getPlayerId()).toMatch(UUID);
-  });
-});
-
 describe('request', () => {
-  test('sends the player ID and JSON, and returns the JSON answer', async () => {
+  test('uses same-origin credentials and sends JSON, and returns the JSON answer', async () => {
     let sent: Request | undefined;
     server.use(
       http.put('/api/things/:id', async ({ request: received }) => {
@@ -33,7 +13,8 @@ describe('request', () => {
     );
     const answer = await request<{ ok: unknown }>('PUT', '/things/1', { body: { a: 1 } });
     expect(answer).toEqual({ ok: { a: 1 } });
-    expect(sent?.headers.get('X-Player-Id')).toBe(getPlayerId());
+    expect(sent?.credentials).toBe('same-origin');
+    expect(sent?.headers.has('X-Player-Id')).toBe(false);
     expect(sent?.headers.get('Content-Type')).toBe('application/json');
     expect(sent?.headers.get('Accept')).toBe('application/json');
   });

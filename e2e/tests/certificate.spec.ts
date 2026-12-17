@@ -1,5 +1,5 @@
 // The certificate page with the real server: it opens for a finished unit, draws the certificate and downloads
-// it as a PNG; the map's cup is locked until then; and a unit that is not finished goes back to the map.
+// it as a PNG. The map's cup stays locked until completion and direct visits redirect to the map.
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { newPlayer } from '../support/player.ts';
@@ -36,7 +36,7 @@ test('a finished unit: the cup on the map opens the certificate, which is drawn 
   await expect(page.locator('#certs')).toHaveText('1');
 });
 
-test('a unit that is not finished: the cup is locked, and the certificate address goes back to the map', async ({
+test('an unfinished unit keeps the map cup locked and redirects the certificate URL', async ({
   page,
   request,
 }) => {

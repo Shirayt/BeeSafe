@@ -89,14 +89,14 @@ test('stage 1 of the unit "stranger": the phone unlocked, three links, the score
   /* 30 for the lock, 3 links × 30, and 50 for solving the case */
   await expect(page.locator('#reveal')).toBeVisible();
   await expect(page.locator('#xpEnd')).toHaveText('170 XP');
-  const headers = { 'X-Player-Id': player.id };
+  const headers = player.headers;
   await expect
-    .poll(async () => (await request.get('/api/me/scores', { headers })).json() as Promise<unknown>)
+    .poll(async () => (await page.request.get('/api/me/scores', { headers })).json() as Promise<unknown>)
     .toMatchObject({ scores: [{ unitId: 'stranger', stage: 1, bestXp: 170 }] });
   await expect
     .poll(
       async () =>
-        (await request.get('/api/me/units/stranger/state/case', { headers })).json() as Promise<unknown>,
+        (await page.request.get('/api/me/units/stranger/state/case', { headers })).json() as Promise<unknown>,
     )
     .toMatchObject({ state: { value: { version: 1, links: [{ a: 'pixo/me' }, {}, {}] } } });
   await page.getByRole('dialog').getByRole('button', { name: 'אחר כך' }).click();

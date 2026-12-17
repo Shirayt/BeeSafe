@@ -1,5 +1,7 @@
 import type { AddressForm, SessionResponse } from '@beesafe/shared';
 import { useState } from 'react';
+import { Link } from 'react-router';
+import { homeFor } from '../../app/session-routes.ts';
 import { useTranslation } from 'react-i18next';
 import { useSessionActions } from '../../api/session.ts';
 import { isApiError } from '../../api/http.ts';
@@ -65,6 +67,9 @@ export function Account({ user, onLogout }: { user: SessionResponse; onLogout: (
         <>
           <h1 tabIndex={-1}>{t('login.account')}</h1>
           <bdi>{user.displayName}</bdi>
+          <Link className="btn alt" to={homeFor(user)}>
+            {t('login.continue')}
+          </Link>
           <button
             className="btn"
             type="button"

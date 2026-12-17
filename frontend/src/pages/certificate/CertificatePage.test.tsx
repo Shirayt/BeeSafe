@@ -42,7 +42,7 @@ test('a finished unit opens its certificate page: QueenB, the title, and the nam
   expect(screen.queryByRole('button', { name: 'הורדת התעודה' })).not.toBeInTheDocument();
 });
 
-test('a unit that is not finished goes back to the map', async () => {
+test('an unfinished unit redirects a signed-in player to the map', async () => {
   mockStudentApi({
     player: { beeChosen: true },
     scores: finished('stranger').slice(0, 3),

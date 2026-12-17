@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Navigate, useLocation } from 'react-router';
 import { I18nextProvider, useTranslation } from 'react-i18next';
+import { homeFor } from '../../app/session-routes.ts';
 import { sessionQuery } from '../../api/session.ts';
 import { BeeSafeLogo } from '../../components/BeeSafeLogo.tsx';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
@@ -15,18 +17,24 @@ const SHEETS = [...STUDENT_PAGE, login];
 function LoginScreen() {
   const { t, i18n } = useTranslation();
   const session = useQuery(sessionQuery());
+  const location = useLocation();
+  const accountPage = location.pathname === '/account';
+  const expiry = new URLSearchParams(location.search).get('expired');
   const panelRef = useRef<HTMLElement>(null);
   const signedIn = session.data === undefined ? undefined : session.data !== null;
   const previousRef = useRef(signedIn);
   // A 401 after a known session means expiry. Only intentional logout clears this history.
   const [hadSession, setHadSession] = useState(false);
   if (signedIn && !hadSession) setHadSession(true);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previousRef.current !== undefined && signedIn !== undefined && previousRef.current !== signedIn) {
       panelRef.current?.querySelector('h1')?.focus();
     }
     previousRef.current = signedIn;
   }, [signedIn]);
+  if (accountPage && session.data === null) return <Navigate to="/login" replace />;
+  if (!accountPage && session.data && session.data.addressForm !== null)
+    return <Navigate to={homeFor(session.data)} replace />;
   return (
     <main className="login" lang={i18n.language} dir={i18n.dir()}>
       <title>{t('login.title')}</title>
@@ -58,13 +66,14 @@ function LoginScreen() {
             </>
           ) : session.data ? (
             <Account
+              key={session.data.playerId}
               user={session.data}
               onLogout={() => {
                 setHadSession(false);
               }}
             />
           ) : (
-            <LoginForm expired={hadSession} />
+            <LoginForm expired={hadSession || expiry !== null} duringGame={expiry === 'game'} />
           )}
         </section>
       </div>

@@ -8,6 +8,7 @@ import type {
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { request } from './http.ts';
 import { queryKeys } from './query-keys.ts';
+import { privateDataGeneration } from './session-boundary.ts';
 
 export const getMe = async (signal?: AbortSignal): Promise<Player> =>
   (await request<PlayerResponse>('GET', '/me', { signal })).player;
@@ -64,15 +65,18 @@ export function useUpdateMe() {
     mutationKey: UPDATE_ME,
     mutationFn: updateMe,
     onMutate: async (changes) => {
+      const generation = privateDataGeneration();
       const overlapped = !isLast();
       /* A fetch of the player already on its way would bring back the old one over this change */
       await queryClient.cancelQueries({ queryKey: queryKeys.me.player });
       const before = queryClient.getQueryData<Player>(queryKeys.me.player);
-      if (before) queryClient.setQueryData(queryKeys.me.player, applyChanges(before, changes));
-      return { before, overlapped };
+      if (before && generation === privateDataGeneration())
+        queryClient.setQueryData(queryKeys.me.player, applyChanges(before, changes));
+      return { before, overlapped, generation };
     },
     onError: (_error, _changes, context) => {
-      if (context?.before && !context.overlapped && isLast()) {
+      if (context?.generation !== privateDataGeneration()) return undefined;
+      if (context.before && !context.overlapped && isLast()) {
         queryClient.setQueryData(queryKeys.me.player, context.before);
         return undefined;
       }
@@ -80,6 +84,7 @@ export function useUpdateMe() {
       return queryClient.invalidateQueries({ queryKey: queryKeys.me.player });
     },
     onSuccess: (player, _changes, context) => {
+      if (context.generation !== privateDataGeneration()) return undefined;
       if (!isLast()) return undefined;
       if (context.overlapped) return queryClient.invalidateQueries({ queryKey: queryKeys.me.player });
       queryClient.setQueryData(queryKeys.me.player, player);

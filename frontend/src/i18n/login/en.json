@@ -32,6 +32,8 @@
   "logout": "Sign out",
   "loading": "Checking session…",
   "expired": "Your session ended. Sign in again.",
+  "expiredGame": "Your session ended. Unsaved game progress may have been lost. Sign in again.",
+  "continue": "Continue",
   "he": "עברית",
   "ar": "العربية",
   "en": "English"

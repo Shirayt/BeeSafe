@@ -1,7 +1,7 @@
 import type { FeedResponse, PostResponse, ReactionKind } from '@beesafe/shared';
 import type { RequestHandler } from 'express';
 import { parseRequest } from '../http/parse-request.ts';
-import { playerIdOf } from '../middleware/player-id.ts';
+import { playerIdOf } from '../middleware/session.ts';
 import { postParams, publishPostBody } from '../schemas/requests.ts';
 import type { FeedService } from '../services/feed.service.ts';
 

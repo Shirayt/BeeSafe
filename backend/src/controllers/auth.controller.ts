@@ -1,7 +1,9 @@
 import type { SessionResponse } from '@beesafe/shared';
 import type { CookieOptions, Request, RequestHandler } from 'express';
 import type { z } from 'zod';
+import { AuthUnavailableError } from '../auth/auth-unavailable-error.ts';
 import { AppError } from '../errors/app-error.ts';
+import { playerIdOf } from '../middleware/session.ts';
 import { addressFormBody, loginBody } from '../schemas/requests.ts';
 import type { AuthService } from '../services/auth.service.ts';
 
@@ -39,6 +41,18 @@ export class AuthController {
     return value && /^[\w-]{43}$/.test(value) ? value : null;
   }
 
+  /** Resolve the active account on each protected request. */
+  authenticate: RequestHandler = async (req, res, next) => {
+    try {
+      const { playerId, user } = await this.#auth.session(this.#token(req));
+      res.locals.playerId = playerId;
+      res.locals.role = user.role;
+    } catch (error) {
+      throw error instanceof AppError ? error : AuthUnavailableError.from(error);
+    }
+    next();
+  };
+
   /** POST /api/auth/login */
   login: RequestHandler = async (req, res) => {
     /* Before the body is read, so that wrong requests count too */
@@ -62,7 +76,7 @@ export class AuthController {
   /** PUT /api/me/address-form */
   addressForm: RequestHandler = async (req, res) => {
     const { addressForm } = bodyOf(req, addressFormBody);
-    const user = await this.#auth.setAddressForm(this.#token(req), addressForm);
+    const user = await this.#auth.setAddressForm(playerIdOf(res), addressForm);
     res.json(user satisfies SessionResponse);
   };
 }

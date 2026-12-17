@@ -26,7 +26,9 @@
     "data:reset": "npm run data:reset --workspace @beesafe/backend",
     "auth:check": "npm run auth:check --workspace @beesafe/backend",
     "db:seed:demo": "npm run db:seed:demo --workspace @beesafe/backend",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "dev:login": "concurrently --names backend,frontend --kill-others-on-fail \"npm:dev:login:backend\" \"npm:dev:frontend\"",
+    "dev:login:backend": "npm run dev:login --workspace @beesafe/backend"
   },
   "engines": {
     "node": "^22.22.0 || >=24"

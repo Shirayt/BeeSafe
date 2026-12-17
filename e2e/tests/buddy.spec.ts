@@ -9,7 +9,7 @@ const BEE = { name: 'לדבר עם QueenB' };
 const CHAT = { name: "צ'אט עם QueenB" };
 
 async function openPage(page: Page, request: Parameters<typeof newPlayer>[1], path: string) {
-  const player = await newPlayer(page, request);
+  const player = await newPlayer(page, request, path.startsWith('/teacher/') ? 'teacher' : 'student');
   await player.update({ beeChosen: true });
   await page.goto(path);
   const bee = page.getByRole('button', BEE);

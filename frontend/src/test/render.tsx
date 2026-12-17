@@ -1,4 +1,6 @@
 // Rendering for the app's tests, inside the same providers as the app, each test with its own
+import { http, HttpResponse } from 'msw';
+import { server } from './server.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, type RenderResult } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
@@ -47,6 +49,17 @@ export function renderApp(
   path: string,
   { lang = DEFAULT_LANG, queryClient = testQueryClient() }: ProvidersOptions = {},
 ) {
+  if (!path.startsWith('/login') && !path.startsWith('/account'))
+    server.use(
+      http.get('/api/auth/session', () =>
+        HttpResponse.json({
+          playerId: 'test-player',
+          displayName: 'Teacher',
+          role: 'teacher',
+          addressForm: 'neutral',
+        }),
+      ),
+    );
   const router = createMemoryRouter(createRoutes(queryClient), { initialEntries: [path] });
   return Object.assign(
     render(<App i18n={createI18n({ lng: lang })} queryClient={queryClient} router={router} />),

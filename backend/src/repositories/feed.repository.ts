@@ -11,6 +11,7 @@ export interface FeedRepository {
   /** The posts players published, newest first, then the sample posts in their content order */
   listPosts(): Promise<FeedPost[]>;
   findPost(id: string): Promise<FeedPost | null>;
+  hasSharedUnit(unitId: string): Promise<boolean>;
   createPost(input: NewFeedPost): Promise<FeedPost>;
   /** Every reaction of one player, in no particular order */
   listReactions(playerId: string): Promise<FeedReaction[]>;
