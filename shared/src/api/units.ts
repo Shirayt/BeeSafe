@@ -2,10 +2,17 @@
 import type { StoredUnit } from '../model/unit-record.ts';
 import type { Unit } from '../unit/unit.generated.ts';
 
+/** Class and deadline shown on a student's map, from an active assignment. */
+export interface UnitAssignmentSummary {
+  className: string;
+  dueAt: string | null;
+}
+
 /** A unit as the API sends it. `mine` = the player asking created it */
 export interface UnitView {
   unit: StoredUnit;
   mine: boolean;
+  assignment?: UnitAssignmentSummary;
 }
 
 /** GET /api/units?lang=he: the language of the interface; without it, the default language */
@@ -14,8 +21,8 @@ export interface ListUnitsQuery {
 }
 
 /**
- * The ready-made units and the player's own, in that language, in that order. When none is in that language,
- * the ones in the default language
+ * For students, all currently assigned units. For teachers, ready-made and owned units in the
+ * requested language, with the existing default-language fallback.
  */
 export interface ListUnitsResponse {
   units: UnitView[];

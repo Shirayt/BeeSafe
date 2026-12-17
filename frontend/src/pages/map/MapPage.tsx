@@ -1,4 +1,5 @@
-import { useQuery, useSuspenseQueries } from '@tanstack/react-query';
+import type { UnitView } from '@beesafe/shared';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { currentUnitQuery, unitsQuery } from '../../api/units.ts';
 import { sessionQuery } from '../../api/session.ts';
@@ -24,18 +25,13 @@ const SHEETS = [...STUDENT_PAGE, map, mapExtra];
 
 /** / : the player's current unit and its stages, the way to QueenB's closet, and QueenB herself on the first visit */
 export function MapPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const teacher = useQuery({ ...sessionQuery(), enabled: false }).data?.role === 'teacher';
   usePageStyles(SHEETS);
   useDailyVisit();
   useBuddyPlace('map');
   const bee = useBee();
   const { player } = bee;
-  const [{ data: listed }, { data: current }] = useSuspenseQueries({
-    queries: [unitsQuery(i18n.resolvedLanguage ?? DEFAULT_LANG), currentUnitQuery(player.currentUnitId)],
-  });
-  const { units, index } = unitsOnMap(listed, current);
-  const done = stageScores(bee.scores, current.unit.id);
   const onboarding = !player.beeChosen;
 
   return (
@@ -43,20 +39,64 @@ export function MapPage() {
       <title>{t('map.pageTitle')}</title>
       <StudentHeader inert={onboarding} />
       <main className="wrap" inert={onboarding}>
-        <UnitCard view={current} index={index} doneCount={done.size} />
-        <StagePath
-          unitId={current.unit.id}
-          states={stageStates(done, player.allStagesOpen)}
-          done={done}
-          look={bee.look}
-          finished={isUnitFinished(bee.scores, current.unit.id)}
-          allOpen={player.allStagesOpen}
-        />
-        <ClosetCard bee={bee} />
-        <OtherUnits units={units} currentId={current.unit.id} scores={bee.scores} />
-        <MapTools unitId={current.unit.id} allOpen={player.allStagesOpen} teacher={teacher} />
+        {teacher ? <TeacherMap bee={bee} /> : <AssignedMap bee={bee} />}
       </main>
       {onboarding && <Onboarding bee={bee} teacher={teacher} />}
+    </>
+  );
+}
+
+type MapBee = ReturnType<typeof useBee>;
+
+function AssignedMap({ bee }: { bee: MapBee }) {
+  const { t, i18n } = useTranslation();
+  const { data: units } = useSuspenseQuery(unitsQuery(i18n.resolvedLanguage ?? DEFAULT_LANG));
+  const current = units.find(({ unit }) => unit.id === bee.player.currentUnitId) ?? units[0];
+  if (!current)
+    return (
+      <section className="unit box">
+        <h1>{t('map.empty.title')}</h1>
+        <p>{t('map.empty.text')}</p>
+      </section>
+    );
+  return <UnitMap bee={bee} listed={units} current={current} teacher={false} />;
+}
+
+function TeacherMap({ bee }: { bee: MapBee }) {
+  const { i18n } = useTranslation();
+  const { data: listed } = useSuspenseQuery(unitsQuery(i18n.resolvedLanguage ?? DEFAULT_LANG));
+  const { data: current } = useSuspenseQuery(currentUnitQuery(bee.player.currentUnitId));
+  return <UnitMap bee={bee} listed={listed} current={current} teacher />;
+}
+
+function UnitMap({
+  bee,
+  listed,
+  current,
+  teacher,
+}: {
+  bee: MapBee;
+  listed: UnitView[];
+  current: UnitView;
+  teacher: boolean;
+}) {
+  const { player, scores, look } = bee;
+  const { units, index } = unitsOnMap(listed, current);
+  const done = stageScores(scores, current.unit.id);
+  return (
+    <>
+      <UnitCard view={current} index={index} doneCount={done.size} />
+      <StagePath
+        unitId={current.unit.id}
+        states={stageStates(done, player.allStagesOpen)}
+        done={done}
+        look={look}
+        finished={isUnitFinished(scores, current.unit.id)}
+        allOpen={player.allStagesOpen}
+      />
+      <ClosetCard bee={bee} />
+      <OtherUnits units={units} currentId={current.unit.id} scores={scores} />
+      <MapTools unitId={current.unit.id} allOpen={player.allStagesOpen} teacher={teacher} />
     </>
   );
 }

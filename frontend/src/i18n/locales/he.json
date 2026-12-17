@@ -293,6 +293,10 @@
     "unknownFieldLike": "שדה לא מוכר, אולי {{suggestion}}?"
   },
   "map": {
+    "empty": {
+      "title": "אין עדיין יחידות משויכות",
+      "text": "יחידות שיוקצו לכיתה יופיעו כאן."
+    },
     "pageTitle": "BeeSafe · המסלול שלי",
     "progressLabel": "התקדמות ביחידה",
     "progress": "{{done}} מתוך {{total}} שלבים",
@@ -304,6 +308,9 @@
       "sampleTag": "דוגמה",
       "topic": "מוגנות ברשת",
       "assigned": "הוקצה ע\"י המחנכת של ח'2 · עד {{due}}",
+      "assignedKind": "יחידה שהוקצתה",
+      "classAssigned": "הוקצה לכיתה {{className}}",
+      "classDue": "הוקצה לכיתה {{className}} · עד {{due}}",
       "completed": "הושלמה"
     },
     "stage": {

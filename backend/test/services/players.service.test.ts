@@ -13,24 +13,36 @@ describe('get and update', () => {
   test('update changes only what is sent', async () => {
     const { players } = await setUpServices();
     const before = await players.get(ME);
-    const after = await players.update(ME, { allStagesOpen: true, closetSeen: 4 });
+    const after = await players.update(
+      { playerId: ME, role: 'teacher' },
+      { allStagesOpen: true, closetSeen: 4 },
+    );
     expect(after).toEqual({ ...before, allStagesOpen: true, closetSeen: 4 });
   });
 
   test('the bee’s look merges by slot, and a slot sent as null goes back to the default', async () => {
     const { players } = await setUpServices();
-    await players.update(ME, { beeLook: { color: 'mint', eyes: 'sleepy' } });
-    const after = await players.update(ME, { beeLook: { eyes: null, head: 'crown' } });
+    await players.update({ playerId: ME, role: 'teacher' }, { beeLook: { color: 'mint', eyes: 'sleepy' } });
+    const after = await players.update(
+      { playerId: ME, role: 'teacher' },
+      { beeLook: { eyes: null, head: 'crown' } },
+    );
     expect(after.beeLook).toEqual({ color: 'mint', head: 'crown' });
   });
 
   test('the current unit must exist; null goes back to the default unit', async () => {
     const { players } = await setUpServices();
-    expect((await players.update(ME, { currentUnitId: 'bully' })).currentUnitId).toBe('bully');
-    await expect(players.update(ME, { currentUnitId: 'nope' })).rejects.toMatchObject({
+    expect(
+      (await players.update({ playerId: ME, role: 'teacher' }, { currentUnitId: 'bully' })).currentUnitId,
+    ).toBe('bully');
+    await expect(
+      players.update({ playerId: ME, role: 'teacher' }, { currentUnitId: 'nope' }),
+    ).rejects.toMatchObject({
       code: 'unit_not_found',
     });
-    expect((await players.update(ME, { currentUnitId: null })).currentUnitId).toBeNull();
+    expect(
+      (await players.update({ playerId: ME, role: 'teacher' }, { currentUnitId: null })).currentUnitId,
+    ).toBeNull();
   });
 });
 
@@ -79,8 +91,8 @@ describe('recordVisit: the streak, as the map counted it', () => {
 test('two changes to different slots of the bee at the same time keep both', async () => {
   const { players } = await setUpServices();
   await Promise.all([
-    players.update(ME, { beeLook: { color: 'mint' } }),
-    players.update(ME, { beeLook: { head: 'crown' } }),
+    players.update({ playerId: ME, role: 'teacher' }, { beeLook: { color: 'mint' } }),
+    players.update({ playerId: ME, role: 'teacher' }, { beeLook: { head: 'crown' } }),
   ]);
   expect((await players.get(ME)).beeLook).toEqual({ color: 'mint', head: 'crown' });
 });

@@ -1,7 +1,7 @@
 import type { Player, UpdatePlayerRequest } from '@beesafe/shared';
 import { AppError, UnprocessableError } from '../errors/app-error.ts';
 import type { PlayersRepository } from '../repositories/players.repository.ts';
-import type { UnitsService } from './units.service.ts';
+import type { UnitsService, UnitViewer } from './units.service.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -27,9 +27,10 @@ export class PlayersService {
   }
 
   /** Changes the fields sent (JSON Merge Patch); the bee's look by slot. A current unit must exist */
-  async update(playerId: string, changes: UpdatePlayerRequest): Promise<Player> {
+  async update(viewer: UnitViewer, changes: UpdatePlayerRequest): Promise<Player> {
+    const { playerId } = viewer;
     if (typeof changes.currentUnitId === 'string')
-      await this.#units.requireVisible(playerId, changes.currentUnitId);
+      await this.#units.requireVisible(viewer, changes.currentUnitId);
     const updated = await this.#players.update(playerId, changes);
     if (!updated) throw new Error(`The player "${playerId}" disappeared during an update`);
     return updated;

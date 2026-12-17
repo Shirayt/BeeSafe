@@ -60,14 +60,17 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
           /* A stage that does not exist is not found before anything loads; the unit is loaded before the page
              shows, and a unit that does not exist is not found either (an ApiError 404, see RouteErrorPage) */
           loader: async ({ params }) => {
-            await signedIn();
+            const session = await signedIn();
             const stage = parseStageNumber(params.n);
             const { unitId } = params;
             if (stage === null || unitId === undefined) throw data(null, { status: 404 });
             /* The cached unit when there is one (units do not change once saved), else the API's; then what its
                stage page saved, if it saves something. The player and the scores, for QueenB, load with them */
             const loadUnit = async () => {
-              const { unit } = await queryClient.query({ ...unitQuery(unitId), staleTime: 'static' });
+              const { unit } = await queryClient.query({
+                ...unitQuery(unitId),
+                staleTime: session.role === 'student' ? 0 : 'static',
+              });
               const key = stageStateKeyOf(stagePageFor(stage, unit));
               if (key) await queryClient.query(stageStateQuery(unitId, key)).catch(ignore);
             };
@@ -79,11 +82,14 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
         {
           path: 'units/:unitId/certificate',
           loader: async ({ params }) => {
-            await signedIn();
+            const session = await signedIn();
             const { unitId } = params;
             if (unitId === undefined) throw data(null, { status: 404 });
             const [, player, scores] = await Promise.all([
-              queryClient.query({ ...unitQuery(unitId), staleTime: 'static' }),
+              queryClient.query({
+                ...unitQuery(unitId),
+                staleTime: session.role === 'student' ? 0 : 'static',
+              }),
               queryClient.query(meQuery()),
               queryClient.query(scoresQuery()),
             ]);

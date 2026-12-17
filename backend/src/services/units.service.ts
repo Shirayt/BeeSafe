@@ -4,11 +4,14 @@ import {
   parseUnit,
   upgrade,
   withoutUnknownFields,
+  type UnitAssignmentSummary,
+  type UserRole,
   type UnitRecord,
   type UnitView,
 } from '@beesafe/shared';
 import { NotFoundError, UnprocessableError } from '../errors/app-error.ts';
 import type { FeedRepository } from '../repositories/feed.repository.ts';
+import type { Repositories } from '../repositories/repositories.ts';
 import type { UnitsRepository } from '../repositories/units.repository.ts';
 
 /* Fields of the template that the site fills, never the one who writes the unit: they are dropped from a new unit */
@@ -19,36 +22,71 @@ export const toUnitView = ({ unit, createdBy }: UnitRecord, playerId: string): U
   mine: createdBy === playerId,
 });
 
+/** The authenticated player used for unit authorization. */
+export interface UnitViewer {
+  playerId: string;
+  role: UserRole;
+}
+
 export class UnitsService {
   readonly #units: UnitsRepository;
   readonly #feed: FeedRepository;
 
-  constructor({ units, feed }: { units: UnitsRepository; feed: FeedRepository }) {
+  readonly #assignments: Repositories['assignments'];
+
+  constructor({ units, feed, assignments }: Pick<Repositories, 'units' | 'feed' | 'assignments'>) {
     this.#units = units;
     this.#feed = feed;
+    this.#assignments = assignments;
   }
 
   /**
-   * The units the map shows the player: the ready-made ones and the ones the player made, in `lang`. When none is
-   * in `lang`, the ones in the default language
+   * Students see currently assigned units. Teachers see ready-made and owned units in `lang`, with the existing
+   * default-language fallback.
    */
-  async list(playerId: string, lang: string = DEFAULT_LANG): Promise<UnitView[]> {
+  async list(viewer: UnitViewer, lang: string = DEFAULT_LANG): Promise<UnitView[]> {
+    const { playerId, role } = viewer;
+    if (role === 'student') {
+      const assignments = await this.activeStudentUnits(playerId);
+      const views = await Promise.all(
+        [...assignments].map(async ([id, assignment]) => {
+          const record = await this.#units.findById(id);
+          return record ? { ...toUnitView(record, playerId), assignment } : null;
+        }),
+      );
+      return views.filter((view) => view !== null);
+    }
     const visible = await this.#units.listForPlayer(playerId);
     const inLang = (wanted: string) => visible.filter(({ unit }) => unit.lang === wanted);
     const own = inLang(lang);
     return (own.length ? own : inLang(DEFAULT_LANG)).map((record) => toUnitView(record, playerId));
   }
 
-  /** Any unit by its ID, also one another player made: a post in the feed can share it */
-  async get(playerId: string, unitId: string): Promise<UnitView> {
-    return toUnitView(await this.requireVisible(playerId, unitId), playerId);
+  /** One entry per unit, keeping the earliest active assignment if it appears in several classes. */
+  async activeStudentUnits(playerId: string): Promise<Map<string, UnitAssignmentSummary>> {
+    const result = new Map<string, UnitAssignmentSummary>();
+    for (const { unitId, className, dueAt } of await this.#assignments.listActiveByStudent(playerId)) {
+      if (!result.has(unitId)) result.set(unitId, { className, dueAt });
+    }
+    return result;
   }
 
-  async requireVisible(playerId: string, unitId: string): Promise<UnitRecord> {
+  /** A direct unit read uses the same assignment or teacher-preview access as gameplay. */
+  async get(viewer: UnitViewer, unitId: string): Promise<UnitView> {
+    if (viewer.role === 'student') {
+      const assignment = (await this.activeStudentUnits(viewer.playerId)).get(unitId);
+      if (!assignment) throw new NotFoundError('unit_not_found', 'Unit not found');
+      return { ...toUnitView(await this.require(unitId), viewer.playerId), assignment };
+    }
     const record = await this.require(unitId);
-    if (!record.createdBy || record.createdBy === playerId) return record;
-    if (await this.#feed.hasSharedUnit(unitId)) return record;
+    if (!record.createdBy || record.createdBy === viewer.playerId || (await this.#feed.hasSharedUnit(unitId)))
+      return toUnitView(record, viewer.playerId);
     throw new NotFoundError('unit_not_found', 'Unit not found');
+  }
+
+  /** Check the same access rule for progress and selection as for a direct unit read. */
+  async requireVisible(viewer: UnitViewer, unitId: string): Promise<void> {
+    await this.get(viewer, unitId);
   }
 
   /** The unit, or NotFoundError. For the services that work in a unit */

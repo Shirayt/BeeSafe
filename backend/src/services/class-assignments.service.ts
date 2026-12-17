@@ -3,6 +3,7 @@ import { NotFoundError } from '../errors/app-error.ts';
 import { DuplicateAssignmentError } from '../repositories/education.ts';
 import type { Repositories } from '../repositories/repositories.ts';
 
+/** Lists a teacher's assignable classes and assigns one ready-made unit to a class. */
 export class ClassAssignmentsService {
   readonly #repos: Pick<Repositories, 'organizations' | 'classes' | 'memberships' | 'assignments' | 'units'>;
 
@@ -18,6 +19,7 @@ export class ClassAssignmentsService {
     return organization?.isActive ? classroom : null;
   }
 
+  /** The classes and ready-made units available to the signed-in teacher. */
   async list(teacherId: string): Promise<TeacherClassesResponse> {
     const [memberships, units] = await Promise.all([
       this.#repos.memberships.listByPlayer(teacherId),
@@ -46,6 +48,7 @@ export class ClassAssignmentsService {
     return { classes: classes.filter((item) => item !== null), readyUnits };
   }
 
+  /** Assign a ready-made unit once, after checking the teacher's active class membership. */
   async assign(teacherId: string, classId: string, unitId: string): Promise<AssignClassUnitResponse> {
     const memberships = await this.#repos.memberships.listByPlayer(teacherId);
     if (

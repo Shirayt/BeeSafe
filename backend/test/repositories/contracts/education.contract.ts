@@ -29,6 +29,7 @@ export function educationContract(setUp: SetUp) {
       expect(await memberships.listByClass(invalid)).toEqual([]);
       expect(await memberships.listByPlayer(invalid)).toEqual([]);
       expect(await assignments.listByClass(invalid)).toEqual([]);
+      expect(await assignments.listActiveByStudent(invalid)).toEqual([]);
       expect(await assignments.archive(invalid)).toBeNull();
       expect(await memberships.listByClass(a.id)).toEqual([member]);
     });
@@ -183,6 +184,45 @@ export function educationContract(setUp: SetUp) {
       expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
       expect(results.find((r) => r.status === 'rejected')?.reason).toBeInstanceOf(DuplicateAssignmentError);
       expect(await assignments.listByClass(a.id)).toHaveLength(1);
+    });
+    test('students see only assignments through current memberships in active classes and organizations', async () => {
+      const { assignments, classes, memberships, organizations, org, a, b, batch } = await fixture();
+      await memberships.join(a.id, PLAYER_1);
+      await memberships.join(b.id, PLAYER_2);
+      const dueAt = '2026-12-24T21:59:59.000Z';
+      const [first] = await assignments.createMany({ ...batch, classIds: [a.id], dueAt });
+      await assignments.createMany({ ...batch, classIds: [b.id], unitId: 'bully' });
+      expect(await assignments.listActiveByStudent(PLAYER_1)).toEqual([
+        { unitId: 'stranger', className: a.name, dueAt },
+      ]);
+      expect(await assignments.listActiveByStudent(PLAYER_2)).toEqual([
+        { unitId: 'bully', className: b.name, dueAt: null },
+      ]);
+      if (!first) throw new Error('Expected assignment');
+
+      await assignments.archive(first.id);
+      expect(await assignments.listActiveByStudent(PLAYER_1)).toEqual([]);
+      const [renewed] = await assignments.createMany({ ...batch, classIds: [a.id] });
+      if (!renewed) throw new Error('Expected renewed assignment');
+      await memberships.leave(a.id, PLAYER_1);
+      expect(await assignments.listActiveByStudent(PLAYER_1)).toEqual([]);
+      await memberships.join(a.id, PLAYER_1);
+      expect(await assignments.listActiveByStudent(PLAYER_1)).toHaveLength(1);
+      await classes.archive(a.id);
+      expect(await assignments.listActiveByStudent(PLAYER_1)).toEqual([]);
+
+      const activeOrganization = await organizations.create({ name: 'Active', type: 'school' });
+      const activeClass = await classes.create({
+        organizationId: activeOrganization.id,
+        name: 'C',
+        academicYear: null,
+      });
+      await memberships.join(activeClass.id, PLAYER_1);
+      await assignments.createMany({ ...batch, classIds: [activeClass.id] });
+      expect(await assignments.listActiveByStudent(PLAYER_1)).toHaveLength(1);
+      await organizations.deactivate(activeOrganization.id);
+      expect(await assignments.listActiveByStudent(PLAYER_1)).toEqual([]);
+      expect((await organizations.find(org.id))?.isActive).toBe(true);
     });
     test('missing references cannot leave partial writes', async () => {
       const { assignments, a, batch } = await fixture();

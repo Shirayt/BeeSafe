@@ -1,7 +1,7 @@
 import type { PlayerResponse, ScoreResponse, ScoresResponse, StageStateResponse } from '@beesafe/shared';
 import type { RequestHandler } from 'express';
 import { parseRequest } from '../http/parse-request.ts';
-import { playerIdOf } from '../middleware/session.ts';
+import { playerIdOf, unitViewerOf } from '../middleware/session.ts';
 import { playerSchema } from '../schemas/records.ts';
 import {
   recordVisitBody,
@@ -38,7 +38,7 @@ export class MeController {
   update: RequestHandler = async (req, res) => {
     const { body } = parseRequest(req, { body: updatePlayerBody });
     res.json({
-      player: publicPlayer.parse(await this.#players.update(playerIdOf(res), body)),
+      player: publicPlayer.parse(await this.#players.update(unitViewerOf(res), body)),
     } satisfies PlayerResponse);
   };
 
@@ -52,34 +52,34 @@ export class MeController {
 
   /** GET /api/me/scores */
   listScores: RequestHandler = async (_req, res) => {
-    res.json({ scores: await this.#progress.listScores(playerIdOf(res)) } satisfies ScoresResponse);
+    res.json({ scores: await this.#progress.listScores(unitViewerOf(res)) } satisfies ScoresResponse);
   };
 
   /** PUT /api/me/scores/:unitId/:stage */
   saveScore: RequestHandler = async (req, res) => {
     const { params, body } = parseRequest(req, { params: scoreParams, body: saveScoreBody });
-    const score = await this.#progress.saveScore(playerIdOf(res), params.unitId, params.stage, body.xp);
+    const score = await this.#progress.saveScore(unitViewerOf(res), params.unitId, params.stage, body.xp);
     res.json({ score } satisfies ScoreResponse);
   };
 
   /** DELETE /api/me/units/:unitId/progress → 204 */
   resetUnit: RequestHandler = async (req, res) => {
     const { params } = parseRequest(req, { params: unitParams });
-    await this.#progress.resetUnit(playerIdOf(res), params.unitId);
+    await this.#progress.resetUnit(unitViewerOf(res), params.unitId);
     res.status(204).end();
   };
 
   /** GET /api/me/units/:unitId/state/:key */
   getState: RequestHandler = async (req, res) => {
     const { params } = parseRequest(req, { params: stageStateParams });
-    const state = await this.#progress.getState(playerIdOf(res), params.unitId, params.key);
+    const state = await this.#progress.getState(unitViewerOf(res), params.unitId, params.key);
     res.json({ state } satisfies StageStateResponse);
   };
 
   /** PUT /api/me/units/:unitId/state/:key */
   saveState: RequestHandler = async (req, res) => {
     const { params, body } = parseRequest(req, { params: stageStateParams, body: saveStageStateBody });
-    const state = await this.#progress.saveState(playerIdOf(res), params.unitId, params.key, body.value);
+    const state = await this.#progress.saveState(unitViewerOf(res), params.unitId, params.key, body.value);
     res.json({ state } satisfies StageStateResponse);
   };
 }

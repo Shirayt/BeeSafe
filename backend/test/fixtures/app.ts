@@ -14,6 +14,8 @@ import { errorHandler, notFound } from '../../src/middleware/error-handler.ts';
 import { requestLogger } from '../../src/middleware/request-logger.ts';
 
 export const CLIENT_ORIGIN = 'http://localhost:5173';
+export const STUDENT = 'df74893b-6dd0-455f-92df-a9fe045aaa43';
+export const OTHER_STUDENT = 'bd5ecb32-4ee4-4c0d-8d65-cfbf75ccdb1a';
 
 /** A logger that keeps its lines, parsed, in `lines` */
 export function memoryLogger(): { logger: Logger; lines: Record<string, unknown>[] } {
@@ -38,6 +40,7 @@ export async function testApp(options: ContainerOptions = {}): Promise<{
   meCookie: string;
   otherCookie: string;
   studentCookie: string;
+  otherStudentCookie: string;
   repositories: Container['repositories'];
 }> {
   const { logger, lines } = memoryLogger();
@@ -59,13 +62,22 @@ export async function testApp(options: ContainerOptions = {}): Promise<{
   }
   const meCookie = await provision(ME, 'teacher');
   const otherCookie = await provision(OTHER, 'teacher');
-  const studentCookie = await provision('df74893b-6dd0-455f-92df-a9fe045aaa43', 'student');
+  const studentCookie = await provision(STUDENT, 'student');
+  const otherStudentCookie = await provision(OTHER_STUDENT, 'student');
   const app = createApp({
     config: { CLIENT_ORIGIN, TRUST_PROXY_HOPS: 0 },
     container,
     logger,
   });
-  return { app, lines, meCookie, otherCookie, studentCookie, repositories: container.repositories };
+  return {
+    app,
+    lines,
+    meCookie,
+    otherCookie,
+    studentCookie,
+    otherStudentCookie,
+    repositories: container.repositories,
+  };
 }
 
 /**

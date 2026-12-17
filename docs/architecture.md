@@ -13,13 +13,13 @@ All routes are under `/api` and return JSON. Health and login are public. Logout
 | POST         | `/auth/logout`                 | end the session → 204                                                        |
 | GET          | `/auth/session`                | who is signed in: player ID, display name, role and form of address          |
 | PUT          | `/me/address-form`             | change the form of address of who is signed in                               |
-| GET          | `/units?lang=he`               | the units the map shows: the ready-made ones and the player's own            |
-| GET          | `/units/:unitId`               | one unit                                                                     |
+| GET          | `/units?lang=he`               | the assigned units for a student; ready-made and owned units for a teacher   |
+| GET          | `/units/:unitId`               | one assigned unit for a student, or an allowed unit for a teacher            |
 | POST         | `/units`                       | save a unit a teacher created (checked with the template) → 201 + `Location` |
 | GET          | `/me`                          | the player: current unit, streak and bee look                                |
 | PATCH        | `/me`                          | change the player: current unit, bee look, what is open (merge patch)        |
 | POST         | `/me/visits`                   | count today's visit for the streak                                           |
-| GET          | `/me/scores`                   | best XP of every unit and stage                                              |
+| GET          | `/me/scores`                   | all of the player's own best XP, including units no longer assigned          |
 | PUT          | `/me/scores/:unitId/:stage`    | save XP (the server keeps the best)                                          |
 | DELETE       | `/me/units/:unitId/progress`   | reset a unit: its scores and stage state → 204                               |
 | GET          | `/me/units/:unitId/state/:key` | what a stage saved (`null` before it saves)                                  |
@@ -33,7 +33,11 @@ The request and response types are in `shared/src/api/`. Errors: 400 for a reque
 
 ### Demo class assignments
 
-`GET /api/teacher/classes` lists the signed-in teacher's active classes and their assignments, along with ready-made units. `POST /api/teacher/classes/:classId/assignments` assigns one ready-made unit. It returns 201 for a new assignment and 200 with `already_assigned` for a repeat. Both routes require a teacher session. The server checks active memberships, classes and organizations and takes the acting teacher from the session. The dashboard labels sample data separately. The Hebrew class assignment strings are drafts for team approval. Student assignment enforcement and class progress follow in later slices.
+`GET /api/teacher/classes` lists the signed-in teacher's active classes and their assignments, along with ready-made units. `POST /api/teacher/classes/:classId/assignments` assigns one ready-made unit. It returns 201 for a new assignment and 200 with `already_assigned` for a repeat. Both routes require a teacher session. The server checks active memberships, classes and organizations and takes the acting teacher from the session. The dashboard labels sample data separately. The Hebrew class assignment strings are drafts for team approval.
+
+The student map uses the same assignment rules. An assignment grants access only while it is unarchived, the class is unarchived, the organization is active and the student membership is current. The server groups active assignments by unit and returns the class name and deadline with the unit. A student with no active assignments receives an empty list and a friendly map state. An inaccessible unit is answered as 404 on direct reads, score writes, stage-state reads and writes, resets and current-unit selection.
+
+Assignment access never filters `GET /api/me/scores`: the player still receives every score she earned, so total XP, closet unlocks and certificate counts survive an archived assignment or ended membership. Unit access remains restricted. A stale saved current unit is harmless: the student map chooses the first currently assigned unit, or the empty state.
 
 ## Data model
 
@@ -74,7 +78,7 @@ These repositories prepare the data model for [login and class assignments](plan
 
 The server reads account fields separately from game profiles. All three profile responses pass through the public player schema before serialization. The private table `private.login_identities` stores a player reference, a unique 32-byte keyed digest, an opaque alias, a key version and a creation timestamp. Local storage represents the digest as 64 lowercase hexadecimal characters. Use fictional identities for local development.
 
-Each class belongs to one organization. Memberships connect players to classes. Ending a membership or archiving an assignment preserves history and frees its active unique key for reuse. Foreign keys restrict deletion of referenced organizations, classes, players and units. Membership lists filter ended memberships and assignment lists filter archived assignments. Services must still check roles, account activation, organization status and class access before exposing data.
+Each class belongs to one organization. Memberships connect players to classes. Ending a membership or archiving an assignment preserves history and frees its active unique key for reuse. Foreign keys restrict deletion of referenced organizations, classes, players and units. Membership lists filter ended memberships and assignment lists filter archived assignments. The `assignments.listActiveByStudent` repository contract additionally checks class archive and organization activation; the local and Postgres implementations run the same tests. Services still check roles and account activation before exposing data.
 
 `assignments.createMany` uses one parameterized PostgreSQL insert for the entire batch. A conflicting active class and unit pair rejects the whole batch with `DuplicateAssignmentError` for the future HTTP 409 response. Local stores validate the draft before replacing the old data. Format 3 adds separate account, identity and education collections. Older files upgrade from 1 through 2 to 3 in memory and persist on the next successful write.
 
@@ -97,11 +101,11 @@ When `addressForm` is null, either role can choose how to be addressed or skip. 
 - A 503 is logged with a `reason`, a fixed code such as `provider_sign_in_429` or `PostgresError:42P01`; messages of Supabase and the database may quote credentials and are never logged.
 - `npm run db:seed:demo` makes the demo accounts in the Supabase project named in `DEMO_PROJECT_REF`. Apply the migrations first.
 
-### Temporary access rules
+### Unit access rules
 
-Both roles can use the map, closet, games, certificates, and their own profile, scores and stage state. The teacher dashboard, unit creation and educator feed are teacher-only. Express applies the teacher check to unit creation and all feed endpoints. The dashboard still shows sample data.
+Students can use the map, closet, games and certificates for actively assigned units. Their own profile and historical scores remain available even when an assignment ends. Teachers keep ready-made, owned and feed-shared unit access, including the feed's **Try as student** link, and use their own progress. Sharing a unit in the educator feed does not open it to a student without a class assignment.
 
-The map lists ready-made units and the signed-in player's own units as before. Both roles can open and play a unit shared through the feed. A private unit belongs to its creator. The feed's **Try as student** link opens the teacher's own map and uses that teacher's progress. The client opens the certificate after all stages are complete or when the player has all stages open. This applies to direct visits as well as the map link.
+The teacher dashboard, unit creation and educator feed are teacher-only. Express applies the teacher check to unit creation and all feed endpoints. The dashboard still shows sample progress data alongside the real class-assignment section. The client opens the certificate after all stages are complete or when the player has all stages open, and direct certificate visits still require access to the unit.
 
 After the address-form prompt, students land on the map and teachers on the dashboard. The account page handles preferences and sign-out. At a session boundary the client discards private queries, cancels in-flight reads and drops the old browser player ID. Existing anonymous rows and progress stay under their original UUIDs, pending a trusted migration. Expiry during a game returns to login with a warning about unsaved progress.
 
@@ -117,7 +121,7 @@ After the address-form prompt, students land on the map and teachers on the dash
 Each gets a plan of its own.
 
 1. **Supabase.** The tables are in place in the team's project (the migration in `supabase/migrations/`), and the Postgres repositories are written and tested. To use it: `DATA_STORE=supabase` and `DATABASE_URL` in `backend/.env` (see `.env.example`). Next: make each game read its content from the unit, so the ready-made units need no content of their own in the client (`rich`), then the translations.
-2. **Class and assignment permissions.** Replace demonstration class data and apply the class and assignment rules in [the plan](plan.md).
+2. **Class progress.** Keep the student assignment rules now in force, then replace demonstration progress with the authorized teacher view in [the plan](plan.md).
 3. **Hosting.**
 4. **AI.** It needs a paid Claude API key on the server, `/api/ai/*` endpoints with a rate limit, and login first, so only signed-in teachers can use what costs money. The old prompts are in git, at the tag `old-site`.
 
