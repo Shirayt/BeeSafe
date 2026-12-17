@@ -3,6 +3,7 @@
  * invalidating ['me'] refreshes the player, the scores and the stage state together.
  */
 export const queryKeys = {
+  session: ['session'] as const,
   units: {
     all: ['units'] as const,
     lists: ['units', 'list'] as const,

@@ -1,5 +1,5 @@
 /**
- * The one way the app calls the API: JSON in and out, the player's ID on every request, and every failure as an
+ * The one way the app calls the API: JSON in and out, the player's ID on legacy requests, and every failure as an
  * ApiError with the API's error code, so a component can act on `error.code` without reading responses itself.
  */
 import type { ErrorBody, ErrorCode } from '@beesafe/shared';
@@ -64,6 +64,8 @@ async function errorOf(response: Response): Promise<ApiError> {
 }
 
 export interface RequestOptions {
+  /** Cookie-only routes reject the temporary player header. */
+  session?: boolean;
   body?: unknown;
   /** From TanStack Query, so a request no one waits for any more is cancelled */
   signal?: AbortSignal | undefined;
@@ -74,13 +76,15 @@ export interface RequestOptions {
 /** Sends a request to the API and returns its JSON, or undefined for 204. Throws ApiError, or the abort */
 export async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
   const { body, signal, contentType = 'application/json' } = options;
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-Player-Id': getPlayerId() };
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (!options.session) headers['X-Player-Id'] = getPlayerId();
   if (body !== undefined) headers['Content-Type'] = contentType;
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
+      ...(options.session && { cache: 'no-store' }),
       ...(body !== undefined && { body: JSON.stringify(body) }),
       ...(signal && { signal }),
     });

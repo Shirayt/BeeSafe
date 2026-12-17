@@ -27,6 +27,12 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
   };
   return [
     {
+      path: '/login',
+      ErrorBoundary: RouteErrorPage,
+      HydrateFallback: LoadingPage,
+      lazy: { Component: async () => (await import('../pages/login/LoginPage.tsx')).LoginPage },
+    },
+    {
       path: '/',
       Component: RootLayout,
       ErrorBoundary: RouteErrorPage,
