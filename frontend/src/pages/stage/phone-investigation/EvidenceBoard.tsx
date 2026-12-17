@@ -19,6 +19,7 @@ export interface EvidenceBoardProps {
   editor: LinkEditor;
   /** How many tries were refused so far */
   refusals: number;
+  needsWarningSign: boolean;
   boardRef: RefObject<HTMLElement | null>;
   onDrop: (id: string) => void;
   onPick: (id: string) => void;
@@ -37,6 +38,7 @@ export function EvidenceBoard({
   picked,
   editor,
   refusals,
+  needsWarningSign,
   boardRef,
   onDrop,
   onPick,
@@ -58,7 +60,11 @@ export function EvidenceBoard({
     <section className="board box" id="board" aria-labelledby="boardTitle" ref={boardRef}>
       <header className="board-head">
         <h2 id="boardTitle">{t('phoneInvestigation.board.title')}</h2>
-        <p className="goal">{t('phoneInvestigation.board.goal', { count: LINKS_TO_WIN })}</p>
+        <p className="goal" role="status">
+          {needsWarningSign
+            ? t('phoneInvestigation.board.warningSignNeeded')
+            : t('phoneInvestigation.board.goal', { count: LINKS_TO_WIN })}
+        </p>
       </header>
 
       <ConnectionWorkspace

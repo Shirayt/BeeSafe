@@ -25,6 +25,7 @@ import type { StagePageProps } from '../stage-page-props.ts';
 import {
   guidingQuestion,
   hasLink,
+  isCaseSolved,
   isLinked,
   LINKS_TO_WIN,
   linkPair,
@@ -65,8 +66,8 @@ type Phase = 'brief' | 'game';
 /**
  * Stage 1 for the unit "stranger": an investigation in Noa's phone and with the
  * witnesses. Items go up on the board; two cards picked into the two places of a link, whose link is explained
- * right, make a link; three links solve the case. The board is saved for the player in the unit, so it is there the
- * next time; solving it ends the stage, and links found after that add their XP
+ * right, make a link. Solving the case takes three links, including a warning sign. The board is saved for the
+ * next visit. Solving it ends the stage, and links found after that add their XP.
  */
 export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
   const { t } = useTranslation();
@@ -149,7 +150,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     setPhase('game');
     tone(440, 0.1);
     window.scrollTo({ top: 0 });
-    if (loaded.links.length >= LINKS_TO_WIN) solve(loaded.links);
+    if (isCaseSolved(loaded.links, items, story.pairs)) solve(loaded.links);
   };
 
   /** Empties the board and goes back to the brief */
@@ -303,7 +304,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     });
     tone(880, 0.2);
     report({ type: 'right' });
-    if (!solvedLinks && next.links.length >= LINKS_TO_WIN) solve(next.links);
+    if (!solvedLinks && isCaseSolved(next.links, items, story.pairs)) solve(next.links);
   };
 
   /* A new value each time the page draws, and that is right: the phone under it draws again with the page anyway,
@@ -460,6 +461,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                   picked={picked}
                   editor={editor}
                   refusals={refusals}
+                  needsWarningSign={!solvedLinks && linkCount >= LINKS_TO_WIN}
                   boardRef={boardRef}
                   onDrop={collect}
                   onPick={pick}
