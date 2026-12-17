@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
-import { renderApp } from '../../test/render.tsx';
+import { renderApp, testQueryClient } from '../../test/render.tsx';
+import { queryKeys } from '../../api/query-keys.ts';
 import { server } from '../../test/server.ts';
 import he from '../../i18n/locales/he.json';
 
@@ -11,6 +12,37 @@ const profile = { displayName: 'Test', role: 'student', addressForm: null };
 const failure = (status: number) => new HttpResponse(null, { status });
 beforeEach(() => {
   server.use(http.get('/api/auth/session', () => failure(401)));
+});
+
+test('a failed focus check and a subsequent retry preserve typing and focus', async () => {
+  const queryClient = testQueryClient();
+  const user = userEvent.setup();
+  renderApp('/login', { queryClient });
+  const id = await screen.findByLabelText(text.id);
+  expect(screen.getByRole('heading')).not.toHaveFocus();
+  const password = screen.getByLabelText(text.password);
+  await user.type(id, '000000001');
+  await user.type(password, 'example');
+  server.use(http.get('/api/auth/session', () => failure(503), { once: true }));
+  for (const status of ['error', 'success']) {
+    window.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() => {
+      expect(queryClient.getQueryState(queryKeys.session)?.status).toBe(status);
+    });
+    expect(screen.getByLabelText(text.id)).toHaveValue('000000001');
+    expect(screen.getByLabelText(text.password)).toHaveValue('example');
+    expect(password).toHaveFocus();
+  }
+});
+
+test('a focus check that discovers expiry explains the change and focuses login', async () => {
+  server.use(http.get('/api/auth/session', () => HttpResponse.json(profile), { once: true }));
+  renderApp('/login');
+  expect(await screen.findByText(text.prompt)).not.toHaveFocus();
+  expect(screen.queryByText(text.cancel)).not.toBeInTheDocument();
+  window.dispatchEvent(new Event('visibilitychange'));
+  expect(await screen.findByText(text.expired)).toBeVisible();
+  expect(screen.getByRole('heading')).toHaveFocus();
 });
 
 test.each([
@@ -50,6 +82,9 @@ test('a restored session lets a teacher edit the preference, retry a failed save
   const user = userEvent.setup();
   renderApp('/login');
   await user.click(await screen.findByText(text.settings));
+  await user.click(screen.getByText(text.cancel));
+  expect(screen.getByText(text.account)).toBeVisible();
+  await user.click(screen.getByText(text.settings));
   await user.click(screen.getByText(text.feminine));
   expect(await screen.findByRole('alert')).toHaveTextContent(text.failed);
   await user.click(screen.getByText(text.feminine));
@@ -73,7 +108,9 @@ test('expiry while saving returns to a fresh login form', async () => {
   await user.type(screen.getByLabelText(text.id), '000000001');
   await user.type(screen.getByLabelText(text.password), 'example');
   await user.click(screen.getByRole('button', { name: text.submit }));
+  expect(await screen.findByText(text.account)).toHaveFocus();
   await user.click(await screen.findByText(text.logout));
   expect(await screen.findByLabelText(text.id)).toHaveValue('');
+  expect(screen.getByRole('heading')).toHaveFocus();
   expect(screen.queryByText(text.expired)).not.toBeInTheDocument();
 });

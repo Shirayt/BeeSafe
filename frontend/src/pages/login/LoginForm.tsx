@@ -55,7 +55,7 @@ export function LoginForm({ expired }: { expired: boolean }) {
         setIssue(null);
       }}
     >
-      <h1>{t('login.welcome')}</h1>
+      <h1 tabIndex={-1}>{t('login.welcome')}</h1>
       {expired && <p role="status">{t('login.expired')}</p>}
       <label htmlFor="login-id">{t('login.id')}</label>
       <span id="login-hint" className="tw:text-sm tw:text-soft">
@@ -79,6 +79,7 @@ export function LoginForm({ expired }: { expired: boolean }) {
       <div className="tw:relative">
         <input
           id="login-password"
+          dir="ltr"
           ref={passwordRef}
           name="password"
           autoComplete="current-password"

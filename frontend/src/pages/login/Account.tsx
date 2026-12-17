@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSessionActions } from '../../api/session.ts';
 import { isApiError } from '../../api/http.ts';
 
-export function Account({ user, onEnd }: { user: SessionResponse; onEnd: (expired: boolean) => void }) {
+export function Account({ user, onLogout }: { user: SessionResponse; onLogout: () => void }) {
   const { t } = useTranslation();
   const actions = useSessionActions();
   const [editing, setEditing] = useState(false);
@@ -21,11 +21,10 @@ export function Account({ user, onEnd }: { user: SessionResponse; onEnd: (expire
         setEditing(false);
       } else {
         await actions.logout();
-        onEnd(false);
+        onLogout();
       }
     } catch (reason) {
-      if (isApiError(reason, 401)) onEnd(true);
-      else setError(addressForm ? 'login.failed' : 'login.network');
+      if (!isApiError(reason, 401)) setError(addressForm ? 'login.failed' : 'login.network');
     } finally {
       setPending(false);
     }
@@ -34,7 +33,7 @@ export function Account({ user, onEnd }: { user: SessionResponse; onEnd: (expire
     <div className="tw:grid tw:gap-4 tw:text-center">
       {first || editing ? (
         <>
-          <h1>{t('login.prompt')}</h1>
+          <h1 tabIndex={-1}>{t('login.prompt')}</h1>
           <p className="tw:my-0 tw:text-soft">{t('login.info')}</p>
           {(['feminine', 'masculine', 'neutral'] as const).map((value) => (
             <button
@@ -48,10 +47,23 @@ export function Account({ user, onEnd }: { user: SessionResponse; onEnd: (expire
               {value === 'neutral' && first ? t('login.skip') : t(`login.${value}`)}
             </button>
           ))}
+          {!first && (
+            <button
+              type="button"
+              className="login-link"
+              disabled={pending}
+              onClick={() => {
+                setEditing(false);
+                setError(null);
+              }}
+            >
+              {t('login.cancel')}
+            </button>
+          )}
         </>
       ) : (
         <>
-          <h1>{t('login.account')}</h1>
+          <h1 tabIndex={-1}>{t('login.account')}</h1>
           <bdi>{user.displayName}</bdi>
           <button
             className="btn"

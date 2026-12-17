@@ -69,7 +69,11 @@
   scroll-margin-block: 70px;
 }
 .login #login-password {
+  unicode-bidi: normal;
   padding-inline-end: 54px;
+}
+.login[dir='rtl'] #login-password {
+  padding-inline: 54px 14px;
 }
 .login :focus-visible {
   outline: 3px solid var(--pink);
