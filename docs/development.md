@@ -86,7 +86,7 @@ The services read and save through the repositories in `backend/src/repositories
 - A controller checks its request with `parseRequest(req, { params, query, body })` (zod schemas) and reads the player with `playerIdOf(res)` after the `playerId` middleware.
 - `src/container.ts` is the one place that builds the implementations: the repositories that `DATA_STORE` names, then the services and the controllers.
 
-The API is under `/api` and needs an `X-Player-Id` header (a UUID the client makes once) on every route but `/health`. The table of endpoints is in [architecture.md](architecture.md#api), and the request and response types in `shared/src/api/`. Each request goes through the layers in one direction:
+The API is under `/api` and needs an `X-Player-Id` header (a UUID the client makes once) on every route but `/health` and the [login routes](architecture.md#login), which use a session cookie. The table of endpoints is in [architecture.md](architecture.md#api), and the request and response types in `shared/src/api/`. Each request goes through the layers in one direction:
 
 - `routes/` connect a method and a path to a controller handler, after the `playerId` middleware.
 - `controllers/` check the request (`parseRequest`), call one service and send the response. No rules.

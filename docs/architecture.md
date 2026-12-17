@@ -85,8 +85,9 @@ The server side of login is ready; the client does not use it yet, and the other
 3. The account must be active and linked to the user Supabase found. Any refusal is the same 401, so the answer does not tell which ID numbers have an account.
 4. The server starts a session of its own: 32 random bytes in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production), and only their SHA-256 digest in `app_sessions`. It ends after 2 hours without a request or 8 hours in all, at logout, at the next login in that browser, or when the account is disabled. The local stores keep sessions in memory, so a restart signs everyone out.
 
-- A change that goes by the cookie is taken only from `CLIENT_ORIGIN` (CSRF).
-- Limits, in 15 minutes: 5 attempts for an ID number, 300 for an address, since a school often has one. They are counted in the memory of one server. Behind a proxy set `TRUST_PROXY_HOPS`, or everyone counts as one address.
+- A change that goes by the cookie is taken only from `CLIENT_ORIGIN` (CSRF). The client and the API must be served from one address, as Vite's proxy does in development: CORS here does not let another address send cookies.
+- Limits, in 15 minutes: 5 attempts for an ID number, 300 for an address, since a school often has one. They are counted in the memory of one server. Behind a proxy set `TRUST_PROXY_HOPS`, or everyone counts as one address. An attempt that Supabase or the database could not check does not count.
+- Supabase has [a limit of its own](https://supabase.com/docs/guides/auth/rate-limits): by default 150 password logins in 5 minutes from one address, up to 30 at once. All of ours come from the server's address, so a class that logs in together can reach it, and gets a 503. Raise it in Supabase before a class uses the app (Authentication → Rate Limits).
 - A 503 is logged with a `reason`, a fixed code such as `provider_sign_in_429` or `PostgresError:42P01`; messages of Supabase and the database may quote credentials and are never logged.
 - `npm run db:seed:demo` makes the demo accounts in the Supabase project named in `DEMO_PROJECT_REF`. Apply the migrations first.
 

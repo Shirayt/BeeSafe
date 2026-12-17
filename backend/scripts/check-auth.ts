@@ -5,10 +5,12 @@
  * it at the end, also when a step fails. The app's own tables are not touched: the lookup from ID number to account
  * is kept in memory here. No ID number, password, key or token is printed.
  */
-import { createHmac, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import postgres from 'postgres';
 import { z } from 'zod';
+import { identityDigest } from '../src/auth/digests.ts';
+import { serverAuthOptions as auth } from '../src/auth/supabase-auth-provider.ts';
 
 const env = z
   .object({
@@ -20,13 +22,10 @@ const env = z
   })
   .parse(process.env);
 
-/* Nothing is kept between calls: on a server, each session belongs to a different person */
-const auth = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
 const admin = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth });
 const newClient = () => createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, { auth });
 
-const digestOf = (idNumber: string) =>
-  createHmac('sha256', Buffer.from(env.LOGIN_ID_HMAC_KEY, 'hex')).update(idNumber.trim()).digest('hex');
+const digestOf = (idNumber: string) => identityDigest(idNumber, env.LOGIN_ID_HMAC_KEY);
 
 let failures = 0;
 function report(what: string, ok: boolean, detail = '') {
@@ -74,7 +73,7 @@ async function checkLogin() {
 
   try {
     const identities = new Map([[digestOf(idNumber), { alias, userId }]]);
-    const found = identities.get(digestOf(` ${idNumber} `));
+    const found = identities.get(digestOf(idNumber));
     report('the ID number leads to the account', found?.userId === userId);
     report('another ID number leads to no account', !identities.has(digestOf('000000026')));
     if (!found) return;

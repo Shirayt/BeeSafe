@@ -26,6 +26,13 @@ class WindowLimit {
     this.#attempts.set(key, times);
   }
 
+  /** Takes back the last attempt */
+  undo(key: string): void {
+    const times = this.#attempts.get(key);
+    times?.pop();
+    if (times?.length === 0) this.#attempts.delete(key);
+  }
+
   clear(key: string): void {
     this.#attempts.delete(key);
   }
@@ -42,6 +49,11 @@ export class LoginLimits {
 
   checkAccount(digest: string, now: Date): void {
     this.#accounts.take(digest, ACCOUNT_ATTEMPTS, now.getTime());
+  }
+
+  /** The password could not be checked, so it was not a guess: an outage must not lock anyone out */
+  notChecked(digest: string): void {
+    this.#accounts.undo(digest);
   }
 
   /** A right password: the attempts before it no longer count */

@@ -322,7 +322,7 @@ Keep the existing routes → controllers → services → repositories structure
 | Location under `backend/`            | Proposed work                                                                                          |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `scripts/seed-demo.ts`               | Provision fictional users, memberships, assignments and progress                                       |
-| `src/auth/`                          | Provider interface, Supabase adapter, identity lookup, session store and renewal                       |
+| `src/auth/`                          | Provider interface, Supabase adapter, digests and login limits                                         |
 | `src/middleware/`                    | Replace `player-id.ts` with authentication and role checks                                             |
 | `src/routes/` and `src/controllers/` | Auth, classes, assignments and dashboard endpoints                                                     |
 | `src/services/`                      | Access, classes, assignments and dashboard services. Update players, progress, units and feed services |
@@ -427,7 +427,7 @@ Follow the current [React Router configuration](../frontend/src/app/routes.tsx) 
 | `/teacher/feed`              | Teacher                                                               |
 | `/teacher/preview/:unitId`   | Authorized teacher, isolated from student saves                       |
 
-- Add session state and helpers under `frontend/src/auth/`. Model loading, anonymous, authenticated and in-game reauthentication states. Use one authoritative profile query.
+- Add session state and helpers under `frontend/src/auth/`. Model loading, anonymous and authenticated states. In-game reauthentication comes with the deferred recovery. Use one authoritative profile query.
 - Extend `frontend/src/api/` with auth, classes, assignments and dashboard clients. Remove the browser identity helper. Centralize credentialed requests and expiry handling.
 - Add a login page, account menu and class selector. Replace demonstration data in the map, teacher dashboard, creator and educator feed assignment flows.
 - Scope TanStack Query keys by player and class. Clear private data on account changes. Invalidate changed assignment and dashboard queries. Refetch on map entry and focus. Consider periodic refresh for the demo before adding realtime subscriptions.
@@ -472,7 +472,7 @@ Use Vitest, Supertest, PGlite and Playwright. Keep the core suite independent of
 | Area          | Acceptance tests                                                                                                                                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Login         | Both roles, leading zeros, malformed input, incorrect password, unknown ID, disabled account, rate limits and generic failures                   |
-| Sessions      | Expiry during gameplay, concurrent refresh, logout, stale browser tabs, back navigation, CSRF checks and account isolation                       |
+| Sessions      | Expiry during gameplay, logout, stale browser tabs, back navigation, CSRF checks and account isolation                                           |
 | Authorization | Deny student teacher actions, unassigned direct links, cross-student data access, unrelated teachers, ended memberships and old identity headers |
 | Assignments   | Single and multiple classes, transaction failure, duplicate requests, distinct deadlines, archiving, new members and map empty state             |
 | Progress      | Preserve best score, count zero scores, require all four stages, avoid duplicate XP, preserve replay rewards and restrict teacher reporting      |

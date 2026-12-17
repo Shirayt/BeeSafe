@@ -168,6 +168,13 @@ test('per-account attempts are limited independently, including unknown IDs', as
   advance(1);
   await login(unknown).expect(401);
 }, 10000);
+test('an outage of the provider does not use up the attempts of an account', async () => {
+  const { login, provider } = await fixture();
+  const outage = vi.spyOn(provider, 'verify').mockRejectedValue(new Error('no answer'));
+  for (let i = 0; i <= ACCOUNT_ATTEMPTS; i++) await login().expect(503);
+  outage.mockRestore();
+  await login().expect(200, profile);
+});
 test('shared IP limit is separate, generous and expires', () => {
   const limits = new LoginLimits();
   for (let i = 0; i < IP_ATTEMPTS; i++) limits.checkIp('one', new Date(0));

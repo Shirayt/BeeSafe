@@ -50,23 +50,33 @@ export class AuthService {
     const digest = identityDigest(idNumber, this.#key);
     this.#limits.checkAccount(digest, this.#now());
     const start = performance.now();
-    const identity = await this.#repos.identities.findByDigest(digest);
-    /* An unknown ID number goes through the same steps, with an alias and a player that do not exist */
-    const verified = await this.#provider.verify(
-      identity?.authAlias ?? `${randomUUID()}@auth.beesafe.example`,
-      password,
-    );
-    const account = await this.#repos.accounts.find(identity?.playerId ?? randomUUID());
-    const user = profile(account);
-    if (!identity || !verified || verified !== account?.authUserId || !user) {
+    const found = await this.#authenticate(this.#provider, digest, password).catch((error: unknown) => {
+      this.#limits.notChecked(digest);
+      throw error;
+    });
+    if (!found) {
       await delay(Math.max(0, MIN_REFUSAL_MS - (performance.now() - start)));
       throw new AppError(401, 'invalid_credentials', 'Invalid ID number or password');
     }
     this.#limits.succeeded(digest);
     const token = randomBytes(SESSION_BYTES).toString('base64url');
     if (previous) await this.logout(previous);
-    await this.#repos.sessions.create(sessionDigest(token), identity.playerId, this.#now());
-    return { token, user };
+    await this.#repos.sessions.create(sessionDigest(token), found.playerId, this.#now());
+    return { token, user: found.user };
+  }
+
+  /** The account behind an ID number and a password; null when they are wrong or the account may not be used */
+  async #authenticate(provider: AuthProvider, digest: string, password: string) {
+    const identity = await this.#repos.identities.findByDigest(digest);
+    /* An unknown ID number goes through the same steps, with an alias and a player that do not exist */
+    const authUserId = await provider.verify(
+      identity?.authAlias ?? `${randomUUID()}@auth.beesafe.example`,
+      password,
+    );
+    const account = await this.#repos.accounts.find(identity?.playerId ?? randomUUID());
+    const user = profile(account);
+    if (!identity || !authUserId || authUserId !== account?.authUserId || !user) return null;
+    return { playerId: identity.playerId, user };
   }
 
   /** Who is signed in. Counts as activity. An account that was disabled loses its session here */
