@@ -1,75 +1,156 @@
-/* The apps' icons on Noa's phone in stage 1 for the unit "stranger": a drawing, or an emoji */
+/* The apps' icons on Noa's phone in stage 1 for the unit "stranger": flat drawings on their own colours */
 import type { ReactNode } from 'react';
 import type { CaseAppId } from '../../../content/types.ts';
 
-const CAMERA = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2">
-    <rect x="4" y="4" width="16" height="16" rx="5" />
-    <circle cx="12" cy="12" r="4" />
-    <circle cx="17" cy="7" r="1" fill="#fff" />
-  </svg>
-);
+/* Flat icons, as on a real phone: one solid colour each, a white (or coloured) symbol, no gradient or shadow */
+const W = '#fff';
+
+/** Each app's icon colour, on the home screen, in the dock and on the board's cards */
+export const APP_COLORS: Record<CaseAppId, string> = {
+  msgs: '#36B976',
+  game: '#8660CE',
+  pixo: '#8863D9',
+  gallery: '#FFFDF7',
+  search: '#498FDE',
+  notes: '#FFDB65',
+  web: '#E8F6FF',
+  time: '#7972D3',
+  notif: '#EF796D',
+  settings: '#929BAA',
+  instagram: '#D65391',
+  mail: '#459FE4',
+  calls: '#36B976',
+};
 
 export const APP_ICONS: Record<CaseAppId, ReactNode> = {
   msgs: (
-    <svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" strokeWidth="1.8">
-      <path d="M4 5h16v11H9l-5 4z" />
+    <svg viewBox="0 0 24 24">
+      <path
+        d="M12 4c4.7 0 8.5 3 8.5 6.8s-3.8 6.8-8.5 6.8c-.9 0-1.8-.1-2.6-.3L5 19.5l1-3.4C4.5 14.8 3.5 12.9 3.5 10.8 3.5 7 7.3 4 12 4z"
+        fill={W}
+      />
     </svg>
   ),
   game: (
-    <svg viewBox="0 0 24 24" fill="#FFD95A" stroke="#2D2545" strokeWidth="1.6">
-      <path d="M12 2l2.6 6.3L21 9l-5 4.6L17.4 21 12 17.6 6.6 21 8 13.6 3 9l6.4-.7z" />
-    </svg>
-  ),
-  pixo: CAMERA,
-  gallery: (
-    <svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" strokeWidth="1.8">
-      <rect x="3" y="5" width="18" height="14" rx="3" />
-      <path d="M3 16l5-5 4 4 3-3 6 6" fill="none" />
-      <circle cx="16" cy="9" r="1.6" fill="#2D2545" />
-    </svg>
-  ),
-  search: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="#2D2545" strokeWidth="2.4">
-      <circle cx="10" cy="10" r="6" />
-      <path d="M15 15l5 5" strokeLinecap="round" />
-      <path d="M8 9h4M10 7v4" strokeWidth="1.8" />
-    </svg>
-  ),
-  notes: (
-    <svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" strokeWidth="1.8">
-      <rect x="5" y="3" width="14" height="18" rx="2" />
-      <path d="M8 8h8M8 12h8M8 16h5" fill="none" />
-    </svg>
-  ),
-  web: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
-    </svg>
-  ),
-  time: (
-    <svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" strokeWidth="1.8">
-      <path d="M5 20V12M10 20V6M15 20v-9M20 20V9" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  ),
-  notif: (
-    <svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" strokeWidth="1.8">
-      <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
-      <path d="M10 20a2 2 0 0 0 4 0" fill="none" />
-    </svg>
-  ),
-  settings: (
-    <svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" strokeWidth="1.8">
-      <circle cx="12" cy="12" r="3.2" />
+    <svg viewBox="0 0 24 24">
       <path
-        d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
+        d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"
+        fill="#FFD84D"
+        strokeLinejoin="round"
+        stroke="#FFD84D"
+        strokeWidth="1.2"
+      />
+    </svg>
+  ),
+  /* Pixo's own bubble with a face, so it does not look like Instagram */
+  pixo: (
+    <svg viewBox="0 0 24 24">
+      <path
+        d="M12 3.5c4.8 0 8.5 3.2 8.5 7.2s-3.7 7.2-8.5 7.2c-1 0-2-.1-2.9-.4L4.8 20l1.3-3.7C4.4 15 3.5 13 3.5 10.7c0-4 3.7-7.2 8.5-7.2z"
+        fill={W}
+      />
+      <circle cx="9.2" cy="9.6" r="1.25" fill="#8863D9" />
+      <circle cx="14.8" cy="9.6" r="1.25" fill="#8863D9" />
+      <path
+        d="M8.8 12.6q3.2 2.8 6.4 0"
+        fill="none"
+        stroke="#8863D9"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
     </svg>
   ),
-  instagram: CAMERA,
-  calendar: '📅',
-  mail: '✉️',
-  calls: '☎️',
+  gallery: (
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="6.6" r="3.6" fill="#EF796D" />
+      <circle cx="17.4" cy="10.5" r="3.6" fill="#FFB547" />
+      <circle cx="15.3" cy="16.8" r="3.6" fill="#36B976" />
+      <circle cx="8.7" cy="16.8" r="3.6" fill="#498FDE" />
+      <circle cx="6.6" cy="10.5" r="3.6" fill="#8660CE" />
+      <circle cx="12" cy="12" r="2.8" fill="#FFDB65" />
+    </svg>
+  ),
+  search: (
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="4" width="14" height="12" rx="2.5" fill={W} />
+      <path d="M4.5 14.5l3.6-4 2.6 2.7 1.7-1.7 3.1 3z" fill="#498FDE" />
+      <circle cx="13.5" cy="7.6" r="1.3" fill="#498FDE" />
+      <circle cx="15.5" cy="14.5" r="4" fill="#498FDE" stroke={W} strokeWidth="2.2" />
+      <path d="M18.4 17.4l2.8 2.8" stroke={W} strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  ),
+  notes: (
+    <svg viewBox="0 0 24 24">
+      <rect x="5" y="3.5" width="14" height="17" rx="2.5" fill={W} />
+      <path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="#E5B92F" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ),
+  web: (
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.6" fill="#3A86D8" />
+      <circle cx="12" cy="12" r="6.6" fill={W} />
+      <path d="M10.4 11.1l5.2-4.3-4.3 5.2z" fill="#E5484D" />
+      <path d="M13.6 12.9l-5.2 4.3 4.3-5.2z" fill="#3A86D8" />
+      <circle cx="12" cy="12" r="1" fill={W} />
+    </svg>
+  ),
+  time: (
+    <svg viewBox="0 0 24 24">
+      <path d="M6.5 3.5h11M6.5 20.5h11" stroke={W} strokeWidth="2" strokeLinecap="round" />
+      <path d="M7.5 4.5h9c0 4-3 5.6-3 7.5s3 3.5 3 7.5h-9c0-4 3-5.6 3-7.5s-3-3.5-3-7.5z" fill={W} />
+      <path d="M9.6 18.4c.6-1.6 1.6-2.3 2.4-2.3s1.8.7 2.4 2.3z" fill="#7972D3" />
+    </svg>
+  ),
+  notif: (
+    <svg viewBox="0 0 24 24">
+      <path d="M12 3.5c3.3 0 5.6 2.6 5.6 5.9v3.8l1.8 2.9H4.6l1.8-2.9V9.4c0-3.3 2.3-5.9 5.6-5.9z" fill={W} />
+      <path d="M9.6 18.3a2.4 2.4 0 0 0 4.8 0z" fill={W} />
+    </svg>
+  ),
+  settings: (
+    <svg viewBox="0 0 24 24">
+      <path
+        d="M10.3 2.8h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8-2.6-.5v-3.4l2.6-.5.8-1.8L4.1 7.1l2.4-2.4 2.2 1.5 1.8-.8z"
+        fill={W}
+      />
+      <circle cx="12" cy="12" r="3.2" fill="#929BAA" />
+    </svg>
+  ),
+  instagram: (
+    <svg viewBox="0 0 24 24" fill="none" stroke={W} strokeWidth="2.2">
+      <rect x="4" y="4" width="16" height="16" rx="5" />
+      <circle cx="12" cy="12" r="3.8" />
+      <circle cx="17" cy="7" r="1.1" fill={W} stroke="none" />
+    </svg>
+  ),
+  mail: (
+    <svg viewBox="0 0 24 24">
+      <rect x="3.5" y="6" width="17" height="12.5" rx="2.5" fill={W} />
+      <path
+        d="M5 8l7 5.2L19 8"
+        fill="none"
+        stroke="#459FE4"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  calls: (
+    <svg viewBox="0 0 24 24">
+      <path
+        d="M7.2 3.6l2.5.4 1.3 4-2 1.7a11 11 0 0 0 5.4 5.4l1.7-2 4 1.3.4 2.5a2 2 0 0 1-2.1 2.4A15.6 15.6 0 0 1 4.8 5.7a2 2 0 0 1 2.4-2.1z"
+        fill={W}
+      />
+    </svg>
+  ),
 };
+
+/** The icon of a witness's answer on the board: a person speaking */
+export const WITNESS_ICON = (
+  <svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" strokeWidth="1.8" strokeLinejoin="round">
+    <circle cx="9" cy="8" r="3.4" />
+    <path d="M3 20a6 6 0 0 1 12 0z" />
+    <path d="M15 4h6v5h-2.5L16 11V9h-1z" />
+  </svg>
+);

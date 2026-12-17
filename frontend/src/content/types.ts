@@ -269,11 +269,10 @@ export type CaseAppId =
   | 'notif'
   | 'settings'
   | 'instagram'
-  | 'calendar'
   | 'mail'
   | 'calls';
 /** The apps that are a list of dated records */
-export type CaseRecordsId = 'calendar' | 'mail' | 'calls';
+export type CaseRecordsId = 'mail' | 'calls';
 export type CaseProfileId = 'talia' | 'dani';
 /** The drawings of the gallery and the posts (CaseArt) */
 export type CaseArtName =
@@ -290,8 +289,10 @@ export type CaseArtName =
   | 'ball';
 /** A photo the story shows: its path in the phone images' bucket (phone-images.ts) */
 export type CaseImagePath = `${'family' | 'home' | 'places' | 'stage-3'}/${string}.jpg`;
+/** A photo that comes with stage 1 itself, not from the bucket (phone-images.ts) */
+export type CaseBundledPhoto = `bundled/${string}.webp`;
 /** A picture: a drawing, a photo, or Dani's photo */
-export type CaseVisual = CaseArtName | CaseImagePath | 'dani';
+export type CaseVisual = CaseArtName | CaseImagePath | CaseBundledPhoto | 'dani';
 
 /** `key`: the item is part of one of the links in `pairs`. An item without one is an ordinary part of Noa's life */
 interface Keyed {
@@ -376,12 +377,33 @@ export interface PhoneInvestigationText {
     serverChat: string;
     achievement: string;
   };
-  myProfile: { name: string; detail: string; visual?: CaseVisual; key: string };
+  /** Noa's own profile, shown as the other profiles are */
+  myProfile: {
+    name: string;
+    detail: string;
+    visual?: CaseVisual;
+    key: string;
+    title: string;
+    bio: string;
+    stats: { days: number; friends: number; posts: number };
+  };
   profiles: Readonly<Record<CaseProfileId, CaseProfile>>;
   instagram: {
     status: string;
     account: { name: string; detail: string; visual?: CaseVisual };
-    posts: readonly (Keyed & { title: string; detail?: string; visual?: CaseVisual })[];
+    /** The profile's head: the name shown, the bio and the counters */
+    displayName: string;
+    bio: readonly string[];
+    counts: { posts: number; followers: number; following: number };
+    /** The round highlights under the bio; each opens the story archive */
+    highlights: readonly { label: string; emoji: string }[];
+    posts: readonly (Keyed & {
+      title: string;
+      detail?: string;
+      visual?: CaseVisual;
+      likes: number;
+      comments: readonly { from: string; text: string }[];
+    })[];
     stories: readonly string[];
   };
   photos: readonly CasePhoto[];
@@ -391,8 +413,9 @@ export interface PhoneInvestigationText {
   danisPhoto: CaseImagePath;
   danisPhotoMatches: {
     title: string;
-    match: { source: string; text: string; key: string };
-    otherMatch: { source: string; text: string };
+    /** site = where it was found; visual = the picture the result shows */
+    match: { source: string; text: string; key: string; site: string; visual: CaseVisual };
+    otherMatch: { source: string; text: string; site: string; visual: CaseVisual };
   };
   notes: readonly {
     id: string;
@@ -416,7 +439,7 @@ export interface PhoneInvestigationText {
     rows: readonly { title: string; detail: string; isOn?: boolean }[];
   }[];
   /** What a screen reader reads for each photo */
-  images: Readonly<Record<CaseImagePath, string>>;
+  images: Readonly<Record<CaseImagePath | CaseBundledPhoto, string>>;
   pairs: readonly CasePair[];
   hints: {
     /** When one item of a pair is collected and not the other, by the pair's `a` */

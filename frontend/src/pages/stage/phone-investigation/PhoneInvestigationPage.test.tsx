@@ -176,7 +176,8 @@ test('two cards that make a pair: a wrong explanation is refused, the right one 
   expect(xp()).toBe('30 XP');
   expect(document.querySelector('#linkCount')).toHaveTextContent('1/3 קשרים');
   expect(document.querySelectorAll('#links .linked')).toHaveLength(1);
-  expect(within(card('נועה 🌸')).getByRole('button', { name: 'הסרה' })).toBeDisabled();
+  /* Its two cards leave the cards being worked on; the board keeps them, in the link */
+  expect(cards()).toHaveLength(0);
   await waitFor(() => {
     expect(savedBoards(api.changes).at(-1)).toEqual({
       version: 1,
@@ -185,10 +186,36 @@ test('two cards that make a pair: a wrong explanation is refused, the right one 
     });
   });
 
-  /* The same pair again */
-  await user.click(within(card('דני הזכיר')).getByRole('button', { name: 'קישור' }));
-  await user.click(within(card('נועה 🌸')).getByRole('button', { name: 'קישור' }));
+  /* The same pair again, picked from the links found: no XP twice */
+  await user.click(button(/^לחיבור נוסף: 20\.11 דני הזכיר/));
+  await user.click(button(/^לחיבור נוסף: נועה 🌸/));
   expect(linkStatus()).toHaveTextContent('כבר גילית את הקשר הזה.');
+  expect(xp()).toBe('30 XP');
+});
+
+test('a card of a link found can be picked again from the links found, for another link it is part of', async () => {
+  await open({
+    stageState: {
+      'stranger/case': { version: 1, cards: [BULLY, SAD], links: [{ a: BULLY, b: SAD }] },
+    },
+  });
+  const user = userEvent.setup();
+  await start(user);
+  expect(cards()).toHaveLength(0);
+  /* "18.11: you sound older than anyone I know" makes a link with the sad diary entry too */
+  await user.click(app('הודעות'));
+  await user.click(goButton('msgs', 'dani'));
+  await user.click(addButton('את נשמעת הרבה יותר בוגרת מכל מי שאני מכיר. אף אחד לא מבין אותך כמוני'));
+  await user.click(linkButton('את נשמעת'));
+  const again = button(/^לחיבור נוסף: 19\.11/);
+  await user.click(again);
+  expect(again).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('heading', { name: 'מה הקשר בין הפריטים?' })).toBeInTheDocument();
+  await user.click(screen.getByRole('radio', { name: /^המחמאה עשויה לחזק/ }));
+  await user.click(button('בדיקת הקשר'));
+  expect(xp()).toBe('60 XP');
+  expect(document.querySelectorAll('#links .linked')).toHaveLength(2);
+  expect(cards()).toHaveLength(0);
 });
 
 test('two cards that make no pair, and a card picked twice', async () => {
@@ -209,17 +236,104 @@ test('two cards that make no pair, and a card picked twice', async () => {
   expect(linkStatus()).toHaveTextContent('שגיאה: לא נמצא קשר בין שני הפריטים');
 });
 
-test('QueenB asks about a pair with one item on the board', async () => {
+/** The "link" button of the card that shows `text`, which picks it for one of the two places */
+const linkButton = (text: string) => within(card(text)).getByRole('button', { name: 'קישור' });
+/** The card in a place of the link being made, by its place */
+const inPlace = (place: 'ראשונה' | 'שנייה') =>
+  screen.queryByRole('button', { name: `הוצאת ראיה ${place} מהחיבור` });
+
+test('the two places of a link: a card picked takes a place, and its × takes it out again', async () => {
   await open();
   const user = userEvent.setup();
   await start(user);
-  expect(document.querySelector('#beeQuestion')).toHaveTextContent('מה נרצה לגלות על הקשר?');
+  await collectProfileAndDiary(user);
+  expect(inPlace('ראשונה')).not.toBeInTheDocument();
+  expect(screen.getByText('ראיה ראשונה')).toBeInTheDocument();
+
+  await user.click(linkButton('נועה 🌸'));
+  expect(linkButton('נועה 🌸')).toHaveAttribute('aria-pressed', 'true');
+  expect(inPlace('ראשונה')).toBeInTheDocument();
+  expect(inPlace('שנייה')).not.toBeInTheDocument();
+
+  const out = inPlace('ראשונה');
+  if (!out) throw new Error('No card in the first place');
+  await user.click(out);
+  expect(inPlace('ראשונה')).not.toBeInTheDocument();
+  expect(linkButton('נועה 🌸')).toHaveAttribute('aria-pressed', 'false');
+  expect(linkStatus()).toHaveTextContent('הבחירה בוטלה');
+});
+
+test('two cards that make no link stay in their places, and a third card takes the second place', async () => {
+  await open();
+  const user = userEvent.setup();
+  await start(user);
+  await collectProfileAndDiary(user);
+  await user.click(button('מסך הבית'));
+  await user.click(app('פיקסו'));
+  await user.click(goButton('pixo', 'dani'));
+  await user.click(addButton('מחפש חברים לשחק איתם ערב־ערב'));
+
+  await user.click(linkButton('נועה 🌸'));
+  await user.click(linkButton('מחפש חברים'));
+  expect(linkStatus()).toHaveTextContent('שגיאה: לא נמצא קשר');
+  expect(linkButton('נועה 🌸')).toHaveAttribute('aria-pressed', 'true');
+  expect(linkButton('מחפש חברים')).toHaveAttribute('aria-pressed', 'true');
+  /* No XP is taken for a pair that makes no link */
+  expect(xp()).toBe('0 XP');
+
+  await user.click(linkButton('דני הזכיר'));
+  expect(linkButton('מחפש חברים')).toHaveAttribute('aria-pressed', 'false');
+  expect(linkButton('דני הזכיר')).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('heading', { name: 'מה הקשר בין הפריטים?' })).toBeInTheDocument();
+  expect(screen.getByRole('radiogroup', { name: 'מה הקשר בין הפריטים?' })).toBeInTheDocument();
+});
+
+test('a link found: its XP, a cell of the honeycomb, its cards marked, and the links to look back at', async () => {
+  await open();
+  const user = userEvent.setup();
+  await start(user);
+  expect(document.querySelectorAll('.hud .comb .cell')).toHaveLength(3);
+  expect(document.querySelectorAll('.hud .comb .cell.on')).toHaveLength(0);
+  await collectProfileAndDiary(user);
+  await user.click(linkButton('נועה 🌸'));
+  await user.click(linkButton('דני הזכיר'));
+  await user.click(screen.getByRole('radio', { name: /^סמל בית הספר בתמונה/ }));
+  await user.click(button('בדיקת הקשר'));
+
+  expect(document.querySelector('.ws-success')).toHaveTextContent('+30 XP');
+  expect(document.querySelectorAll('.hud .comb .cell.on')).toHaveLength(1);
+  /* The places are empty for the next link, and the two cards have left the cards being worked on */
+  expect(inPlace('ראשונה')).not.toBeInTheDocument();
+  expect(cards()).toHaveLength(0);
+  expect(document.querySelector('.collected .count-chip')).toHaveTextContent('0');
+
+  /* The links found are folded under their line, which says how many */
+  const found = document.querySelector('details.found');
+  expect(found).not.toHaveAttribute('open');
+  const summary = found?.querySelector('summary');
+  if (!(summary instanceof HTMLElement)) throw new Error('No line for the links found');
+  expect(summary).toHaveTextContent('קשרים1');
+  await user.click(summary);
+  expect(found).toHaveAttribute('open');
+  expect(within(found as HTMLElement).getByText(/^סמל בית הספר בתמונה/)).toBeInTheDocument();
+  expect(
+    within(found as HTMLElement).getByRole('button', { name: /^לחיבור נוסף: נועה 🌸/ }),
+  ).toBeInTheDocument();
+});
+
+test('QueenB’s hint asks about a pair with one item on the board, in her bubble', async () => {
+  await open();
+  const user = userEvent.setup();
+  await start(user);
+  await screen.findByRole('button', { name: 'לדבר עם QueenB' });
   await user.click(button('רמז'));
-  expect(document.querySelector('#beeQuestion')).toHaveTextContent('נסי לחבר שני פריטים');
+  expect(
+    await screen.findByText('נסי לחבר שני פריטים ולחשוב מה הם מלמדים יחד.', { selector: '.bd-say' }),
+  ).toBeInTheDocument();
   await user.click(app('פיקסו'));
   await user.click(addButton('נועה 🌸'));
-  await user.click(button('שאלה מנחה'));
-  expect(document.querySelector('#beeQuestion')).toHaveTextContent('מה אפשר ללמוד מתמונה תמימה?');
+  await user.click(button('רמז'));
+  expect(await screen.findByText('מה אפשר ללמוד מתמונה תמימה?', { selector: '.bd-say' })).toBeInTheDocument();
 });
 
 test('the guiding question is also said by QueenB’s bee, in a bubble with the hint look', async () => {
@@ -257,36 +371,85 @@ test('the witnesses: an answer goes on the board, and Escape brings focus back t
   expect(witnesses).toHaveFocus();
 });
 
-test('the image search finds Dani’s photo elsewhere, once his profile was seen', async () => {
+test('the image search: Dani’s photo is ready, a scan finds it elsewhere, and a result opens large', async () => {
   await open();
   const user = userEvent.setup();
   await start(user);
   await user.click(app('חיפוש תמונה'));
-  expect(screen.getByText(/^טיפ:/)).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'תמונת הפרופיל של דני' })).not.toBeInTheDocument();
+  const dani = button('תמונת הפרופיל של דני');
+  expect(dani).toHaveAttribute('aria-pressed', 'true');
+
+  /* One of Noa's photos: two are the same drawing, and only the one chosen is pressed; it is her own */
   await user.click(button('שקיעה בים'));
-  /* Two of Noa's photos are the same drawing; only the one chosen is pressed */
   expect(button('שקיעה בים')).toHaveAttribute('aria-pressed', 'true');
   expect(button('עננים בשמיים')).toHaveAttribute('aria-pressed', 'false');
+  await user.click(button('סריקת תמונה'));
   expect(await screen.findByText('לא נמצאו התאמות', {}, { timeout: 3000 })).toBeInTheDocument();
 
-  await user.click(button('מסך הבית'));
-  await user.click(app('פיקסו'));
-  await user.click(goButton('pixo', 'dani'));
-  await user.click(button('מסך הבית'));
-  await user.click(app('חיפוש תמונה'));
-  const dani = button('תמונת הפרופיל של דני');
   await user.click(dani);
-  expect(dani).toHaveAttribute('aria-pressed', 'true');
+  await user.click(button('סריקת תמונה'));
+  expect(button('סריקת תמונה')).toBeDisabled();
   expect(document.querySelector('.scan-line')).toBeInTheDocument();
+  expect(screen.getByRole('progressbar', { name: 'סורקת את התמונה…' })).toBeInTheDocument();
   expect(await screen.findByText('נמצאו 14 התאמות', {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(document.querySelectorAll('#scanResults .result')).toHaveLength(2);
   await user.click(addButton('"Junior Headset | Summer Campaign", פרסומת של חברת אוזניות'));
   expect(card('תוצאה דומה')).toBeInTheDocument();
+
+  /* Opened large: where it was found, and back to the results */
+  await user.click(button('הגדלת התוצאה: JuniorAudio · אתר החברה'));
+  expect(screen.getByText('JuniorAudio · אתר החברה')).toBeInTheDocument();
+  expect(button('חזרה לתוצאות')).toHaveFocus();
+  await user.click(button('חזרה לתוצאות'));
+  expect(button('הגדלת התוצאה: JuniorAudio · אתר החברה')).toHaveFocus();
 
   /* Back in the search later, the matches are still there */
   await user.click(button('מסך הבית'));
   await user.click(app('חיפוש תמונה'));
   expect(screen.getByText('נמצאו 14 התאמות')).toBeInTheDocument();
+});
+
+test('Instagram: a profile with its counters and grid, and a post that opens with its likes and comments', async () => {
+  await open();
+  const user = userEvent.setup();
+  await start(user);
+  await user.click(app('אינסטגרם'));
+  expect(screen.getByText('עוקבים')).toBeInTheDocument();
+  expect(screen.getByRole('list', { name: 'הפוסטים של נועה 🌸' }).querySelectorAll('li')).toHaveLength(3);
+  await user.click(goButton('instagram', '0'));
+  expect(screen.getByText('48 לייקים')).toBeInTheDocument();
+  expect(screen.getByText('מזל טוב נועה!! 💛')).toBeInTheDocument();
+  await user.click(addButton('סוף סוף בת 13! 🎂'));
+  expect(card('סוף סוף בת 13!')).toBeInTheDocument();
+  /* A highlight opens the story archive */
+  await user.click(button('חזרה'));
+  await user.click(button(/^ים/));
+  expect(screen.getByText('🌅 שקיעה בים · 12.11')).toBeInTheDocument();
+});
+
+test('Pixo: Noa’s picture opens large, can go on the board there, and closes back to her profile', async () => {
+  await open();
+  const user = userEvent.setup();
+  await start(user);
+  await user.click(app('פיקסו'));
+  const photo = button('הגדלת תמונת הפרופיל של נועה, 13');
+  await user.click(photo);
+  const viewer = screen.getByRole('dialog', { name: 'תמונת הפרופיל של נועה 🌸, בגדול' });
+  expect(within(viewer).getByRole('img')).toHaveAccessibleName(/סמל של כתר וספר פתוח/);
+  expect(button('סגירת התמונה')).toHaveFocus();
+  await user.click(within(viewer).getByRole('button', { name: ADD }));
+  expect(card('נועה 🌸')).toBeInTheDocument();
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog', { name: /בגדול/ })).not.toBeInTheDocument();
+  expect(button('הגדלת תמונת הפרופיל של נועה, 13')).toHaveFocus();
+});
+
+test('the phone has no calendar app', async () => {
+  await open();
+  const user = userEvent.setup();
+  await start(user);
+  expect(screen.queryByRole('button', { name: /^יומן/ })).not.toBeInTheDocument();
+  expect(document.querySelector('[data-go="calendar"]')).not.toBeInTheDocument();
 });
 
 test('a saved board comes back when the investigation starts, without what no longer fits the story', async () => {
@@ -304,7 +467,8 @@ test('a saved board comes back when the investigation starts, without what no lo
   });
   const user = userEvent.setup();
   await start(user);
-  expect(cards()).toHaveLength(3);
+  /* The two cards of the link kept are in it, not among the cards being worked on */
+  expect(cards()).toHaveLength(1);
   expect(document.querySelectorAll('#links .linked')).toHaveLength(1);
   expect(document.querySelector('#linkCount')).toHaveTextContent('1/3 קשרים');
   expect(xp()).toBe('30 XP');

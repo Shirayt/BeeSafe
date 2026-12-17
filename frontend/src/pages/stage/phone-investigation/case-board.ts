@@ -63,6 +63,24 @@ export const withLink = (board: CaseBoard, link: CaseLink): CaseBoard => ({
   links: [...board.links, link],
 });
 
+/**
+ * What picking a card does to the two places of the link being made. A card picked again leaves its place; a card
+ * with a place free takes it; with both taken, the new card takes the second's place. Two cards are then tried
+ */
+export type Picking =
+  | { picked: readonly string[]; next: 'pickSecond' | 'cancelled' }
+  | { picked: readonly [string, string]; next: 'try' };
+
+export function pickCard(picked: readonly string[], id: string): Picking {
+  if (picked.includes(id)) {
+    const rest = picked.filter((card) => card !== id);
+    return { picked: rest, next: rest.length ? 'pickSecond' : 'cancelled' };
+  }
+  const [first] = picked;
+  if (first === undefined) return { picked: [id], next: 'pickSecond' };
+  return { picked: [first, id], next: 'try' };
+}
+
 /** The board as it is saved (PUT /me/units/:unitId/state/case) */
 export const boardValue = ({ cards, links }: CaseBoard): JsonValue => ({
   version: BOARD_VERSION,

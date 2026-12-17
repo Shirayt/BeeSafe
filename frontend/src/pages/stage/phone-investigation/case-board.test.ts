@@ -6,6 +6,7 @@ import {
   EMPTY_BOARD,
   guidingQuestion,
   pairOf,
+  pickCard,
   readBoard,
   withCard,
   withLink,
@@ -90,4 +91,26 @@ test('QueenB asks about a pair half on the board, until its link is found', () =
   expect(guidingQuestion(withCard(EMPTY_BOARD, itemId.record('mail', 1)), items, story)).toBe(
     story.hints.otherPair,
   );
+});
+
+test('picking cards for a link: two places, a card picked again leaves its place, a third takes the second place', () => {
+  expect(pickCard([], 'a')).toEqual({ picked: ['a'], next: 'pickSecond' });
+  expect(pickCard(['a'], 'a')).toEqual({ picked: [], next: 'cancelled' });
+  expect(pickCard(['a'], 'b')).toEqual({ picked: ['a', 'b'], next: 'try' });
+  expect(pickCard(['a', 'b'], 'b')).toEqual({ picked: ['a'], next: 'pickSecond' });
+  expect(pickCard(['a', 'b'], 'a')).toEqual({ picked: ['b'], next: 'pickSecond' });
+  expect(pickCard(['a', 'b'], 'c')).toEqual({ picked: ['a', 'c'], next: 'try' });
+});
+
+test('a board saved before the calendar app left the phone loads without its cards, and keeps its links', () => {
+  const saved = {
+    version: 1,
+    cards: ['calendar/0', PROFILE, KNOW, 'calendar/2'],
+    links: [{ a: PROFILE, b: KNOW }],
+  };
+  expect(items.has('calendar/0')).toBe(false);
+  expect(readBoard(saved, items, pairs)).toEqual({
+    cards: [PROFILE, KNOW],
+    links: [{ a: PROFILE, b: KNOW }],
+  });
 });

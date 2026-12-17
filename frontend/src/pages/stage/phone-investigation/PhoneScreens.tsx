@@ -1,14 +1,9 @@
+import { m } from 'motion/react';
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type {
-  CaseAppId,
-  CaseProfileId,
-  CaseRecordsId,
-  CaseThread,
-  PhoneInvestigationText,
-} from '../../../content/types.ts';
+import type { CaseAppId, CaseRecordsId, CaseThread, PhoneInvestigationText } from '../../../content/types.ts';
 import { LOCK_KEYS, type LockKey } from '../kit/lock-keys.ts';
-import { APP_ICONS } from './app-icons.tsx';
+import { APP_COLORS, APP_ICONS } from './app-icons.tsx';
 import { DaniPhoto, Visual, type StoryPictures } from './art.tsx';
 import { CHART_HOURS, itemId, PHOTO_YEAR, threadPhoto } from './case-items.ts';
 import { Collectible } from './Collectible.tsx';
@@ -79,7 +74,7 @@ function Avatar({ thread, pictures }: { thread: CaseThread; pictures: StoryPictu
 }
 
 /** A button that opens a screen; its data-go and data-arg say which, for the tests */
-function GoButton({
+export function GoButton({
   to,
   go,
   className,
@@ -108,7 +103,7 @@ function GoButton({
   );
 }
 
-const TileLink = ({
+export const TileLink = ({
   id,
   label,
   to,
@@ -199,31 +194,33 @@ export function LockScreen({ story, lock }: { story: PhoneInvestigationText; loc
   );
 }
 
+/* The icons come in one after another as the home screen shows, quickly; a tap presses one in a little */
+const ICON_IN = { opacity: 0, scale: 0.86 };
+const ICON_SHOWN = { opacity: 1, scale: 1 };
+const ICON_STEP_S = 0.018;
+const ICON_TAP = { scale: 0.9 };
+
 export function HomeScreen({ story, go }: ScreenProps) {
-  const { date, temperature, weather } = story.homeScreen;
-  const icon = (id: CaseAppId, color: string) => (
-    <span className="icon" style={{ background: color }}>
+  /* Each app's flat colour (APP_COLORS), the same as on the board's cards */
+  const icon = (id: CaseAppId, order: number) => (
+    <m.span
+      className="icon"
+      style={{ background: APP_COLORS[id] }}
+      initial={ICON_IN}
+      animate={ICON_SHOWN}
+      transition={{ duration: 0.22, ease: 'easeOut', delay: order * ICON_STEP_S }}
+      whileTap={ICON_TAP}
+    >
       {APP_ICONS[id]}
-    </span>
+    </m.span>
   );
   return (
     <div className="home">
-      <div className="widget">
-        <div>
-          <div className="clock">{story.clock}</div>
-          <small>{date}</small>
-        </div>
-        <div className="weather">
-          <b>{temperature}</b>
-          <br />
-          <small>{weather}</small>
-        </div>
-      </div>
       <div className="apps">
-        {story.apps.map(({ id, name, color, badge }) => (
+        {story.apps.map(({ id, name, badge }, order) => (
           <GoButton key={id} to={{ app: id }} go={go} className="app">
-            {icon(id, color)}
-            {name}
+            {icon(id, order)}
+            <span className="app-name">{name}</span>
             {badge !== undefined && <span className="badge">{badge}</span>}
           </GoButton>
         ))}
@@ -234,7 +231,7 @@ export function HomeScreen({ story, go }: ScreenProps) {
           return (
             app && (
               <GoButton key={id} to={{ app: id }} go={go} className="app" label={app.name}>
-                {icon(id, app.color)}
+                {icon(id, story.apps.length)}
               </GoButton>
             )
           );
@@ -347,117 +344,6 @@ export function GameApp({ story, go }: ScreenProps) {
           <small>{t('phoneInvestigation.phone.newAchievement')}</small>
           <b>{achievement}</b>
         </Collectible>
-      </div>
-    </>
-  );
-}
-
-const isProfile = (story: PhoneInvestigationText, id: string | undefined): id is CaseProfileId =>
-  id !== undefined && Object.hasOwn(story.profiles, id);
-
-export function PixoApp({ story, go, arg }: ScreenProps & { arg?: string | undefined }) {
-  const { t } = useTranslation();
-  const pixo = appName(story, 'pixo');
-  if (!isProfile(story, arg)) {
-    const { name, detail, visual } = story.myProfile;
-    return (
-      <>
-        <AppBar title={pixo} subtitle={t('phoneInvestigation.phone.myProfile')} go={go} />
-        <div className="pad">
-          <Collectible id={itemId.myProfile()} className="tile">
-            <Visual name={visual} pictures={story} className="post-image" />
-            <b>{name}</b>
-            <small>{detail}</small>
-          </Collectible>
-          {(Object.keys(story.profiles) as CaseProfileId[]).map((id) => (
-            <TileLink
-              key={id}
-              id={itemId.profileLink(id)}
-              label={t('phoneInvestigation.phone.profileOf', { name: story.profiles[id].name })}
-              to={{ app: 'pixo', arg: id }}
-              go={go}
-            />
-          ))}
-        </div>
-      </>
-    );
-  }
-  const profile = story.profiles[arg];
-  const { days, friends, posts } = profile.stats;
-  return (
-    <>
-      <AppBar
-        title={pixo}
-        subtitle={t('phoneInvestigation.phone.profileOf', { name: profile.name })}
-        back="pixo"
-        go={go}
-      />
-      <div className="cover" />
-      <div className="pad">
-        <Collectible id={itemId.profile(arg, 'photo')} className="profile-photo">
-          <span className="frame">
-            <Visual name={profile.visual} pictures={story} />
-          </span>
-        </Collectible>
-        <div className="profile-name">
-          <b>{profile.title}</b>
-          <small>{profile.bio}</small>
-        </div>
-        <Collectible id={itemId.profile(arg, 'account')} className="tile">
-          <small>{t('phoneInvestigation.phone.account')}</small>
-          <div className="stats">
-            <span>
-              <b>{days}</b>
-              {t('phoneInvestigation.phone.daysOnApp', { app: pixo })}
-            </span>
-            <span>
-              <b>{friends}</b>
-              {t('phoneInvestigation.phone.friends')}
-            </span>
-            <span>
-              <b>{posts}</b>
-              {t('phoneInvestigation.phone.posts')}
-            </span>
-          </div>
-        </Collectible>
-        <Collectible id={itemId.profile(arg, 'about')} className="tile">
-          <small>{t('phoneInvestigation.phone.about')}</small>
-          {profile.about}
-        </Collectible>
-        <Collectible id={itemId.profile(arg, 'posts')} className="tile">
-          <small>{t('phoneInvestigation.phone.posts')}</small>
-          {profile.posts}
-        </Collectible>
-      </div>
-    </>
-  );
-}
-
-export function InstagramApp({ story, go }: ScreenProps) {
-  const { t } = useTranslation();
-  const { status, account, posts } = story.instagram;
-  return (
-    <>
-      <AppBar title={appName(story, 'instagram')} subtitle={status} go={go} />
-      <div className="pad">
-        <Collectible id={itemId.instagram('account')} className="tile">
-          <Visual name={account.visual} pictures={story} className="thumb" />
-          <b>{account.name}</b>
-          <small>{account.detail}</small>
-        </Collectible>
-        <TileLink
-          id={itemId.instagram('archive')}
-          label={t('phoneInvestigation.phone.storyArchive')}
-          to={{ app: 'stories' }}
-          go={go}
-        />
-        {posts.map(({ title, detail, visual }, index) => (
-          <Collectible key={title} id={itemId.instagramPost(index)} className="tile">
-            <Visual name={visual} pictures={story} className="post-image" />
-            <b>{title}</b>
-            {detail && <small>{detail}</small>}
-          </Collectible>
-        ))}
       </div>
     </>
   );

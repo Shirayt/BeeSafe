@@ -3,6 +3,7 @@
 import type {} from '@testing-library/jest-dom/vitest';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import { cleanup, configure } from '@testing-library/react';
+import { MotionGlobalConfig } from 'motion/react';
 import { afterAll, afterEach, beforeAll, expect } from 'vitest';
 import { resetPlayerIdForTests } from '../api/player-id.ts';
 import { server } from './server.ts';
@@ -47,6 +48,12 @@ Element.prototype.animate = function animate() {
   queueMicrotask(() => animation.dispatchEvent(new Event('finish')));
   return animation;
 };
+
+/* Motion (stage 1) would take the animate() above for a real one, and also needs the Animation class, which jsdom does
+   not have: with manual timing it animates from script instead, and with its animations skipped each one ends at once,
+   as the one above */
+MotionGlobalConfig.useManualTiming = true;
+MotionGlobalConfig.skipAnimations = true;
 
 /* Nor a canvas to draw on (its getContext() only says so): as a browser without one, it gives none, and the
    pages draw nothing. What they draw is tested in Playwright */

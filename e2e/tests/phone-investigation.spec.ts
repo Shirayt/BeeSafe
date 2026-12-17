@@ -71,7 +71,8 @@ test('stage 1 of the unit "stranger": the phone unlocked, three links, the score
   await open(page, 'notes', 'diary');
   await page.locator('[data-collect="notes/diary/2"]').click();
   await page.locator('[data-collect="notes/diary/1"]').click();
-  await open(page, 'instagram');
+  /* A post of the grid opens with its picture, likes and comments, and is collected there */
+  await open(page, 'instagram', '0');
   await page.locator('[data-collect="instagram/post/0"]').click();
   await open(page, 'msgs', 'dani');
   await page.locator('[data-collect="msgs/dani/2/0"]').click();
@@ -82,6 +83,8 @@ test('stage 1 of the unit "stranger": the phone unlocked, three links, the score
   await expect(page.locator('[data-collect="msgs/class/0/0"]')).toBeDisabled();
 
   await link(page, 'pixo/me', 'notes/diary/2', 'סמל בית הספר בתמונה הוא מקור אפשרי למידע על בית הספר.');
+  /* A link's two cards leave the cards being worked on */
+  await expect(page.locator('#cards .evidence')).toHaveCount(4);
   await link(page, 'instagram/post/0', 'msgs/dani/2/0', 'הפוסט הציבורי הוא מקור אפשרי לתאריך יום ההולדת.');
   await expect(page.locator('#reveal')).toHaveCount(0);
   await link(page, 'msgs/class/0/0', 'notes/diary/1', 'ההודעה הפוגענית פגעה בביטחון העצמי של נועה.');
@@ -104,7 +107,8 @@ test('stage 1 of the unit "stranger": the phone unlocked, three links, the score
   /* The next visit finds the board as it was, and the case solved */
   await page.reload();
   await page.getByRole('button', { name: 'התחלת החקירה' }).click();
-  await expect(page.locator('#cards .evidence')).toHaveCount(6);
+  /* Every card collected is in a link found, so none is left being worked on */
+  await expect(page.locator('#cards .evidence')).toHaveCount(0);
   await expect(page.locator('#links .linked')).toHaveCount(3);
   await expect(page.locator('#reveal')).toBeVisible();
 });
