@@ -21,6 +21,11 @@ test('only a teacher of an active class can list it or assign ready-made units',
   await repositories.memberships.join(unrelated.id, OTHER);
   const base = '/api/teacher/classes';
   const api = request(app);
+  const progress = base + '/' + classroom.id + '/progress';
+  await api.get(progress).expect(401);
+  await api.get(progress).set('Cookie', studentCookie).expect(403);
+  await api.get(progress).set('Cookie', otherCookie).expect(404);
+  await api.get(progress).set('Cookie', meCookie).expect(200, { units: [] });
   const list = (cookie: string) => api.get(base).set('Cookie', cookie);
   const assign = (cookie: string, classId: string, unitId: string, origin = CLIENT_ORIGIN) =>
     api

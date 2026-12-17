@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { DuplicateAssignmentError, DuplicateMembershipError } from '../../../src/repositories/education.ts';
+import { ClassAssignmentsService } from '../../../src/services/class-assignments.service.ts';
 import { PLAYER_1, PLAYER_2, type SetUp } from './setup.ts';
 
 export function educationContract(setUp: SetUp) {
@@ -14,6 +15,66 @@ export function educationContract(setUp: SetUp) {
     return { ...repos, org, a, b, batch };
   }
   describe('accounts and education', () => {
+    test('class progress counts zero scores and omits inactive students and assignments', async () => {
+      const repos = await fixture();
+      const { a, b, batch, org, accounts, assignments, memberships, organizations, players, scores } = repos;
+      const disabled = 'a02da1ba-09fd-4da3-99e1-f84cd2de0001';
+      const departed = 'a02da1ba-09fd-4da3-99e1-f84cd2de0002';
+      const outsider = 'a02da1ba-09fd-4da3-99e1-f84cd2de0003';
+      for (const [playerId, displayName, role, isActive] of [
+        [PLAYER_1, 'Teacher', 'teacher', true],
+        [PLAYER_2, 'Student', 'student', true],
+        [disabled, 'Disabled', 'student', false],
+        [departed, 'Departed', 'student', true],
+        [outsider, 'Other teacher', 'teacher', true],
+      ] as const) {
+        await players.findOrCreate(playerId);
+        await accounts.save({
+          playerId,
+          authUserId: playerId,
+          displayName,
+          role,
+          isActive,
+          addressForm: null,
+        });
+        await memberships.join(playerId === outsider ? b.id : a.id, playerId);
+      }
+      await memberships.leave(a.id, departed);
+      const service = new ClassAssignmentsService(repos);
+      expect(await service.progress(PLAYER_1, a.id)).toEqual({ units: [] });
+      await assignments.createMany({ ...batch, classIds: [a.id] });
+      await assignments.createMany({ ...batch, classIds: [a.id], unitId: 'bully' });
+      const [archived] = await assignments.createMany({ ...batch, classIds: [a.id], unitId: 'feed' });
+      if (!archived) throw new Error('Missing assignment fixture');
+      await assignments.archive(archived.id);
+      for (const stage of [1, 2, 3, 4] as const) {
+        await scores.saveBest({ playerId: PLAYER_2, unitId: 'stranger', stage, bestXp: 0 });
+      }
+      await scores.saveBest({ playerId: PLAYER_2, unitId: 'bully', stage: 4, bestXp: 90 });
+      await scores.saveBest({ playerId: PLAYER_1, unitId: 'stranger', stage: 1, bestXp: 90 });
+      await scores.saveBest({ playerId: PLAYER_2, unitId: 'feed', stage: 1, bestXp: 90 });
+      const result = await service.progress(PLAYER_1, a.id);
+      expect(result.units).toHaveLength(2);
+      expect(result.units).toEqual(
+        expect.arrayContaining([
+          { unitId: 'stranger', students: [{ name: 'Student', stagesCompleted: 4, done: true }] },
+          { unitId: 'bully', students: [{ name: 'Student', stagesCompleted: 1, done: false }] },
+        ]),
+      );
+      await expect(service.progress(outsider, a.id)).rejects.toMatchObject({
+        code: 'class_not_found',
+        status: 404,
+      });
+      await memberships.leave(a.id, PLAYER_2);
+      expect((await service.progress(PLAYER_1, a.id)).units.every((unit) => unit.students.length === 0)).toBe(
+        true,
+      );
+      await organizations.deactivate(org.id);
+      await expect(service.progress(PLAYER_1, a.id)).rejects.toMatchObject({
+        code: 'class_not_found',
+        status: 404,
+      });
+    });
     test('malformed IDs behave like absent records and leave active memberships intact', async () => {
       const { accounts, organizations, classes, memberships, assignments, a } = await fixture();
       const member = await memberships.join(a.id, PLAYER_1);

@@ -5,4 +5,5 @@ import { http, HttpResponse } from 'msw';
 
 export const server = setupServer(
   http.get('/api/teacher/classes', () => HttpResponse.json({ classes: [], readyUnits: [] })),
+  http.get('/api/teacher/classes/:classId/progress', () => HttpResponse.json({ units: [] })),
 );

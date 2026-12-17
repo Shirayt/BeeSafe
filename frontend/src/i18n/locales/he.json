@@ -1,4 +1,14 @@
 {
+  "classProgress": {
+    "title": "התקדמות בכיתה",
+    "loading": "טוענים את ההתקדמות…",
+    "error": "לא הצלחנו לטעון את ההתקדמות.",
+    "noAssignments": "אין יחידות פעילות להצגת התקדמות.",
+    "noStudents": "אין כרגע תלמידים פעילים בכיתה.",
+    "stages": "{{done}} מתוך {{total}} שלבים",
+    "done": "הושלם",
+    "incomplete": "טרם הושלם"
+  },
   "classAssignments": {
     "title": "הכיתות שלך",
     "loading": "טוענים את הכיתות…",
