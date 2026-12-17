@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { DuplicateAssignmentError } from '../../../src/repositories/education.ts';
+import { DuplicateAssignmentError, DuplicateMembershipError } from '../../../src/repositories/education.ts';
 import { PLAYER_1, PLAYER_2, type SetUp } from './setup.ts';
 
 export function educationContract(setUp: SetUp) {
@@ -14,6 +14,56 @@ export function educationContract(setUp: SetUp) {
     return { ...repos, org, a, b, batch };
   }
   describe('accounts and education', () => {
+    test('malformed IDs behave like absent records and leave active memberships intact', async () => {
+      const { accounts, organizations, classes, memberships, assignments, a } = await fixture();
+      const member = await memberships.join(a.id, PLAYER_1);
+      const invalid = 'abc';
+      expect(await accounts.find(invalid)).toBeNull();
+      expect(await accounts.setAddressForm(invalid, 'neutral')).toBeNull();
+      expect(await organizations.find(invalid)).toBeNull();
+      expect(await organizations.deactivate(invalid)).toBeNull();
+      expect(await classes.find(invalid)).toBeNull();
+      expect(await classes.archive(invalid)).toBeNull();
+      expect(await memberships.leave(invalid, PLAYER_1)).toBeNull();
+      expect(await memberships.leave(a.id, invalid)).toBeNull();
+      expect(await memberships.listByClass(invalid)).toEqual([]);
+      expect(await memberships.listByPlayer(invalid)).toEqual([]);
+      expect(await assignments.listByClass(invalid)).toEqual([]);
+      expect(await assignments.archive(invalid)).toBeNull();
+      expect(await memberships.listByClass(a.id)).toEqual([member]);
+    });
+    test('an address preference edit cannot undo a concurrent administrative change', async () => {
+      const { accounts } = await fixture();
+      const original = await accounts.save({
+        playerId: PLAYER_1,
+        authUserId: PLAYER_2,
+        role: 'teacher',
+        displayName: 'Original',
+        isActive: true,
+        addressForm: null,
+      });
+      const disabled = await accounts.save({
+        ...original,
+        isActive: false,
+        displayName: 'Updated',
+        role: 'student',
+      });
+      const updated = await accounts.setAddressForm(original.playerId, 'feminine');
+      expect(updated).toEqual({
+        ...disabled,
+        addressForm: 'feminine',
+        updatedAt: expect.any(String) as unknown,
+      });
+      expect(await accounts.find(original.playerId)).toEqual(updated);
+    });
+    test('concurrent joins leave one membership and one typed conflict', async () => {
+      const { memberships, a } = await fixture();
+      const join = () => memberships.join(a.id, PLAYER_1);
+      const results = await Promise.allSettled([join(), join()]);
+      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+      expect(results.find((r) => r.status === 'rejected')?.reason).toBeInstanceOf(DuplicateMembershipError);
+      expect(await memberships.listByClass(a.id)).toHaveLength(1);
+    });
     test('queued writes snapshot their arguments and return detached records', async () => {
       const { organizations, assignments, a, b, batch } = await fixture();
       const input = { name: 'Original', type: 'school' as const };
@@ -98,7 +148,7 @@ export function educationContract(setUp: SetUp) {
       expect(await organizations.find(org.id)).toEqual(org);
       expect(await classes.find(a.id)).toEqual(a);
       const first = await memberships.join(a.id, PLAYER_1);
-      await expect(memberships.join(a.id, PLAYER_1)).rejects.toThrow();
+      await expect(memberships.join(a.id, PLAYER_1)).rejects.toThrow(DuplicateMembershipError);
       await memberships.join(b.id, PLAYER_1);
       await memberships.join(a.id, PLAYER_2);
       expect(await memberships.listByPlayer(PLAYER_1)).toHaveLength(2);

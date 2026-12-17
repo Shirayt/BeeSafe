@@ -1,4 +1,9 @@
-import { prepareBatch, DuplicateAssignmentError, type EducationRepositories } from '../education.ts';
+import {
+  prepareBatch,
+  DuplicateAssignmentError,
+  DuplicateMembershipError,
+  type EducationRepositories,
+} from '../education.ts';
 import type { LocalData } from './local-data.ts';
 import { timestamp, type LocalOptions } from './options.ts';
 import type { Store } from './store.ts';
@@ -26,6 +31,14 @@ export function localEducation(
   return {
     accounts: {
       find: (playerId) => read((data) => data.accounts.find((a) => a.playerId === playerId) ?? null),
+      setAddressForm: (playerId, addressForm) =>
+        write((data) => {
+          const account = data.accounts.find((row) => row.playerId === playerId);
+          if (!account) return null;
+          account.addressForm = addressForm;
+          account.updatedAt = now();
+          return account;
+        }),
       save: ({ playerId, authUserId, displayName, role, addressForm, isActive }) =>
         write((data) => {
           const saved = data.accounts.find((account) => account.playerId === playerId);
@@ -75,6 +88,8 @@ export function localEducation(
     memberships: {
       join: (classId, playerId) =>
         write((data) => {
+          if (data.memberships.some((m) => m.classId === classId && m.playerId === playerId && !m.leftAt))
+            throw new DuplicateMembershipError();
           const row = { id: newId(), classId, playerId, joinedAt: now(), leftAt: null };
           data.memberships.push(row);
           return row;

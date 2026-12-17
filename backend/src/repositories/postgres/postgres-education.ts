@@ -9,11 +9,12 @@ import { digestSchema } from '../../schemas/education.ts';
 import {
   prepareBatch,
   DuplicateAssignmentError,
+  DuplicateMembershipError,
   type EducationRepositories,
   type Account,
   type LoginIdentity,
 } from '../education.ts';
-import { iso, json, type Db } from './db.ts';
+import { iso, isUuid, json, type Db } from './db.ts';
 
 const ACCOUNT = `id as "playerId", auth_user_id as "authUserId", display_name as "displayName", role,
  address_form as "addressForm", is_active as "isActive", ${iso('updated_at')} as "updatedAt"`;
@@ -27,6 +28,13 @@ const ASSIGNMENT = `id, class_id as "classId", unit_id as "unitId", assigned_by 
  ${iso('assigned_at')} as "assignedAt", ${iso('due_at')} as "dueAt", ${iso('archived_at')} as "archivedAt"`;
 
 export function postgresEducation(db: Db): EducationRepositories {
+  /** Only for statements whose parameters are all UUIDs. Invalid IDs cannot match a row. */
+  async function listByIds<T extends object>(sql: string, ids: string[]): Promise<T[]> {
+    return ids.every(isUuid) ? db.query<T>(sql, ids) : [];
+  }
+  async function oneByIds<T extends object>(sql: string, ids: string[]): Promise<T | null> {
+    return (await listByIds<T>(sql, ids))[0] ?? null;
+  }
   async function first<T extends object>(sql: string, params: unknown[]): Promise<T | null> {
     return (await db.query<T>(sql, params))[0] ?? null;
   }
@@ -37,7 +45,14 @@ export function postgresEducation(db: Db): EducationRepositories {
   }
   return {
     accounts: {
-      find: (id) => first<Account>(`select ${ACCOUNT} from players where id = $1`, [id]),
+      find: (id) => oneByIds<Account>(`select ${ACCOUNT} from players where id = $1`, [id]),
+      async setAddressForm(playerId, addressForm) {
+        if (!isUuid(playerId)) return null;
+        return first<Account>(
+          `update players set address_form = $2, updated_at = now() where id = $1 returning ${ACCOUNT}`,
+          [playerId, addressForm],
+        );
+      },
       save: (account) =>
         required<Account>(
           `update players set auth_user_id = $2, display_name = $3, role = $4,
@@ -78,9 +93,9 @@ export function postgresEducation(db: Db): EducationRepositories {
           `insert into organizations(name, type) values($1, $2) returning ${ORGANIZATION}`,
           [organization.name, organization.type],
         ),
-      find: (id) => first<Organization>(`select ${ORGANIZATION} from organizations where id = $1`, [id]),
+      find: (id) => oneByIds<Organization>(`select ${ORGANIZATION} from organizations where id = $1`, [id]),
       deactivate: (id) =>
-        first<Organization>(
+        oneByIds<Organization>(
           `update organizations set is_active = false, updated_at = now() where id = $1 and is_active returning ${ORGANIZATION}`,
           [id],
         ),
@@ -91,31 +106,36 @@ export function postgresEducation(db: Db): EducationRepositories {
           `insert into classes(organization_id, name, academic_year) values($1, $2, $3) returning ${CLASSROOM}`,
           [classroom.organizationId, classroom.name, classroom.academicYear],
         ),
-      find: (id) => first<Classroom>(`select ${CLASSROOM} from classes where id = $1`, [id]),
+      find: (id) => oneByIds<Classroom>(`select ${CLASSROOM} from classes where id = $1`, [id]),
       archive: (id) =>
-        first<Classroom>(
+        oneByIds<Classroom>(
           `update classes set archived_at = now() where id = $1 and archived_at is null returning ${CLASSROOM}`,
           [id],
         ),
     },
     memberships: {
-      join: (classId, playerId) =>
-        required<ClassMembership>(
-          `insert into class_members(class_id, player_id) values($1, $2) returning ${MEMBERSHIP}`,
+      async join(classId, playerId) {
+        const membership = await first<ClassMembership>(
+          `insert into class_members(class_id, player_id) values($1, $2)
+           on conflict (class_id, player_id) where left_at is null do nothing
+           returning ${MEMBERSHIP}`,
           [classId, playerId],
-        ),
+        );
+        if (!membership) throw new DuplicateMembershipError();
+        return membership;
+      },
       leave: (classId, playerId) =>
-        first<ClassMembership>(
+        oneByIds<ClassMembership>(
           `update class_members set left_at = now() where class_id = $1 and player_id = $2 and left_at is null returning ${MEMBERSHIP}`,
           [classId, playerId],
         ),
       listByClass: (id) =>
-        db.query<ClassMembership>(
+        listByIds<ClassMembership>(
           `select ${MEMBERSHIP} from class_members where class_id = $1 and left_at is null order by joined_at, id`,
           [id],
         ),
       listByPlayer: (id) =>
-        db.query<ClassMembership>(
+        listByIds<ClassMembership>(
           `select ${MEMBERSHIP} from class_members where player_id = $1 and left_at is null order by joined_at, id`,
           [id],
         ),
@@ -143,12 +163,12 @@ export function postgresEducation(db: Db): EducationRepositories {
         }
       },
       listByClass: (id) =>
-        db.query<Assignment>(
+        listByIds<Assignment>(
           `select ${ASSIGNMENT} from assignments where class_id = $1 and archived_at is null order by assigned_at, id`,
           [id],
         ),
       archive: (id) =>
-        first<Assignment>(
+        oneByIds<Assignment>(
           `update assignments set archived_at = now() where id = $1 and archived_at is null returning ${ASSIGNMENT}`,
           [id],
         ),

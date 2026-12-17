@@ -32,6 +32,13 @@ export type AssignmentBatch = Pick<Assignment, 'unitId' | 'assignedBy' | 'dueAt'
   classIds: readonly string[];
 };
 
+export class DuplicateMembershipError extends Error {
+  override name = 'DuplicateMembershipError';
+  constructor() {
+    super('The player is already an active member of this class');
+  }
+}
+
 export class DuplicateAssignmentError extends Error {
   override name = 'DuplicateAssignmentError';
   constructor() {
@@ -48,7 +55,9 @@ export function prepareBatch(input: AssignmentBatch): AssignmentBatch {
 export interface EducationRepositories {
   accounts: {
     find(playerId: string): Promise<Account | null>;
+    /** Full replacement for provisioning only. Profile edits must use field-specific operations. */
     save(account: Omit<Account, 'updatedAt'>): Promise<Account>;
+    setAddressForm(playerId: string, addressForm: AddressForm): Promise<Account | null>;
   };
   identities: {
     create(identity: Omit<LoginIdentity, 'createdAt'>): Promise<LoginIdentity>;
