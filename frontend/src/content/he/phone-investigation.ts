@@ -31,8 +31,7 @@ export const phoneInvestigation: PhoneInvestigationText = {
     { id: 'time', name: 'זמן מסך', color: '#A2EADF' },
     { id: 'notif', name: 'התראות', color: '#FB8C69', badge: 9 },
     { id: 'settings', name: 'הגדרות', color: '#B8B2C6' },
-    { id: 'instagram', name: 'Instagram', color: '#7354D1' },
-    { id: 'calendar', name: 'יומן', color: '#FFD95A' },
+    { id: 'instagram', name: 'אינסטגרם', color: '#7354D1' },
     { id: 'mail', name: 'דואר', color: '#A2EADF' },
     { id: 'calls', name: 'שיחות', color: '#3FC0B2' },
   ],
@@ -249,6 +248,10 @@ export const phoneInvestigation: PhoneInvestigationText = {
     name: 'נועה 🌸',
     detail: 'תמונת פרופיל ציבורית · 12.11',
     key: 'profile',
+    visual: 'bundled/noa-profile.webp',
+    title: 'נועה, 13',
+    bio: 'כדורסל · ציור · שקיעות בים',
+    stats: { days: 312, friends: 64, posts: 5 },
   },
   profiles: {
     talia: {
@@ -274,10 +277,41 @@ export const phoneInvestigation: PhoneInvestigationText = {
   instagram: {
     status: 'נועה · חשבון ציבורי',
     account: { name: 'noa_13', detail: 'חשבון ציבורי' },
+    displayName: 'נועה 🌸',
+    bio: ['🏀 כדורסל · 🎨 ציור', 'מכורה לשקיעות 🌅'],
+    counts: { posts: 3, followers: 214, following: 187 },
+    highlights: [
+      { emoji: '🌅', label: 'ים' },
+      { emoji: '📚', label: 'לימודים' },
+      { emoji: '🎨', label: 'ציורים' },
+    ],
+    /* visual: 'cake' and 'ball' are drawings until there are photos (instagram/ in the bucket) */
     posts: [
-      { title: 'סוף סוף בת 13! 🎂', detail: '14.03 · פוסט ציבורי', key: 'birthday' },
-      { title: 'אימון כדורסל היום!', detail: '19.11 · פוסט ציבורי', key: 'sport' },
-      { title: 'שקיעה יפה', visual: 'sunset' },
+      {
+        title: 'סוף סוף בת 13! 🎂',
+        detail: '14.03 · פוסט ציבורי',
+        key: 'birthday',
+        visual: 'cake',
+        likes: 48,
+        comments: [
+          { from: 'talia_13', text: 'מזל טוב נועה!! 💛' },
+          { from: 'yael.k', text: 'עד 120 🎉' },
+        ],
+      },
+      {
+        title: 'אימון כדורסל היום!',
+        detail: '19.11 · פוסט ציבורי',
+        key: 'sport',
+        visual: 'ball',
+        likes: 31,
+        comments: [{ from: 'lia.malka', text: 'אלופה 🏀' }],
+      },
+      {
+        title: 'שקיעה יפה',
+        visual: 'sunset',
+        likes: 27,
+        comments: [{ from: 'talia_13', text: 'איזה צבעים 😍' }],
+      },
     ],
     stories: ['🌅 שקיעה בים · 12.11', '📚 יום לימודים · 19.11', '🎨 ציור חדש · 17.11'],
   },
@@ -336,8 +370,15 @@ export const phoneInvestigation: PhoneInvestigationText = {
       source: 'תוצאה דומה · מקור לא מאומת',
       text: '"Junior Headset | Summer Campaign", פרסומת של חברת אוזניות',
       key: 'stolen',
+      site: 'JuniorAudio · אתר החברה',
+      visual: 'stage-3/star-gamer12-headset.jpg',
     },
-    otherMatch: { source: 'אתר עיצוב', text: 'תמונה דומה בגלריית דוגמאות' },
+    otherMatch: {
+      source: 'אתר עיצוב',
+      text: 'תמונה דומה בגלריית דוגמאות',
+      site: 'גלריית דוגמאות לעיצוב',
+      visual: 'stage-3/star-gamer12-headset-close.jpg',
+    },
   },
 
   notes: [
@@ -389,13 +430,8 @@ export const phoneInvestigation: PhoneInvestigationText = {
     { from: 'אמא', text: 'ראיתי אור בחדר שלך...', time: '08:10' },
     { from: 'קבוצת הכיתה', text: '12 הודעות חדשות', time: '15:20' },
   ],
-  /* The calendar, mail and calls */
+  /* The mail and calls */
   records: {
-    calendar: [
-      { date: '18.11', text: 'מבחן מתמטיקה' },
-      { date: '25.11', text: 'פעילות בית ספר' },
-      { date: '27.11', text: 'גלידה עם טליה' },
-    ],
     mail: [
       { date: '25.11', text: 'עדכון מבית הספר' },
       { date: '28.11', text: 'התקבלה בקשה לאיפוס הסיסמה שלך', key: 'email' },
@@ -446,6 +482,8 @@ export const phoneInvestigation: PhoneInvestigationText = {
 
   /* Photos in the phone-images bucket (a path inside it, such as 'home/cat.jpg'), and the description a screen reader reads */
   images: {
+    'bundled/noa-profile.webp':
+      'נערה מחייכת במדי בית ספר. על הסוודר שלה ועל הדגל מאחוריה: סמל של כתר וספר פתוח',
     'family/grandpa.jpg': 'סבא משקה עציצים בגינה',
     'family/itai-bike.jpg': 'ילד עם קסדה רוכב על אופניים',
     'family/dad.jpg': 'אבא מכין פיקניק מתחת לעץ',

@@ -4,17 +4,17 @@ import type { PhoneInvestigationText } from '../../../content/types.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import type { Screen } from './collect-context.ts';
 import { ImageSearch } from './ImageSearch.tsx';
+import { InstagramApp } from './InstagramApp.tsx';
+import { PixoApp } from './PixoApp.tsx';
 import {
   BrowserApp,
   GalleryApp,
   GameApp,
   HomeScreen,
-  InstagramApp,
   LockScreen,
   MessagesApp,
   NotesApp,
   NotificationsApp,
-  PixoApp,
   RecordsApp,
   ScreenTimeApp,
   SettingsApp,
@@ -30,7 +30,7 @@ export interface PhoneProps {
   screen: Screen;
   go: (screen: Screen) => void;
   lock: LockState;
-  search: { seenDaniProfile: boolean; daniPhotoScanned: boolean; onDaniPhotoScanned: () => void };
+  search: { daniPhotoScanned: boolean; onDaniPhotoScanned: () => void };
   /** The witness chosen, while their panel is open in place of the screen */
   witnesses: { open: boolean; witness: number; onWitness: (witness: number) => void; onClose: () => void };
   onHome: () => void;
@@ -130,7 +130,6 @@ function ScreenContent({
       return <InstagramApp {...props} />;
     case 'stories':
       return <StoriesScreen {...props} />;
-    case 'calendar':
     case 'mail':
     case 'calls':
       return <RecordsApp {...props} app={screen.app} />;

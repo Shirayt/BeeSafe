@@ -1,3 +1,4 @@
+import { AnimatePresence, m } from 'motion/react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dragItem, useCollect } from './collect-context.ts';
@@ -35,7 +36,19 @@ export function Collectible({
           collect(id);
         }}
       >
-        {added ? '✓' : '＋'}
+        {/* A new mark each time it changes, so the ✓ pops in as the item lands on the board; a screen opened
+            later shows its marks as they are */}
+        <AnimatePresence initial={false}>
+          <m.span
+            key={added ? 'added' : 'add'}
+            className="add-mark"
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 24 }}
+          >
+            {added ? '✓' : '＋'}
+          </m.span>
+        </AnimatePresence>
       </button>
     </div>
   );

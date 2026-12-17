@@ -3,7 +3,7 @@ import { phoneInvestigation as story } from '../../../content/he/phone-investiga
 import { createI18n } from '../../../i18n/i18n.ts';
 import { PSEUDO_LANG } from '../../../i18n/languages.ts';
 import { pseudoLocalize } from '../../../i18n/pseudo.ts';
-import { caseItems, itemId } from './case-items.ts';
+import { caseItems, itemId, kindOf } from './case-items.ts';
 
 const items = caseItems(story, createI18n({ lng: 'he' }).t);
 const item = (id: string) => {
@@ -75,6 +75,15 @@ test('a witness’s answer: the question and the answer, from the witness, with 
     source: 'עדות · טליה – החברה של נועה',
     visual: undefined,
   });
+});
+
+test('every item has a kind for its card’s icon: its app, Instagram for a story, or a witness', () => {
+  for (const id of items.keys()) expect(kindOf(id, story.apps), id).toBeDefined();
+  expect(kindOf(itemId.message('dani', 2, 0), story.apps)).toBe('msgs');
+  expect(kindOf(itemId.story(0), story.apps)).toBe('instagram');
+  expect(kindOf(itemId.record('calls', 0), story.apps)).toBe('calls');
+  expect(kindOf(itemId.witnessAnswer(1, 0), story.apps)).toBe('witness');
+  expect(kindOf('nowhere/0', story.apps)).toBeUndefined();
 });
 
 test('the IDs do not depend on the language, so a saved board is found in any language', () => {

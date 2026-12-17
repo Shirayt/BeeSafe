@@ -55,6 +55,18 @@ export const itemId = {
   witnessAnswer: (witness: number, answer: number) => `witness/${String(witness)}/${String(answer)}`,
 };
 
+/** Where an item is from, for the icon of its card: one of the phone's apps, or a witness */
+export type EvidenceKind = CaseAppId | 'witness';
+
+/* The first part of an item's ID (itemId), and the kind it is when it is not the app's own ID */
+const KIND_BY_HEAD: Readonly<Record<string, EvidenceKind>> = { stories: 'instagram', witness: 'witness' };
+
+/** The kind of the item `id`, from the first part of its ID; undefined for an ID that is not an item's */
+export function kindOf(id: string, apps: readonly { id: CaseAppId }[]): EvidenceKind | undefined {
+  const head = id.slice(0, id.indexOf('/'));
+  return KIND_BY_HEAD[head] ?? apps.find((app) => app.id === head)?.id;
+}
+
 /** The hours under the screen time chart */
 export const CHART_HOURS = ['00', '06', '12', '18', '23'] as const;
 /** The year of Noa's photos, after their day and month */
@@ -186,7 +198,7 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
     add(itemId.story(index), inApp('instagram', t('phoneInvestigation.phone.storyArchive')), text);
   });
 
-  for (const app of ['calendar', 'mail', 'calls'] as const)
+  for (const app of ['mail', 'calls'] as const)
     story.records[app].forEach(({ date, text, key }, index) => {
       add(itemId.record(app, index), inApp(app), lines(date, text), { key });
     });
