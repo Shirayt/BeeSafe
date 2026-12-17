@@ -4,7 +4,7 @@ What the API, the saved data and the security rules are, for whoever changes the
 
 ## API
 
-All routes are under `/api` and return JSON. Health and login are public. All other routes require an active account authenticated by the session cookie. Every write checks the browser Origin.
+All routes are under `/api` and return JSON. Health and login are public. Logout can also clear a missing or expired session. All other routes require an active account authenticated by the session cookie. Every write checks the browser Origin.
 
 | Method       | Path                           | Does                                                                         |
 | ------------ | ------------------------------ | ---------------------------------------------------------------------------- |
@@ -97,7 +97,7 @@ When `addressForm` is null, either role can choose how to be addressed or skip. 
 
 Both roles can use the map, closet, games, certificates, and their own profile, scores and stage state. The teacher dashboard, unit creation and educator feed are teacher-only. Express applies the teacher check to unit creation and all feed endpoints. The dashboard still shows sample data.
 
-The map lists ready-made units and the signed-in player's own units as before. Both roles can open and play a unit shared through the feed. A private unit belongs to its creator. The feed's **Try as student** link opens the teacher's own map and uses that teacher's progress. Certificate URLs are available to either role for units they can open. The map still shows completion before offering its certificate link.
+The map lists ready-made units and the signed-in player's own units as before. Both roles can open and play a unit shared through the feed. A private unit belongs to its creator. The feed's **Try as student** link opens the teacher's own map and uses that teacher's progress. The client opens the certificate after all stages are complete or when the player has all stages open. This applies to direct visits as well as the map link.
 
 After the address-form prompt, students land on the map and teachers on the dashboard. The account page handles preferences and sign-out. At a session boundary the client discards private queries, cancels in-flight reads and drops the old browser player ID. Existing anonymous rows and progress stay under their original UUIDs, pending a trusted migration. Expiry during a game returns to login with a warning about unsaved progress.
 

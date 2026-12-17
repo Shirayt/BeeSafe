@@ -16,7 +16,7 @@ export function authRouter(controller: AuthController, origin: string): Router {
   };
   return Router()
     .post('/auth/login', protect, controller.login)
-    .post('/auth/logout', controller.authenticate, protect, controller.logout)
+    .post('/auth/logout', protect, controller.logout)
     .get('/auth/session', protect, controller.session)
     .put('/me/address-form', controller.authenticate, protect, controller.addressForm)
     .use(withoutSecrets);

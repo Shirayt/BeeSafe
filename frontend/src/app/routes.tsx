@@ -1,9 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { createBrowserRouter, data, type RouteObject } from 'react-router';
+import { createBrowserRouter, data, redirect, type RouteObject } from 'react-router';
 import { feedQuery } from '../api/feed.ts';
 import { meQuery } from '../api/me.ts';
 import { scoresQuery, stageStateQuery } from '../api/progress.ts';
 import { unitQuery } from '../api/units.ts';
+import { isUnitFinished } from '../lib/finished-units.ts';
 import { requirePageSession } from './session-routes.ts';
 import { RouteErrorPage } from '../pages/ErrorPage.tsx';
 import { LoadingPage } from '../pages/LoadingPage.tsx';
@@ -81,10 +82,12 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
             await signedIn();
             const { unitId } = params;
             if (unitId === undefined) throw data(null, { status: 404 });
-            await Promise.all([
+            const [, player, scores] = await Promise.all([
               queryClient.query({ ...unitQuery(unitId), staleTime: 'static' }),
-              loadPlayer(),
+              queryClient.query(meQuery()),
+              queryClient.query(scoresQuery()),
             ]);
+            if (!player.allStagesOpen && !isUnitFinished(scores, unitId)) return redirect('/');
             return null;
           },
           lazy: {

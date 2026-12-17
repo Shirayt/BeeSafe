@@ -42,13 +42,14 @@ test('a finished unit opens its certificate page: QueenB, the title, and the nam
   expect(screen.queryByRole('button', { name: 'הורדת התעודה' })).not.toBeInTheDocument();
 });
 
-test('the certificate URL opens for signed-in users before they finish a visible unit', async () => {
+test('an unfinished unit redirects a signed-in player to the map', async () => {
   mockStudentApi({
     player: { beeChosen: true },
     scores: finished('stranger').slice(0, 3),
   });
   renderApp('/units/stranger/certificate');
-  expect(await screen.findByRole('textbox', { name: 'השם שלך' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: /שלב 4/ })).toBeInTheDocument();
+  expect(screen.queryByRole('textbox', { name: 'השם שלך' })).not.toBeInTheDocument();
 });
 
 test('with every stage open, the certificate opens even when the unit is not finished', async () => {

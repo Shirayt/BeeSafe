@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 import { BeeSafeLogo } from './BeeSafeLogo.tsx';
+import { HeaderAccountLink } from './HeaderAccountLink.tsx';
 
 /**
  * The top bar of the teacher pages: the logo, the three pages, and the way back to the student side. Until there
@@ -10,7 +11,7 @@ import { BeeSafeLogo } from './BeeSafeLogo.tsx';
 export function TeacherHeader({ school = false }: { school?: boolean }) {
   const { t } = useTranslation();
   return (
-    <header className="top">
+    <header className="top teacher-header">
       <div className="logo">
         <BeeSafeLogo />
         BeeSafe <small>{t('teacher.staff')}</small>
@@ -41,10 +42,8 @@ export function TeacherHeader({ school = false }: { school?: boolean }) {
         ) : (
           <b>{t('teacher.demoUser.name')}</b>
         )}
+        <HeaderAccountLink />
       </div>
-      <Link className="account-link" to="/account">
-        {t('login.account')}
-      </Link>
     </header>
   );
 }
