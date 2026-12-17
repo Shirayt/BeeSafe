@@ -1,9 +1,50 @@
 import request from 'supertest';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import { PlayersService } from '../../src/services/players.service.ts';
 import { errorOf, testApp } from '../fixtures/app.ts';
 import { ME, NOW } from '../fixtures/services.ts';
 
 const now = () => NOW;
+
+test('all serialized profile responses omit server-only fields even if a service returns them', async () => {
+  const { app } = await testApp({ now });
+  const profile = {
+    id: ME,
+    currentUnitId: null,
+    streak: 0,
+    lastVisit: null,
+    beeLook: {},
+    beeChosen: false,
+    allBeeItemsOpen: false,
+    allStagesOpen: false,
+    closetSeen: 0,
+    createdAt: NOW.toISOString(),
+  };
+  const internal = {
+    ...profile,
+    authUserId: ME,
+    isActive: true,
+    identifierDigest: 'private',
+    authAlias: 'secret',
+  };
+  try {
+    vi.spyOn(PlayersService.prototype, 'get').mockResolvedValue(internal);
+    vi.spyOn(PlayersService.prototype, 'update').mockResolvedValue(internal);
+    vi.spyOn(PlayersService.prototype, 'recordVisit').mockResolvedValue(internal);
+    for (const req of [
+      request(app).get('/api/me'),
+      request(app).patch('/api/me').send({ closetSeen: 2 }),
+      request(app)
+        .post('/api/me/visits')
+        .send({ today: NOW.toISOString().slice(0, 10) }),
+    ]) {
+      const response = await req.set('X-Player-Id', ME).expect(200);
+      expect(response.body).toEqual({ player: profile });
+    }
+  } finally {
+    vi.restoreAllMocks();
+  }
+});
 
 test('GET /api/me makes the player on the first request; PATCH changes only what is sent', async () => {
   const { app } = await testApp({ now });

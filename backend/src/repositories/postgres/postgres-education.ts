@@ -1,0 +1,155 @@
+import {
+  isRecord,
+  type Assignment,
+  type Classroom,
+  type ClassMembership,
+  type Organization,
+} from '@beesafe/shared';
+import { digestSchema } from '../../schemas/education.ts';
+import {
+  checkBatch,
+  DuplicateAssignmentError,
+  type EducationRepositories,
+  type Account,
+  type LoginIdentity,
+} from '../education.ts';
+import { iso, json, type Db } from './db.ts';
+
+const ACCOUNT = `id as "playerId", auth_user_id as "authUserId", display_name as "displayName", role,
+ address_form as "addressForm", is_active as "isActive", ${iso('updated_at')} as "updatedAt"`;
+const IDENTITY = `player_id as "playerId", encode(identifier_digest, 'hex') as "identifierDigest",
+ auth_alias as "authAlias", key_version as "keyVersion", ${iso('created_at')} as "createdAt"`;
+const ORGANIZATION = `id, name, type, is_active as "isActive", ${iso('created_at')} as "createdAt", ${iso('updated_at')} as "updatedAt"`;
+const CLASSROOM = `id, name, organization_id as "organizationId", academic_year as "academicYear",
+ ${iso('created_at')} as "createdAt", ${iso('archived_at')} as "archivedAt"`;
+const MEMBERSHIP = `id, class_id as "classId", player_id as "playerId", ${iso('joined_at')} as "joinedAt", ${iso('left_at')} as "leftAt"`;
+const ASSIGNMENT = `id, class_id as "classId", unit_id as "unitId", assigned_by as "assignedBy",
+ ${iso('assigned_at')} as "assignedAt", ${iso('due_at')} as "dueAt", ${iso('archived_at')} as "archivedAt"`;
+
+export function postgresEducation(db: Db): EducationRepositories {
+  async function first<T extends object>(sql: string, params: unknown[]): Promise<T | null> {
+    return (await db.query<T>(sql, params))[0] ?? null;
+  }
+  async function required<T extends object>(sql: string, params: unknown[]): Promise<T> {
+    const row = await first<T>(sql, params);
+    if (!row) throw new Error('Expected a saved record');
+    return row;
+  }
+  return {
+    accounts: {
+      find: (id) => first<Account>(`select ${ACCOUNT} from players where id = $1`, [id]),
+      save: (account) =>
+        required<Account>(
+          `update players set auth_user_id = $2, display_name = $3, role = $4,
+             address_form = $5, is_active = $6, updated_at = now() where id = $1 returning ${ACCOUNT}`,
+          [
+            account.playerId,
+            account.authUserId,
+            account.displayName,
+            account.role,
+            account.addressForm,
+            account.isActive,
+          ],
+        ),
+    },
+    identities: {
+      create: async (identity) =>
+        required<LoginIdentity>(
+          `insert into private.login_identities(player_id, identifier_digest, auth_alias, key_version)
+             values($1, decode($2, 'hex'), $3, $4) returning ${IDENTITY}`,
+          [
+            identity.playerId,
+            digestSchema.parse(identity.identifierDigest),
+            identity.authAlias,
+            identity.keyVersion,
+          ],
+        ),
+      findByDigest: (digest) =>
+        first<LoginIdentity>(
+          `select ${IDENTITY} from private.login_identities where identifier_digest = decode($1, 'hex')`,
+          [digest],
+        ),
+    },
+    organizations: {
+      create: (organization) =>
+        required<Organization>(
+          `insert into organizations(name, type) values($1, $2) returning ${ORGANIZATION}`,
+          [organization.name, organization.type],
+        ),
+      find: (id) => first<Organization>(`select ${ORGANIZATION} from organizations where id = $1`, [id]),
+      deactivate: (id) =>
+        first<Organization>(
+          `update organizations set is_active = false, updated_at = now() where id = $1 and is_active returning ${ORGANIZATION}`,
+          [id],
+        ),
+    },
+    classes: {
+      create: (classroom) =>
+        required<Classroom>(
+          `insert into classes(organization_id, name, academic_year) values($1, $2, $3) returning ${CLASSROOM}`,
+          [classroom.organizationId, classroom.name, classroom.academicYear],
+        ),
+      find: (id) => first<Classroom>(`select ${CLASSROOM} from classes where id = $1`, [id]),
+      archive: (id) =>
+        first<Classroom>(
+          `update classes set archived_at = now() where id = $1 and archived_at is null returning ${CLASSROOM}`,
+          [id],
+        ),
+    },
+    memberships: {
+      join: (classId, playerId) =>
+        required<ClassMembership>(
+          `insert into class_members(class_id, player_id) values($1, $2) returning ${MEMBERSHIP}`,
+          [classId, playerId],
+        ),
+      leave: (classId, playerId) =>
+        first<ClassMembership>(
+          `update class_members set left_at = now() where class_id = $1 and player_id = $2 and left_at is null returning ${MEMBERSHIP}`,
+          [classId, playerId],
+        ),
+      listByClass: (id) =>
+        db.query<ClassMembership>(
+          `select ${MEMBERSHIP} from class_members where class_id = $1 and left_at is null order by joined_at, id`,
+          [id],
+        ),
+      listByPlayer: (id) =>
+        db.query<ClassMembership>(
+          `select ${MEMBERSHIP} from class_members where player_id = $1 and left_at is null order by joined_at, id`,
+          [id],
+        ),
+    },
+    assignments: {
+      async createMany(input) {
+        checkBatch(input);
+        try {
+          // One statement even through a transaction pooler. Let the partial unique index arbitrate concurrent inserts.
+          return await db.query<Assignment>(
+            `insert into assignments(class_id, unit_id, assigned_by, due_at)
+             select value::uuid, $2, $3, $4 from jsonb_array_elements_text($1::text::jsonb)
+             returning ${ASSIGNMENT}`,
+            [json(input.classIds), input.unitId, input.assignedBy, input.dueAt],
+          );
+        } catch (error) {
+          // postgres.js and PGlite use different names for the constraint field.
+          if (
+            isRecord(error) &&
+            error.code === '23505' &&
+            (error.constraint_name ?? error.constraint) === 'assignments_one_active'
+          )
+            throw new DuplicateAssignmentError();
+          throw error;
+        }
+      },
+      listByClass: (id) =>
+        db.query<Assignment>(
+          `select ${ASSIGNMENT} from assignments where class_id = $1 and archived_at is null order by assigned_at, id`,
+          [id],
+        ),
+      archive: (id) =>
+        first<Assignment>(
+          `update assignments set archived_at = now() where id = $1 and archived_at is null returning ${ASSIGNMENT}`,
+          [id],
+        ),
+    },
+  };
+}

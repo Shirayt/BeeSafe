@@ -33,7 +33,12 @@ What the repositories store. The Supabase tables are made by [supabase/migration
 
 ```
 players            id (uuid), current_unit_id → units, streak, last_visit (date), bee_look, bee_chosen,
-                   all_bee_items_open, all_stages_open, closet_seen, created_at
+                   all_bee_items_open, all_stages_open, closet_seen, created_at, updated_at,
+                   auth_user_id, display_name, role, address_form, is_active
+organizations      id, name, type, is_active, created_at, updated_at
+classes            id, organization_id → organizations, name, academic_year, created_at, archived_at
+class_members      id, class_id → classes, player_id → players, joined_at, left_at
+assignments        id, class_id → classes, unit_id → units, assigned_by → players, assigned_at, due_at, archived_at
 units              id, source ('ready' | 'teacher' | 'ai'), status ('draft' | 'review' | 'approved'),
                    original_lang, topic, audience, position (ready-made only), created_by → players, created_at
 unit_translations  unit_id → units, lang, template_version, content (the whole unit, jsonb), status, updated_at
@@ -46,18 +51,30 @@ feed_posts         id, kind ('unit' | 'lesson'), unit_id → units, title, summa
 feed_reactions     player_id, post_id → feed_posts, kind ('thanks' | 'save'), created_at
 ```
 
-- The types are in `shared/src/model/`, so the client, the services and every repository use the same ones.
+- Shared game and educational records live in `shared/src/model/`. Account and identity records stay in `backend/src/repositories/education.ts`.
 - Every repository method is `async`, even in the file store, so a database fits the same interface.
 - **A unit is one JSON document per language**, not a table per game: the template changes, and a document is upgraded when it is read (`shared/src/unit/migrations.ts`) and checked before it is saved. Progress is saved by unit, not by language, so a student who changes the language keeps it.
 - The ready-made units and the sample feed posts are written in `backend/content/he/`. The file store reads them from there and adds what was saved. On Supabase they are rows too (`created_by` null), so scores and reactions have real foreign keys: the server writes them into the tables when it starts (`syncReadyContent`), adding and updating only.
 - Only the server talks to the database. Row Level Security is on in every table, with no policies, so the browser's keys read nothing.
 - The Postgres repositories pass the same contract tests as the local ones, on PGlite (Postgres in memory) with the same migrations (`backend/test/repositories/postgres-repositories.test.ts`).
 
+### Accounts, classes and assignments
+
+These repositories prepare the data model for [login and class assignments](plan.md). The existing HTTP API still uses browser player IDs. New and legacy players start inactive. Activation requires a unique provider UUID, a nonblank display name and a student or teacher role. The login service must verify that the provider UUID matches the expected player before issuing a session. The database has no dependency on a provider-specific users table.
+
+The server reads account fields separately from game profiles. All three profile responses pass through the public player schema before serialization. The private table `private.login_identities` stores a player reference, a unique 32-byte keyed digest, an opaque alias, a key version and a creation timestamp. Local storage represents the digest as 64 lowercase hexadecimal characters. Use fictional identities for local development.
+
+Each class belongs to one organization. Memberships connect players to classes. Ending a membership or archiving an assignment preserves history and frees its active unique key for reuse. Foreign keys restrict deletion of referenced organizations, classes, players and units. Membership lists filter ended memberships and assignment lists filter archived assignments. Services must still check roles, account activation, organization status and class access before exposing data.
+
+`assignments.createMany` uses one parameterized PostgreSQL insert for the entire batch. A conflicting active class and unit pair rejects the whole batch with `DuplicateAssignmentError` for the future HTTP 409 response. Local stores validate the draft before replacing the old data. Format 3 adds separate account, identity and education collections. Older files upgrade from 1 through 2 to 3 in memory and persist on the next successful write.
+
+Apply migrations in filename order. After deploying, verify in Supabase that `private` is absent from the exposed schemas. Run the [read-only access check](../supabase/checks/education_access.sql) in the SQL editor. Both role rows must show false for every privilege, including inherited grants. PGlite exercises migrations and RLS flags without those hosted roles. Session storage belongs to the login phase.
+
 ## Security
 
 - **The app is not put on the internet before there is login.** Until then, anyone who knows the address can call the teacher endpoints.
 - Before it is on the internet it also needs a rate limit (per player and per IP, stricter on the endpoints that write), and pages in `GET /feed`, which can grow without end.
-- Secrets go only in `backend/.env`, which is not in git. There are none today; `backend/.env.example` lists the settings.
+- Keep local secrets in the ignored `backend/.env`. See `backend/.env.example` for setting names.
 - In place today: security headers (`helmet`), CORS only for the client's address, and a limit on the size of a body.
 
 ## What comes next

@@ -7,6 +7,7 @@ import { LocalStageStateRepository } from './local-stage-state.repository.ts';
 import { LocalUnitsRepository } from './local-units.repository.ts';
 import { defaultOptions, type LocalOptions } from './options.ts';
 import type { Store } from './store.ts';
+import { localEducation } from './local-education.ts';
 
 /**
  * Every repository, keeping its data in `store`: a MemoryStore (tests, DATA_STORE=memory) or a FileStore
@@ -19,6 +20,7 @@ export function createLocalRepositories(
 ): Repositories {
   const all: LocalOptions = { ...defaultOptions, ...options };
   return {
+    ...localEducation(store, new Set(content.units.map(({ unit }) => unit.id)), all),
     units: new LocalUnitsRepository(store, content.units, all),
     players: new LocalPlayersRepository(store, all),
     scores: new LocalScoresRepository(store, all),

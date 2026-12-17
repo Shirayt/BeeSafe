@@ -141,22 +141,25 @@ describe('FileStore and its file', () => {
     updatedAt: '2026-12-14T10:00:00.000Z',
   });
 
-  test('a file in format 1 opens as format 2, without the scores of stage 5, and is saved in format 2 at the next write', async () => {
+  test('format 1 upgrades through 2 to 3, dropping stage 5 only at the next write', async () => {
     const file = join(await temporaryFolder(), 'data.json');
     const old = {
-      ...emptyData(),
+      units: [],
+      stageState: [],
+      feedPosts: [],
+      feedReactions: [],
       format: 1,
       players: [player('a')],
       stageScores: [score(1, 40), score(4, 30), score(5, 200)],
     };
     await writeFile(file, JSON.stringify(old));
     const store = await FileStore.open(file);
-    expect(await store.read((data) => data.format)).toBe(2);
+    expect(await store.read((data) => data.format)).toBe(3);
     expect(await store.read((data) => data.stageScores.map(({ stage }) => stage))).toEqual([1, 4]);
     /* Until it is written, the file is as it was */
     expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ format: 1 });
     await store.write((data) => data.players.push(player('b')));
-    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ format: 2 });
+    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ format: 3 });
     expect(localDataSchema.parse(JSON.parse(await readFile(file, 'utf8'))).stageScores).toHaveLength(2);
   });
 
@@ -164,14 +167,52 @@ describe('FileStore and its file', () => {
     const file = join(await temporaryFolder(), 'data.json');
     await writeFile(
       file,
-      JSON.stringify({ ...emptyData(), format: 1, players: [player('a')], stageScores: [score(6, 10)] }),
+      JSON.stringify({
+        units: [],
+        stageState: [],
+        feedPosts: [],
+        feedReactions: [],
+        format: 1,
+        players: [player('a')],
+        stageScores: [score(6, 10)],
+      }),
     );
     await expect(FileStore.open(file)).rejects.toThrow(/not in the shape[\s\S]*stage/);
   });
 
+  test('format 2 preserves game data and creates an inactive account without changing the original file', async () => {
+    const file = join(await temporaryFolder(), 'data.json');
+    const old = {
+      format: 2,
+      players: [{ ...player('a'), beeLook: { color: 'mint' } }],
+      stageScores: [score(1, 40)],
+      stageState: [
+        {
+          playerId: 'a',
+          unitId: 'stranger',
+          key: 'case',
+          value: { found: true },
+          updatedAt: player('a').createdAt,
+        },
+      ],
+      units: [],
+      feedPosts: [],
+      feedReactions: [],
+    };
+    await writeFile(file, JSON.stringify(old));
+    const store = await FileStore.open(file);
+    expect(await store.read((d) => d)).toMatchObject({
+      ...old,
+      format: 3,
+      accounts: [{ playerId: 'a', isActive: false, authUserId: null }],
+      assignments: [],
+    });
+    expect(await readFile(file, 'utf8')).toBe(JSON.stringify(old));
+  });
+
   test('a file in a format that does not exist is refused', async () => {
     const file = join(await temporaryFolder(), 'data.json');
-    await writeFile(file, JSON.stringify({ ...emptyData(), format: 3 }));
+    await writeFile(file, JSON.stringify({ ...emptyData(), format: 4 }));
     await expect(FileStore.open(file)).rejects.toThrow(DataFileError);
   });
 });

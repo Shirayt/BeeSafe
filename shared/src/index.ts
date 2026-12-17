@@ -2,6 +2,14 @@
 // is internal to the package.
 
 export { DEFAULT_LANG } from './languages.ts';
+export type {
+  UserRole,
+  AddressForm,
+  Organization,
+  Classroom,
+  ClassMembership,
+  Assignment,
+} from './model/education.ts';
 export { STAGES, STAGE_COUNT, stageOfKey, type GameId, type Stage, type StageKey } from './stages.ts';
 export { deepFreeze, isRecord, type JsonRecord } from './records.ts';
 
