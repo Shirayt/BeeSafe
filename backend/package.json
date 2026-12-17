@@ -9,10 +9,12 @@
     "start": "node --env-file-if-exists=.env src/index.ts",
     "typecheck": "tsc --project tsconfig.json",
     "test": "vitest run",
-    "data:reset": "node --env-file-if-exists=.env scripts/reset-data.ts"
+    "data:reset": "node --env-file-if-exists=.env scripts/reset-data.ts",
+    "auth:check": "node --env-file-if-exists=.env scripts/check-auth.ts"
   },
   "dependencies": {
     "@beesafe/shared": "^0.1.0",
+    "@supabase/supabase-js": "^2.120.1",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "helmet": "^9.0.0",

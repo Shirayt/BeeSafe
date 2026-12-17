@@ -24,6 +24,7 @@
     "dev:frontend": "npm run dev --workspace @beesafe/frontend",
     "build": "npm run build --workspace @beesafe/frontend",
     "data:reset": "npm run data:reset --workspace @beesafe/backend",
+    "auth:check": "npm run auth:check --workspace @beesafe/backend",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
   },
   "engines": {
