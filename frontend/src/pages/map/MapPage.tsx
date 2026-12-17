@@ -95,7 +95,12 @@ function UnitMap({
         allOpen={player.allStagesOpen}
       />
       <ClosetCard bee={bee} />
-      <OtherUnits units={units} currentId={current.unit.id} scores={scores} />
+      <OtherUnits
+        units={units}
+        currentId={current.unit.id}
+        scores={scores}
+        hidden={teacher || units.length < 2}
+      />
       <MapTools unitId={current.unit.id} allOpen={player.allStagesOpen} teacher={teacher} />
     </>
   );

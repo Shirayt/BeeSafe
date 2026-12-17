@@ -8,7 +8,7 @@ export function NotFoundPage() {
   const { t } = useTranslation();
   usePageStyles(STUDENT_PAGE);
   return (
-    <main className="box">
+    <main className="box status-page">
       <title>{t('app.notFound.pageTitle')}</title>
       <h1>{t('app.notFound.title')}</h1>
       <p>{t('app.notFound.text')}</p>

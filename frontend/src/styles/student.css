@@ -24,6 +24,27 @@ h3 {
   border-radius: 18px;
   box-shadow: var(--lift);
 }
+.status-page {
+  width: min(720px, calc(100% - 28px));
+  margin: clamp(20px, 8vh, 80px) auto;
+  padding: clamp(20px, 5vw, 36px);
+}
+.status-page .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--pink);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
 .demo {
   display: inline-block;
   font-size: 13px;

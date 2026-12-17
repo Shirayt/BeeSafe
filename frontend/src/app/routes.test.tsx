@@ -60,6 +60,7 @@ test('an address with no page, a stage that does not exist and a unit that does 
   for (const path of ['/no/such/page', '/units/bully/stages/6', '/units/nope/stages/1']) {
     const { unmount } = renderApp(path);
     expect(await screen.findByRole('heading', { name: 'הדף לא נמצא' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveClass('status-page');
     expect(screen.getByRole('link', { name: 'חזרה למפה' })).toHaveAttribute('href', '/');
     unmount();
   }

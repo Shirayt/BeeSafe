@@ -85,6 +85,42 @@ test('a student with no assignments sees the empty map state', async () => {
   expect(screen.queryByRole('button', { name: /שלב 1/ })).not.toBeInTheDocument();
 });
 
+test('a student switches between assigned units and assigned entries do not show sample tags', async () => {
+  const first = READY_UNITS[0];
+  const second = READY_UNITS[1];
+  if (!first || !second) throw new Error('Expected two units');
+  const assigned = (view: (typeof READY_UNITS)[number]) => ({
+    ...view,
+    assignment: { className: 'ח׳3', dueAt: null },
+  });
+  const api = mockStudentApi({
+    player: { beeChosen: true, currentUnitId: first.unit.id },
+    units: [assigned(first), assigned(second)],
+    scores: [score(second.unit.id, 1, 25)],
+  });
+  const user = userEvent.setup();
+  renderApp('/', { role: 'student' });
+
+  const switchToSecond = await screen.findByRole('button', { name: /בריונות ברשת/ });
+  expect(switchToSecond).not.toHaveTextContent('דוגמה');
+  expect(switchToSecond).toHaveTextContent('1/4');
+  await user.click(switchToSecond);
+  expect(await screen.findByRole('heading', { level: 1, name: 'בריונות ברשת' })).toBeInTheDocument();
+  expect(api.player.currentUnitId).toBe(second.unit.id);
+
+  const switchBack = screen.getByRole('button', { name: /הזר ברשת/ });
+  await user.click(switchBack);
+  expect(await screen.findByRole('heading', { level: 1, name: 'הזר ברשת' })).toBeInTheDocument();
+  expect(api.player.currentUnitId).toBe(first.unit.id);
+});
+
+test('teachers keep the other-units section hidden', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  renderApp('/');
+  const heading = await screen.findByRole('heading', { name: 'יחידות נוספות', hidden: true });
+  expect(heading.closest('section')).toHaveAttribute('hidden');
+});
+
 test('the visit is counted with the player’s own date', async () => {
   const api = mockStudentApi({ player: { beeChosen: true } });
   renderApp('/');

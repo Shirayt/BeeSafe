@@ -707,6 +707,10 @@ a {
   cursor: pointer;
   transition: transform 0.12s;
 }
+.unitbtn > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
 .unitbtn:hover {
   transform: translateY(-2px);
 }
@@ -754,6 +758,22 @@ a {
   padding: 2px 10px;
   background: var(--mint);
   color: #2d2545;
+}
+@media (max-width: 560px) {
+  .unitbtn {
+    gap: 10px;
+    padding: 12px;
+  }
+  .unitbtn .n {
+    width: 44px;
+    height: 44px;
+  }
+  .unitbtn b {
+    font-size: 17px;
+  }
+  .unitbtn small {
+    font-size: 13px;
+  }
 }
 .tools {
   margin-top: 34px;
