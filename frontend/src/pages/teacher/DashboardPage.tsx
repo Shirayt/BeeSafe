@@ -13,6 +13,7 @@ import { DEFAULT_LANG } from '../../i18n/languages.ts';
 import { TEACHER_PAGE } from '../../styles/sheets.ts';
 import { prefersReducedMotion } from '../stage/kit/reduced-motion.ts';
 import { CheerDialog } from './dashboard/CheerDialog.tsx';
+import { ClassAssignments } from './dashboard/ClassAssignments.tsx';
 import dashboardExtraCss from './dashboard/dashboard-extra.css?inline';
 import dashboardCss from './dashboard/dashboard.css?inline';
 import {
@@ -160,6 +161,8 @@ function Dashboard() {
   return (
     <>
       <main className="wrap">
+        <ClassAssignments />
+        <p className="class-assignment-sample">{t('classAssignments.sample')}</p>
         <div className="head">
           <div>
             <div className="meta">

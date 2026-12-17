@@ -22,7 +22,7 @@ export function localLoginConfig(env: NodeJS.ProcessEnv) {
   });
 }
 
-export async function startLocalLogin(env: NodeJS.ProcessEnv) {
+export async function startLocalLogin(env: NodeJS.ProcessEnv, { emptyAssignments = false } = {}) {
   const config = localLoginConfig(env);
   const logger = createLogger(config);
   const accounts = new Map<string, { id: string; password: string }>();
@@ -56,10 +56,26 @@ export async function startLocalLogin(env: NodeJS.ProcessEnv) {
       keyVersion: 1,
     });
     accounts.set(authAlias, { id, password });
-    return { idNumber, password };
+    return { id, idNumber, password };
   }
-  await provision('000000001', 'beesafe-local', 'student');
-  await provision('000000002', 'beesafe-local', 'teacher');
+  const student = await provision('000000001', 'beesafe-local', 'student');
+  const teacher = await provision('000000002', 'beesafe-local', 'teacher');
+  const { organizations, classes, memberships, assignments, units } = container.repositories;
+  const org = await organizations.create({ name: 'BeeSafe', type: 'program' });
+  const classroom = await classes.create({ name: 'כיתת הדמו', organizationId: org.id, academicYear: null });
+  await memberships.join(classroom.id, student.id);
+  await memberships.join(classroom.id, teacher.id);
+  if (!emptyAssignments) {
+    for (const { unit, createdBy } of await units.listForPlayer(teacher.id)) {
+      if (createdBy === null)
+        await assignments.createMany({
+          classIds: [classroom.id],
+          unitId: unit.id,
+          assignedBy: teacher.id,
+          dueAt: null,
+        });
+    }
+  }
   const launcher = express();
   if (config.NODE_ENV === 'test') {
     // Only the isolated Playwright launcher can create fresh, independent fictional accounts.
@@ -71,7 +87,13 @@ export async function startLocalLogin(env: NodeJS.ProcessEnv) {
         return;
       }
       const id = String(nextId++).padStart(9, '0');
-      res.json(await provision(id, randomBytes(18).toString('base64url'), role, firstLogin === true));
+      const { idNumber, password } = await provision(
+        id,
+        randomBytes(18).toString('base64url'),
+        role,
+        firstLogin === true,
+      );
+      res.json({ idNumber, password });
     });
   }
   launcher.use(createApp({ config, logger, container }));

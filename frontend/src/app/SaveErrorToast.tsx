@@ -14,7 +14,12 @@ export function SaveErrorToast() {
   useEffect(
     () =>
       queryClient.getMutationCache().subscribe((event) => {
-        if (event.type === 'updated' && event.action.type === 'error') toast.show(t('app.saveFailed'));
+        if (
+          event.type === 'updated' &&
+          event.action.type === 'error' &&
+          event.mutation.meta?.inlineError !== true
+        )
+          toast.show(t('app.saveFailed'));
       }),
     [queryClient, toast, t],
   );

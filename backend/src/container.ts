@@ -7,6 +7,8 @@ import type { AuthProvider } from './auth/auth-provider.ts';
 import { supabaseAuthProvider } from './auth/supabase-auth-provider.ts';
 import type { Config } from './config/env.ts';
 import { AuthController } from './controllers/auth.controller.ts';
+import { ClassAssignmentsController } from './controllers/class-assignments.controller.ts';
+import { ClassAssignmentsService } from './services/class-assignments.service.ts';
 import { FeedController } from './controllers/feed.controller.ts';
 import { MeController } from './controllers/me.controller.ts';
 import { UnitsController } from './controllers/units.controller.ts';
@@ -32,6 +34,7 @@ export interface Container {
     units: UnitsController;
     me: MeController;
     feed: FeedController;
+    classAssignments: ClassAssignmentsController;
   };
 }
 
@@ -100,6 +103,7 @@ export async function createContainer(
       units: new UnitsController(units),
       me: new MeController(playersService, progress),
       feed: new FeedController(feed),
+      classAssignments: new ClassAssignmentsController(new ClassAssignmentsService(repositories)),
     },
   };
 }

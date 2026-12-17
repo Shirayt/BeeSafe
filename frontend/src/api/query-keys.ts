@@ -4,6 +4,7 @@
  */
 export const queryKeys = {
   session: ['session'] as const,
+  teacherClasses: ['teacherClasses'] as const,
   units: {
     all: ['units'] as const,
     lists: ['units', 'list'] as const,

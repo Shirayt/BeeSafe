@@ -28,6 +28,8 @@
     "db:seed:demo": "npm run db:seed:demo --workspace @beesafe/backend",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "dev:login": "concurrently --names backend,frontend --kill-others-on-fail \"npm:dev:login:backend\" \"npm:dev:frontend\"",
+    "dev:login:empty": "concurrently --names backend,frontend --kill-others-on-fail \"npm:dev:login:backend:empty\" \"npm:dev:frontend\"",
+    "dev:login:backend:empty": "npm run dev:login --workspace @beesafe/backend -- --empty-assignments",
     "dev:login:backend": "npm run dev:login --workspace @beesafe/backend"
   },
   "engines": {
