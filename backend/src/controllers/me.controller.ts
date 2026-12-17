@@ -1,9 +1,8 @@
 import type { PlayerResponse, ScoreResponse, ScoresResponse, StageStateResponse } from '@beesafe/shared';
 import type { RequestHandler } from 'express';
 import { parseRequest } from '../http/parse-request.ts';
-import { playerSchema } from '../schemas/records.ts';
-
 import { playerIdOf } from '../middleware/player-id.ts';
+import { playerSchema } from '../schemas/records.ts';
 import {
   recordVisitBody,
   saveScoreBody,

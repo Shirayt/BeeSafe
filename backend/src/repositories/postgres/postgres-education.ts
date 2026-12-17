@@ -7,7 +7,7 @@ import {
 } from '@beesafe/shared';
 import { digestSchema } from '../../schemas/education.ts';
 import {
-  checkBatch,
+  prepareBatch,
   DuplicateAssignmentError,
   type EducationRepositories,
   type Account,
@@ -64,11 +64,13 @@ export function postgresEducation(db: Db): EducationRepositories {
             identity.keyVersion,
           ],
         ),
-      findByDigest: (digest) =>
-        first<LoginIdentity>(
+      async findByDigest(digest) {
+        if (!digestSchema.safeParse(digest).success) return null;
+        return first<LoginIdentity>(
           `select ${IDENTITY} from private.login_identities where identifier_digest = decode($1, 'hex')`,
           [digest],
-        ),
+        );
+      },
     },
     organizations: {
       create: (organization) =>
@@ -120,14 +122,14 @@ export function postgresEducation(db: Db): EducationRepositories {
     },
     assignments: {
       async createMany(input) {
-        checkBatch(input);
+        const { classIds, unitId, assignedBy, dueAt } = prepareBatch(input);
         try {
           // One statement even through a transaction pooler. Let the partial unique index arbitrate concurrent inserts.
           return await db.query<Assignment>(
             `insert into assignments(class_id, unit_id, assigned_by, due_at)
              select value::uuid, $2, $3, $4 from jsonb_array_elements_text($1::text::jsonb)
              returning ${ASSIGNMENT}`,
-            [json(input.classIds), input.unitId, input.assignedBy, input.dueAt],
+            [json(classIds), unitId, assignedBy, dueAt],
           );
         } catch (error) {
           // postgres.js and PGlite use different names for the constraint field.

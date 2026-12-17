@@ -2,7 +2,13 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { DataFileError, FileStore } from '../../src/repositories/local/file-store.ts';
-import { emptyData, InvalidDataError, localDataSchema } from '../../src/repositories/local/local-data.ts';
+import {
+  emptyData,
+  inactiveAccount,
+  type LocalData,
+  InvalidDataError,
+  localDataSchema,
+} from '../../src/repositories/local/local-data.ts';
 import { MemoryStore } from '../../src/repositories/local/memory-store.ts';
 import type { Store } from '../../src/repositories/local/store.ts';
 import { temporaryFolder } from '../fixtures/temporary-folder.ts';
@@ -20,6 +26,25 @@ const player = (id: string) => ({
   createdAt: '2026-12-14T08:00:00.000Z',
 });
 
+function addPlayer(data: LocalData, id: string): number {
+  const row = player(id);
+  data.accounts.push(inactiveAccount(row));
+  return data.players.push(row);
+}
+
+test('format 3 requires exactly one account for each player', () => {
+  const row = player('a');
+  const valid = { ...emptyData(), players: [row], accounts: [inactiveAccount(row)] };
+  expect(localDataSchema.safeParse(valid).success).toBe(true);
+  for (const invalid of [
+    { accounts: [] },
+    { players: [row, row] },
+    { accounts: [inactiveAccount(player('b'))] },
+  ]) {
+    expect(() => new MemoryStore({ ...valid, ...invalid })).toThrow(InvalidDataError);
+  }
+});
+
 const playerIds = (store: Store) => store.read((data) => data.players.map(({ id }) => id));
 
 const stores: [string, () => Promise<Store>][] = [
@@ -35,27 +60,27 @@ describe.each(stores)('%s', (_name, open) => {
 
   test('write returns what the change returned, and the change is there for the next read', async () => {
     const store = await open();
-    expect(await store.write((data) => data.players.push(player('a')))).toBe(1);
+    expect(await store.write((data) => addPlayer(data, 'a'))).toBe(1);
     expect(await playerIds(store)).toEqual(['a']);
   });
 
   test('a change that throws changes nothing, and the writes after it still run', async () => {
     const store = await open();
-    await store.write((data) => data.players.push(player('a')));
+    await store.write((data) => addPlayer(data, 'a'));
     await expect(
       store.write((data) => {
-        data.players.push(player('b'));
+        addPlayer(data, 'b');
         throw new Error('broken change');
       }),
     ).rejects.toThrow('broken change');
     expect(await playerIds(store)).toEqual(['a']);
-    await store.write((data) => data.players.push(player('c')));
+    await store.write((data) => addPlayer(data, 'c'));
     expect(await playerIds(store)).toEqual(['a', 'c']);
   });
 
   test('a change that leaves the data in a shape the store does not keep is refused, and changes nothing', async () => {
     const store = await open();
-    await store.write((data) => data.players.push(player('a')));
+    await store.write((data) => addPlayer(data, 'a'));
     await expect(
       store.write((data) => {
         Object.assign(data.players[0] ?? {}, { streak: -1 });
@@ -72,7 +97,7 @@ describe.each(stores)('%s', (_name, open) => {
   test('writes started at once run one at a time, in the order they came', async () => {
     const store = await open();
     const ids = Array.from({ length: 20 }, (_, i) => String(i));
-    await Promise.all(ids.map((id) => store.write((data) => data.players.push(player(id)))));
+    await Promise.all(ids.map((id) => store.write((data) => addPlayer(data, id))));
     expect(await playerIds(store)).toEqual(ids);
   });
 });
@@ -81,7 +106,7 @@ describe('FileStore and its file', () => {
   test('a file that does not exist is empty data, and is written, with its folder, on the first write', async () => {
     const file = join(await temporaryFolder(), 'new-folder', 'data.json');
     const store = await FileStore.open(file);
-    await store.write((data) => data.players.push(player('a')));
+    await store.write((data) => addPlayer(data, 'a'));
     const saved: unknown = JSON.parse(await readFile(file, 'utf8'));
     expect(localDataSchema.parse(saved).players).toEqual([player('a')]);
   });
@@ -89,9 +114,11 @@ describe('FileStore and its file', () => {
   test('the file is formatted JSON that ends with a new line, and opens again as the same data', async () => {
     const file = join(await temporaryFolder(), 'data.json');
     const store = await FileStore.open(file);
-    await store.write((data) => data.players.push(player('a')));
+    await store.write((data) => addPlayer(data, 'a'));
     const text = await readFile(file, 'utf8');
-    expect(text).toBe(`${JSON.stringify({ ...emptyData(), players: [player('a')] }, null, 2)}\n`);
+    expect(text).toBe(
+      `${JSON.stringify({ ...emptyData(), players: [player('a')], accounts: [inactiveAccount(player('a'))] }, null, 2)}\n`,
+    );
     const again = await FileStore.open(file);
     expect(await again.read((data) => data)).toEqual(await store.read((data) => data));
   });
@@ -100,7 +127,7 @@ describe('FileStore and its file', () => {
     const folder = await temporaryFolder();
     const file = join(folder, 'data.json');
     const store = await FileStore.open(file);
-    await store.write((data) => data.players.push(player('a')));
+    await store.write((data) => addPlayer(data, 'a'));
     const before = await readFile(file, 'utf8');
     await expect(
       store.write(() => {
@@ -121,7 +148,10 @@ describe('FileStore and its file', () => {
 
   test('a file saved with a byte order mark, as some Windows editors do, is read', async () => {
     const file = join(await temporaryFolder(), 'data.json');
-    await writeFile(file, `\uFEFF${JSON.stringify({ ...emptyData(), players: [player('a')] })}`);
+    await writeFile(
+      file,
+      `\uFEFF${JSON.stringify({ ...emptyData(), players: [player('a')], accounts: [inactiveAccount(player('a'))] })}`,
+    );
     const store = await FileStore.open(file);
     expect(await store.read((data) => data.players)).toEqual([player('a')]);
   });
@@ -158,7 +188,7 @@ describe('FileStore and its file', () => {
     expect(await store.read((data) => data.stageScores.map(({ stage }) => stage))).toEqual([1, 4]);
     /* Until it is written, the file is as it was */
     expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ format: 1 });
-    await store.write((data) => data.players.push(player('b')));
+    await store.write((data) => addPlayer(data, 'b'));
     expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ format: 3 });
     expect(localDataSchema.parse(JSON.parse(await readFile(file, 'utf8'))).stageScores).toHaveLength(2);
   });

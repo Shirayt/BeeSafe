@@ -1,6 +1,6 @@
 import type { Repositories } from '../repositories.ts';
-import { postgresEducation } from './postgres-education.ts';
 import type { Db } from './db.ts';
+import { postgresEducation } from './postgres-education.ts';
 import { PostgresFeedRepository } from './postgres-feed.repository.ts';
 import { PostgresPlayersRepository } from './postgres-players.repository.ts';
 import { PostgresScoresRepository } from './postgres-scores.repository.ts';

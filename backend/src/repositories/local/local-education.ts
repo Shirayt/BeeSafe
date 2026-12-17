@@ -1,7 +1,7 @@
-import { checkBatch, DuplicateAssignmentError, type EducationRepositories } from '../education.ts';
+import { prepareBatch, DuplicateAssignmentError, type EducationRepositories } from '../education.ts';
+import type { LocalData } from './local-data.ts';
 import { timestamp, type LocalOptions } from './options.ts';
 import type { Store } from './store.ts';
-import type { LocalData } from './local-data.ts';
 
 function archive<T extends { id: string; archivedAt: string | null }>(
   rows: T[],
@@ -26,18 +26,18 @@ export function localEducation(
   return {
     accounts: {
       find: (playerId) => read((data) => data.accounts.find((a) => a.playerId === playerId) ?? null),
-      save: (input) =>
+      save: ({ playerId, authUserId, displayName, role, addressForm, isActive }) =>
         write((data) => {
-          const saved = data.accounts.find((a) => a.playerId === input.playerId);
+          const saved = data.accounts.find((account) => account.playerId === playerId);
           if (!saved) throw new Error('Unknown player');
-          Object.assign(saved, input, { updatedAt: now() });
+          Object.assign(saved, { authUserId, displayName, role, addressForm, isActive, updatedAt: now() });
           return saved;
         }),
     },
     identities: {
-      create: (input) =>
+      create: ({ playerId, identifierDigest, authAlias, keyVersion }) =>
         write((data) => {
-          const row = { ...input, createdAt: now() };
+          const row = { playerId, identifierDigest, authAlias, keyVersion, createdAt: now() };
           data.identities.push(row);
           return row;
         }),
@@ -45,10 +45,10 @@ export function localEducation(
         read((data) => data.identities.find((i) => i.identifierDigest === digest) ?? null),
     },
     organizations: {
-      create: (input) =>
+      create: ({ name, type }) =>
         write((data) => {
           const at = now();
-          const row = { ...input, id: newId(), isActive: true, createdAt: at, updatedAt: at };
+          const row = { name, type, id: newId(), isActive: true, createdAt: at, updatedAt: at };
           data.organizations.push(row);
           return row;
         }),
@@ -63,9 +63,9 @@ export function localEducation(
         }),
     },
     classes: {
-      create: (input) =>
+      create: ({ organizationId, name, academicYear }) =>
         write((data) => {
-          const row = { ...input, id: newId(), createdAt: now(), archivedAt: null };
+          const row = { organizationId, name, academicYear, id: newId(), createdAt: now(), archivedAt: null };
           data.classes.push(row);
           return row;
         }),
@@ -92,10 +92,9 @@ export function localEducation(
       listByClass: (id) => read((data) => data.memberships.filter((m) => m.classId === id && !m.leftAt)),
     },
     assignments: {
-      createMany: (input) =>
-        write((data) => {
-          checkBatch(input);
-          const { unitId, assignedBy, dueAt, classIds } = input;
+      async createMany(input) {
+        const { unitId, assignedBy, dueAt, classIds } = prepareBatch(input);
+        return write((data) => {
           if (!readyIds.has(unitId) && !data.units.some((unit) => unit.id === unitId))
             throw new Error('Unknown assignment unit');
           const ids = new Set(classIds);
@@ -108,12 +107,13 @@ export function localEducation(
             classId,
             assignedBy,
             assignedAt,
-            dueAt: dueAt === null ? null : new Date(dueAt).toISOString(),
+            dueAt,
             archivedAt: null,
           }));
           data.assignments.push(...rows);
           return rows;
-        }),
+        });
+      },
       listByClass: (id) => read((data) => data.assignments.filter((a) => a.classId === id && !a.archivedAt)),
       archive: (id) => write((data) => archive(data.assignments, id, now())),
     },

@@ -6,6 +6,7 @@ export class MemoryStore implements Store {
   #data: LocalData;
 
   constructor(data: LocalData = emptyData()) {
+    assertValidData(data);
     this.#data = structuredClone(data);
   }
 

@@ -8,6 +8,8 @@ export function validEducation(data: LocalData): boolean {
   const groups = new Set(classes.map((c) => c.id));
   const unique = (keys: string[]) => new Set(keys).size === keys.length;
   return (
+    players.size === data.players.length &&
+    accounts.length === players.size &&
     orgs.size === organizations.length &&
     groups.size === classes.length &&
     unique(accounts.map((a) => a.playerId)) &&

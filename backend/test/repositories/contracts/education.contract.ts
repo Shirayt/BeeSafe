@@ -14,6 +14,43 @@ export function educationContract(setUp: SetUp) {
     return { ...repos, org, a, b, batch };
   }
   describe('accounts and education', () => {
+    test('queued writes snapshot their arguments and return detached records', async () => {
+      const { organizations, assignments, a, b, batch } = await fixture();
+      const input = { name: 'Original', type: 'school' as const };
+      const pending = organizations.create(input);
+      input.name = 'Changed';
+      const organization = await pending;
+      expect(organization.name).toBe('Original');
+      organization.name = 'Edited';
+      expect((await organizations.find(organization.id))?.name).toBe('Original');
+      const classIds = [a.id];
+      const saving = assignments.createMany({ ...batch, classIds });
+      classIds.push(b.id);
+      expect(await saving).toHaveLength(1);
+      expect(await assignments.listByClass(b.id)).toEqual([]);
+    });
+    test('only canonical digests can resolve an identity', async () => {
+      const { identities } = await fixture();
+      const digest = 'ab'.repeat(32);
+      await identities.create({
+        playerId: PLAYER_1,
+        identifierDigest: digest,
+        authAlias: 'demo@example.invalid',
+        keyVersion: 1,
+      });
+      for (const invalid of ['bad', digest.toUpperCase(), digest + ' ']) {
+        expect(await identities.findByDigest(invalid)).toBeNull();
+      }
+    });
+    test('deadlines require a valid instant and are returned in UTC', async () => {
+      const { assignments, a, batch } = await fixture();
+      const create = (dueAt: string) => assignments.createMany({ ...batch, classIds: [a.id], dueAt });
+      for (const invalid of ['2026-12-24', '2026-02-30T12:00:00Z', '2026-12-24T14:00:00']) {
+        await expect(create(invalid)).rejects.toThrow();
+      }
+      const [created] = await create('2026-12-24T14:00:00+02:00');
+      expect(created?.dueAt).toBe('2026-12-24T12:00:00.000Z');
+    });
     test('inactive by default, provisioning requires a name, role and unique provider link', async () => {
       const { accounts, players, identities } = await fixture();
       const player = await players.findById(PLAYER_1);

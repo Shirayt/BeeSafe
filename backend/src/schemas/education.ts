@@ -5,6 +5,17 @@ const name = z.string().regex(/\S/);
 const id = z.uuid();
 export const digestSchema = z.string().regex(/^[0-9a-f]{64}$/);
 
+/** Validate and copy the entire batch before a write can be queued. */
+export const assignmentBatchSchema = z.strictObject({
+  classIds: z.array(id).min(1),
+  unitId: z.string().min(1),
+  assignedBy: id,
+  dueAt: z.iso
+    .datetime({ offset: true })
+    .transform((value) => new Date(value).toISOString())
+    .nullable(),
+});
+
 const account = z
   .strictObject({
     playerId: z.string(),

@@ -1,5 +1,6 @@
 import type { ReadyContent } from '../../content/ready-content.ts';
 import type { Repositories } from '../repositories.ts';
+import { localEducation } from './local-education.ts';
 import { LocalFeedRepository } from './local-feed.repository.ts';
 import { LocalPlayersRepository } from './local-players.repository.ts';
 import { LocalScoresRepository } from './local-scores.repository.ts';
@@ -7,7 +8,6 @@ import { LocalStageStateRepository } from './local-stage-state.repository.ts';
 import { LocalUnitsRepository } from './local-units.repository.ts';
 import { defaultOptions, type LocalOptions } from './options.ts';
 import type { Store } from './store.ts';
-import { localEducation } from './local-education.ts';
 
 /**
  * Every repository, keeping its data in `store`: a MemoryStore (tests, DATA_STORE=memory) or a FileStore

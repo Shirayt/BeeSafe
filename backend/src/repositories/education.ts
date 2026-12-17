@@ -6,6 +6,7 @@ import type {
   Organization,
   UserRole,
 } from '@beesafe/shared';
+import { assignmentBatchSchema } from '../schemas/education.ts';
 
 /** Server-only provisioning records. Never merge these into a Player response. */
 export interface Account {
@@ -38,9 +39,10 @@ export class DuplicateAssignmentError extends Error {
   }
 }
 
-export function checkBatch({ classIds }: AssignmentBatch): void {
-  if (!classIds.length) throw new RangeError('At least one class is required');
-  if (new Set(classIds).size !== classIds.length) throw new DuplicateAssignmentError();
+export function prepareBatch(input: AssignmentBatch): AssignmentBatch {
+  const batch = assignmentBatchSchema.parse(input);
+  if (new Set(batch.classIds).size !== batch.classIds.length) throw new DuplicateAssignmentError();
+  return batch;
 }
 
 export interface EducationRepositories {
