@@ -32,6 +32,13 @@ const envSchema = z
       .transform((file) => resolve(file)),
     /* Supabase's connection string, with its password: only in backend/.env, never in git */
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }).optional(),
+    /* The built client (frontend/dist), served by this server at the same origin as /api. Unset in development,
+       where Vite serves the client */
+    CLIENT_DIR: z
+      .string()
+      .min(1)
+      .transform((dir) => resolve(dir))
+      .optional(),
     /* How many proxies stand in front of the server: 0 on this computer, usually 1 at a hosting service. Too high
        a number lets a client make up its address, and so pass the login limit */
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
@@ -60,6 +67,8 @@ export class ConfigError extends Error {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   /* An empty value, as in `PORT=`, means "not set", so it gets its default */
   const set = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ''));
+  /* On Render the site's own address is in RENDER_EXTERNAL_URL; serving the client, that is the client's origin */
+  set.CLIENT_ORIGIN ??= set.RENDER_EXTERNAL_URL;
   const parsed = envSchema.safeParse(set);
   if (!parsed.success)
     throw new ConfigError(

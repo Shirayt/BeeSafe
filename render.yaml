@@ -1,0 +1,45 @@
+# Render Blueprint: one web service that serves the built client and /api at the same origin, which login needs
+# (docs/architecture.md). How to put it online: docs/deploy.md
+services:
+  - type: web
+    name: beesafe
+    runtime: node
+    # Near the Supabase project (eu-central-1)
+    region: frankfurt
+    # The free plan sleeps after a while without visits, and the next visit waits almost a minute. Before a demo,
+    # change it to a paid plan in the service's settings
+    plan: free
+    # No `branch:` here: the service follows the branch chosen when the Blueprint is created (main, or a branch to
+    # try before it is merged), and it can be changed in the service's settings
+    autoDeploy: true
+    # The build tools (Vite, TypeScript) are devDependencies; NODE_ENV=production would leave them out
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start --workspace @beesafe/backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      # Render sends requests to the port in PORT, from outside this machine
+      - key: HOST
+        value: 0.0.0.0
+      # Render's proxy is the one in front of the server
+      - key: TRUST_PROXY_HOPS
+        value: '1'
+      # From backend/, where the server starts
+      - key: CLIENT_DIR
+        value: ../frontend/dist
+      - key: DATA_STORE
+        value: supabase
+      - key: LOG_LEVEL
+        value: info
+      # Secrets: Render asks for them when the Blueprint is created. Never in git
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: LOGIN_ID_HMAC_KEY
+        sync: false

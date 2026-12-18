@@ -54,3 +54,16 @@ test('CLIENT_ORIGIN is kept as an origin, as browsers send it, and must be http 
   );
   expect(() => loadConfig({ CLIENT_ORIGIN: 'ftp://beesafe.example' })).toThrow(/CLIENT_ORIGIN/);
 });
+
+test('CLIENT_DIR, the built client, is unset by default and read as a full path', () => {
+  expect(loadConfig({}).CLIENT_DIR).toBeUndefined();
+  expect(loadConfig({ CLIENT_DIR: '../frontend/dist' }).CLIENT_DIR).toBe(resolve('../frontend/dist'));
+});
+
+test("on Render, the site's own address is the client's origin, unless CLIENT_ORIGIN says otherwise", () => {
+  const render = { RENDER_EXTERNAL_URL: 'https://beesafe.onrender.com' };
+  expect(loadConfig(render).CLIENT_ORIGIN).toBe('https://beesafe.onrender.com');
+  expect(loadConfig({ ...render, CLIENT_ORIGIN: 'https://beesafe.example' }).CLIENT_ORIGIN).toBe(
+    'https://beesafe.example',
+  );
+});

@@ -16,6 +16,7 @@ export function localLoginConfig(env: NodeJS.ProcessEnv) {
     HOST: '127.0.0.1',
     PORT: env.PORT,
     CLIENT_ORIGIN: env.CLIENT_ORIGIN,
+    CLIENT_DIR: env.CLIENT_DIR,
     LOG_LEVEL: env.LOG_LEVEL,
     DATA_STORE: 'memory',
     LOGIN_ID_HMAC_KEY: randomBytes(32).toString('hex'),

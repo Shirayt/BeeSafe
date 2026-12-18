@@ -1,5 +1,8 @@
 import { Application, extend, useApplication, useTick } from '@pixi/react';
 import { Container } from 'pixi.js';
+/* Pixi builds its shaders with new Function(), which the site's security policy (CSP) forbids. This replaces
+   that with code written in advance, so the policy can stay strict */
+import 'pixi.js/unsafe-eval';
 import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../kit/reduced-motion.ts';
 import { HEIGHT, WIDTH, animate, drawScreen, type Animated } from './draw.ts';

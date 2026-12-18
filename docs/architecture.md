@@ -124,7 +124,7 @@ Each gets a plan of its own.
 
 1. **Supabase.** The tables are in place in the team's project (the migration in `supabase/migrations/`), and the Postgres repositories are written and tested. To use it: `DATA_STORE=supabase` and `DATABASE_URL` in `backend/.env` (see `.env.example`). Next: make each game read its content from the unit, so the ready-made units need no content of their own in the client (`rich`), then the translations.
 2. **Class progress.** Keep the student assignment rules now in force, then replace demonstration progress with the authorized teacher view in [the plan](plan.md).
-3. **Hosting.**
+3. **Hosting.** One Render web service serves the built client and the API at one origin ([deploy.md](deploy.md), `render.yaml`).
 4. **AI.** It needs a paid Claude API key on the server, `/api/ai/*` endpoints with a rate limit, and login first, so only signed-in teachers can use what costs money. The old prompts are in git, at the tag `old-site`.
 
 Open question: should teachers be able to edit the content of the games? It is in files today; it would move to the database.
