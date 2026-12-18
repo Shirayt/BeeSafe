@@ -5,6 +5,8 @@ import {
   boardValue,
   EMPTY_BOARD,
   guidingQuestion,
+  isCaseSolved,
+  LINKS_TO_WIN,
   pairOf,
   pickCard,
   readBoard,
@@ -17,15 +19,16 @@ import { caseItems, itemId } from './case-items.ts';
 const items = caseItems(story, createI18n({ lng: 'he' }).t);
 const { pairs } = story;
 
-/* Noa's public profile photo and her diary entry about Dani knowing her school: the first pair */
+/* Noa's public profile photo and Dani's message naming her school: the second pair */
 const PROFILE = itemId.myProfile();
-const KNOW = itemId.noteEntry('diary', 2);
+const KNOW = itemId.message('dani', 2, 1);
 const BIRTHDAY = itemId.instagramPost(0);
 const BIRTHDAY_MESSAGE = itemId.message('dani', 2, 0);
-const ORDINARY = itemId.game('newFriend');
+/* Dani's first message: ordinary, so not an item */
+const ORDINARY = itemId.message('dani', 0, 0);
 
 test('two items make a pair in either order; an ordinary item makes none', () => {
-  const [first] = pairs;
+  const first = pairs[1];
   expect(pairOf(items.get(PROFILE), items.get(KNOW), pairs)).toBe(first);
   expect(pairOf(items.get(KNOW), items.get(PROFILE), pairs)).toBe(first);
   expect(pairOf(items.get(PROFILE), items.get(BIRTHDAY), pairs)).toBeUndefined();
@@ -43,7 +46,7 @@ test('a card is added once, and a card in a link cannot be taken off', () => {
 });
 
 test('a saved board is read back as it was', () => {
-  const board = { cards: [PROFILE, ORDINARY, KNOW], links: [{ a: KNOW, b: PROFILE }] };
+  const board = { cards: [PROFILE, BIRTHDAY, KNOW], links: [{ a: KNOW, b: PROFILE }] };
   expect(readBoard(JSON.parse(JSON.stringify(boardValue(board))), items, pairs)).toEqual(board);
 });
 
@@ -64,7 +67,7 @@ test('a saved board drops what does not fit the story', () => {
     ],
   };
   expect(readBoard(saved, items, pairs)).toEqual({
-    cards: [PROFILE, KNOW, BIRTHDAY, ORDINARY],
+    cards: [PROFILE, KNOW, BIRTHDAY],
     links: [{ a: PROFILE, b: KNOW }],
   });
 });
@@ -88,9 +91,8 @@ test('QueenB asks about a pair half on the board, until its link is found', () =
   const linked = withLink(withCard(half, KNOW), { a: PROFILE, b: KNOW });
   expect(guidingQuestion(linked, items, story)).toBe(story.hints.noPair);
   /* A pair without its own question */
-  expect(guidingQuestion(withCard(EMPTY_BOARD, itemId.message('dani', 6, 0)), items, story)).toBe(
-    story.hints.otherPair,
-  );
+  const noQuestions = { ...story, hints: { ...story.hints, byPair: {} } };
+  expect(guidingQuestion(half, items, noQuestions)).toBe(story.hints.otherPair);
 });
 
 test('picking cards for a link: two places, a card picked again leaves its place, a third takes the second place', () => {
@@ -113,4 +115,22 @@ test('a board saved before the calendar app left the phone loads without its car
     cards: [PROFILE, KNOW],
     links: [{ a: PROFILE, b: KNOW }],
   });
+});
+
+test('a board saved before the Stars app left the phone loads without its cards', () => {
+  const saved = { version: 1, cards: ['game/gift', PROFILE, 'game/newFriend'], links: [] };
+  expect(readBoard(saved, items, pairs)).toEqual({ cards: [PROFILE], links: [] });
+});
+
+test('any three links solve the case, whichever pairs they are', () => {
+  const link = (pair: number) => {
+    const { a, b } = pairs[pair] ?? { a: '', b: '' };
+    const ids = [...items.values()];
+    return { a: ids.find(({ key }) => key === a)?.id ?? '', b: ids.find(({ key }) => key === b)?.id ?? '' };
+  };
+  expect(LINKS_TO_WIN).toBe(3);
+  expect(isCaseSolved([link(0), link(1)])).toBe(false);
+  expect(isCaseSolved([link(1), link(3), link(4)])).toBe(true);
+  expect(isCaseSolved([link(0), link(2), link(5)])).toBe(true);
+  expect(isCaseSolved(pairs.map((_, pair) => link(pair)))).toBe(true);
 });

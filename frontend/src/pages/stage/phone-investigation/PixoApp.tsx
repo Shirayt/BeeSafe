@@ -4,10 +4,13 @@ import type { CaseProfileId, PhoneInvestigationText } from '../../../content/typ
 import { Visual } from './art.tsx';
 import { itemId } from './case-items.ts';
 import { Collectible } from './Collectible.tsx';
-import { AppBar, TileLink, type ScreenProps } from './PhoneScreens.tsx';
+import { AppBar, GoButton, TileLink, type ScreenProps } from './PhoneScreens.tsx';
 
 /* Pixo: Noa's own profile, built as the other profiles are (Talia's, Dani's), with her picture that opens large;
-   and the profiles of her friends */
+   the profiles of her friends; and its notifications, behind the bell in its bar */
+
+/** The screen of Pixo's notifications (arg) */
+const NOTIFICATIONS = 'notifications';
 
 const isProfile = (story: PhoneInvestigationText, id: string | undefined): id is CaseProfileId =>
   id !== undefined && Object.hasOwn(story.profiles, id);
@@ -49,6 +52,7 @@ function ProfileHead({ photo, title, bio }: { photo: ReactNode; title: string; b
 export function PixoApp({ story, go, arg }: ScreenProps & { arg?: string | undefined }) {
   const { t } = useTranslation();
   const pixo = story.apps.find((app) => app.id === 'pixo')?.name ?? '';
+  if (arg === NOTIFICATIONS) return <Notifications story={story} go={go} pixo={pixo} />;
   if (!isProfile(story, arg)) return <MyProfile story={story} go={go} pixo={pixo} />;
   const profile = story.profiles[arg];
   return (
@@ -158,7 +162,23 @@ function MyProfile({ story, go, pixo }: Pick<ScreenProps, 'story' | 'go'> & { pi
 
   return (
     <>
-      <AppBar title={pixo} subtitle={t('phoneInvestigation.phone.myProfile')} go={go} />
+      <AppBar
+        title={pixo}
+        subtitle={t('phoneInvestigation.phone.myProfile')}
+        action={
+          <GoButton
+            to={{ app: 'pixo', arg: NOTIFICATIONS }}
+            go={go}
+            className="bar-action bell"
+            label={t('phoneInvestigation.phone.pixoNotifications')}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2 2 0 0 0 4 0" />
+            </svg>
+          </GoButton>
+        }
+        go={go}
+      />
       <div className="cover" />
       <div className="pad">
         <ProfileHead
@@ -199,6 +219,32 @@ function MyProfile({ story, go, pixo }: Pick<ScreenProps, 'story' | 'go'> & { pi
           />
         ))}
       </div>
+    </>
+  );
+}
+
+/** Pixo's notifications, newest first: a picture (or initial), what happened, and when */
+function Notifications({ story, go, pixo }: Pick<ScreenProps, 'story' | 'go'> & { pixo: string }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <AppBar title={pixo} subtitle={t('phoneInvestigation.phone.pixoNotifications')} back="pixo" go={go} />
+      <ul className="list pixo-notifications">
+        {story.pixoNotifications.map(({ initial, visual, text, detail, time }, index) => (
+          <li key={text}>
+            <Collectible id={itemId.pixoNotification(index)} className="list-row pixo-notification">
+              <span className="ava">
+                {visual ? <Visual name={visual} pictures={story} className="photo-fill" /> : initial}
+              </span>
+              <span className="main">
+                <b>{text}</b>
+                {detail && <small>{detail}</small>}
+              </span>
+              <time>{time}</time>
+            </Collectible>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

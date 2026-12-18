@@ -113,10 +113,9 @@ export const STAGE_1 = {
   },
 };
 
-/** Starts the investigation of stage 1 in `level`, once QueenB is drawn */
-export async function startCase(page: Page, level: 'easy' | 'hard') {
+/** Starts the investigation of stage 1, once QueenB is drawn: one mode, and the phone opens unlocked */
+export async function startCase(page: Page) {
   await page.locator('#brief .qbb svg').waitFor();
-  await page.locator(`[data-mode="${level}"]`).click();
   await page.locator('#startBtn').click();
 }
 
@@ -127,29 +126,24 @@ export async function openApp(page: Page, app: string, arg?: string) {
   if (arg) await page.locator(`#view [data-go="${app}"][data-arg="${arg}"]`).click();
 }
 
-/** Puts items of several kinds on the board, links two of them, and goes back to the top. Items are found by
-    their place on their screen */
+/** Puts items of several kinds on the board (evidence and a distractor), links two of them, and goes back to the
+    top. Items are found by their IDs, which do not depend on the language */
 async function fillBoard(page: Page) {
-  const add = page.locator('#view .add-btn');
-  await startCase(page, 'easy');
-  /* Noa's public profile photo */
+  const collect = (id: string) => page.locator(`[data-collect="${id}"]`).click();
+  await startCase(page);
+  /* Noa's public profile photo, and Dani's gift behind Pixo's bell */
   await openApp(page, 'pixo');
-  await add.first().click();
-  /* Dani's gift in the game */
-  await openApp(page, 'game');
-  await add.nth(2).click();
-  await openApp(page, 'gallery', '8');
-  await page.locator('.meta .add-btn').click();
-  /* The diary entry about Dani knowing Noa's school */
-  await openApp(page, 'notes', 'diary');
-  await add.nth(2).click();
-  await page.locator('#witnessBtn').click();
-  await page.locator('[data-question="1"]').click();
-  await page.locator('.witness-answer [data-collect]').click();
-  await page.locator('#witnessPanel [data-close]').click();
-  const cards = page.locator('#cards .evidence');
-  await cards.nth(0).locator('[data-connect]').click();
-  await cards.nth(3).locator('[data-connect]').click();
+  await collect('pixo/me');
+  await openApp(page, 'pixo', 'notifications');
+  await collect('pixo/notifications/1');
+  /* The basketball post, which links to nothing */
+  await openApp(page, 'instagram', '1');
+  await collect('instagram/post/1');
+  /* Dani's message naming Noa's school */
+  await openApp(page, 'msgs', 'dani');
+  await collect('msgs/dani/2/1');
+  await page.locator('[data-connect="pixo/me"]').click();
+  await page.locator('[data-connect="msgs/dani/2/1"]').click();
   /* The explanations are shuffled, and in the test language their text is not known here: each is tried */
   const options = page.locator('.link-option input');
   for (let option = 0; (await page.locator('#links .linked').count()) === 0; option++) {
@@ -157,6 +151,8 @@ async function fillBoard(page: Page) {
     await page.locator('#linkEditor [type="submit"]').click();
   }
   await expect(page.locator('#links .linked')).toHaveCount(1);
+  /* The links found are folded under their title: opened, the link is shown */
+  await page.locator('details:has(#links) > summary').click();
   /* A collected item flies to the board; under load the last one may still be on its way */
   await expect(page.locator('.fly')).toHaveCount(0);
   /* Where the clicks scrolled the phone's screen depends on when its pictures loaded */
@@ -589,14 +585,8 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'stage-1-home',
     ...STAGE_1,
-    act: (page) => startCase(page, 'easy'),
+    act: startCase,
     ready: (page) => page.locator('.home .apps'),
-  },
-  {
-    name: 'stage-1-lock',
-    ...STAGE_1,
-    act: (page) => startCase(page, 'hard'),
-    ready: (page) => page.locator('#pin'),
   },
   { name: 'stage-1-board', ...STAGE_1, act: fillBoard, ready: (page) => page.locator('#links .linked') },
   { name: 'stage-2-brief', ...STAGE_2, ready: (page) => page.locator('#brief .qbb svg') },

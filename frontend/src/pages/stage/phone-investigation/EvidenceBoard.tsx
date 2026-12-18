@@ -8,6 +8,7 @@ import { DRAG_TYPE } from './collect-context.ts';
 import { CompletedLinks } from './CompletedLinks.tsx';
 import { ConnectionWorkspace, type LinkEditor } from './ConnectionWorkspace.tsx';
 import { BoardCard } from './EvidenceCard.tsx';
+import { evidenceHint } from './evidence-hints.ts';
 
 export interface EvidenceBoardProps {
   board: CaseBoard;
@@ -19,7 +20,6 @@ export interface EvidenceBoardProps {
   editor: LinkEditor;
   /** How many tries were refused so far */
   refusals: number;
-  needsWarningSign: boolean;
   boardRef: RefObject<HTMLElement | null>;
   onDrop: (id: string) => void;
   onPick: (id: string) => void;
@@ -38,7 +38,6 @@ export function EvidenceBoard({
   picked,
   editor,
   refusals,
-  needsWarningSign,
   boardRef,
   onDrop,
   onPick,
@@ -61,9 +60,7 @@ export function EvidenceBoard({
       <header className="board-head">
         <h2 id="boardTitle">{t('phoneInvestigation.board.title')}</h2>
         <p className="goal" role="status">
-          {needsWarningSign
-            ? t('phoneInvestigation.board.warningSignNeeded')
-            : t('phoneInvestigation.board.goal', { count: LINKS_TO_WIN })}
+          {t('phoneInvestigation.board.goal', { count: LINKS_TO_WIN })}
         </p>
       </header>
 
@@ -109,6 +106,7 @@ export function EvidenceBoard({
                   item={item}
                   story={story}
                   slot={slot === -1 ? undefined : slot}
+                  hint={evidenceHint(item, items, story.pairs, story.apps)}
                   onPick={onPick}
                   onRemove={onRemove}
                 />

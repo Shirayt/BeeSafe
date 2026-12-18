@@ -121,15 +121,6 @@ const ART: Record<CaseArtName, DrawingParts> = {
       </>
     ),
   },
-  rain: {
-    from: '#6DD8CB',
-    to: '#6E86D6',
-    body: (
-      <g stroke="#fff" strokeWidth="3" strokeLinecap="round">
-        <path d="M20 20l-5 12M45 15l-5 12M70 22l-5 12M30 50l-5 12M58 48l-5 12M82 52l-5 12" />
-      </g>
-    ),
-  },
   ball: {
     from: '#CFF5EE',
     to: '#3FC0B2',

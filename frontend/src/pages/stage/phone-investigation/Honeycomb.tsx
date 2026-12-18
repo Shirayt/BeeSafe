@@ -96,3 +96,39 @@ export function HoneyBurst() {
     </span>
   );
 }
+
+/* A cell's place in the mission's honeycomb: cells side by side, and the second row half a cell along, under them */
+const CELL_STEP = { x: 34, y: 31.25 };
+
+/**
+ * The mission on the opening screen: a small honeycomb with a cell for each link of the case, the links needed filled
+ * with honey and a check, the rest pale with a question mark. It shows the goal, not the player's progress
+ */
+export function MissionComb({ needed, total }: { needed: number; total: number }) {
+  const perRow = Math.ceil(total / 2);
+  const rows = total > perRow ? 2 : 1;
+  const width = perRow * CELL_STEP.x + (rows > 1 ? CELL_STEP.x / 2 : 0) + 6;
+  const height = 46 + (rows - 1) * CELL_STEP.y;
+  return (
+    <svg className="mission-comb" viewBox={`0 0 ${String(width)} ${String(height)}`} aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => {
+        const row = i < perRow ? 0 : 1;
+        const x = (i - row * perRow) * CELL_STEP.x + row * (CELL_STEP.x / 2);
+        const on = i < needed;
+        return (
+          // A cell is a place in the goal, not a thing of its own
+          <g key={i} transform={`translate(${String(x)} ${String(row * CELL_STEP.y)})`}>
+            <path className={on ? 'cell-fill' : 'cell-base'} d={HEX} />
+            {on ? (
+              <path className="cell-check" d={CHECK} />
+            ) : (
+              <text className="cell-ask" x="20" y="29.5" textAnchor="middle">
+                ?
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

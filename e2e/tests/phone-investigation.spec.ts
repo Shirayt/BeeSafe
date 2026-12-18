@@ -1,7 +1,22 @@
-// Stage 1 of the unit "stranger" with the real server: the lock screen, items collected (with ＋ and by dragging),
-// a warning-sign link to solve the case, the score saved, and the board saved for the next visit.
+// Stage 1 of the unit "stranger" with the real server: the phone open from the start, items collected (with ＋ and by dragging),
+// any three links to solve the case and one more after it, the score saved, and the board saved for the next visit.
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { newPlayer } from '../support/player.ts';
+
+/**
+ * Noa's photos come from the team's Supabase bucket, on the internet. Here they come from a photo of the game itself,
+ * at once: the drag waits for the pictures of the screen, and a slow answer from the bucket made it fail now and then
+ * (with the bucket's answers held back, it failed every time). What the test checks is the game, not the network
+ */
+async function photosFromDisk(page: Page) {
+  const photo = await readFile(
+    new URL('../../frontend/src/assets/phone-investigation/gallery/moon.webp', import.meta.url),
+  );
+  await page.route('**/storage/v1/object/public/phone-images/**', (route) =>
+    route.fulfill({ body: photo, contentType: 'image/webp' }),
+  );
+}
 
 /** Opens an app from the home screen, and in it the thread, profile, photo or note `arg` */
 async function open(page: Page, app: string, arg?: string) {
@@ -51,75 +66,90 @@ async function link(page: Page, a: string, b: string, answer: string) {
   await expect(page.locator('#linkEditor .link-status')).toContainText('כל הכבוד!');
 }
 
-test('stage 1 of the unit "stranger": a warning sign solves the case and saves the score and board', async ({
+test('stage 1 of the unit "stranger": any three links solve the case and save the score and board', async ({
   page,
   request,
 }) => {
+  await photosFromDisk(page);
   const player = await newPlayer(page, request);
   await player.update({ beeChosen: true });
   await page.goto('/units/stranger/stages/1');
-  await page.getByRole('button', { name: /רמה מאתגרת/ }).click();
-  await page.getByRole('button', { name: 'התחלת החקירה' }).click();
-
-  /* The challenging level starts locked: Noa's birthday, from the case file, opens it */
-  for (const key of '1403') await page.locator(`[data-key="${key}"]`).click();
-  await expect(page.locator('#xp')).toHaveText('30 XP');
+  /* One mode: the phone opens unlocked, with no XP yet */
+  await page.getByRole('button', { name: 'בואו נתחיל בחקירה!' }).click();
+  await expect(page.locator('#xp')).toHaveText('0 XP');
   await expect(page.locator('.home .apps')).toBeVisible();
 
   await open(page, 'pixo');
   await page.locator('[data-collect="pixo/me"]').click();
-  await open(page, 'notes', 'diary');
-  await page.locator('[data-collect="notes/diary/2"]').click();
-  await page.locator('[data-collect="notes/diary/1"]').click();
+  /* Dani's gift is a notification behind Pixo's bell */
+  await open(page, 'pixo', 'notifications');
+  await page.locator('[data-collect="pixo/notifications/1"]').click();
   /* A post of the grid opens with its picture, likes and comments, and is collected there */
   await open(page, 'instagram', '0');
   await page.locator('[data-collect="instagram/post/0"]').click();
   await open(page, 'msgs', 'dani');
-  await page.locator('[data-collect="msgs/dani/2/0"]').click();
   /* Dragged to the board, as with a mouse */
-  await open(page, 'msgs', 'class');
-  await drag(page.locator('[data-item]:has([data-collect="msgs/class/0/0"])'), page.locator('#cards'));
+  await drag(page.locator('[data-item]:has([data-collect="msgs/dani/3/2"])'), page.locator('#cards'));
+  await page.locator('[data-collect="msgs/dani/2/0"]').click();
+  await page.locator('[data-collect="msgs/dani/2/1"]').click();
   await expect(page.locator('#cards .evidence')).toHaveCount(6);
-  await expect(page.locator('[data-collect="msgs/class/0/0"]')).toBeDisabled();
+  await expect(page.locator('[data-collect="msgs/dani/3/2"]')).toBeDisabled();
 
-  await link(page, 'pixo/me', 'notes/diary/2', 'סמל בית הספר בתמונה הוא מקור אפשרי למידע על בית הספר.');
-  /* A link's two cards leave the cards being worked on */
-  await expect(page.locator('#cards .evidence')).toHaveCount(4);
-  await link(page, 'instagram/post/0', 'msgs/dani/2/0', 'הפוסט הציבורי הוא מקור אפשרי לתאריך יום ההולדת.');
-  await expect(page.locator('#reveal')).toHaveCount(0);
   await link(
     page,
-    'msgs/class/0/0',
-    'notes/diary/1',
-    'היומן מראה שההודעה פגעה בנועה. זה חלק ממה שעבר עליה באותו שבוע.',
+    'pixo/me',
+    'msgs/dani/2/1',
+    'ייתכן שדני גילה באיזה בית ספר נועה לומדת דרך תמונת הפרופיל שלה.',
   );
-  await expect(page.getByText('נשאר למצוא קשר שמראה לחץ או ניסיון להסתיר את השיחות.')).toBeVisible();
+  /* A link's two cards leave the cards being worked on */
+  await expect(page.locator('#cards .evidence')).toHaveCount(4);
+  await link(
+    page,
+    'instagram/post/0',
+    'msgs/dani/2/0',
+    'ייתכן שדני גילה את תאריך יום ההולדת של נועה דרך הפוסט הציבורי באינסטגרם.',
+  );
   await expect(page.locator('#reveal')).toHaveCount(0);
-  await open(page, 'msgs', 'dani');
-  await page.locator('[data-collect="msgs/dani/6/0"]').click();
-  await page.locator('[data-collect="msgs/dani/7/0"]').click();
-  await link(page, 'msgs/dani/6/0', 'msgs/dani/7/0', 'שתי ההודעות מצביעות על ניסיון להסתיר את התקשורת.');
-
-  /* 30 for the lock, 4 links × 30, and 50 for solving the case */
+  /* Any third link solves the case */
+  await link(
+    page,
+    'pixo/notifications/1',
+    'msgs/dani/3/2',
+    'דני משתמש במתנה כדי לגרום לנועה להרגיש שהיא חייבת לו משהו ולהפעיל עליה לחץ.',
+  );
   await expect(page.locator('#reveal')).toBeVisible();
-  await expect(page.locator('#xpEnd')).toHaveText('200 XP');
+  await expect(page.locator('#xpEnd')).toHaveText('140 XP');
+  /* Solving it unlocks an item for the closet */
+  await page.getByRole('dialog').getByRole('button', { name: 'אחר כך' }).click();
+  /* The search goes on after it, and a fourth link adds its XP */
+  await open(page, 'msgs', 'dani');
+  await page.locator('[data-collect="msgs/dani/4/0"]').click();
+  await page.locator('[data-collect="msgs/dani/5/0"]').click();
+  await link(
+    page,
+    'msgs/dani/4/0',
+    'msgs/dani/5/0',
+    'דני מנסה להסתיר את הקשר עם נועה ולהקשות על אחרים לדעת מה קורה ביניהם.',
+  );
+
+  /* 4 links × 30, and 50 for solving the case */
+  await expect(page.locator('#xpEnd')).toHaveText('170 XP');
   const headers = player.headers;
   await expect
     .poll(async () => (await page.request.get('/api/me/scores', { headers })).json() as Promise<unknown>)
-    .toMatchObject({ scores: [{ unitId: 'stranger', stage: 1, bestXp: 200 }] });
+    .toMatchObject({ scores: [{ unitId: 'stranger', stage: 1, bestXp: 170 }] });
   await expect
     .poll(
       async () =>
         (await page.request.get('/api/me/units/stranger/state/case', { headers })).json() as Promise<unknown>,
     )
     .toMatchObject({
-      state: { value: { version: 1, links: [{ a: 'pixo/me' }, {}, {}, { a: 'msgs/dani/6/0' }] } },
+      state: { value: { version: 1, links: [{ a: 'pixo/me' }, {}, {}, { a: 'msgs/dani/4/0' }] } },
     });
-  await page.getByRole('dialog').getByRole('button', { name: 'אחר כך' }).click();
 
   /* The next visit finds the board as it was, and the case solved */
   await page.reload();
-  await page.getByRole('button', { name: 'התחלת החקירה' }).click();
+  await page.getByRole('button', { name: 'בואו נתחיל בחקירה!' }).click();
   /* Every card collected is in a link found, so none is left being worked on */
   await expect(page.locator('#cards .evidence')).toHaveCount(0);
   await expect(page.locator('#links .linked')).toHaveCount(4);

@@ -4,7 +4,6 @@ import type { CaseItem } from './case-items.ts';
 
 export const LINKS_TO_WIN = 3;
 export const XP_PER_LINK = 30;
-export const XP_UNLOCK = 30;
 export const XP_SOLVED = 50;
 
 /** Two cards whose link was explained right. Its pair is the one of their keys */
@@ -40,12 +39,8 @@ export const linkPair = (
   pairs: readonly CasePair[],
 ): CasePair | undefined => pairOf(items.get(link.a), items.get(link.b), pairs);
 
-/** The case needs enough links and evidence of pressure or secrecy. */
-export const isCaseSolved = (
-  links: readonly CaseLink[],
-  items: ReadonlyMap<string, CaseItem>,
-  pairs: readonly CasePair[],
-): boolean => links.length >= LINKS_TO_WIN && links.some((link) => linkPair(link, items, pairs)?.warningSign);
+/** The case is solved by any LINKS_TO_WIN links (readBoard and explain keep them distinct) */
+export const isCaseSolved = (links: readonly CaseLink[]): boolean => links.length >= LINKS_TO_WIN;
 
 export const isLinked = (board: CaseBoard, cardId: string): boolean =>
   board.links.some((link) => link.a === cardId || link.b === cardId);
