@@ -2,28 +2,18 @@ import { m } from 'motion/react';
 import type { MouseEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PhoneInvestigationText } from '../../../content/types.ts';
-import { APP_COLORS, APP_ICONS, WITNESS_ICON } from './app-icons.tsx';
 import { Visual, type StoryPictures } from './art.tsx';
 import { kindOf, type CaseItem } from './case-items.ts';
+import type { EvidenceHint } from './evidence-hints.ts';
+import { AppIcon, EvidenceHintButton } from './EvidenceHint.tsx';
 import { APPEAR, LEAVE } from './motion.ts';
 
 /** What a card needs from the story: the apps, for its icon, and the pictures */
 export type CardStory = StoryPictures & Pick<PhoneInvestigationText, 'apps'>;
 
-/** The icon of the app an item is from, on the app's colour as on the home screen; a witness has their own */
+/** The icon of the app an item is from, on the app's colour as on the home screen */
 export function EvidenceIcon({ id, story }: { id: string; story: CardStory }) {
-  const kind = kindOf(id, story.apps);
-  if (kind === 'witness')
-    return (
-      <span className="ev-icon witness" aria-hidden="true">
-        {WITNESS_ICON}
-      </span>
-    );
-  return (
-    <span className="ev-icon" style={{ background: kind && APP_COLORS[kind] }} aria-hidden="true">
-      {kind && APP_ICONS[kind]}
-    </span>
-  );
+  return <AppIcon app={kindOf(id, story.apps)} />;
 }
 
 /** Where the item is from and its day, as one line: "הודעות · דני 20.11" */
@@ -46,6 +36,8 @@ export interface BoardCardProps {
   story: CardStory;
   /** Its place in the link being made (0 or 1), when it has one */
   slot: number | undefined;
+  /** Where the items it links to are, behind its light bulb */
+  hint: EvidenceHint;
   onPick: (id: string) => void;
   onRemove: (id: string) => void;
 }
@@ -55,7 +47,7 @@ export interface BoardCardProps {
  * whole card picks it for a link with a click; its "link" button is the way for the keyboard and screen readers.
  * Once its link is found it leaves the board (CompletedLinks keeps it)
  */
-export function BoardCard({ item, story, slot, onPick, onRemove }: BoardCardProps) {
+export function BoardCard({ item, story, slot, hint, onPick, onRemove }: BoardCardProps) {
   const { t } = useTranslation();
   const { id, visual, text } = item;
   const picked = slot !== undefined;
@@ -70,6 +62,7 @@ export function BoardCard({ item, story, slot, onPick, onRemove }: BoardCardProp
       <div className="ev-head">
         <EvidenceIcon id={id} story={story} />
         <Source item={item} />
+        <EvidenceHintButton hint={hint} story={story} />
         {picked && (
           <span className="ev-slot" aria-hidden="true">
             {slot + 1}

@@ -2,9 +2,9 @@ import { createContext, use, type DragEvent } from 'react';
 import type { CaseAppId } from '../../../content/types.ts';
 import type { CaseItem } from './case-items.ts';
 
-/** What the phone shows: the lock screen, the home screen, an app, or Instagram's story archive */
+/** What the phone shows: the home screen or an app */
 export interface Screen {
-  app: 'lock' | 'home' | 'stories' | CaseAppId;
+  app: 'home' | CaseAppId;
   /** In an app's list: the thread, the profile, the photo (its place) or the note open */
   arg?: string | undefined;
 }
@@ -27,7 +27,7 @@ export interface CollectValue {
   collect: (id: string) => void;
 }
 
-/** How an item in the phone, or a witness's answer, is put on the board */
+/** How an item in the phone is put on the board */
 export const CollectContext = createContext<CollectValue | null>(null);
 
 export function useCollect(): CollectValue {

@@ -5,7 +5,8 @@ import { dragItem, useCollect } from './collect-context.ts';
 
 /**
  * Something in the phone that can be put on the board: dragged to it, or added with its ＋ button, which shows ✓
- * once it is there. The button is the way for the keyboard and for touch; dragging is for a mouse
+ * once it is there. The button is the way for the keyboard and for touch; dragging is for a mouse. What is not
+ * evidence in the story (no item of that ID) is shown as it is, and cannot be collected
  */
 export function Collectible({
   id,
@@ -19,7 +20,7 @@ export function Collectible({
   const { t } = useTranslation();
   const { items, onBoard, collect } = useCollect();
   const item = items.get(id);
-  if (!item) throw new Error(`No item ${id} in the story`);
+  if (!item) return <div className={className}>{children}</div>;
   const added = onBoard.has(id);
   const label = added ? t('phoneInvestigation.board.added') : t('phoneInvestigation.board.add');
   return (

@@ -1,7 +1,7 @@
 import { STAGE_COUNT } from '@beesafe/shared';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { domAnimation, LazyMotion, m, MotionConfig } from 'motion/react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { stageStateQuery } from '../../../api/progress.ts';
 import { StageHeader } from '../../../components/StageHeader.tsx';
@@ -14,13 +14,10 @@ import { shuffle } from '../../../lib/shuffle.ts';
 import { useBuddyReport } from '../../../queenb/buddy/use-buddy.ts';
 import { useSound } from '../../../sound/sound-context.ts';
 import { MapLink, NextStageLink } from '../kit/EndLinks.tsx';
-import { LevelButtons, type Level } from '../kit/LevelButtons.tsx';
-import type { LockKey } from '../kit/lock-keys.ts';
-import { QueenBEnding, QueenBOpening } from '../kit/QueenBLines.tsx';
+import { QueenBEnding } from '../kit/QueenBLines.tsx';
 import { stageSheets } from '../kit/stage-sheets.ts';
 import { UnlockDialog } from '../kit/UnlockDialog.tsx';
 import { useStageXp } from '../kit/use-stage-xp.ts';
-import { useTitledToast } from '../kit/use-titled-toast.tsx';
 import type { StagePageProps } from '../stage-page-props.ts';
 import {
   guidingQuestion,
@@ -37,10 +34,10 @@ import {
   withoutCard,
   XP_PER_LINK,
   XP_SOLVED,
-  XP_UNLOCK,
   type CaseLink,
 } from './case-board.ts';
 import { caseItems } from './case-items.ts';
+import { Brief } from './Brief.tsx';
 import { CollectContext, type CollectValue, type Screen } from './collect-context.ts';
 import type { LinkEditor } from './ConnectionWorkspace.tsx';
 import { EvidenceBoard } from './EvidenceBoard.tsx';
@@ -53,8 +50,6 @@ import { useCaseBoard } from './use-case-board.ts';
 const SHEETS = stageSheets(page);
 
 /* Timing */
-const UNLOCKED_DELAY_MS = 400;
-const WRONG_CODE_MS = 450;
 const END_SCROLL_DELAY_MS = 300;
 const END_MELODY = [523, 659, 784, 1046];
 const STAR_COUNT = 3;
@@ -64,9 +59,8 @@ const NO_EDITOR: LinkEditor = { kind: 'none' };
 type Phase = 'brief' | 'game';
 
 /**
- * Stage 1 for the unit "stranger": an investigation in Noa's phone and with the
- * witnesses. Items go up on the board; two cards picked into the two places of a link, whose link is explained
- * right, make a link. Solving the case takes three links, including a warning sign. The board is saved for the
+ * Stage 1 for the unit "stranger": an investigation in Noa's phone, open from the start. Items go up on the board; two cards picked into the two places of a link, whose link is explained
+ * right, make a link. Any three links solve the case. The board is saved for the
  * next visit. Solving it ends the stage, and links found after that add their XP.
  */
 export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
@@ -75,7 +69,6 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
   const { data: story, lang: storyLang } = useContent('phoneInvestigation');
   const lang = useLangAttributes(storyLang);
   const sound = useSound();
-  const titledToast = useTitledToast();
   const timeouts = useTimeouts();
   const { xp, add: addXp, reset: resetXp } = useStageXp();
   const { saveXp, unlocked, closeUnlocked } = useStageProgress(unit.id, stage);
@@ -85,13 +78,8 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
   const items = useMemo(() => caseItems(story, t), [story, t]);
 
   const [phase, setPhase] = useState<Phase>('brief');
-  const [level, setLevel] = useState<Level>('easy');
   const [screen, setScreen] = useState<Screen>({ app: 'home' });
-  const [pin, setPin] = useState('');
-  const [wrongCode, setWrongCode] = useState(false);
   const [daniPhotoScanned, setDaniPhotoScanned] = useState(false);
-  const [witnessOpen, setWitnessOpen] = useState(false);
-  const [witness, setWitness] = useState(0);
   /* The cards in the two places of the link being made */
   const [picked, setPicked] = useState<readonly string[]>([]);
   const [editor, setEditor] = useState<LinkEditor>(NO_EDITOR);
@@ -103,7 +91,6 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
   const boardRef = useRef<HTMLElement>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
   const revealRef = useRef<HTMLElement>(null);
-  const witnessButtonRef = useRef<HTMLButtonElement>(null);
 
   const tone = (frequency: number, seconds: number, type?: OscillatorType) => {
     sound.chirp(frequency, seconds, type);
@@ -140,17 +127,14 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     setPicked([]);
     setEditor(NO_EDITOR);
     setRefusals(0);
-    setScreen({ app: level === 'hard' ? 'lock' : 'home' });
-    setPin('');
-    setWrongCode(false);
-    setWitnessOpen(false);
+    setScreen({ app: 'home' });
     setSolvedLinks(null);
     resetXp();
     addXp(loaded.links.length * XP_PER_LINK);
     setPhase('game');
     tone(440, 0.1);
     window.scrollTo({ top: 0 });
-    if (isCaseSolved(loaded.links, items, story.pairs)) solve(loaded.links);
+    if (isCaseSolved(loaded.links)) solve(loaded.links);
   };
 
   /** Empties the board and goes back to the brief */
@@ -160,11 +144,8 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     setPicked([]);
     setEditor(NO_EDITOR);
     setPhase('brief');
-    setLevel('easy');
     setSolvedLinks(null);
     setDaniPhotoScanned(false);
-    setWitness(0);
-    setWitnessOpen(false);
     resetXp();
     window.scrollTo({ top: 0 });
   };
@@ -175,45 +156,9 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     setScreen(next);
   };
 
-  const typeKey = (key: LockKey) => {
-    const { code, opened, wrongCode: tryAgain } = story.lockScreen;
-    /* The code typed is still being checked */
-    if (pin.length === code.length) return;
-    const typed = key === '⌫' ? pin.slice(0, -1) : pin + key;
-    setPin(typed);
-    tone(700, 0.04);
-    if (typed.length < code.length) return;
-    if (typed === code) {
-      sound.melody([600, 800, 1000], 80, (frequency) => {
-        tone(frequency, 0.12);
-      });
-      awardXp(XP_UNLOCK);
-      titledToast(t('phoneInvestigation.lock.opened'), opened, true);
-      timeouts.after(() => {
-        setScreen({ app: 'home' });
-      }, UNLOCKED_DELAY_MS);
-      return;
-    }
-    setWrongCode(true);
-    tone(200, 0.3, 'sawtooth');
-    titledToast(t('phoneInvestigation.lock.wrongCode'), tryAgain);
-    timeouts.after(() => {
-      setWrongCode(false);
-      setPin('');
-    }, WRONG_CODE_MS);
-  };
-
   const goHome = () => {
-    setWitnessOpen(false);
-    if (screen.app !== 'lock') setScreen({ app: 'home' });
+    setScreen({ app: 'home' });
   };
-
-  /* Focus inside the witnesses goes back to the button that opened them, as the panel hides */
-  const closeWitnesses = useCallback(() => {
-    const focused = document.activeElement;
-    if (focused instanceof HTMLElement && focused.closest('#witnessPanel')) witnessButtonRef.current?.focus();
-    setWitnessOpen(false);
-  }, []);
 
   /* ---- The board ---- */
 
@@ -304,7 +249,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     });
     tone(880, 0.2);
     report({ type: 'right' });
-    if (!solvedLinks && isCaseSolved(next.links, items, story.pairs)) solve(next.links);
+    if (!solvedLinks && isCaseSolved(next.links)) solve(next.links);
   };
 
   /* A new value each time the page draws, and that is right: the phone under it draws again with the page anyway,
@@ -324,55 +269,14 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
         <StageHeader unit={unit} stage={stage} xp={xp} />
         <main className="stage" id="stage">
           {phase === 'brief' && (
-            <m.section className="brief box" id="brief" {...APPEAR}>
-              <QueenBOpening unit={unit} stage={stage} />
-              <span className="tag" {...lang}>
-                {story.brief.tag}
-              </span>
-              <h2 {...lang}>{story.brief.title}</h2>
-              <div className="opening-message" {...lang}>
-                <strong>{story.brief.messageFrom}</strong>
-                {story.brief.message.map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
-              </div>
-              <div className="file" {...lang}>
-                {story.brief.file.map(({ label, text }) => (
-                  <div key={label}>
-                    <b>{label}</b>
-                    <span>{text}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mission">
-                <h3>{t('phoneInvestigation.brief.mission')}</h3>
-                <ol {...lang}>
-                  {story.brief.steps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-                <p {...lang}>
-                  <strong>{story.brief.goal}</strong>
-                </p>
-                {story.brief.notes.map((note) => (
-                  <p key={note} {...lang}>
-                    {note}
-                  </p>
-                ))}
-                <strong {...lang}>{story.brief.ready}</strong>
-              </div>
-              <LevelButtons
-                level={level}
-                onChange={(picked) => {
-                  setLevel(picked);
-                  tone(600, 0.06);
-                }}
-                hints={{ easy: t('phoneInvestigation.brief.easy'), hard: t('phoneInvestigation.brief.hard') }}
-              />
-              <button type="button" className="btn" id="startBtn" onClick={start}>
-                {t('phoneInvestigation.brief.start')}
-              </button>
-            </m.section>
+            <Brief
+              unit={unit}
+              stage={stage}
+              story={story}
+              storyLang={storyLang}
+              needed={LINKS_TO_WIN}
+              onStart={start}
+            />
           )}
 
           {phase === 'game' && (
@@ -391,17 +295,6 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                   <span className="hud-actions">
                     <button type="button" className="btn btn-hint" id="hintBtn" onClick={askBee}>
                       {t('phoneInvestigation.game.hint')}
-                    </button>
-                    <button
-                      ref={witnessButtonRef}
-                      type="button"
-                      className="btn"
-                      id="witnessBtn"
-                      onClick={() => {
-                        setWitnessOpen(true);
-                      }}
-                    >
-                      {t('phoneInvestigation.witness.title')}
                     </button>
                   </span>
                   {/* On a narrow screen the phone and the board are one under the other: these go between them */}
@@ -443,14 +336,12 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                     storyLang={storyLang}
                     screen={screen}
                     go={go}
-                    lock={{ pin, wrong: wrongCode, onKey: typeKey }}
                     search={{
                       daniPhotoScanned,
                       onDaniPhotoScanned: () => {
                         setDaniPhotoScanned(true);
                       },
                     }}
-                    witnesses={{ open: witnessOpen, witness, onWitness: setWitness, onClose: closeWitnesses }}
                     onHome={goHome}
                   />
                 </div>
@@ -461,7 +352,6 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                   picked={picked}
                   editor={editor}
                   refusals={refusals}
-                  needsWarningSign={!solvedLinks && linkCount >= LINKS_TO_WIN}
                   boardRef={boardRef}
                   onDrop={collect}
                   onPick={pick}
@@ -501,7 +391,9 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                 {solvedLinks.map((link) => (
                   <p key={`${link.a}+${link.b}`}>✓ {linkPair(link, items, story.pairs)?.answer}</p>
                 ))}
-                <p>{story.conclusion}</p>
+                {story.conclusion.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
               </div>
               <div className="done">
                 <span className="xp" id="xpEnd" dir="ltr">

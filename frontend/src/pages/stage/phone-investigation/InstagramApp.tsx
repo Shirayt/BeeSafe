@@ -1,11 +1,15 @@
+import { AnimatePresence } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Visual } from './art.tsx';
 import { itemId } from './case-items.ts';
 import { Collectible } from './Collectible.tsx';
 import { AppBar, GoButton, type ScreenProps } from './PhoneScreens.tsx';
+import { StoryViewer } from './StoryViewer.tsx';
 
 /* Noa's Instagram: her profile with its counters, bio, highlights and grid of posts, and a post opened with its
-   picture, likes and comments. The account, the highlights (the story archive) and each post can go on the board */
+   picture, likes and comments. A highlight plays its stories over the profile (StoryViewer). What the story marks
+   as evidence or collectible goes on the board: the account and the posts; the highlights never do */
 
 const ICON = {
   stroke: 'currentColor',
@@ -48,6 +52,19 @@ export function InstagramApp({ story, go, arg }: ScreenProps & { arg?: string | 
   const appName = story.apps.find((app) => app.id === 'instagram')?.name ?? '';
   const index = arg === undefined || arg === '' ? -1 : Number(arg);
   const post = posts[index];
+  /* The highlight whose stories are shown over the profile */
+  const [viewing, setViewing] = useState<number | null>(null);
+  const highlight = viewing === null ? undefined : highlights[viewing];
+  /* Closed, focus returns to the highlight it was opened from */
+  const highlightsRef = useRef<HTMLUListElement>(null);
+  const closedRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (viewing !== null || closedRef.current === null) return;
+    highlightsRef.current
+      ?.querySelector<HTMLElement>(`[data-highlight="${String(closedRef.current)}"]`)
+      ?.focus({ preventScroll: true });
+    closedRef.current = null;
+  }, [viewing]);
 
   if (post)
     return (
@@ -116,20 +133,27 @@ export function InstagramApp({ story, go, arg }: ScreenProps & { arg?: string | 
           ))}
           <small className="ig-public">{account.detail}</small>
         </Collectible>
-        <Collectible id={itemId.instagram('archive')} className="ig-highlights">
-          <ul aria-label={t('phoneInvestigation.phone.igHighlights')}>
-            {highlights.map(({ emoji, label }) => (
+        <div className="ig-highlights">
+          <ul ref={highlightsRef} aria-label={t('phoneInvestigation.phone.igHighlights')}>
+            {highlights.map(({ cover, label }, each) => (
               <li key={label}>
-                <GoButton to={{ app: 'stories' }} go={go} className="ig-highlight">
+                <button
+                  type="button"
+                  className="ig-highlight"
+                  data-highlight={each}
+                  onClick={() => {
+                    setViewing(each);
+                  }}
+                >
                   <span className="ig-bubble" aria-hidden="true">
-                    {emoji}
+                    <Visual name={cover} pictures={story} className="photo-fill" />
                   </span>
                   {label}
-                </GoButton>
+                </button>
               </li>
             ))}
           </ul>
-        </Collectible>
+        </div>
         <span className="ig-tabs" aria-hidden="true">
           <svg viewBox="0 0 24 24" {...ICON}>
             <path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" />
@@ -145,6 +169,21 @@ export function InstagramApp({ story, go, arg }: ScreenProps & { arg?: string | 
           ))}
         </ul>
       </div>
+      <AnimatePresence>
+        {highlight && (
+          <StoryViewer
+            key={viewing}
+            highlight={highlight}
+            account={account.name}
+            avatar={<Avatar name={displayName} small />}
+            pictures={story}
+            onClose={() => {
+              closedRef.current = viewing;
+              setViewing(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

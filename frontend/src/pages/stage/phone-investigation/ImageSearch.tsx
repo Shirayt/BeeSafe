@@ -26,14 +26,14 @@ interface Choice {
   label: string;
 }
 
-type ResultId = 'match' | 'otherMatch';
+type ResultId = 'match';
 
 const DANI_BUTTON = 'dani';
 
 /**
  * The image search: where did a photo come from? Dani's profile photo is ready to check; Noa's photos can be checked
  * too. "Scan" sweeps the photo for a moment, and then shows what was found: Noa's photos are her own, and Dani's is
- * on other sites, the first of them an advert. A result opens large, with where it was found. The results are set in
+ * in an advert. A result opens large, with where it was found. The results are set in
  * the story: no real search is made. A scan ends only if the search is still open and the same photo is still chosen
  */
 export function ImageSearch({ story, go, daniPhotoScanned, onDaniPhotoScanned }: ImageSearchProps) {
@@ -190,7 +190,7 @@ function ScanResults({
     <>
       <h3 className="match-title">{matches.title}</h3>
       <ul className="results" aria-label={t('phoneInvestigation.search.similar')}>
-        {(['match', 'otherMatch'] as const).map((id, index) => {
+        {(['match'] as const).map((id, index) => {
           const { source, text, site, visual } = matches[id];
           return (
             <m.li key={id} {...APPEAR} transition={{ ...EASE, delay: index * 0.08 }}>

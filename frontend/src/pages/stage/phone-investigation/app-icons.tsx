@@ -8,19 +8,38 @@ const W = '#fff';
 /** Each app's icon colour, on the home screen, in the dock and on the board's cards */
 export const APP_COLORS: Record<CaseAppId, string> = {
   msgs: '#36B976',
-  game: '#8660CE',
   pixo: '#8863D9',
   gallery: '#FFFDF7',
   search: '#498FDE',
   notes: '#FFDB65',
   web: '#E8F6FF',
   time: '#7972D3',
-  notif: '#EF796D',
   settings: '#929BAA',
   instagram: '#D65391',
   mail: '#459FE4',
   calls: '#36B976',
+  calendar: '#fff',
 };
+
+const CALENDAR_RED = '#E0675A';
+
+/** The calendar's icon: a page with a soft red top, and the day on it when it is given (the home screen's, today) */
+export function calendarIcon(day?: number) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="17" rx="3.5" fill="#fff" stroke={CALENDAR_RED} strokeWidth="1.3" />
+      <path d="M3 8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v1.5H3z" fill={CALENDAR_RED} />
+      <path d="M8 2.5v3M16 2.5v3" stroke="#B9473D" strokeWidth="1.6" strokeLinecap="round" />
+      {day === undefined ? (
+        <path d="M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2" stroke="#5f5a78" strokeWidth="1.6" />
+      ) : (
+        <text x="12" y="18.6" textAnchor="middle" fontSize="9" fontWeight="700" fill="#2d2545">
+          {day}
+        </text>
+      )}
+    </svg>
+  );
+}
 
 export const APP_ICONS: Record<CaseAppId, ReactNode> = {
   msgs: (
@@ -28,17 +47,6 @@ export const APP_ICONS: Record<CaseAppId, ReactNode> = {
       <path
         d="M12 4c4.7 0 8.5 3 8.5 6.8s-3.8 6.8-8.5 6.8c-.9 0-1.8-.1-2.6-.3L5 19.5l1-3.4C4.5 14.8 3.5 12.9 3.5 10.8 3.5 7 7.3 4 12 4z"
         fill={W}
-      />
-    </svg>
-  ),
-  game: (
-    <svg viewBox="0 0 24 24">
-      <path
-        d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"
-        fill="#FFD84D"
-        strokeLinejoin="round"
-        stroke="#FFD84D"
-        strokeWidth="1.2"
       />
     </svg>
   ),
@@ -101,12 +109,6 @@ export const APP_ICONS: Record<CaseAppId, ReactNode> = {
       <path d="M9.6 18.4c.6-1.6 1.6-2.3 2.4-2.3s1.8.7 2.4 2.3z" fill="#7972D3" />
     </svg>
   ),
-  notif: (
-    <svg viewBox="0 0 24 24">
-      <path d="M12 3.5c3.3 0 5.6 2.6 5.6 5.9v3.8l1.8 2.9H4.6l1.8-2.9V9.4c0-3.3 2.3-5.9 5.6-5.9z" fill={W} />
-      <path d="M9.6 18.3a2.4 2.4 0 0 0 4.8 0z" fill={W} />
-    </svg>
-  ),
   settings: (
     <svg viewBox="0 0 24 24">
       <path
@@ -144,13 +146,5 @@ export const APP_ICONS: Record<CaseAppId, ReactNode> = {
       />
     </svg>
   ),
+  calendar: calendarIcon(),
 };
-
-/** The icon of a witness's answer on the board: a person speaking */
-export const WITNESS_ICON = (
-  <svg viewBox="0 0 24 24" fill="#fff" stroke="#2D2545" strokeWidth="1.8" strokeLinejoin="round">
-    <circle cx="9" cy="8" r="3.4" />
-    <path d="M3 20a6 6 0 0 1 12 0z" />
-    <path d="M15 4h6v5h-2.5L16 11V9h-1z" />
-  </svg>
-);

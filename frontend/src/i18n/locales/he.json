@@ -384,9 +384,8 @@
     "pageTitle": "שלב 1 · תיק החקירה",
     "brief": {
       "mission": "המשימה שלכם",
-      "easy": "הטלפון פתוח · שאלות מנחות",
-      "hard": "הטלפון נעול · שאלות מנחות",
-      "start": "התחלת החקירה"
+      "goal": "מצאו {{needed}} מתוך {{total}} קשרים!",
+      "start": "בואו נתחיל בחקירה!"
     },
     "game": {
       "label": "החקירה",
@@ -395,15 +394,10 @@
       "board": "לוח החקירה"
     },
     "phone": {
-      "delete": "מחיקה",
       "home": "מסך הבית",
       "threads_one": "שיחה אחת",
       "threads_two": "{{count}} שיחות",
       "threads_other": "{{count}} שיחות",
-      "yourPlayer": "השחקנית שלך",
-      "gameFriends": "חברים במשחק",
-      "serverChat": "צ'אט השרת",
-      "newAchievement": "הישג חדש",
       "profileOf": "הפרופיל של {{name}}",
       "profilePhotoOf": "תמונת הפרופיל של {{name}}",
       "myProfile": "הפרופיל שלי",
@@ -412,7 +406,6 @@
       "friends": "חברים",
       "posts": "פוסטים",
       "about": "על עצמי",
-      "storyArchive": "ארכיון סטוריז",
       "photos_one": "תמונה אחת",
       "photos_two": "{{count}} תמונות",
       "photos_other": "{{count}} תמונות",
@@ -425,7 +418,6 @@
       "notes_other": "{{count}} פתקים",
       "searchHistory": "היסטוריית חיפוש",
       "searchSource": "google · חיפוש",
-      "notificationHistory": "היסטוריית התראות",
       "thisWeek": "השבוע",
       "dailyAverage": "ממוצע יומי",
       "useByHour": "שימוש לפי שעה ביום",
@@ -439,10 +431,34 @@
       "igFollowers": "עוקבים",
       "igFollowing": "במעקב",
       "igHighlights": "סטוריז שמורים",
+      "igStory": "סטוריז: {{label}}",
+      "igStoryPrev": "לסטורי הקודם",
+      "igStoryNext": "לסטורי הבא",
       "igGrid": "הפוסטים של {{name}}",
       "likes_one": "לייק אחד",
       "likes_two": "{{count}} לייקים",
-      "likes_other": "{{count}} לייקים"
+      "likes_other": "{{count}} לייקים",
+      "draft": "טיוטה · לא נשלחה",
+      "inbox": "דואר נכנס",
+      "mailToMe": "אל: אני",
+      "pixoNotifications": "התראות",
+      "calendarPrev": "לחודש הקודם",
+      "calendarNext": "לחודש הבא",
+      "calendarDay": "{{day}} ב{{month}}",
+      "calendarDayEvents_one": "{{day}} ב{{month}}, אירוע אחד",
+      "calendarDayEvents_two": "{{day}} ב{{month}}, שני אירועים",
+      "calendarDayEvents_other": "{{day}} ב{{month}}, {{count}} אירועים",
+      "calendarEventsOn": "ב־{{day}} ב{{month}}",
+      "calendarNoEvents": "אין אירועים ביום הזה",
+      "calendarUpcoming": "אירועים קרובים",
+      "callsShown": "השיחות שמוצגות",
+      "callsAll": "הכול",
+      "callsMissed": "שלא נענו",
+      "call": {
+        "incoming": "שיחה נכנסת",
+        "outgoing": "שיחה יוצאת",
+        "missed": "שיחה שלא נענתה"
+      }
     },
     "search": {
       "subtitle": "מאיפה התמונה הגיעה?",
@@ -464,10 +480,9 @@
       "added": "נוסף ללוח",
       "title": "לוח החקירה שלי",
       "drag": "גררי כל פרט שעשוי לעזור לך.",
-      "goal_one": "כדי לפתור את התיק, צריך למצוא קשר שמראה שדני לחץ על נועה או ניסה להסתיר את הקשר.",
-      "goal_two": "כדי לפתור את התיק, צריך למצוא {{count}} קשרים. לפחות אחד מהם צריך להראות שדני לחץ על נועה או ניסה להסתיר את הקשר.",
-      "goal_other": "כדי לפתור את התיק, צריך למצוא {{count}} קשרים. לפחות אחד מהם צריך להראות שדני לחץ על נועה או ניסה להסתיר את הקשר.",
-      "warningSignNeeded": "נשאר למצוא קשר שמראה לחץ או ניסיון להסתיר את השיחות.",
+      "goal_one": "כדי לפענח את התיק, צריך לגלות קשר אחד בין הראיות.",
+      "goal_two": "כדי לפענח את התיק, צריך לגלות {{count}} קשרים בין הראיות.",
+      "goal_other": "כדי לפענח את התיק, צריך לגלות {{count}} קשרים בין הראיות.",
       "beeQuestion": "מה נרצה לגלות על הקשר?",
       "beeButton": "שאלה מנחה",
       "workspaceTitle": "חיבור בין ראיות",
@@ -479,6 +494,9 @@
       "add": "הוספה ללוח החקירה",
       "link": "קישור",
       "remove": "הסרה",
+      "hint": "רמז: איפה לחפש ראיה קשורה",
+      "hintPlaces": "ראיה קשורה נמצאת ב:",
+      "hintNone": "אין לזה קשר",
       "empty": "גררי לכאן הודעות, תמונות ופרטים מכל אפליקציה",
       "cardsTitle": "הראיות שאספת",
       "noLinksYet": "עוד לא נמצאו קשרים. הקשרים שתגלי יופיעו כאן.",
@@ -497,13 +515,6 @@
       "wellDone": "כל הכבוד! {{answer}}",
       "useAgain": "לחיבור נוסף",
       "useAgainOf": "לחיבור נוסף: {{item}}"
-    },
-    "witness": {
-      "title": "חקירת עדים",
-      "backToPhone": "חזרה לטלפון",
-      "intro": "בחרי דמות ושאלי שאלות. אפשר להוסיף תשובות ללוח החקירה או לגרור אותן אליו.",
-      "notFact": "עדות – לא בהכרח עובדה מאומתת",
-      "source": "עדות · {{name}}"
     },
     "end": {
       "lead_one": "מצאת קשר נכון אחד. הנה מה שגילית:",
