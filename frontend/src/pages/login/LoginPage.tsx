@@ -6,7 +6,8 @@ import { homeFor } from '../../app/session-routes.ts';
 import { sessionQuery } from '../../api/session.ts';
 import { BeeSafeLogo } from '../../components/BeeSafeLogo.tsx';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
-import { loginI18n, loginLanguages } from '../../i18n/login/languages.ts';
+import { createLoginI18n } from '../../i18n/i18n.ts';
+import { LOGIN_LANGS } from '../../i18n/languages.ts';
 import { STUDENT_PAGE } from '../../styles/sheets.ts';
 import { Account } from './Account.tsx';
 import { LoginForm } from './LoginForm.tsx';
@@ -43,7 +44,7 @@ function LoginScreen() {
         value={i18n.language}
         onChange={(event) => void i18n.changeLanguage(event.target.value)}
       >
-        {loginLanguages.map((lang) => (
+        {LOGIN_LANGS.map((lang) => (
           <option key={lang} lang={lang} value={lang}>
             {t(`login.${lang}`)}
           </option>
@@ -84,7 +85,7 @@ function LoginScreen() {
 export function LoginPage() {
   usePageStyles(SHEETS);
   const { i18n } = useTranslation();
-  const [language] = useState(() => loginI18n(i18n.language));
+  const [language] = useState(() => createLoginI18n(i18n.language));
   return (
     <I18nextProvider i18n={language}>
       <LoginScreen />
