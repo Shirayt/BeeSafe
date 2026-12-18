@@ -28,7 +28,8 @@ function readStored(): string | null {
   }
 }
 
-function store(lang: string): void {
+/** Keeps `lang` for the next visits: the language the page was asked in, or one chosen on the page */
+export function keepLang(lang: string): void {
   try {
     localStorage.setItem(LANG_STORAGE_KEY, lang);
   } catch {
@@ -39,7 +40,7 @@ function store(lang: string): void {
 export function chooseLang(): string {
   const fromUrl = matchLang(new URLSearchParams(window.location.search).get('lang'));
   if (fromUrl) {
-    store(fromUrl);
+    keepLang(fromUrl);
     return fromUrl;
   }
   return matchLang(readStored()) ?? navigator.languages.map(matchLang).find(Boolean) ?? DEFAULT_LANG;

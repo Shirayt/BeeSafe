@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { unitQuery } from '../../api/units.ts';
+import { contentLangOf } from '../../i18n/content-lang.ts';
 import { StudentHeader } from '../../components/StudentHeader.tsx';
 import { useContent } from '../../content/content.ts';
 import { useUnitContent } from '../../content/unit-content.ts';
@@ -57,7 +58,7 @@ export function CertificatePage() {
   const timeouts = useTimeouts();
   const { unitId } = useParams();
   if (unitId === undefined) throw new Error('The certificate route was reached without its loader');
-  const { data: view } = useSuspenseQuery(unitQuery(unitId));
+  const { data: view } = useSuspenseQuery(unitQuery(unitId, contentLangOf(i18n)));
   const unit = useUnitContent(view);
   const { data: content } = useContent('certificate');
   const { scores } = useBee();

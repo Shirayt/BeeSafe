@@ -1,6 +1,23 @@
 /** The educator feed: posts about units and lessons, and the thanks and saves on them */
 
 export const POST_KINDS = ['unit', 'lesson'] as const;
+
+/**
+ * The topics a post can be tagged with. They are IDs, the same in every language: the class's hardest sign is one
+ * of them too, so a recommendation matches by ID, and each page shows the topic's name in its own language
+ */
+export const FEED_TAGS = [
+  'impersonation',
+  'verification_code',
+  'bullying',
+  'bystanders',
+  'personal_info',
+  'peer_pressure',
+  'the_feed',
+  'self_image',
+  'night_hours',
+] as const;
+export type FeedTag = (typeof FEED_TAGS)[number];
 export type PostKind = (typeof POST_KINDS)[number];
 
 export interface FeedPost {
@@ -16,6 +33,7 @@ export interface FeedPost {
   color: string;
   /** Which grades it suits, as written by the author */
   grade: string;
+  /** Topic IDs (FEED_TAGS). A string here, so that a post saved by an older version still reads */
   tags: string[];
   /** How many classes used it */
   classes: number;

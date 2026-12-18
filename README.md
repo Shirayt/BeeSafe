@@ -208,7 +208,7 @@ Settings come from the environment, and from `backend/.env` when there is one (c
 
 ### Languages
 
-Interface texts are in `frontend/src/i18n/locales/<lang>.json` and learning content in `frontend/src/content/<lang>/`. The site is in Hebrew; Arabic and English have the login texts so far, and the login page offers them. Add `?lang=en-XA` to an address to see the test language (longer, left-to-right text), and `?lang=he` to go back.
+Interface texts are in `frontend/src/i18n/locales/<lang>.json` and learning content in `frontend/src/content/<lang>/`. The site is in Hebrew and Arabic (the ready-made units and the sample feed posts too, from `backend/content/ar/`); English has the login texts so far, and the login page offers it. Add `?lang=en-XA` to an address to see the test language (longer, left-to-right text), and `?lang=he` to go back.
 
 ## 🧪 Testing
 

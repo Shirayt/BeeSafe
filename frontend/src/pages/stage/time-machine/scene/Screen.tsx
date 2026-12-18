@@ -4,6 +4,8 @@ import { Container } from 'pixi.js';
    that with code written in advance, so the policy can stay strict */
 import 'pixi.js/unsafe-eval';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ARABIC } from '../../../../i18n/languages.ts';
 import { prefersReducedMotion } from '../../kit/reduced-motion.ts';
 import { HEIGHT, WIDTH, animate, drawScreen, type Animated } from './draw.ts';
 import { loadFonts } from './fonts.ts';
@@ -39,12 +41,14 @@ function Scene({ view }: { view: ScreenView }) {
   const shownAtRef = useRef(0);
   const { app } = useApplication();
   const [fontsReady, setFontsReady] = useState(false);
+  const { i18n } = useTranslation();
+  const arabic = i18n.resolvedLanguage === ARABIC;
 
   useEffect(() => {
-    void loadFonts().then(() => {
+    void loadFonts(arabic).then(() => {
       setFontsReady(true);
     });
-  }, []);
+  }, [arabic]);
 
   /* The whole screen is drawn again for each view: a view changes a few times a second at most */
   useEffect(() => {

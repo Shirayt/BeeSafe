@@ -76,7 +76,7 @@ function Dashboard() {
   const toast = useToast();
   const { data: content } = useContent('dashboard');
   const { data: stages } = useContent('stages');
-  const { data: unitView } = useSuspenseQuery(unitQuery(DEMO_UNIT_ID));
+  const { data: unitView } = useSuspenseQuery(unitQuery(DEMO_UNIT_ID, lang));
   const unit = useUnitContent(unitView);
 
   const students = useMemo(() => demoClass(content.students), [content.students]);

@@ -1,11 +1,14 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { renderApp, testQueryClient } from '../../test/render.tsx';
 import { queryKeys } from '../../api/query-keys.ts';
 import { server } from '../../test/server.ts';
+import { LANG_STORAGE_KEY } from '../../i18n/languages.ts';
+import ar from '../../i18n/locales/ar.json';
 import he from '../../i18n/locales/he.json';
+import en from '../../i18n/locales/en.json';
 
 const text = he.login;
 const profile = { playerId: 'student', displayName: 'Test', role: 'student', addressForm: null };
@@ -114,4 +117,40 @@ test('expiry while saving returns to a fresh login form', async () => {
   expect(await screen.findByLabelText(text.id)).toHaveValue('');
   expect(screen.getByRole('heading')).toHaveFocus();
   expect(screen.queryByText(text.expired)).not.toBeInTheDocument();
+});
+
+describe('the language select', () => {
+  test('Arabic changes the whole site and is kept; English changes only the login; Hebrew comes back', async () => {
+    const user = userEvent.setup();
+    renderApp('/login');
+    const select = await screen.findByRole('combobox', { name: text.language });
+    await user.selectOptions(select, 'ar');
+    expect(await screen.findByLabelText(ar.login.id)).toBeVisible();
+    expect(document.documentElement).toHaveAttribute('lang', 'ar');
+    expect(document.documentElement).toHaveAttribute('dir', 'rtl');
+    expect(localStorage.getItem(LANG_STORAGE_KEY)).toBe('ar');
+
+    await user.selectOptions(screen.getByRole('combobox', { name: ar.login.language }), 'en');
+    expect(await screen.findByLabelText(en.login.id)).toBeVisible();
+    expect(screen.getByRole('main')).toHaveAttribute('dir', 'ltr');
+    expect(document.documentElement).toHaveAttribute('lang', 'ar');
+    expect(localStorage.getItem(LANG_STORAGE_KEY)).toBe('ar');
+
+    await user.selectOptions(screen.getByRole('combobox', { name: en.login.language }), 'he');
+    expect(await screen.findByLabelText(text.id)).toBeVisible();
+    expect(document.documentElement).toHaveAttribute('lang', 'he');
+    expect(localStorage.getItem(LANG_STORAGE_KEY)).toBe('he');
+  });
+
+  test('the account page switches the site to Arabic without signing out', async () => {
+    const account = { ...profile, addressForm: 'feminine' };
+    server.use(http.get('/api/auth/session', () => HttpResponse.json(account)));
+    const user = userEvent.setup();
+    renderApp('/account');
+    await user.selectOptions(await screen.findByRole('combobox', { name: text.language }), 'ar');
+    expect(await screen.findByText(ar.login.account)).toBeVisible();
+    expect(screen.getByText(ar.login.logout)).toBeVisible();
+    expect(document.documentElement).toHaveAttribute('lang', 'ar');
+    expect(localStorage.getItem(LANG_STORAGE_KEY)).toBe('ar');
+  });
 });

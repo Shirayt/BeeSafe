@@ -86,3 +86,15 @@ test('a quote that is only spaces is left out', async () => {
   const { unit } = await units.create(ME, newUnit());
   expect(await feed.publish(ME, { unitId: unit.id, say: '   ', ...author })).not.toHaveProperty('say');
 });
+
+test('in Arabic, a sample post comes with its texts translated, and its tags, numbers and reactions as they are', async () => {
+  const { feed } = await setUpServices();
+  await feed.react(ME, 'p1', 'thanks', true);
+  const [hebrew] = await feed.list(ME);
+  const [arabic] = await feed.list(ME, 'ar');
+  const translation = content.postTranslations.find(({ id, lang }) => id === 'p1' && lang === 'ar');
+  expect(arabic).toEqual({ ...hebrew, ...translation?.text });
+  expect(arabic?.title).not.toBe(hebrew?.title);
+  expect(arabic?.tags).toEqual(hebrew?.tags);
+  expect(await feed.list(ME, 'en')).toEqual(await feed.list(ME));
+});

@@ -24,6 +24,6 @@ export async function setUpServices(now: () => Date = () => NOW) {
     units,
     players: new PlayersService({ players: repositories.players, units, now }),
     progress: new ProgressService({ ...repositories, units }),
-    feed: new FeedService({ ...repositories, units }),
+    feed: new FeedService({ ...repositories, units, postTranslations: content.postTranslations }),
   };
 }

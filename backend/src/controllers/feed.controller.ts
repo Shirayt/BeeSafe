@@ -2,7 +2,7 @@ import type { FeedResponse, PostResponse, ReactionKind } from '@beesafe/shared';
 import type { RequestHandler } from 'express';
 import { parseRequest } from '../http/parse-request.ts';
 import { playerIdOf } from '../middleware/session.ts';
-import { postParams, publishPostBody } from '../schemas/requests.ts';
+import { langQuery, postParams, publishPostBody } from '../schemas/requests.ts';
 import type { FeedService } from '../services/feed.service.ts';
 
 export class FeedController {
@@ -12,9 +12,10 @@ export class FeedController {
     this.#feed = feed;
   }
 
-  /** GET /api/feed */
-  list: RequestHandler = async (_req, res) => {
-    res.json({ posts: await this.#feed.list(playerIdOf(res)) } satisfies FeedResponse);
+  /** GET /api/feed?lang= */
+  list: RequestHandler = async (req, res) => {
+    const { query } = parseRequest(req, { query: langQuery });
+    res.json({ posts: await this.#feed.list(playerIdOf(res), query.lang) } satisfies FeedResponse);
   };
 
   /** POST /api/feed/posts → 201 */

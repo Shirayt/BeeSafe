@@ -1,9 +1,14 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PSEUDO_LANG } from './languages.ts';
+import { ARABIC, PSEUDO_LANG } from './languages.ts';
 
-/** The locale for Intl. Intl does not know the test language, so its dates and numbers are in English */
-export const intlLocale = (lang: string): string => (lang === PSEUDO_LANG ? 'en' : lang);
+/**
+ * The locale for Intl. Intl does not know the test language, so its dates and numbers are in English. Arabic is
+ * written with the digits 0–9, as in the rest of the site: Intl could give Arabic-Indic digits (١٢٣), depending on
+ * the browser and the region
+ */
+export const intlLocale = (lang: string): string =>
+  lang === PSEUDO_LANG ? 'en' : lang === ARABIC ? `${ARABIC}-u-nu-latn` : lang;
 
 export interface Format {
   date: (date: Date, options?: Intl.DateTimeFormatOptions) => string;

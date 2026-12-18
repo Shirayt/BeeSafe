@@ -1,3 +1,5 @@
+import type { FeedTag } from '@beesafe/shared';
+
 /**
  * The demo teacher's classes, until there is login and a link between teachers and students. The teacher pages
  * show these (the unit creation page assigns to them, the dashboard lists them). `nameKey` is the class's name
@@ -10,3 +12,12 @@ export const DEMO_CLASSES = [
 ] as const;
 
 export type DemoClass = (typeof DEMO_CLASSES)[number];
+
+/**
+ * The first demo class on the educator feed page: the topic its students find hardest (a tag of the feed's posts,
+ * FEED_TAGS) and the share of them that spot it
+ */
+export const MY_CLASS: { tag: FeedTag; correctPercent: number } = {
+  tag: 'impersonation',
+  correctPercent: 31,
+};

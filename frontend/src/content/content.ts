@@ -5,7 +5,7 @@
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DEFAULT_LANG, PSEUDO_LANG } from '../i18n/languages.ts';
+import { ARABIC, DEFAULT_LANG, PSEUDO_LANG } from '../i18n/languages.ts';
 import { pseudoLocalize } from '../i18n/pseudo.ts';
 import { queenb } from './he/queenb.ts';
 import { phoneInvestigation } from './he/phone-investigation.ts';
@@ -15,10 +15,10 @@ import { beeKingdom } from './he/bee-kingdom.ts';
 import { swarm } from './he/swarm.ts';
 import { timeMachine } from './he/time-machine.ts';
 import { createUnit } from './he/create-unit.ts';
-import { educatorFeed } from './he/educator-feed.ts';
 import { dashboard } from './he/dashboard.ts';
 import { stages } from './he/stages.ts';
 import { certificate } from './he/certificate.ts';
+import * as ar from './ar/index.ts';
 import type { ContentSections } from './types.ts';
 
 const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: ContentSections } = {
@@ -33,9 +33,9 @@ const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: Cont
     swarm,
     certificate,
     createUnit,
-    educatorFeed,
     dashboard,
   },
+  [ARABIC]: ar,
 };
 
 export interface ContentIn<T> {

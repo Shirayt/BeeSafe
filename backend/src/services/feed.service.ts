@@ -1,4 +1,5 @@
 import type { FeedPost, FeedPostView, PublishPostRequest, ReactionKind } from '@beesafe/shared';
+import type { PostTranslation, PostText } from '../content/ready-content.ts';
 import { ForbiddenError, NotFoundError } from '../errors/app-error.ts';
 import type { FeedRepository } from '../repositories/feed.repository.ts';
 import type { UnitsService } from './units.service.ts';
@@ -29,20 +30,42 @@ function toPostView(
 export class FeedService {
   readonly #feed: FeedRepository;
   readonly #units: UnitsService;
+  /* The sample posts' texts in other languages, by language and then by post ID */
+  readonly #translations = new Map<string, Map<string, PostText>>();
 
-  constructor({ feed, units }: { feed: FeedRepository; units: UnitsService }) {
+  constructor({
+    feed,
+    units,
+    postTranslations = [],
+  }: {
+    feed: FeedRepository;
+    units: UnitsService;
+    postTranslations?: readonly PostTranslation[];
+  }) {
     this.#feed = feed;
     this.#units = units;
+    for (const { id, lang, text } of postTranslations) {
+      const byId = this.#translations.get(lang) ?? new Map<string, PostText>();
+      byId.set(id, text);
+      this.#translations.set(lang, byId);
+    }
   }
 
-  /** Every post, as the player sees it: everyone's thanks, and the player's own thanks and saves */
-  async list(playerId: string): Promise<FeedPostView[]> {
+  /**
+   * Every post, as the player sees it: everyone's thanks, and the player's own thanks and saves. With `lang`, a
+   * sample post that has its texts in that language comes in it; a post a player published comes as written
+   */
+  async list(playerId: string, lang?: string): Promise<FeedPostView[]> {
     const [posts, thanks, mine] = await Promise.all([
       this.#feed.listPosts(),
       this.#feed.countReactions('thanks'),
       this.#reactionsOf(playerId),
     ]);
-    return posts.map((post) => toPostView(post, playerId, thanks, mine));
+    const texts = lang === undefined ? undefined : this.#translations.get(lang);
+    return posts.map((post) => {
+      const text = post.createdBy === null ? texts?.get(post.id) : undefined;
+      return toPostView(text ? { ...post, ...text } : post, playerId, thanks, mine);
+    });
   }
 
   /**

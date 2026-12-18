@@ -6,6 +6,7 @@ import { homeFor } from '../../app/session-routes.ts';
 import { sessionQuery } from '../../api/session.ts';
 import { BeeSafeLogo } from '../../components/BeeSafeLogo.tsx';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
+import { keepLang, matchLang } from '../../i18n/choose-lang.ts';
 import { createLoginI18n } from '../../i18n/i18n.ts';
 import { LOGIN_LANGS } from '../../i18n/languages.ts';
 import { STUDENT_PAGE } from '../../styles/sheets.ts';
@@ -15,7 +16,7 @@ import login from './login.css?inline';
 
 const SHEETS = [...STUDENT_PAGE, login];
 
-function LoginScreen() {
+function LoginScreen({ onLanguage }: { onLanguage: (lang: string) => void }) {
   const { t, i18n } = useTranslation();
   const session = useQuery(sessionQuery());
   const location = useLocation();
@@ -42,7 +43,9 @@ function LoginScreen() {
       <select
         aria-label={t('login.language')}
         value={i18n.language}
-        onChange={(event) => void i18n.changeLanguage(event.target.value)}
+        onChange={(event) => {
+          onLanguage(event.target.value);
+        }}
       >
         {LOGIN_LANGS.map((lang) => (
           <option key={lang} lang={lang} value={lang}>
@@ -84,11 +87,19 @@ function LoginScreen() {
 
 export function LoginPage() {
   usePageStyles(SHEETS);
-  const { i18n } = useTranslation();
-  const [language] = useState(() => createLoginI18n(i18n.language));
+  const { i18n: site } = useTranslation();
+  const [language] = useState(() => createLoginI18n(site.language));
+  /* A language the whole site has (Hebrew, Arabic) changes the site too, and is kept for the next visits, so the
+     choice stays after logging in. English has only the login texts, so it changes only this page, as before */
+  const choose = (lang: string) => {
+    void language.changeLanguage(lang);
+    if (matchLang(lang) !== lang) return;
+    keepLang(lang);
+    void site.changeLanguage(lang);
+  };
   return (
     <I18nextProvider i18n={language}>
-      <LoginScreen />
+      <LoginScreen onLanguage={choose} />
     </I18nextProvider>
   );
 }

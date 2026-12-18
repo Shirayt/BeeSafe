@@ -88,3 +88,18 @@ test('POST /api/feed/posts: a missing field or too long a quote is a 400', async
     .send({ unitId: 'bully', ...author, say: 'x'.repeat(501) })
     .expect(400);
 });
+
+test('GET /api/feed?lang= gives the sample posts in that language; a bad language is a 400', async () => {
+  const { app, meCookie } = await testApp();
+  const get = (query: string) =>
+    request(app).get(`/api/feed${query}`).set('Cookie', meCookie).set('Origin', CLIENT_ORIGIN);
+  const response = await get('?lang=ar').expect(200);
+  const { posts } = response.body as { posts: { id: string; title: string; tags: string[] }[] };
+  const translation = content.postTranslations.find(({ id, lang }) => id === 'p1' && lang === 'ar');
+  expect(posts[0]).toMatchObject({
+    id: 'p1',
+    title: translation?.text.title,
+    tags: content.feedPosts[0]?.tags,
+  });
+  expect(errorOf(await get('?lang=../x').expect(400))).toMatchObject({ details: [{ path: 'query.lang' }] });
+});

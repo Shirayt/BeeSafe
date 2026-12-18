@@ -164,6 +164,23 @@ test('the keys move QueenB while the game is shown, and let go when the window l
   expect(game.keys.L).toBe(false);
 });
 
+test('on an Arabic or a Hebrew keyboard the same keys move QueenB, by their place on the keyboard', async () => {
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+  await toMap(user);
+  const game = await playWorld(user);
+  for (const [key, code, move] of [
+    ['ي', 'KeyD', 'R'],
+    ['ش', 'KeyA', 'L'],
+    ['ص', 'KeyW', 'J'],
+    ['ג', 'KeyD', 'R'],
+  ] as const) {
+    fireEvent.keyDown(document, { key, code });
+    expect(game.keys[move], key).toBe(true);
+    fireEvent.keyUp(document, { key, code });
+    expect(game.keys[move], key).toBe(false);
+  }
+});
+
 test('the nearest message shows over its creature; under the lens, its warning signs', async () => {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
   await toMap(user);

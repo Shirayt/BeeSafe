@@ -112,6 +112,29 @@ test('the ready card waits: nothing moves until "fly!"', async () => {
   expect(document.querySelector('#hSwarm')).toHaveTextContent('נחיל 0');
 });
 
+test('WASD move QueenB on a Latin, a Hebrew or an Arabic keyboard', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  await startFlight(user);
+  const press = vi.spyOn(SwarmGame.prototype, 'press');
+  for (const [key, code, direction] of [
+    ['a', 'KeyA', 'L'],
+    ['ש', 'KeyA', 'L'],
+    ['ش', 'KeyA', 'L'],
+    ['ي', 'KeyD', 'R'],
+    ['ص', 'KeyW', 'U'],
+    ['س', 'KeyS', 'D'],
+  ] as const) {
+    press.mockClear();
+    fireEvent.keyDown(document, { key, code });
+    fireEvent.keyUp(document, { key, code });
+    expect(press.mock.calls, key).toEqual([
+      [direction, true],
+      [direction, false],
+    ]);
+  }
+});
+
 test('a pause: from its button, P, Escape and a hidden tab; the time stands while it lasts', async () => {
   mockStudentApi({ player: { beeChosen: true } });
   const user = userEvent.setup();

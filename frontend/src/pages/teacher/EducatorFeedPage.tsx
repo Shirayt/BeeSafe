@@ -62,8 +62,7 @@ function EducatorFeed() {
   const format = useFormat();
   const navigate = useNavigate();
   const toast = useToast();
-  const { data: sent } = useSuspenseQuery(feedQuery());
-  const { data: feedText } = useContent('educatorFeed');
+  const { data: sent } = useSuspenseQuery(feedQuery(lang));
   const { data: createUnitText } = useContent('createUnit');
   const reaction = useReaction();
   const publish = usePublishPost();
@@ -79,11 +78,7 @@ function EducatorFeed() {
   const [defaultDue] = useState(() => defaultDueDate(new Date()));
   const postsRef = useRef<HTMLDivElement>(null);
 
-  const ownTag = t('units.feedPost.mineTag');
-  const posts = useMemo(
-    () => postsInLanguage(sent, lang).map((post) => withOwnTag(post, ownTag)),
-    [sent, lang, ownTag],
-  );
+  const posts = useMemo(() => postsInLanguage(sent, lang).map(withOwnTag), [sent, lang]);
   const filters = { tag, kind, query: search.trim() };
   const shown = filterPosts(posts, filters, lang);
 
@@ -226,7 +221,7 @@ function EducatorFeed() {
             {t('educatorFeed.shareButton')}
           </button>
         </div>
-        <FitPanel posts={posts} myClass={feedText.myClass} onAssign={actions.assign} onGo={go} />
+        <FitPanel posts={posts} onAssign={actions.assign} onGo={go} />
         <div className="fgrid">
           <section aria-label={t('educatorFeed.label')}>
             <FeedBars

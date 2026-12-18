@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { expect, test, vi } from 'vitest';
+import arabicPosts from '../../../../backend/content/ar/feed-posts.json';
 import samplePosts from '../../../../backend/content/he/feed-posts.json';
 import { pseudoText } from '../../i18n/pseudo.ts';
 import { renderApp } from '../../test/render.tsx';
@@ -13,14 +14,16 @@ import { unitView } from '../../test/fixtures.ts';
 const DAY = 86_400_000;
 
 /* The server's sample posts, as the API sends them to a player who has done nothing yet */
-const SAMPLES = samplePosts.map(({ daysAgo, demoThanks, ...post }) => ({
-  ...post,
-  createdAt: new Date(Date.now() - daysAgo * DAY).toISOString(),
-  thanks: demoThanks,
-  thankedByMe: false,
-  savedByMe: false,
-  mine: false,
-})) as unknown as FeedPostView[];
+const asSent = (posts: typeof samplePosts) =>
+  posts.map(({ daysAgo, demoThanks, ...post }) => ({
+    ...post,
+    createdAt: new Date(Date.now() - daysAgo * DAY).toISOString(),
+    thanks: demoThanks,
+    thankedByMe: false,
+    savedByMe: false,
+    mine: false,
+  })) as unknown as FeedPostView[];
+const SAMPLES = asSent(samplePosts);
 
 interface Sent {
   /** Every request that changes something, as "METHOD /path" */
@@ -381,10 +384,37 @@ test('in the test language every text is pseudo, the sample posts too', async ()
   const first = postCard('p1');
   expect(first.getByRole('heading', { name: pseudoText('מי באמת כותב?') })).toBeInTheDocument();
   expect(first.getByText(`${pseudoText("מחנכת ז'3")} · ${pseudoText('לפני יומיים')}`)).toBeInTheDocument();
-  /* The class's sign is pseudo too, so its posts are still found */
+  /* The tags are topic IDs, not texts, so the class's posts are still found */
   expect(
     within(byId('fit')).getByRole('heading', {
       name: pseudoText('מי באמת כותב?'),
     }),
   ).toBeInTheDocument();
+});
+
+test('in Arabic the feed is asked for in Arabic: the posts, their tags and what suits the class', async () => {
+  mockFeedApi();
+  const langs: (string | null)[] = [];
+  server.use(
+    http.get('/api/feed', ({ request }) => {
+      const lang = new URL(request.url).searchParams.get('lang');
+      langs.push(lang);
+      return HttpResponse.json({ posts: lang === 'ar' ? asSent(arabicPosts) : SAMPLES });
+    }),
+  );
+  renderApp('/teacher/feed', { lang: 'ar' });
+  const fit = within(await waitFor(() => byId('fit')));
+  expect(langs).toEqual(['ar']);
+  expect(fit.getByRole('heading', { level: 2 })).toHaveTextContent('انتحال الهوية');
+  expect(fit.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+    'من يكتب حقًا؟',
+    'الحساب الثاني',
+    'الرمز الذي لا نرسله لأحد',
+  ]);
+  const first = postCard('p1');
+  expect(first.getByText('انتحال الهوية')).toBeInTheDocument();
+  expect(first.getByText('رمز التحقق')).toBeInTheDocument();
+  const chips = within(byId('chips'));
+  expect(chips.getByRole('button', { name: 'انتحال الهوية' })).toBeInTheDocument();
+  expect(chips.queryByRole('button', { name: 'התחזות' })).toBeNull();
 });

@@ -14,6 +14,11 @@ export type FeedPostView = Omit<FeedPost, 'createdBy' | 'demoThanks'> & {
   mine: boolean;
 };
 
+/** GET /api/feed?lang=ar: the language of the interface. The sample posts come in it when they have it */
+export interface FeedQuery {
+  lang?: string;
+}
+
 /** GET /api/feed: the posts players published, newest first, then the sample posts */
 export interface FeedResponse {
   posts: FeedPostView[];

@@ -11,12 +11,19 @@ interface UnitRow {
   content: unknown;
 }
 
-/* A unit with its content in the language it was written in. The other languages come with translation */
+/* A unit with its content in the language asked for ($1) when it has an approved translation in it, and otherwise
+   in the language it was written in. A null language never finds a translation */
 const UNIT = `
   select u.id, u.created_by::text as "createdBy", ${iso('u.created_at')} as "createdAt",
-         u.source = 'ready' as "ready", t.content
+         u.source = 'ready' as "ready", coalesce(tr.content, t.content) as content
   from units u
-  join unit_translations t on t.unit_id = u.id and t.lang = u.original_lang`;
+  join unit_translations t on t.unit_id = u.id and t.lang = u.original_lang
+  left join unit_translations tr
+    on tr.unit_id = u.id
+      and u.source = 'ready'
+      and tr.lang = $1::text
+      and tr.lang <> u.original_lang
+      and tr.status = 'approved'`;
 
 export class PostgresUnitsRepository implements UnitsRepository {
   readonly #db: Db;
@@ -29,20 +36,20 @@ export class PostgresUnitsRepository implements UnitsRepository {
     this.#warn = warn;
   }
 
-  async listForPlayer(playerId: string): Promise<UnitRecord[]> {
+  async listForPlayer(playerId: string, lang?: string): Promise<UnitRecord[]> {
     /* The ready-made ones in their order, then the player's own in the order they were saved. created_by is
        compared as text, so an ID that is not a UUID finds no units rather than failing */
     const rows = await this.#db.query<UnitRow>(
       `${UNIT}
-       where u.source = 'ready' or u.created_by::text = $1
+       where u.source = 'ready' or u.created_by::text = $2
        order by u.source <> 'ready', u.position, u.created_at`,
-      [playerId],
+      [lang ?? null, playerId],
     );
     return rows.map((row) => this.#toRecord(row)).filter((record) => record !== null);
   }
 
-  async findById(id: string): Promise<UnitRecord | null> {
-    const [row] = await this.#db.query<UnitRow>(`${UNIT} where u.id = $1`, [id]);
+  async findById(id: string, lang?: string): Promise<UnitRecord | null> {
+    const [row] = await this.#db.query<UnitRow>(`${UNIT} where u.id = $2`, [lang ?? null, id]);
     return row ? this.#toRecord(row) : null;
   }
 

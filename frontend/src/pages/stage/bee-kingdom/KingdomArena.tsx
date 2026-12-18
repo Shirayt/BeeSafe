@@ -30,6 +30,10 @@ const KEY_MOVES: Readonly<Record<string, keyof HeldKeys>> = {
   z: 'J',
   Z: 'J',
 };
+/* On another keyboard layout (Hebrew, Arabic…) the same keys, by their place on the keyboard */
+const CODE_MOVES: Readonly<Record<string, keyof HeldKeys>> = { KeyA: 'L', KeyD: 'R', KeyW: 'J', KeyZ: 'J' };
+const moveOf = (event: KeyboardEvent): keyof HeldKeys | undefined =>
+  KEY_MOVES[event.key] ?? CODE_MOVES[event.code];
 
 /** The bubble keeps this far from the screen's sides, and this far under its top (in CSS pixels) */
 const BUBBLE_MARGIN = 6;
@@ -220,7 +224,7 @@ export function KingdomArena({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!shownRef.current) return;
-      const move = KEY_MOVES[event.key];
+      const move = moveOf(event);
       if (move) {
         game.press(move, true);
         event.preventDefault();
@@ -238,7 +242,7 @@ export function KingdomArena({
       if (event.code === 'KeyL' && game.state === 'play') lensKey();
     };
     const onKeyUp = (event: KeyboardEvent) => {
-      const move = KEY_MOVES[event.key];
+      const move = moveOf(event);
       if (move) game.press(move, false);
     };
     const onBlur = () => {

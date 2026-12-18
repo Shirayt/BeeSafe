@@ -4,15 +4,21 @@
  */
 export const queryKeys = {
   session: ['session'] as const,
-  teacherClasses: ['teacherClasses'] as const,
+  teacherClasses: {
+    all: ['teacherClasses'] as const,
+    /* The unit titles in them are in `lang` */
+    list: (lang: string) => ['teacherClasses', lang] as const,
+  },
   classProgress: (classId: string) => ['classProgress', classId] as const,
   units: {
     all: ['units'] as const,
     lists: ['units', 'list'] as const,
     list: (lang: string) => ['units', 'list', lang] as const,
-    detail: (unitId: string) => ['units', 'detail', unitId] as const,
+    /* A ready-made unit comes in the language asked for, when it has a translation: one entry per language */
+    detail: (unitId: string, lang: string) => ['units', 'detail', unitId, lang] as const,
     /* null: the default unit */
-    current: (currentUnitId: string | null) => ['units', 'current', currentUnitId] as const,
+    current: (currentUnitId: string | null, lang: string) =>
+      ['units', 'current', currentUnitId, lang] as const,
   },
   me: {
     all: ['me'] as const,
@@ -23,5 +29,7 @@ export const queryKeys = {
   },
   feed: {
     all: ['feed'] as const,
+    /* The sample posts' texts are in `lang` */
+    list: (lang: string) => ['feed', lang] as const,
   },
 };

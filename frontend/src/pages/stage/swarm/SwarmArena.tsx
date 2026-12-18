@@ -22,6 +22,10 @@ const KEY_DIRECTIONS: Readonly<Record<string, Direction>> = {
   S: 'D',
   ד: 'D',
 };
+/* On another keyboard layout (Arabic…) WASD by their place on the keyboard */
+const CODE_DIRECTIONS: Readonly<Record<string, Direction>> = { KeyA: 'L', KeyD: 'R', KeyW: 'U', KeyS: 'D' };
+const directionOf = (event: KeyboardEvent): Direction | undefined =>
+  KEY_DIRECTIONS[event.key] ?? CODE_DIRECTIONS[event.code];
 
 /** The sharpest the canvas is drawn */
 const MAX_PIXEL_RATIO = 2.5;
@@ -161,7 +165,7 @@ export function SwarmArena({ game, sprites, dark, onSpriteWidth, onPauseKey, onA
         }
         return;
       }
-      const direction = KEY_DIRECTIONS[event.key];
+      const direction = directionOf(event);
       if (direction && game.state === 'play') {
         game.press(direction, true);
         event.preventDefault();
@@ -172,7 +176,7 @@ export function SwarmArena({ game, sprites, dark, onSpriteWidth, onPauseKey, onA
       }
     };
     const onKeyUp = (event: KeyboardEvent) => {
-      const direction = KEY_DIRECTIONS[event.key];
+      const direction = directionOf(event);
       if (direction) game.press(direction, false);
     };
     const onVisibility = () => {

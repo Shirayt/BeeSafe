@@ -22,10 +22,22 @@ describe('list', () => {
     expect(await units.list({ playerId: ME, role: 'teacher' }, 'en')).toEqual(inDefault);
   });
 
-  test('a language with units of its own shows only those', async () => {
+  test('ready-made fallback units stay visible alongside owned units in another language', async () => {
     const { units } = await setUpServices();
     const english = await units.create(ME, { ...newUnit('English'), lang: 'en' });
-    expect(await units.list({ playerId: ME, role: 'teacher' }, 'en')).toEqual([english]);
+    expect(await units.list({ playerId: ME, role: 'teacher' }, 'en')).toEqual([
+      ...content.units.map((record) => ({ unit: record.unit, mine: false })),
+      english,
+    ]);
+  });
+
+  test('in Arabic, ready-made units are translated and owned units stay in their authored language', async () => {
+    const { units } = await setUpServices();
+    const mine = await units.create(ME, newUnit('שלי'));
+    const listed = await units.list({ playerId: ME, role: 'teacher' }, 'ar');
+    expect(listed.map(({ unit }) => unit.id)).toEqual([...readyIds, mine.unit.id]);
+    expect(listed.slice(0, readyIds.length).every(({ unit }) => unit.lang === 'ar')).toBe(true);
+    expect(listed.at(-1)).toEqual(mine);
   });
 
   test('a student lists only an active assignment, with its class and deadline', async () => {
@@ -53,6 +65,14 @@ describe('list', () => {
 });
 
 describe('get', () => {
+  test('gives a ready-made unit in the language asked for, if it has a translation', async () => {
+    const { units } = await setUpServices();
+    const teacher = { playerId: ME, role: 'teacher' } as const;
+    expect((await units.get(teacher, 'bully', 'ar')).unit.lang).toBe('ar');
+    expect((await units.get(teacher, 'bully', 'en')).unit.lang).toBe(DEFAULT_LANG);
+    expect((await units.get(teacher, 'bully')).unit.lang).toBe(DEFAULT_LANG);
+  });
+
   test('an unshared unit belongs to its creator', async () => {
     const { units } = await setUpServices();
     const theirs = await units.create(OTHER, newUnit());

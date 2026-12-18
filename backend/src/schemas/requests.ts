@@ -57,6 +57,9 @@ export const listUnitsQuery = z.object({
     .exactOptional(),
 }) satisfies z.ZodType<ListUnitsQuery>;
 
+/* ?lang= on one unit, the feed and the teacher's classes: the same language tag */
+export const langQuery = listUnitsQuery;
+
 /* The unit itself is checked by the unit template (UnitsService.create), which says what is wrong at each field */
 export const createUnitBody = z.object({ unit: z.record(z.string(), z.unknown()) });
 

@@ -3,12 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { teacherClassesQuery, useAssignClassUnit } from '../../../api/class-assignments.ts';
+import { useContentLang } from '../../../i18n/content-lang.ts';
 import { ClassProgress } from './ClassProgress.tsx';
 
 /** The teacher's real classes and ready-made unit assignments on the dashboard. */
 export function ClassAssignments() {
   const { t } = useTranslation();
-  const classes = useQuery(teacherClassesQuery());
+  const lang = useContentLang();
+  const classes = useQuery(teacherClassesQuery(lang));
   return (
     <section className="class-assignments" aria-labelledby="class-assignments-title">
       <h2 id="class-assignments-title">{t('classAssignments.title')}</h2>

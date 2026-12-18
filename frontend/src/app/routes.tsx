@@ -1,9 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query';
+import type { i18n as I18n } from 'i18next';
 import { createBrowserRouter, data, redirect, type RouteObject } from 'react-router';
 import { feedQuery } from '../api/feed.ts';
 import { meQuery } from '../api/me.ts';
 import { scoresQuery, stageStateQuery } from '../api/progress.ts';
 import { unitQuery } from '../api/units.ts';
+import { contentLangOf } from '../i18n/content-lang.ts';
 import { isUnitFinished } from '../lib/finished-units.ts';
 import { requirePageSession } from './session-routes.ts';
 import { RouteErrorPage } from '../pages/ErrorPage.tsx';
@@ -14,8 +16,12 @@ import { RootLayout } from './RootLayout.tsx';
 
 /* Every page is loaded the first time it is opened, so each is its own bundle */
 
-/** The app's routes. The loaders fetch through `queryClient`, so a page finds its data in the cache */
-export function createRoutes(queryClient: QueryClient): RouteObject[] {
+/**
+ * The app's routes. The loaders fetch through `queryClient`, so a page finds its data in the cache; content in the
+ * language of `i18n` at the time, as the page asks for it
+ */
+export function createRoutes(queryClient: QueryClient, i18n: I18n): RouteObject[] {
+  const lang = () => contentLangOf(i18n);
   /* A failure is not thrown in a loader: it shows when the page reads the query, on the error page */
   const ignore = () => undefined;
   /* The player and the scores, which the student pages need, start loading together with the page's code */
@@ -68,7 +74,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                stage page saved, if it saves something. The player and the scores, for QueenB, load with them */
             const loadUnit = async () => {
               const { unit } = await queryClient.query({
-                ...unitQuery(unitId),
+                ...unitQuery(unitId, lang()),
                 staleTime: session.role === 'student' ? 0 : 'static',
               });
               const key = stageStateKeyOf(stagePageFor(stage, unit));
@@ -87,7 +93,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
             if (unitId === undefined) throw data(null, { status: 404 });
             const [, player, scores] = await Promise.all([
               queryClient.query({
-                ...unitQuery(unitId),
+                ...unitQuery(unitId, lang()),
                 staleTime: session.role === 'student' ? 0 : 'static',
               }),
               queryClient.query(meQuery()),
@@ -112,7 +118,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
           /* The dashboard names the unit of its sample class, so the unit is loaded with the page's code */
           loader: async () => {
             await teacher();
-            await queryClient.query(unitQuery('stranger')).catch(ignore);
+            await queryClient.query(unitQuery('stranger', lang())).catch(ignore);
             return null;
           },
           lazy: { Component: async () => (await import('../pages/teacher/DashboardPage.tsx')).DashboardPage },
@@ -122,7 +128,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
           /* The feed is loaded with the page's code, so the page shows with its posts */
           loader: async () => {
             await teacher();
-            await queryClient.query(feedQuery()).catch(ignore);
+            await queryClient.query(feedQuery(lang())).catch(ignore);
             return null;
           },
           lazy: {
@@ -135,4 +141,5 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
   ];
 }
 
-export const createAppRouter = (queryClient: QueryClient) => createBrowserRouter(createRoutes(queryClient));
+export const createAppRouter = (queryClient: QueryClient, i18n: I18n) =>
+  createBrowserRouter(createRoutes(queryClient, i18n));

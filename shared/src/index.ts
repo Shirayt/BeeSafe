@@ -30,6 +30,11 @@ export {
   type RichUnit,
 } from './unit/parse-unit.ts';
 export {
+  translationProblems,
+  type TranslationProblem,
+  type TranslationProblemCode,
+} from './unit/translation.ts';
+export {
   PROBLEM_CODES,
   problems,
   type ProblemCode,
@@ -54,10 +59,12 @@ export {
   type StageStateKey,
 } from './model/progress.ts';
 export {
+  FEED_TAGS,
   POST_KINDS,
   REACTION_KINDS,
   type FeedPost,
   type FeedReaction,
+  type FeedTag,
   type NewFeedPost,
   type PostKind,
   type ReactionKind,
@@ -74,6 +81,7 @@ export type { ErrorBody, ErrorCode, RequestIssue } from './api/errors.ts';
 export type {
   CreateUnitRequest,
   ListUnitsQuery,
+  UnitQuery,
   ListUnitsResponse,
   UnitResponse,
   UnitAssignmentSummary,
@@ -89,13 +97,14 @@ export type {
   StageStateResponse,
   StageStateView,
 } from './api/progress.ts';
-export type { FeedPostView, FeedResponse, PostResponse, PublishPostRequest } from './api/feed.ts';
+export type { FeedPostView, FeedQuery, FeedResponse, PostResponse, PublishPostRequest } from './api/feed.ts';
 
 export type {
   ClassUnit,
   ClassAssignmentView,
   TeacherClassView,
   TeacherClassesResponse,
+  TeacherClassesQuery,
   AssignClassUnitRequest,
   AssignClassUnitResponse,
 } from './api/class-assignments.ts';

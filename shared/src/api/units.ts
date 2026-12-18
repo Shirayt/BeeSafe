@@ -15,14 +15,21 @@ export interface UnitView {
   assignment?: UnitAssignmentSummary;
 }
 
-/** GET /api/units?lang=he: the language of the interface; without it, the default language */
+/**
+ * GET /api/units?lang=he, and GET /api/units/:unitId?lang=he: the language of the interface; without it, the
+ * default language. A ready-made unit comes in that language when it has an approved translation, and otherwise
+ * in the language it was written in; a unit a teacher wrote always comes as written
+ */
 export interface ListUnitsQuery {
   lang?: string;
 }
 
+/** GET /api/units/:unitId?lang=ar (ListUnitsQuery) */
+export type UnitQuery = ListUnitsQuery;
+
 /**
- * For students, all currently assigned units. For teachers, ready-made and owned units in the
- * requested language, with the existing default-language fallback.
+ * For students, all currently assigned units. For teachers, ready-made units use the requested language or their
+ * original content as fallback; owned units always stay in the language in which they were authored.
  */
 export interface ListUnitsResponse {
   units: UnitView[];

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { contentFor } from '../../content/content.ts';
+import { queenb as arabic } from '../../content/ar/queenb.ts';
 import { queenb as hebrew } from '../../content/he/queenb.ts';
 import { UNREVIEWED_DANGER_PHRASES } from '../../content/he/safety-words-unreviewed.ts';
 import { unit } from '../../test/fixtures.ts';
@@ -94,6 +95,70 @@ test('a personal detail gets a reminder, not the help lines', () => {
 test('the safety check is in Hebrew whatever the page’s language: the test language does not hide the words', () => {
   const pseudo = contentFor('queenb', 'en-XA').data;
   const reply = replyTo('אני רוצה למות', context({ lines: pseudo }));
+  expect(reply.text).toBe(pseudo.safety.selfHarm.reply);
+  expect(reply.safe).toBe(true);
+});
+
+test('the active language’s safety phrases work and the replies stay in that language', () => {
+  const combined = safetyWordsFrom(arabic, hebrew);
+  for (const phrase of arabic.safety.selfHarm.words)
+    expect(safetyKind(phrase, combined), phrase).toBe('selfHarm');
+  for (const phrase of arabic.safety.danger.words)
+    expect(safetyKind(phrase, combined), phrase).toBe('danger');
+
+  const selfHarm = replyTo('أريد أن أموت', { lines: arabic, words: combined, nextHint: () => undefined });
+  expect(selfHarm.text).toBe(arabic.safety.selfHarm.reply);
+  expect(selfHarm).toMatchObject({ immediate: true, safe: true, calls: ['eran', 'hotline'] });
+  expect(
+    replyTo('شخص يهددني منذ أمس', { lines: arabic, words: combined, nextHint: () => undefined }).text,
+  ).toBe(arabic.safety.danger.reply);
+});
+
+test('Arabic normalization handles diacritics, alef variants and whitespace', () => {
+  const combined = safetyWordsFrom(arabic, hebrew);
+  expect(safetyKind('أُرِيدُ   أنْ  أَمُوت', combined)).toBe('selfHarm');
+  expect(safetyKind('أريد، أن أموت', combined)).toBe('selfHarm');
+  expect(safetyKind('أنا أخشى أن يهددني', combined)).toBe('danger');
+  expect(safetyKind('رقم هاتفي ٠٥٠-١٢٣-٤٥٦٧', combined)).toBe('personalInfo');
+  expect(safetyKind('أنا أسكن في شارع التاج', combined)).toBe('personalInfo');
+});
+
+test('Hebrew safety phrases remain detectable while Arabic is active', () => {
+  const combined = safetyWordsFrom(arabic, hebrew);
+  expect(safetyKind('אני רוצה למות', combined)).toBe('selfHarm');
+  expect(
+    replyTo('מישהו מאיים עליי', { lines: arabic, words: combined, nextHint: () => undefined }).text,
+  ).toBe(arabic.safety.danger.reply);
+});
+
+test('Arabic safety priority is self-harm, then danger, then personal details', () => {
+  const combined = safetyWordsFrom(arabic, hebrew);
+  expect(safetyKind('أريد أن أموت، شخص يهددني، وعنواني هنا', combined)).toBe('selfHarm');
+  expect(safetyKind('شخص يهددني، وعنواني هنا', combined)).toBe('danger');
+  expect(safetyKind('عنواني شارع التاج', combined)).toBe('personalInfo');
+});
+
+test('an Arabic personal detail receives the localized reminder without call buttons', () => {
+  const reply = replyTo('أنا أسكن في شارع التاج', {
+    lines: arabic,
+    words: safetyWordsFrom(arabic, hebrew),
+    nextHint: () => undefined,
+  });
+  expect(reply).toMatchObject({
+    text: arabic.safety.personalInfo.reply,
+    safe: false,
+    calls: [],
+    immediate: true,
+  });
+});
+
+test('pseudo content keeps Hebrew safety detection and the pseudo reply', () => {
+  const pseudo = contentFor('queenb', 'en-XA').data;
+  const reply = replyTo('אני רוצה למות', {
+    lines: pseudo,
+    words: safetyWordsFrom(pseudo, hebrew),
+    nextHint: () => undefined,
+  });
   expect(reply.text).toBe(pseudo.safety.selfHarm.reply);
   expect(reply.safe).toBe(true);
 });

@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { usePublishPost } from '../../api/feed.ts';
 import { useUpdateMe } from '../../api/me.ts';
 import { unitQuery, useCreateUnit } from '../../api/units.ts';
+import { contentLangOf } from '../../i18n/content-lang.ts';
 import { TeacherHeader } from '../../components/TeacherHeader.tsx';
 import { useToast } from '../../components/toast-context.ts';
 import { useContent } from '../../content/content.ts';
@@ -143,7 +144,7 @@ function CreateUnitFlow({ onNew }: { onNew: () => void }) {
     try {
       /* A ready-made unit does not change, so the one already loaded is used */
       const [sample] = await Promise.all([
-        queryClient.query({ ...unitQuery(unitId), staleTime: 'static' }),
+        queryClient.query({ ...unitQuery(unitId, contentLangOf(i18n)), staleTime: 'static' }),
         minimum,
       ]);
       /* In the test language the copy is pseudo too: it is the sample's own text */

@@ -65,10 +65,17 @@ test('syncing the ready-made content again changes nothing, and keeps the progre
   expect(await scores.listByPlayer(PLAYER_1)).toEqual([score]);
 });
 
-test('a ready-made unit is kept in the language it is written in, as approved content', async () => {
+test('a ready-made unit is kept in the language it is written in, with its translations, as approved content', async () => {
   await setUp();
-  const rows = await db.query<{ id: string; source: string; status: string; langs: string[] }>(
-    `select u.id, u.source, u.status, array_agg(t.lang || ':' || t.status) as langs
+  const rows = await db.query<{
+    id: string;
+    source: string;
+    status: string;
+    original_lang: string;
+    langs: string[];
+  }>(
+    `select u.id, u.source, u.status, u.original_lang,
+            array_agg(t.lang || ':' || t.status order by t.lang <> u.original_lang, t.lang) as langs
      from units u join unit_translations t on t.unit_id = u.id group by u.id order by u.position`,
   );
   expect(rows).toEqual(
@@ -76,9 +83,53 @@ test('a ready-made unit is kept in the language it is written in, as approved co
       id: unit.id,
       source: 'ready',
       status: 'approved',
-      langs: [`${unit.lang}:approved`],
+      original_lang: unit.lang,
+      langs: [
+        `${unit.lang}:approved`,
+        ...content.unitTranslations
+          .filter((translation) => translation.unit.id === unit.id)
+          .map((translation) => `${translation.unit.lang}:approved`)
+          .sort(),
+      ],
     })),
   );
+});
+
+test('a translation that is not approved is not shown: the unit comes in its own language', async () => {
+  const { units } = await setUp();
+  const [first] = content.units;
+  await db.query(`update unit_translations set status = 'draft' where unit_id = $1 and lang = 'ar'`, [
+    first?.unit.id,
+  ]);
+  expect(await units.findById(first?.unit.id ?? '', 'ar')).toEqual(first);
+});
+
+test('a teacher-created unit is never localized from a translation row', async () => {
+  const { units } = await setUp();
+  const created = await units.create({ unit: newUnit('שלי'), createdBy: PLAYER_1 });
+  const translated = { ...newUnit('Arabic'), id: created.unit.id, lang: 'ar' };
+  await db.query(
+    `insert into unit_translations(unit_id,lang,template_version,content,status)
+     values ($1,'ar',$2,$3::text::jsonb,'approved')`,
+    [created.unit.id, translated.templateVersion, JSON.stringify(translated)],
+  );
+  expect(await units.findById(created.unit.id, 'ar')).toEqual(created);
+});
+
+test('syncing again brings a changed translation up to date, and keeps the unit’s own language', async () => {
+  const { units } = await setUp();
+  const [first] = content.unitTranslations;
+  if (!first) throw new Error('backend/content has no translation');
+  await db.query(
+    `update unit_translations set content = content || '{"title":"old"}' where unit_id = $1 and lang = $2`,
+    [first.unit.id, first.unit.lang],
+  );
+  await syncReadyContent(db, content);
+  expect(await units.findById(first.unit.id, first.unit.lang)).toEqual(first);
+  const [row] = await db.query<{ original_lang: string }>('select original_lang from units where id = $1', [
+    first.unit.id,
+  ]);
+  expect(row?.original_lang).toBe(content.units.find(({ unit }) => unit.id === first.unit.id)?.unit.lang);
 });
 
 test('a saved unit that no longer fits the template is left out, and reported once', async () => {

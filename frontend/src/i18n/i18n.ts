@@ -1,5 +1,5 @@
 /**
- * The interface texts (locales/he.json), with i18next. The language: ?lang= in the
+ * The interface texts (locales/he.json, and locales/ar.json for Arabic), with i18next. The language: ?lang= in the
  * address (and kept for the next visits), then the saved choice, then the browser's languages, then Hebrew. A
  * language the site does not have becomes Hebrew. <html lang dir> follow the language.
  *
@@ -8,13 +8,14 @@
 import i18next, { type i18n as I18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { chooseLang } from './choose-lang.ts';
-import { DEFAULT_LANG, LOGIN_LANGS, PSEUDO_LANG, SUPPORTED_LANGS } from './languages.ts';
+import { intlLocale } from './format.ts';
+import { ARABIC, DEFAULT_LANG, LOGIN_LANGS, PSEUDO_LANG, SUPPORTED_LANGS } from './languages.ts';
 import ar from './locales/ar.json';
 import en from './locales/en.json';
 import he from './locales/he.json';
 import { pseudoLocalize } from './pseudo.ts';
 
-/** The texts of every language, by its code. Hebrew has all of them; the others have some (PARTIAL_LANGS) */
+/** The texts of every language, by its code. Hebrew and Arabic have all of them; the others have some (PARTIAL_LANGS) */
 const LOCALES = { [DEFAULT_LANG]: he, ar, en };
 
 export interface CreateI18nOptions {
@@ -32,8 +33,9 @@ function applyToDocument(instance: I18n): void {
 /**
  * A new i18next set up for the site. The app makes one (main.tsx); each test can make its own.
  *
- * The language is fixed for the life of the page: another language is another visit
- * (?lang=). So the test language's texts are made only when it is the one shown, not on every visit
+ * The language is chosen when the page opens. The login and account page can change it to Hebrew or Arabic while
+ * the page is open; the test language is only ever chosen when the page opens (?lang=), so its texts are made only
+ * when it is the one shown, not on every visit
  */
 export function createI18n({ lng = chooseLang() }: CreateI18nOptions = {}): I18n {
   const instance = i18next.createInstance();
@@ -45,6 +47,7 @@ export function createI18n({ lng = chooseLang() }: CreateI18nOptions = {}): I18n
     lng,
     resources: {
       [DEFAULT_LANG]: { translation: he },
+      [ARABIC]: { translation: ar },
       ...(lng === PSEUDO_LANG && { [PSEUDO_LANG]: { translation: pseudoLocalize(he) } }),
     },
     supportedLngs: SUPPORTED_LANGS,
@@ -59,6 +62,14 @@ export function createI18n({ lng = chooseLang() }: CreateI18nOptions = {}): I18n
       console.error(`i18n: no text for "${key}" (${langs.join(', ')})`);
     },
   });
+  /* {{xp, number}} in Arabic: the digits 0–9, as useFormat writes them (format.ts) */
+  instance.services.formatter?.addCached(
+    'number',
+    (lang: string | undefined, options: Intl.NumberFormatOptions) => {
+      const formatter = new Intl.NumberFormat(lang === ARABIC ? intlLocale(lang) : lang, options);
+      return (value: number) => formatter.format(value);
+    },
+  );
   return instance;
 }
 

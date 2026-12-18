@@ -30,12 +30,18 @@ test('a sample post is as old as its daysAgo says, counted from when the content
   expect(feedPosts.find(({ id }) => id === 'p1')?.createdAt).toBe('2026-12-12T08:00:00.000Z');
 });
 
-/* A folder of content with one language, from the lists given */
-async function contentFolder(units: unknown, posts: unknown = []): Promise<string> {
+/* A folder of content from the lists given: in Hebrew, and in other languages if given */
+async function contentFolder(
+  units: unknown,
+  posts: unknown = [],
+  others: Record<string, { units: unknown; posts?: unknown }> = {},
+): Promise<string> {
   const dir = await temporaryFolder();
-  await mkdir(join(dir, 'he'));
-  await writeFile(join(dir, 'he', 'units.json'), JSON.stringify(units));
-  await writeFile(join(dir, 'he', 'feed-posts.json'), JSON.stringify(posts));
+  for (const [lang, files] of Object.entries({ he: { units, posts }, ...others })) {
+    await mkdir(join(dir, lang));
+    await writeFile(join(dir, lang, 'units.json'), JSON.stringify(files.units));
+    await writeFile(join(dir, lang, 'feed-posts.json'), JSON.stringify(files.posts ?? []));
+  }
   return dir;
 }
 
@@ -80,4 +86,68 @@ test.each([
 ])('stops on %s, and says where', async (_name, units, posts, message) => {
   await expect(loadReadyContent(await contentFolder(units, posts))).rejects.toThrow(message);
   await expect(loadReadyContent(await contentFolder(units, posts))).rejects.toThrow(ContentError);
+});
+
+const HEBREW = /[֐-׿]/;
+
+test('every ready-made unit and sample post has an Arabic translation, with no Hebrew left in it', () => {
+  const arabic = content.unitTranslations.filter(({ unit }) => unit.lang === 'ar');
+  expect(arabic.map(({ unit }) => unit.id)).toEqual(content.units.map(({ unit }) => unit.id));
+  for (const { unit } of arabic) expect(JSON.stringify(unit), unit.id).not.toMatch(HEBREW);
+  const posts = content.postTranslations.filter(({ lang }) => lang === 'ar');
+  expect(posts.map(({ id }) => id)).toEqual(content.feedPosts.map(({ id }) => id));
+  for (const { id, text } of posts) expect(JSON.stringify(text), id).not.toMatch(HEBREW);
+});
+
+test('a unit in another language with the ID of a Hebrew one is its translation, not a unit of its own', async () => {
+  const unit = { ...newUnit(), id: 'one' };
+  const translated = { ...structuredClone(unit), lang: 'ar', title: 'وحدة' };
+  const loaded = await loadReadyContent(await contentFolder([unit], [], { ar: { units: [translated] } }));
+  expect(loaded.units.map((record) => record.unit.lang)).toEqual(['he']);
+  expect(loaded.unitTranslations.map((record) => [record.unit.id, record.unit.title])).toEqual([
+    ['one', 'وحدة'],
+  ]);
+});
+
+test('a sample post in another language translates only its texts', async () => {
+  const translated = { ...post, title: 'عنوان' };
+  const loaded = await loadReadyContent(
+    await contentFolder([], [post], { ar: { units: [], posts: [translated] } }),
+  );
+  expect(loaded.feedPosts).toHaveLength(1);
+  expect(loaded.postTranslations.map(({ id, lang, text }) => [id, lang, text.title])).toEqual([
+    [post.id, 'ar', 'عنوان'],
+  ]);
+});
+
+test.each([
+  ['changes a value that is not a text', (unit: Record<string, unknown>) => ({ ...unit, n: 9 })],
+  [
+    'moves a message to another screen',
+    (unit: Record<string, unknown>) => {
+      const moved = structuredClone(unit) as { s3: { tricky: { screen?: string }[] } };
+      const [first] = moved.s3.tricky;
+      if (first) first.screen = first.screen === 'chat' ? 'group' : 'chat';
+      return moved;
+    },
+  ],
+])('stops on a translated unit that %s', async (_name, change) => {
+  const unit = { ...newUnit(), id: 'one', n: 1 };
+  const translated = change({ ...structuredClone(unit), lang: 'ar' });
+  await expect(
+    loadReadyContent(await contentFolder([unit], [], { ar: { units: [translated] } })),
+  ).rejects.toThrow(/not a faithful translation/);
+});
+
+test('stops on a translated post that changes its tags', async () => {
+  const translated = { ...post, tags: ['bullying'] };
+  await expect(
+    loadReadyContent(await contentFolder([], [post], { ar: { units: [], posts: [translated] } })),
+  ).rejects.toThrow(/changes more than the texts/);
+});
+
+test('stops on a post tag that is not a topic ID', async () => {
+  await expect(loadReadyContent(await contentFolder([], [{ ...post, tags: ['התחזות'] }]))).rejects.toThrow(
+    ContentError,
+  );
 });

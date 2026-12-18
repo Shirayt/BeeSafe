@@ -1156,6 +1156,17 @@
     }
   },
   "educatorFeed": {
+    "tags": {
+      "impersonation": "התחזות",
+      "verification_code": "קוד אימות",
+      "bullying": "בריונות",
+      "bystanders": "צופים מהצד",
+      "personal_info": "מידע אישי",
+      "peer_pressure": "לחץ חברתי",
+      "the_feed": "הפיד",
+      "self_image": "דימוי עצמי",
+      "night_hours": "שעות הלילה"
+    },
     "pageTitle": "BeeSafe · פיד אנשי חינוך",
     "lead": "יחידות ושיעורים שמורות יצרו ושיתפו. כל יחידה כאן עברה את ארבעת אישורי הבדיקה לפני השיתוף.",
     "shareButton": "שיתוף יחידה שיצרתי",

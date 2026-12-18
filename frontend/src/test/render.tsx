@@ -62,9 +62,7 @@ export function renderApp(
         }),
       ),
     );
-  const router = createMemoryRouter(createRoutes(queryClient), { initialEntries: [path] });
-  return Object.assign(
-    render(<App i18n={createI18n({ lng: lang })} queryClient={queryClient} router={router} />),
-    { router },
-  );
+  const i18n = createI18n({ lng: lang });
+  const router = createMemoryRouter(createRoutes(queryClient, i18n), { initialEntries: [path] });
+  return Object.assign(render(<App i18n={i18n} queryClient={queryClient} router={router} />), { router });
 }
