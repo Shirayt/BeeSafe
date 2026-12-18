@@ -104,6 +104,18 @@ test('a translation that is not approved is not shown: the unit comes in its own
   expect(await units.findById(first?.unit.id ?? '', 'ar')).toEqual(first);
 });
 
+test('a teacher-created unit is never localized from a translation row', async () => {
+  const { units } = await setUp();
+  const created = await units.create({ unit: newUnit('שלי'), createdBy: PLAYER_1 });
+  const translated = { ...newUnit('Arabic'), id: created.unit.id, lang: 'ar' };
+  await db.query(
+    `insert into unit_translations(unit_id,lang,template_version,content,status)
+     values ($1,'ar',$2,$3::text::jsonb,'approved')`,
+    [created.unit.id, translated.templateVersion, JSON.stringify(translated)],
+  );
+  expect(await units.findById(created.unit.id, 'ar')).toEqual(created);
+});
+
 test('syncing again brings a changed translation up to date, and keeps the unit’s own language', async () => {
   const { units } = await setUp();
   const [first] = content.unitTranslations;

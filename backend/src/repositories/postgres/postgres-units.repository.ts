@@ -19,7 +19,11 @@ const UNIT = `
   from units u
   join unit_translations t on t.unit_id = u.id and t.lang = u.original_lang
   left join unit_translations tr
-    on tr.unit_id = u.id and tr.lang = $1::text and tr.lang <> u.original_lang and tr.status = 'approved'`;
+    on tr.unit_id = u.id
+      and u.source = 'ready'
+      and tr.lang = $1::text
+      and tr.lang <> u.original_lang
+      and tr.status = 'approved'`;
 
 export class PostgresUnitsRepository implements UnitsRepository {
   readonly #db: Db;

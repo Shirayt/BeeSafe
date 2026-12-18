@@ -10,7 +10,7 @@ import { UNREVIEWED_DANGER_PHRASES } from '../../content/he/safety-words-unrevie
 
 /* ===== Safety ===== */
 
-/** What the safety check looks for, always in Hebrew: the child writes in the language of the page, not of the test */
+/** What the safety check looks for in the active language and in the reviewed fallback language. */
 export interface SafetyWords {
   selfHarm: readonly string[];
   danger: readonly string[];
@@ -19,22 +19,41 @@ export interface SafetyWords {
 
 export type SafetyKind = 'selfHarm' | 'danger' | 'personalInfo';
 
-/** The lists of the Hebrew content (`safety` in queenb.ts), and the phrases added since, which nobody has reviewed yet */
-export function safetyWordsFrom(hebrew: QueenBLines): SafetyWords {
-  const { selfHarm, danger, personalInfo } = hebrew.safety;
+export const normalizeSafetyCharacters = (text: string) =>
+  text
+    .normalize('NFKC')
+    .replaceAll(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/gu, '')
+    .replaceAll(/[إأآ]/g, 'ا')
+    .replaceAll(/ى/g, 'ي');
+
+const normalizeSafetyPhrase = (text: string) =>
+  normalizeSafetyCharacters(text)
+    .replaceAll(/[،,؛;:.!؟?'"“”‘’()[\]{}-]+/g, ' ')
+    .replaceAll(/\s+/g, ' ')
+    .trim();
+
+/** Combines the active content's phrases with the fallback lists so a language switch cannot hide a known risk. */
+export function safetyWordsFrom(active: QueenBLines, fallback: QueenBLines = active): SafetyWords {
+  const unique = (first: readonly string[], second: readonly string[]) => [...new Set([...first, ...second])];
   return {
-    selfHarm: selfHarm.words,
-    danger: [...danger.words, ...UNREVIEWED_DANGER_PHRASES],
-    personalInfo: personalInfo.patterns,
+    selfHarm: unique(active.safety.selfHarm.words, fallback.safety.selfHarm.words),
+    danger: unique(
+      [...active.safety.danger.words, ...UNREVIEWED_DANGER_PHRASES],
+      fallback.safety.danger.words,
+    ),
+    personalInfo: [
+      ...new Set([...active.safety.personalInfo.patterns, ...fallback.safety.personalInfo.patterns]),
+    ],
   };
 }
 
 /** Which safety reply a message needs, if any. Self-harm first, then danger, then personal details */
 export function safetyKind(message: string, words: SafetyWords): SafetyKind | null {
-  const text = message.replaceAll(/\s+/g, ' ');
-  if (words.selfHarm.some((word) => text.includes(word))) return 'selfHarm';
-  if (words.danger.some((word) => text.includes(word))) return 'danger';
-  if (words.personalInfo.some((pattern) => pattern.test(text))) return 'personalInfo';
+  const phraseText = normalizeSafetyPhrase(message);
+  if (words.selfHarm.some((word) => phraseText.includes(normalizeSafetyPhrase(word)))) return 'selfHarm';
+  if (words.danger.some((word) => phraseText.includes(normalizeSafetyPhrase(word)))) return 'danger';
+  const personalInfoText = normalizeSafetyCharacters(message).replaceAll(/\s+/g, ' ');
+  if (words.personalInfo.some((pattern) => pattern.test(personalInfoText))) return 'personalInfo';
   return null;
 }
 

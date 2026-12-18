@@ -133,8 +133,8 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
   const missesRef = useRef(0);
   const bubbleIdsRef = useRef(0);
 
-  /* The safety words are Hebrew, always: the child writes in Hebrew even when the page shows the test language */
-  const words = safetyWordsFrom(contentFor('queenb', DEFAULT_LANG).data);
+  /* Detect in the active language and keep the reviewed default-language phrases as a fallback. */
+  const words = safetyWordsFrom(lines, contentFor('queenb', DEFAULT_LANG).data);
   const hints = place.kind === 'stage' ? hintsFor(place.unit, place.stage, lines) : undefined;
   const where =
     stage !== null

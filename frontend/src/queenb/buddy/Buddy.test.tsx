@@ -1,8 +1,10 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
+import { queenb as arabic } from '../../content/ar/queenb.ts';
 import { queenb } from '../../content/he/queenb.ts';
 import { UNREVIEWED_DANGER_PHRASES } from '../../content/he/safety-words-unreviewed.ts';
+import { ARABIC } from '../../i18n/languages.ts';
 import { renderApp } from '../../test/render.tsx';
 import { server } from '../../test/server.ts';
 import { mockStudentApi } from '../../test/student-api.ts';
@@ -96,6 +98,42 @@ test('a message about wanting to die gets 1201 first, and 105 too', async () => 
   const links = within(reply).getAllByRole('link');
   expect(links.map((link) => link.getAttribute('href'))).toEqual(['tel:1201', 'tel:105']);
   expect(reply).toHaveTextContent('ער"ן 1201');
+});
+
+test('Arabic danger messages receive the immediate Arabic safety flow', async () => {
+  const user = userEvent.setup();
+  mockStudentApi({ player: { beeChosen: true } });
+  renderApp('/', { lang: ARABIC });
+  await user.click(await screen.findByRole('button', { name: 'التحدّث مع QueenB' }));
+  const arabicChat = screen.getByRole('dialog', { name: 'دردشة مع QueenB' });
+  await user.type(
+    within(arabicChat).getByRole('textbox', { name: 'رسالة إلى QueenB' }),
+    'شخص يهددني ويطلب صورًا{Enter}',
+  );
+  const reply = await within(arabicChat).findByText(arabic.safety.danger.reply, { exact: false });
+  expect(reply).toHaveClass('safe');
+  expect(within(reply).getAllByRole('link')).toHaveLength(2);
+});
+
+test('Arabic safety messages are neither sent nor stored', async () => {
+  const user = userEvent.setup();
+  mockStudentApi({ player: { beeChosen: true } });
+  renderApp('/', { lang: ARABIC });
+  await waitFor(() => {
+    expect(document.querySelector('.node')).not.toBeNull();
+  });
+  const requests: string[] = [];
+  server.events.on('request:start', ({ request }) => {
+    requests.push(`${request.method} ${request.url}`);
+  });
+  await user.click(await screen.findByRole('button', { name: 'التحدّث مع QueenB' }));
+  const panel = screen.getByRole('dialog', { name: 'دردشة مع QueenB' });
+  await user.type(within(panel).getByRole('textbox', { name: 'رسالة إلى QueenB' }), 'أريد أن أموت{Enter}');
+  await within(panel).findByText(arabic.safety.selfHarm.reply, { exact: false });
+  expect(requests).toEqual([]);
+  expect(localStorage.length).toBe(0);
+  expect(sessionStorage.length).toBe(0);
+  server.events.removeAllListeners();
 });
 
 test('each phrase the team added, not yet reviewed, gets the 105 reply with both lines', async () => {

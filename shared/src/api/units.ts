@@ -28,8 +28,8 @@ export interface ListUnitsQuery {
 export type UnitQuery = ListUnitsQuery;
 
 /**
- * For students, all currently assigned units. For teachers, ready-made and owned units in the
- * requested language, with the existing default-language fallback.
+ * For students, all currently assigned units. For teachers, ready-made units use the requested language or their
+ * original content as fallback; owned units always stay in the language in which they were authored.
  */
 export interface ListUnitsResponse {
   units: UnitView[];

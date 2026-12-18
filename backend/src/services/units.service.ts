@@ -41,8 +41,8 @@ export class UnitsService {
   }
 
   /**
-   * Students see currently assigned units. Teachers see ready-made and owned units in `lang`, with the existing
-   * default-language fallback.
+   * Students see currently assigned units. For teachers, the repository localizes ready-made units while
+   * preserving every owned unit in its authored language.
    */
   async list(viewer: UnitViewer, lang: string = DEFAULT_LANG): Promise<UnitView[]> {
     const { playerId, role } = viewer;
@@ -57,9 +57,7 @@ export class UnitsService {
       return views.filter((view) => view !== null);
     }
     const visible = await this.#units.listForPlayer(playerId, lang);
-    const inLang = (wanted: string) => visible.filter(({ unit }) => unit.lang === wanted);
-    const own = inLang(lang);
-    return (own.length ? own : inLang(DEFAULT_LANG)).map((record) => toUnitView(record, playerId));
+    return visible.map((record) => toUnitView(record, playerId));
   }
 
   /** One entry per unit, keeping the earliest active assignment if it appears in several classes. */

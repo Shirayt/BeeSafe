@@ -22,18 +22,22 @@ describe('list', () => {
     expect(await units.list({ playerId: ME, role: 'teacher' }, 'en')).toEqual(inDefault);
   });
 
-  test('a language with units of its own shows only those', async () => {
+  test('ready-made fallback units stay visible alongside owned units in another language', async () => {
     const { units } = await setUpServices();
     const english = await units.create(ME, { ...newUnit('English'), lang: 'en' });
-    expect(await units.list({ playerId: ME, role: 'teacher' }, 'en')).toEqual([english]);
+    expect(await units.list({ playerId: ME, role: 'teacher' }, 'en')).toEqual([
+      ...content.units.map((record) => ({ unit: record.unit, mine: false })),
+      english,
+    ]);
   });
 
-  test('in Arabic, the ready-made units come translated, with the same IDs, and a Hebrew unit is left out', async () => {
+  test('in Arabic, ready-made units are translated and owned units stay in their authored language', async () => {
     const { units } = await setUpServices();
-    await units.create(ME, newUnit('שלי'));
+    const mine = await units.create(ME, newUnit('שלי'));
     const listed = await units.list({ playerId: ME, role: 'teacher' }, 'ar');
-    expect(listed.map(({ unit }) => unit.id)).toEqual(readyIds);
-    expect(listed.every(({ unit }) => unit.lang === 'ar')).toBe(true);
+    expect(listed.map(({ unit }) => unit.id)).toEqual([...readyIds, mine.unit.id]);
+    expect(listed.slice(0, readyIds.length).every(({ unit }) => unit.lang === 'ar')).toBe(true);
+    expect(listed.at(-1)).toEqual(mine);
   });
 
   test('a student lists only an active assignment, with its class and deadline', async () => {

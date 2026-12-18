@@ -1,7 +1,13 @@
 // The Arabic content (content/ar/) is the Hebrew content translated: the same shape, the same IDs, keys, numbers,
 // images and links, so every game plays the same. Only the texts and the characters' names differ
 import { expect, test } from 'vitest';
-import { safetyKind, safetyWordsFrom, replyTo, type ReplyContext } from '../queenb/buddy/answers.ts';
+import {
+  normalizeSafetyCharacters,
+  replyTo,
+  safetyKind,
+  safetyWordsFrom,
+  type ReplyContext,
+} from '../queenb/buddy/answers.ts';
 import { unitIdForTopic } from '../pages/teacher/create-unit/create-unit.ts';
 import { ARABIC } from '../i18n/languages.ts';
 import * as ar from './ar/index.ts';
@@ -62,34 +68,38 @@ test('the Arabic content has the Hebrew shape, IDs, keys, numbers, images and li
     for (const [path, value] of hebrew) {
       const translated = arabic.get(path);
       if (value instanceof RegExp || RENAMED.has(path)) continue;
+      if (path.startsWith('queenb.safety.')) continue;
       if (typeof value === 'string' && HEBREW_LETTER.test(value)) continue;
       if (Array.isArray(value) && value.some((text) => HEBREW_LETTER.test(String(text)))) {
-        if (!path.startsWith('queenb.safety.')) {
-          expect(Array.isArray(translated) && translated.length, path).toBe(value.length);
-          continue;
-        }
+        expect(Array.isArray(translated) && translated.length, path).toBe(value.length);
+        continue;
       }
       expect(translated, path).toEqual(value);
     }
   }
 });
 
-test('no Hebrew in the Arabic content, except the safety lists, which stay the reviewed Hebrew ones', () => {
+test('no Hebrew remains in the Arabic content', () => {
   for (const section of ARABIC_SECTIONS)
     for (const [path, value] of leaves(ar[section], section, new Map())) {
-      if (path.startsWith('queenb.safety.')) continue;
       const texts = value instanceof RegExp ? [value.source] : Array.isArray(value) ? value : [value];
       for (const text of texts)
         expect(HEBREW_LETTER.test(String(text)), `${path}: ${String(text)}`).toBe(false);
     }
 });
 
-test('the safety check is the same in Arabic: the Hebrew lists, with no Arabic words added', () => {
-  expect(ar.queenb.safety.selfHarm.words).toBe(he.queenb.safety.selfHarm.words);
-  expect(ar.queenb.safety.danger.words).toBe(he.queenb.safety.danger.words);
-  expect(ar.queenb.safety.personalInfo.patterns).toBe(he.queenb.safety.personalInfo.patterns);
-  expect(safetyWordsFrom(contentFor('queenb', ARABIC).data)).toEqual(safetyWordsFrom(he.queenb));
-  expect(safetyKind(he.queenb.safety.danger.words[0] ?? '', safetyWordsFrom(he.queenb))).toBe('danger');
+test('Arabic safety phrases are localized, while Hebrew remains a fallback', () => {
+  const words = safetyWordsFrom(ar.queenb, he.queenb);
+  for (const phrase of ar.queenb.safety.selfHarm.words)
+    expect(safetyKind(phrase, words), phrase).toBe('selfHarm');
+  for (const phrase of ar.queenb.safety.danger.words)
+    expect(safetyKind(phrase, words), phrase).toBe('danger');
+  expect(safetyKind(he.queenb.safety.danger.words[0] ?? '', words)).toBe('danger');
+});
+
+test('Arabic personal-info patterns are written in their normalized form', () => {
+  for (const pattern of ar.queenb.safety.personalInfo.patterns)
+    expect(normalizeSafetyCharacters(pattern.source), pattern.toString()).toBe(pattern.source);
 });
 
 test('the phone investigation: 6 links, 12 pieces of evidence, 6 distractors, the same as in Hebrew', () => {

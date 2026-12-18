@@ -72,5 +72,12 @@ export function unitsRepositoryContract(setUp: SetUp): void {
       expect(await units.findById(created.unit.id, 'ar')).toEqual(created);
       expect(await units.findById(content.units[0]?.unit.id ?? '', 'he')).toEqual(content.units[0]);
     });
+
+    test('requesting a translated catalog keeps the player’s owned units in their authored language', async () => {
+      const { units } = await setUp();
+      const created = await units.create({ unit: newUnit('שלי'), createdBy: PLAYER_1 });
+      const arabic = content.unitTranslations.filter(({ unit }) => unit.lang === 'ar');
+      expect(await units.listForPlayer(PLAYER_1, 'ar')).toEqual([...arabic, created]);
+    });
   });
 }

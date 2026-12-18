@@ -1,10 +1,8 @@
-import { queenb as hebrew } from '../he/queenb.ts';
 import type { QueenBLines } from '../types.ts';
 
 /* Everything QueenB says, in Arabic: on the map, in the closet, in the stages and in the chat.
-   Safety: the chat checks every message against the HEBREW lists only (Buddy.tsx, safetyWordsFrom), whatever the
-   language. The lists below are the Hebrew ones, kept as they are, so this file adds no Arabic safety words: those
-   need a professional's review first (docs/todo.md). Only the replies are Arabic */
+   Safety phrases are checked in Arabic and Hebrew by the chat. Have a child-safety professional approve changes
+   to the lists and replies before publishing them. */
 export const queenb: QueenBLines = {
   mapLines: ['هيا نبدأ التحقيق!', 'إلى مملكتي!', 'آلة الزمن بانتظارك', 'صديقة تحتاج إليكِ'],
   unitFinished: 'أنهيتِ الوحدة كلها!',
@@ -162,20 +160,58 @@ export const queenb: QueenBLines = {
     'سؤال جيد! أنا أعرف الكثير عن الأمان على الإنترنت وعن اللعبة. جرّبي أن تسأليني مثلًا كيف نكتشف رسالة مريبة، أو ماذا نفعل إذا أزعجنا أحد.',
 
   /* ===== Safety =====
-     The words are the Hebrew lists (see the top of this file): the check uses only those. The replies are Arabic */
+     A phrase in the active language gets a safety reply in that language. SafetyWords also keeps the reviewed
+     Hebrew baseline so changing language cannot hide a risk. */
   safety: {
     selfHarm: {
-      words: hebrew.safety.selfHarm.words,
+      words: [
+        'انتحار',
+        'أقتل نفسي',
+        'أؤذي نفسي',
+        'أريد أن أموت',
+        'لا أريد أن أعيش',
+        'أجرح نفسي',
+        'أختفي من العالم',
+      ],
       reply:
         'أنا سعيدة جدًا لأنكِ كتبتِ لي. هذا يبدو ثقيلًا، وأنتِ تستحقين أن يساعدكِ أحد فعلًا. أخبري الآن شخصًا بالغًا تثقين به: أمكِ، أباكِ، المربّية أو المستشارة. يمكنكِ أيضًا الاتصال بـ "عيران" على الرقم 1201، والتحدث مع شخص يستمع إليكِ، في أي ساعة.',
     },
     danger: {
-      words: hebrew.safety.danger.words,
+      words: [
+        'يهددني',
+        'هددني',
+        'ابتزاز',
+        'يبتزني',
+        'أخاف',
+        'أخشى',
+        'يخيفني',
+        'يزعجني',
+        'يضايقني',
+        'يؤذيني',
+        'طلب صور',
+        'طلبوا صور',
+        'أرسل لي صور',
+        'يلتقي بي',
+        'مقابلتي',
+        'شخص بالغ يكتب',
+        'نشروا',
+        'يمنعونني',
+        'يسخرون مني',
+        'يشتمونني',
+        'لا تخبري والديك',
+      ],
       reply:
         'شكرًا لأنكِ أخبرتِني. هذا مهم، وأنتِ لستِ المذنبة. مع أمور كهذه لا نبقى وحدنا. أخبري اليوم أهلكِ أو المربّية أو المستشارة. يمكنكِ أيضًا الاتصال بمركز 105، الذي يساعد الأطفال في هذا بالضبط. وقبل أن تحظري، من الأفضل أخذ لقطة شاشة.',
     },
     personalInfo: {
-      patterns: hebrew.safety.personalInfo.patterns,
+      patterns: [
+        /[0٠]\p{Nd}{1,2}[-\s]?\p{Nd}{3}[-\s]?\p{Nd}{4}/u,
+        /[\w.]+@[\w.]+\.\w+/,
+        /انا اسكن في/,
+        /عنواني/,
+        /كلمة المرور الخاصة بي/,
+        /رقم الهوية/,
+      ],
       reply:
         'لحظة! هذه معلومة شخصية، ومن الأفضل ألّا تكتبيها على الإنترنت، ولا حتى لي. هكذا نحمي أنفسنا. يمكنكِ أن تسأليني من دون التفاصيل.',
     },
