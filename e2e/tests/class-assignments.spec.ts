@@ -9,7 +9,7 @@ test('a teacher assigns units, the student completes four stages, and the teache
   const origin = String(baseURL);
   const login = await page.request.post('/api/auth/login', {
     headers: { Origin: origin },
-    data: { idNumber: '000000002', password: 'beesafe-local' },
+    data: { idNumber: '000000001', password: 'beesafe-local' },
   });
   expect(login.ok()).toBe(true);
   const response = await page.request.get('/api/teacher/classes');
@@ -54,7 +54,7 @@ test('a teacher assigns units, the student completes four stages, and the teache
       (
         await student.request.post('/api/auth/login', {
           headers: { Origin: origin },
-          data: { idNumber: '000000001', password: 'beesafe-local' },
+          data: { idNumber: '000000002', password: 'beesafe-local' },
         })
       ).ok(),
     ).toBe(true);

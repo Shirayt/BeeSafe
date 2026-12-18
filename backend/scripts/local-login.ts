@@ -7,6 +7,7 @@ import { loadConfig } from '../src/config/env.ts';
 import { createContainer } from '../src/container.ts';
 import { createLogger } from '../src/logger.ts';
 import { startServer } from '../src/server.ts';
+import { DEMO_LOGIN_IDS } from './demo-data.ts';
 
 export function localLoginConfig(env: NodeJS.ProcessEnv) {
   if (env.NODE_ENV === 'production' || env.DATA_STORE === 'supabase')
@@ -59,8 +60,8 @@ export async function startLocalLogin(env: NodeJS.ProcessEnv, { emptyAssignments
     accounts.set(authAlias, { id, password });
     return { id, idNumber, password };
   }
-  const student = await provision('000000001', 'beesafe-local', 'student');
-  const teacher = await provision('000000002', 'beesafe-local', 'teacher');
+  const student = await provision(DEMO_LOGIN_IDS.student, 'beesafe-local', 'student');
+  const teacher = await provision(DEMO_LOGIN_IDS.teacher, 'beesafe-local', 'teacher');
   const { organizations, classes, memberships, assignments, units } = container.repositories;
   const org = await organizations.create({ name: 'BeeSafe', type: 'program' });
   const classroom = await classes.create({ name: 'כיתת הדמו', organizationId: org.id, academicYear: null });

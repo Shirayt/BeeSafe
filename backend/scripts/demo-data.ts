@@ -18,16 +18,18 @@ export class DemoSeedError extends Error {
 const org = 'f3054f4a-2243-414e-a4d5-dd607d3be801';
 const classroom = 'f3054f4a-2243-414e-a4d5-dd607d3be802';
 /* The ID numbers belong to nobody: after eight zeros the only right check digit is zero */
+export const DEMO_LOGIN_IDS = { teacher: '000000001', student: '000000002' } as const;
+
 const people = [
   {
     role: 'teacher',
-    idNumber: '000000001',
+    idNumber: DEMO_LOGIN_IDS.teacher,
     displayName: 'מורה לדוגמה',
     playerId: 'f3054f4a-2243-414e-a4d5-dd607d3be803',
   },
   {
     role: 'student',
-    idNumber: '000000002',
+    idNumber: DEMO_LOGIN_IDS.student,
     displayName: 'תלמידה לדוגמה',
     playerId: 'f3054f4a-2243-414e-a4d5-dd607d3be804',
   },
