@@ -7,7 +7,8 @@ import { sessionQuery } from '../../api/session.ts';
 import { BeeSafeLogo } from '../../components/BeeSafeLogo.tsx';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
 import { keepLang, matchLang } from '../../i18n/choose-lang.ts';
-import { loginI18n, loginLanguages } from '../../i18n/login/languages.ts';
+import { createLoginI18n } from '../../i18n/i18n.ts';
+import { LOGIN_LANGS } from '../../i18n/languages.ts';
 import { STUDENT_PAGE } from '../../styles/sheets.ts';
 import { Account } from './Account.tsx';
 import { LoginForm } from './LoginForm.tsx';
@@ -46,7 +47,7 @@ function LoginScreen({ onLanguage }: { onLanguage: (lang: string) => void }) {
           onLanguage(event.target.value);
         }}
       >
-        {loginLanguages.map((lang) => (
+        {LOGIN_LANGS.map((lang) => (
           <option key={lang} lang={lang} value={lang}>
             {t(`login.${lang}`)}
           </option>
@@ -87,7 +88,7 @@ function LoginScreen({ onLanguage }: { onLanguage: (lang: string) => void }) {
 export function LoginPage() {
   usePageStyles(SHEETS);
   const { i18n: site } = useTranslation();
-  const [language] = useState(() => loginI18n(site.language));
+  const [language] = useState(() => createLoginI18n(site.language));
   /* A language the whole site has (Hebrew, Arabic) changes the site too, and is kept for the next visits, so the
      choice stays after logging in. English has only the login texts, so it changes only this page, as before */
   const choose = (lang: string) => {

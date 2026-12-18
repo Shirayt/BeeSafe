@@ -8,7 +8,7 @@ import { server } from '../../test/server.ts';
 import { LANG_STORAGE_KEY } from '../../i18n/languages.ts';
 import ar from '../../i18n/locales/ar.json';
 import he from '../../i18n/locales/he.json';
-import en from '../../i18n/login/en.json';
+import en from '../../i18n/locales/en.json';
 
 const text = he.login;
 const profile = { playerId: 'student', displayName: 'Test', role: 'student', addressForm: null };
@@ -131,12 +131,12 @@ describe('the language select', () => {
     expect(localStorage.getItem(LANG_STORAGE_KEY)).toBe('ar');
 
     await user.selectOptions(screen.getByRole('combobox', { name: ar.login.language }), 'en');
-    expect(await screen.findByLabelText(en.id)).toBeVisible();
+    expect(await screen.findByLabelText(en.login.id)).toBeVisible();
     expect(screen.getByRole('main')).toHaveAttribute('dir', 'ltr');
     expect(document.documentElement).toHaveAttribute('lang', 'ar');
     expect(localStorage.getItem(LANG_STORAGE_KEY)).toBe('ar');
 
-    await user.selectOptions(screen.getByRole('combobox', { name: en.language }), 'he');
+    await user.selectOptions(screen.getByRole('combobox', { name: en.login.language }), 'he');
     expect(await screen.findByLabelText(text.id)).toBeVisible();
     expect(document.documentElement).toHaveAttribute('lang', 'he');
     expect(localStorage.getItem(LANG_STORAGE_KEY)).toBe('he');

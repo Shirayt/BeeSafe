@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { createI18n } from './i18n.ts';
+import { createI18n, createLoginI18n } from './i18n.ts';
 import { LANG_STORAGE_KEY, PSEUDO_LANG } from './languages.ts';
+import ar from './locales/ar.json';
+import en from './locales/en.json';
 import he from './locales/he.json';
 import { pseudoLocalize, pseudoText } from './pseudo.ts';
 
@@ -104,4 +106,28 @@ describe('the test language', () => {
 test('the test language’s texts are made only when it is the one shown', () => {
   expect(createI18n({ lng: 'he' }).hasResourceBundle(PSEUDO_LANG, 'translation')).toBe(false);
   expect(createI18n({ lng: PSEUDO_LANG }).hasResourceBundle(PSEUDO_LANG, 'translation')).toBe(true);
+});
+
+describe('the login page', () => {
+  test('offers Arabic and English from locales/, each in its direction', () => {
+    const login = createLoginI18n('he');
+    expect(login.t('login.submit')).toBe(he.login.submit);
+    void login.changeLanguage('ar');
+    expect(login.t('login.submit')).toBe(ar.login.submit);
+    expect(login.dir()).toBe('rtl');
+    void login.changeLanguage('en');
+    expect(login.t('login.submit')).toBe(en.login.submit);
+    expect(login.dir()).toBe('ltr');
+  });
+
+  test('starts in the test language when the site is in it', () => {
+    expect(createLoginI18n(PSEUDO_LANG).t('login.submit')).toBe(pseudoText(he.login.submit));
+  });
+
+  test('changing its language leaves the site’s language as it was', () => {
+    const site = createI18n({ lng: 'he' });
+    void createLoginI18n('he').changeLanguage('en');
+    expect(site.resolvedLanguage).toBe('he');
+    expect(document.documentElement.lang).toBe('he');
+  });
 });

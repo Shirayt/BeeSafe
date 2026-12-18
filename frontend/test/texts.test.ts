@@ -1,7 +1,9 @@
 // The interface texts (src/i18n/locales/): none is left over, tags are only where they are read as HTML, and every
-// language has the same texts. TypeScript checks the other direction: a key used in the code exists.
+// language has the same texts (a partial one: some of them). TypeScript checks the other direction: a key used in
+// the code exists.
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { PARTIAL_LANGS, SUPPORTED_LANGS } from '../src/i18n/languages.ts';
 
 const SRC = new URL('../src/', import.meta.url);
 const LOCALES = new URL('i18n/locales/', SRC);
@@ -65,5 +67,19 @@ test('every language has the same texts as Hebrew, with the same {{values}}', ()
     }
     return values;
   };
-  for (const file of readdirSync(LOCALES)) expect(shape(textsOf(file)), file).toEqual(shape(hebrew));
+  const hebrewShape = shape(hebrew);
+  for (const file of readdirSync(LOCALES)) {
+    const texts = shape(textsOf(file));
+    if (PARTIAL_LANGS.some((lang) => file === `${lang}.json`)) {
+      /* A language that has only some of the texts so far: what it has is in Hebrew too, with the same {{values}} */
+      for (const [key, values] of Object.entries(texts))
+        expect(values, `${file}: ${key}`).toEqual(hebrewShape[key]);
+    } else {
+      expect(texts, file).toEqual(hebrewShape);
+    }
+  }
+});
+
+test('a language that has only some of the texts is not offered on the whole site', () => {
+  for (const lang of PARTIAL_LANGS) expect(SUPPORTED_LANGS).not.toContain(lang);
 });
