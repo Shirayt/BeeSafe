@@ -7,6 +7,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { Config } from './config/env.ts';
 import type { Container } from './container.ts';
+import { serveClient } from './http/serve-client.ts';
 import type { Logger } from './logger.ts';
 import { errorHandler, notFound } from './middleware/error-handler.ts';
 import { checkOrigin, requireTeacher } from './middleware/session.ts';
@@ -22,7 +23,7 @@ import { unitsRouter } from './routes/units.routes.ts';
 export const BODY_LIMIT = '100kb';
 
 export interface AppDependencies {
-  config: Pick<Config, 'CLIENT_ORIGIN' | 'TRUST_PROXY_HOPS'>;
+  config: Pick<Config, 'CLIENT_ORIGIN' | 'TRUST_PROXY_HOPS' | 'CLIENT_DIR' | 'SUPABASE_URL'>;
   container: Container;
   logger: Logger;
 }
@@ -33,8 +34,21 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
   app.set('trust proxy', config.TRUST_PROXY_HOPS);
 
   app.use(requestLogger(logger));
-  /* Security headers. The API sends only JSON, so the default CSP (nothing may load) fits it */
-  app.use(helmet());
+  /* Security headers. helmet's default CSP lets a page load only from its own origin, which fits the API and the
+     built client. The client also shows photos from the project's Supabase storage */
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          'img-src': [
+            "'self'",
+            'data:',
+            ...(config.SUPABASE_URL ? [new URL(config.SUPABASE_URL).origin] : []),
+          ],
+        },
+      },
+    }),
+  );
   /* Only the client may call the API from a browser */
   app.use(
     cors({
@@ -64,6 +78,7 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
     requireTeacher,
     classAssignmentsRouter(container.controllers.classAssignments),
   );
+  if (config.CLIENT_DIR) app.use(serveClient(config.CLIENT_DIR));
 
   app.use(notFound);
   app.use(errorHandler);

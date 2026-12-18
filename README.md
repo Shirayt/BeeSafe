@@ -200,6 +200,7 @@ Settings come from the environment, and from `backend/.env` when there is one (c
 | `CLIENT_ORIGIN`                                                 | `http://localhost:5173` | The one origin a browser may call the API from                                                                                       |
 | `DATA_STORE`                                                    | file                    | `file` (`backend/data/dev-data.json`, kept between runs), `memory` (gone when the server stops) or `supabase` (needs `DATABASE_URL`) |
 | `TRUST_PROXY_HOPS`                                              | 0                       | How many proxies stand in front of the server                                                                                        |
+| `CLIENT_DIR`                                                    | none                    | The built client (`frontend/dist`), served at the same origin as the API. Set when deployed ([docs/deploy.md](docs/deploy.md))       |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `LOGIN_ID_HMAC_KEY` | none                    | Login. Without them it answers 503, and the server does not start in production                                                      |
 | `LOG_LEVEL`                                                     | info                    | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`                                                                       |
 
@@ -250,6 +251,10 @@ How to add a page, an endpoint, a repository or a game is in the [development gu
 
 The open tasks are in [docs/todo.md](docs/todo.md), and the plan in [docs/architecture.md](docs/architecture.md#what-comes-next).
 
+## ☁️ Deployment
+
+One Render web service serves the built client and the API at the same origin, as login needs (`render.yaml`). How to create it, the secrets it needs, and how to try the built site locally: [docs/deploy.md](docs/deploy.md).
+
 ## 🛡️ Security Notice
 
 Real accounts require Supabase Auth, the session migration and same-origin hosting. Keep the local login launcher on loopback. Store secrets in the ignored `backend/.env`.
@@ -262,6 +267,7 @@ No license has been chosen yet.
 
 - [Development Guide](docs/development.md) - How the code is built
 - [Architecture](docs/architecture.md) - The API, the saved data and security
+- [Deployment](docs/deploy.md) - Putting the site online on Render
 - [Decisions](docs/decisions.md) - What the team decided, with the reasons
 - [Tasks](docs/todo.md) - What is open, and who owns it
 - [Unit Template](docs/unit-template.md) - Every field of a unit and its limits (generated)
