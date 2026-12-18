@@ -3,7 +3,7 @@
    animates what is marked here (live glow, stamp, day card). */
 import { Container, Graphics, HTMLText, type HTMLTextStyleOptions } from 'pixi.js';
 import { colorOf } from '../time-machine.ts';
-import { FONT_FAMILY } from './fonts.ts';
+import { ARABIC_FONT_FAMILY, FONT_FAMILY } from './fonts.ts';
 import type { BubbleState, FeedItem, ScreenView } from './view.ts';
 
 export const WIDTH = 360;
@@ -39,8 +39,9 @@ function text(
   { size = 14, color = INK, weight = '600', width = 0, align = 'right' }: TextOptions = {},
 ): HTMLText {
   const style: HTMLTextStyleOptions = {
-    /* Fredoka for Hebrew; the Hebrew file has no Latin letters, so digits and names fall back to Arial */
-    fontFamily: [FONT_FAMILY, 'Arial', 'sans-serif'],
+    /* Tajawal for Arabic (loaded only in Arabic, fonts.ts), Fredoka for Hebrew; neither file has Latin letters, so
+       digits and names fall back to Arial */
+    fontFamily: [ARABIC_FONT_FAMILY, FONT_FAMILY, 'Arial', 'sans-serif'],
     fontSize: size,
     fontWeight: weight,
     fill: color,
@@ -48,7 +49,9 @@ function text(
     lineHeight: Math.round(size * 1.35),
     /* A little room around the letters: without it the first letter of an RTL line is cut at its edge */
     padding: TEXT_PADDING,
-    cssOverrides: ['direction: rtl', 'unicode-bidi: plaintext'],
+    /* Pixi measures the text in the page, where every box is border-box (base.css), and draws it in an SVG image,
+       where it is content-box: a line as wide as wordWrapWidth was drawn wider than measured, and cut at its edge */
+    cssOverrides: ['direction: rtl', 'unicode-bidi: plaintext', 'box-sizing: content-box'],
     wordWrap: width > 0,
     wordWrapWidth: width,
     breakWords: true,

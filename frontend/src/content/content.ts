@@ -5,7 +5,7 @@
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DEFAULT_LANG, PSEUDO_LANG } from '../i18n/languages.ts';
+import { ARABIC, DEFAULT_LANG, PSEUDO_LANG } from '../i18n/languages.ts';
 import { pseudoLocalize } from '../i18n/pseudo.ts';
 import { queenb } from './he/queenb.ts';
 import { phoneInvestigation } from './he/phone-investigation.ts';
@@ -19,6 +19,7 @@ import { educatorFeed } from './he/educator-feed.ts';
 import { dashboard } from './he/dashboard.ts';
 import { stages } from './he/stages.ts';
 import { certificate } from './he/certificate.ts';
+import * as ar from './ar/index.ts';
 import type { ContentSections } from './types.ts';
 
 const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: ContentSections } = {
@@ -36,6 +37,9 @@ const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: Cont
     educatorFeed,
     dashboard,
   },
+  /* Arabic: every section but the educator feed's, whose class sign must match the tags of the server's posts,
+     which are still Hebrew (backend/content/he/feed-posts.json) */
+  [ARABIC]: ar,
 };
 
 export interface ContentIn<T> {

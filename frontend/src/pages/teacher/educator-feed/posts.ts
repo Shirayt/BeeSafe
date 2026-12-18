@@ -112,7 +112,7 @@ export function ageOf(createdAt: string, now: number): Age | null {
  */
 export function formatAge({ value, unit }: Age, lang: string): string {
   const pseudo = lang === PSEUDO_LANG;
-  const text = new Intl.RelativeTimeFormat(pseudo ? DEFAULT_LANG : lang, { numeric: 'always' })
+  const text = new Intl.RelativeTimeFormat(pseudo ? DEFAULT_LANG : intlLocale(lang), { numeric: 'always' })
     .format(-value, unit)
     /* Hebrew writes the number after a dual form, "לפני יומיים (2)", which is no use to a reader */
     .replace(/\s*\(\d+\)/, '');
