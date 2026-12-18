@@ -8,7 +8,7 @@
 ![Tailwind](https://img.shields.io/badge/Tailwind-4-38BDF8)
 ![Three.js](https://img.shields.io/badge/Three.js-0.187-black)
 ![PixiJS](https://img.shields.io/badge/PixiJS-8-E72264)
-![Tests](https://img.shields.io/badge/unit%20tests-695%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/unit%20tests-835%20passing-brightgreen)
 ![E2E](https://img.shields.io/badge/e2e-Playwright-45BA4B)
 ![Status](https://img.shields.io/badge/status-hackathon%20prototype-orange)
 
@@ -58,7 +58,7 @@ The site opens at `http://localhost:5173`. See [local login](#local-login-withou
 │  shared/                 │     │  Storage                 │
 │  types, stages, the unit │     │  memory (tests)          │
 │  template and its checks │     │  JSON file (development) │
-└──────────────────────────┘     │  Supabase (planned)      │
+└──────────────────────────┘     │  Supabase (Postgres)     │
                                  └──────────────────────────┘
 ```
 
@@ -97,7 +97,7 @@ BeeSafe/
 │   │   ├── routes/                 # Method + path → controller
 │   │   ├── controllers/            # Check the request, call one service, answer
 │   │   ├── services/               # The rules
-│   │   ├── repositories/           # Read and save only (local/ today)
+│   │   ├── repositories/           # Read and save only (local/, postgres/)
 │   │   ├── schemas/                # zod request schemas
 │   │   ├── middleware/, http/, errors/, config/
 │   │   └── container.ts            # The one place that builds everything
@@ -206,18 +206,18 @@ Settings come from the environment, and from `backend/.env` when there is one (c
 
 ### Languages
 
-Interface texts are in `frontend/src/i18n/locales/<lang>.json` and learning content in `frontend/src/content/<lang>/`. Add `?lang=en-XA` to an address to see the test language (longer, left-to-right text), and `?lang=he` to go back.
+Interface texts are in `frontend/src/i18n/locales/<lang>.json` and learning content in `frontend/src/content/<lang>/`. The site is in Hebrew; Arabic and English have the login texts so far, and the login page offers them. Add `?lang=en-XA` to an address to see the test language (longer, left-to-right text), and `?lang=he` to go back.
 
 ## 🧪 Testing
 
 | Category                     | Where           | Tests         | Description                                                                               |
 | ---------------------------- | --------------- | ------------- | ----------------------------------------------------------------------------------------- |
-| Frontend                     | `frontend/`     | 443           | Components (Testing Library, jsdom), game rules, API mocks (MSW), texts and CSS direction |
-| Backend                      | `backend/`      | 171           | Services, HTTP routes (Supertest), repository contracts                                   |
+| Frontend                     | `frontend/`     | 472           | Components (Testing Library, jsdom), game rules, API mocks (MSW), texts and CSS direction |
+| Backend                      | `backend/`      | 282           | Services, HTTP routes (Supertest), repository contracts                                   |
 | Shared                       | `shared/`       | 80            | The unit template, migrations, problems and generated files                               |
 | Lint rule                    | `eslint-rules/` | 1             | `no-hardcoded-text`                                                                       |
-| **Unit and component total** |                 | **695**       | `npm test`                                                                                |
-| End-to-end                   | `e2e/tests/`    | 13 spec files | The whole app in Chromium: client and server together                                     |
+| **Unit and component total** |                 | **835**       | `npm test`                                                                                |
+| End-to-end                   | `e2e/tests/`    | 15 spec files | The whole app in Chromium: client and server together                                     |
 | Screenshots                  | `e2e/screens/`  | by hand       | Every page, in Hebrew and the test language                                               |
 
 GitHub runs `npm run check` and the end-to-end tests on every pull request and every push to `main` (`.github/workflows/check.yml`), and Dependabot proposes dependency updates once a week.
@@ -233,18 +233,17 @@ How to add a page, an endpoint, a repository or a game is in the [development gu
 
 ## 👥 Team
 
-| Name  | Area                                                                      |
-| ----- | ------------------------------------------------------------------------- |
-| Shira | Client architecture, the AI files and prompt, backup for the time machine |
-| Adi   | Server, Supabase and deployment, backup for the bee game                  |
-| Malka | Design, performance checks of libraries                                   |
-| Deema | Game 1, the phone investigation; Arabic translation later                 |
-| Doha  | Game 2, Mario (3D)                                                        |
-| Sara  | Game 3, the time machine; unit content                                    |
+| Name  | Area                                                                                           |
+| ----- | ---------------------------------------------------------------------------------------------- |
+| Shira | Client architecture, the database tables, the AI files and prompt, backup for the time machine |
+| Adi   | Server, Supabase and deployment, backup for the bee game                                       |
+| Malka | Design, performance checks of libraries                                                        |
+| Deema | Game 1, the phone investigation; Arabic translation later                                      |
+| Doha  | Game 2, Mario (3D)                                                                             |
+| Sara  | Game 3, the time machine; unit content                                                         |
 
 ## 🗺️ What Comes Next
 
-- **Supabase** for the data and the photos
 - **AI chat** for QueenB through a paid API
 - **Arabic and English**, in the interface and in the units
 - **A unit generator**: the teacher gives a topic, an audience and sources, and the AI writes the unit
