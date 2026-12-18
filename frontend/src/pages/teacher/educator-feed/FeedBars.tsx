@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Filters, KindFilter } from './posts.ts';
+import { useTagLabel } from './tag-label.ts';
 
 export interface FeedBarsProps {
   filters: Filters;
@@ -21,6 +22,7 @@ const KIND_BUTTONS = [
 /** The title and the search field, and under them the buttons that filter the feed by sign and by kind */
 export function FeedBars({ filters, search, tags, onSearch, onTag, onKind }: FeedBarsProps) {
   const { t } = useTranslation();
+  const tagLabel = useTagLabel();
   return (
     <>
       <div className="fbar">
@@ -49,7 +51,7 @@ export function FeedBars({ filters, search, tags, onSearch, onTag, onKind }: Fee
                 onTag(tag);
               }}
             >
-              {tag ?? t('educatorFeed.filters.allTags')}
+              {tag === null ? t('educatorFeed.filters.allTags') : tagLabel(tag)}
             </button>
           ))}
         </div>

@@ -17,6 +17,11 @@ export interface TeacherClassView {
   assignments: ClassAssignmentView[];
 }
 
+/** GET /api/teacher/classes?lang=ar: the unit titles come in the interface's language when a unit has it */
+export interface TeacherClassesQuery {
+  lang?: string;
+}
+
 /** Data for the class-assignment section of the teacher dashboard. */
 export interface TeacherClassesResponse {
   classes: TeacherClassView[];

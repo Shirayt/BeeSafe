@@ -50,13 +50,13 @@ export class UnitsService {
       const assignments = await this.activeStudentUnits(playerId);
       const views = await Promise.all(
         [...assignments].map(async ([id, assignment]) => {
-          const record = await this.#units.findById(id);
+          const record = await this.#units.findById(id, lang);
           return record ? { ...toUnitView(record, playerId), assignment } : null;
         }),
       );
       return views.filter((view) => view !== null);
     }
-    const visible = await this.#units.listForPlayer(playerId);
+    const visible = await this.#units.listForPlayer(playerId, lang);
     const inLang = (wanted: string) => visible.filter(({ unit }) => unit.lang === wanted);
     const own = inLang(lang);
     return (own.length ? own : inLang(DEFAULT_LANG)).map((record) => toUnitView(record, playerId));
@@ -71,14 +71,17 @@ export class UnitsService {
     return result;
   }
 
-  /** A direct unit read uses the same assignment or teacher-preview access as gameplay. */
-  async get(viewer: UnitViewer, unitId: string): Promise<UnitView> {
+  /**
+   * A direct unit read uses the same assignment or teacher-preview access as gameplay. With `lang`, a ready-made
+   * unit comes in that language when it has it (UnitsRepository.findById)
+   */
+  async get(viewer: UnitViewer, unitId: string, lang?: string): Promise<UnitView> {
     if (viewer.role === 'student') {
       const assignment = (await this.activeStudentUnits(viewer.playerId)).get(unitId);
       if (!assignment) throw new NotFoundError('unit_not_found', 'Unit not found');
-      return { ...toUnitView(await this.require(unitId), viewer.playerId), assignment };
+      return { ...toUnitView(await this.require(unitId, lang), viewer.playerId), assignment };
     }
-    const record = await this.require(unitId);
+    const record = await this.require(unitId, lang);
     if (!record.createdBy || record.createdBy === viewer.playerId || (await this.#feed.hasSharedUnit(unitId)))
       return toUnitView(record, viewer.playerId);
     throw new NotFoundError('unit_not_found', 'Unit not found');
@@ -89,9 +92,9 @@ export class UnitsService {
     await this.get(viewer, unitId);
   }
 
-  /** The unit, or NotFoundError. For the services that work in a unit */
-  async require(unitId: string): Promise<UnitRecord> {
-    const record = await this.#units.findById(unitId);
+  /** The unit, or NotFoundError. For the services that work in a unit; with `lang`, in that language if it has it */
+  async require(unitId: string, lang?: string): Promise<UnitRecord> {
+    const record = await this.#units.findById(unitId, lang);
     if (!record) throw new NotFoundError('unit_not_found', `There is no unit "${unitId}"`);
     return record;
   }

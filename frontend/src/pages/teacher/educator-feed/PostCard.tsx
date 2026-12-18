@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Gain } from './Gain.tsx';
 import { SaveIcon, ThanksIcon } from './icons.tsx';
 import { BADGE_CLASS, initialOf } from './posts.ts';
+import { useTagLabel } from './tag-label.ts';
 
 /** What the buttons of a post do. The page decides, as it holds the feed and the dialogs */
 export interface PostActions {
@@ -22,6 +23,7 @@ export interface PostCardProps {
 /** One post of the feed: who wrote it, what it is, how well it worked, and what the teacher can do with it */
 export function PostCard({ post, ago, actions }: PostCardProps) {
   const { t } = useTranslation();
+  const tagLabel = useTagLabel();
   const isUnit = post.kind === 'unit';
   const { unitId } = post;
   const thanks = t('educatorFeed.post.thanks', { count: post.thanks });
@@ -60,7 +62,7 @@ export function PostCard({ post, ago, actions }: PostCardProps) {
       )}
       <div className="tags">
         {post.tags.map((tag) => (
-          <span key={tag}>{tag}</span>
+          <span key={tag}>{tagLabel(tag)}</span>
         ))}
         <span>{post.grade}</span>
       </div>

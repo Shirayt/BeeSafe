@@ -26,6 +26,19 @@ test('GET /api/units lists the units for the language asked for', async () => {
   expect(errorOf(bad)).toMatchObject({ code: 'invalid_request', details: [{ path: 'query.lang' }] });
 });
 
+test('GET /api/units and /api/units/:id in Arabic give the ready-made units translated', async () => {
+  const { app, meCookie } = await testApp();
+  const get = (path: string) => request(app).get(path).set('Cookie', meCookie).set('Origin', CLIENT_ORIGIN);
+  const arabic = content.unitTranslations.filter(({ unit }) => unit.lang === 'ar');
+  const list = await get('/api/units?lang=ar').expect(200);
+  expect(list.body).toEqual({ units: arabic.map(({ unit }) => ({ unit, mine: false })) });
+  const one = await get('/api/units/bully?lang=ar').expect(200);
+  expect((one.body as { unit: { unit: { title: string } } }).unit.unit.title).toBe(
+    arabic.find(({ unit }) => unit.id === 'bully')?.unit.title,
+  );
+  await get('/api/units/bully?lang=../x').expect(400);
+});
+
 test('a feed share does not give students access without an assignment', async () => {
   const { app, meCookie, studentCookie, repositories } = await testApp();
   const created = await request(app)

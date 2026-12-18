@@ -3,13 +3,15 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { expect, test } from 'vitest';
-import { player } from '../test/fixtures.ts';
+import { player, unitView } from '../test/fixtures.ts';
 import { testQueryClient } from '../test/render.tsx';
 import { server } from '../test/server.ts';
 import { applyChanges, updateMe, useUpdateMe } from './me.ts';
 import { saveScore, useSaveStageState } from './progress.ts';
 import { queryKeys } from './query-keys.ts';
-import { react } from './feed.ts';
+import { feedQuery, react } from './feed.ts';
+import { teacherClassesQuery } from './class-assignments.ts';
+import { currentUnitQuery, unitQuery } from './units.ts';
 import { createQueryClient } from './query-client.ts';
 import { ApiError } from './http.ts';
 
@@ -197,4 +199,34 @@ test('the app does not ask again after a 4xx, and asks again after a network err
   expect(retry(0, new ApiError(0, 'network_error', ''))).toBe(true);
   expect(retry(0, new ApiError(503, 'unexpected_response', ''))).toBe(true);
   expect(retry(2, new ApiError(0, 'network_error', ''))).toBe(false);
+});
+
+test('content is asked for in a language, and each language has its own cache entry', async () => {
+  const asked: string[] = [];
+  server.use(
+    http.get('/api/*', ({ request }) => {
+      const url = new URL(request.url);
+      asked.push(`${url.pathname}${url.search}`);
+      const lang = url.searchParams.get('lang') ?? '';
+      if (url.pathname.startsWith('/api/units/'))
+        return HttpResponse.json({ unit: unitView({ id: 'bully', title: lang, lang }) });
+      if (url.pathname === '/api/feed') return HttpResponse.json({ posts: [] });
+      return HttpResponse.json({ classes: [], units: [] });
+    }),
+  );
+  const client = testQueryClient();
+  const hebrew = await client.query(unitQuery('bully', 'he'));
+  const arabic = await client.query(unitQuery('bully', 'ar'));
+  expect([hebrew.unit.title, arabic.unit.title]).toEqual(['he', 'ar']);
+  expect(client.getQueryData(queryKeys.units.detail('bully', 'he'))).toEqual(hebrew);
+  await client.query(currentUnitQuery('bully', 'ar'));
+  await client.query(feedQuery('ar'));
+  await client.query(teacherClassesQuery('ar'));
+  expect(asked).toEqual([
+    '/api/units/bully?lang=he',
+    '/api/units/bully?lang=ar',
+    '/api/units/bully?lang=ar',
+    '/api/feed?lang=ar',
+    '/api/teacher/classes?lang=ar',
+  ]);
 });

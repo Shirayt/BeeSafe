@@ -2,7 +2,7 @@
  * The rules of the educator feed page, with no React in them: which posts a filter shows, which are the most
  * useful, which suit the teacher's class, and how long ago a post was written.
  */
-import type { FeedPostView, PostKind } from '@beesafe/shared';
+import { FEED_TAGS, type FeedPostView, type FeedTag, type PostKind } from '@beesafe/shared';
 import { intlLocale } from '../../../i18n/format.ts';
 import { DEFAULT_LANG, PSEUDO_LANG } from '../../../i18n/languages.ts';
 import { pseudoLocalize, pseudoText } from '../../../i18n/pseudo.ts';
@@ -10,7 +10,7 @@ import { pseudoLocalize, pseudoText } from '../../../i18n/pseudo.ts';
 export type KindFilter = 'all' | PostKind;
 
 export interface Filters {
-  /** The sign the feed is filtered by; null = no filter */
+  /** The tag the feed is filtered by (a topic ID, or OWN_TAG); null = no filter */
   tag: string | null;
   kind: KindFilter;
   /** What the teacher typed, without the spaces around it */
@@ -29,14 +29,25 @@ export const BADGE_CLASS: Record<PostKind, 'u' | 'l'> = { unit: 'u', lesson: 'l'
 
 /**
  * The posts as the page shows them in `lang`. In the test language the posts that are not the player's own are
- * pseudo; a post the player wrote is shown as written
+ * pseudo; a post the player wrote is shown as written. Tags are IDs, not texts, so they stay as they are
  */
 export const postsInLanguage = (posts: readonly FeedPostView[], lang: string | undefined): FeedPostView[] =>
-  lang === PSEUDO_LANG ? posts.map((post) => (post.mine ? post : pseudoLocalize(post))) : [...posts];
+  lang === PSEUDO_LANG
+    ? posts.map((post) => (post.mine ? post : { ...pseudoLocalize(post), tags: post.tags }))
+    : [...posts];
 
-/** The player's own posts have a tag of their own, "mine", which the server does not send */
-export const withOwnTag = (post: FeedPostView, ownTag: string): FeedPostView =>
-  post.mine ? { ...post, tags: [ownTag, ...post.tags] } : post;
+/** The tag of the player's own posts, which the server does not send */
+export const OWN_TAG = 'mine';
+
+/** The player's own posts have a tag of their own, OWN_TAG */
+export const withOwnTag = (post: FeedPostView): FeedPostView =>
+  post.mine ? { ...post, tags: [OWN_TAG, ...post.tags] } : post;
+
+const isFeedTag = (tag: string): tag is FeedTag => (FEED_TAGS as readonly string[]).includes(tag);
+
+/** The interface text key that names a tag: one of FEED_TAGS, or OWN_TAG; null for a tag the site does not know */
+export const tagLabelKey = (tag: string): 'units.feedPost.mineTag' | `educatorFeed.tags.${FeedTag}` | null =>
+  tag === OWN_TAG ? 'units.feedPost.mineTag' : isFeedTag(tag) ? `educatorFeed.tags.${tag}` : null;
 
 /** The first letter of the author's name, for the circle */
 export const initialOf = (name: string): string => Array.from(name)[0] ?? '';
@@ -44,17 +55,17 @@ export const initialOf = (name: string): string => Array.from(name)[0] ?? '';
 /** The posts of other teachers: the player's own are not recommended or counted among the most useful */
 const othersOf = (posts: readonly FeedPostView[]) => posts.filter((post) => !post.mine);
 
-/** The signs the tag buttons offer, in the order the posts have them (the "all" button comes before them) */
+/** The tags the tag buttons offer, in the order the posts have them (the "all" button comes before them) */
 export const tagButtons = (posts: readonly FeedPostView[]): string[] =>
   [...new Set(posts.flatMap((post) => post.tags))].slice(0, MAX_TAG_BUTTONS - 1);
 
 /** How much the share who spot the sign grew, in percentage points; 0 for a post with no numbers */
 export const gainOf = ({ gain }: FeedPostView): number => (gain ? gain[1] - gain[0] : 0);
 
-/** The posts that suit a class that has trouble with `sign`: the ones that grew the share the most */
-export const recommendations = (posts: readonly FeedPostView[], sign: string): FeedPostView[] =>
+/** The posts that suit a class that has trouble with the topic `tag`: the ones that grew the share the most */
+export const recommendations = (posts: readonly FeedPostView[], tag: string): FeedPostView[] =>
   othersOf(posts)
-    .filter((post) => post.tags.includes(sign))
+    .filter((post) => post.tags.includes(tag))
     .sort((a, b) => gainOf(b) - gainOf(a))
     .slice(0, SHORT_LIST);
 

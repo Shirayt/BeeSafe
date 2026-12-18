@@ -1,5 +1,7 @@
-import type { FeedPostView } from '@beesafe/shared';
+import { FEED_TAGS, type FeedPostView } from '@beesafe/shared';
 import { expect, test } from 'vitest';
+import ar from '../../../i18n/locales/ar.json';
+import he from '../../../i18n/locales/he.json';
 import { pseudoText } from '../../../i18n/pseudo.ts';
 import {
   ageOf,
@@ -9,10 +11,12 @@ import {
   initialOf,
   matchesText,
   mostThanked,
+  OWN_TAG,
   NO_FILTERS,
   postsInLanguage,
   recommendations,
   tagButtons,
+  tagLabelKey,
   withOwnTag,
 } from './posts.ts';
 
@@ -94,17 +98,35 @@ test('the most useful are the three most thanked of other teachers, and the orde
 });
 
 test('only the player’s own posts get their own tag, first', () => {
-  expect(withOwnTag(post({ id: 'a', tags: ['x'] }), 'mine').tags).toEqual(['x']);
-  expect(withOwnTag(post({ id: 'a', tags: ['x'], mine: true }), 'mine').tags).toEqual(['mine', 'x']);
+  expect(withOwnTag(post({ id: 'a', tags: ['x'] })).tags).toEqual(['x']);
+  expect(withOwnTag(post({ id: 'a', tags: ['x'], mine: true })).tags).toEqual([OWN_TAG, 'x']);
 });
 
 test('in the test language the posts of others are pseudo and the player’s own are as written', () => {
-  const posts = [post({ id: 'a', title: 'שלום' }), post({ id: 'b', title: 'שלום', mine: true })];
+  const posts = [
+    post({ id: 'a', title: 'שלום', tags: ['impersonation'] }),
+    post({ id: 'b', title: 'שלום', mine: true }),
+  ];
   expect(postsInLanguage(posts, 'he')).toEqual(posts);
   const [others, own] = postsInLanguage(posts, 'en-XA');
   expect(others?.title).toBe(pseudoText('שלום'));
   expect(own?.title).toBe('שלום');
   expect(others?.id).toBe('a');
+  /* Tags are topic IDs, which the recommendations and the filters compare: they are not made pseudo */
+  expect(others?.tags).toEqual(['impersonation']);
+});
+
+test('a tag is named by its topic ID; the player’s own tag has its own text, and an unknown tag none', () => {
+  expect(tagLabelKey('impersonation')).toBe('educatorFeed.tags.impersonation');
+  expect(tagLabelKey(OWN_TAG)).toBe('units.feedPost.mineTag');
+  expect(tagLabelKey('התחזות')).toBeNull();
+});
+
+test('every topic ID has a label in Hebrew and in Arabic', () => {
+  for (const tag of FEED_TAGS) {
+    expect(he.educatorFeed.tags[tag], tag).toBeTruthy();
+    expect(ar.educatorFeed.tags[tag], tag).toBeTruthy();
+  }
 });
 
 test('the circle shows the first letter of the name', () => {

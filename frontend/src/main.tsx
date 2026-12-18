@@ -11,8 +11,9 @@ const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root');
 
 const queryClient = createQueryClient();
+const i18n = createI18n();
 createRoot(root).render(
   <StrictMode>
-    <App i18n={createI18n()} queryClient={queryClient} router={createAppRouter(queryClient)} />
+    <App i18n={i18n} queryClient={queryClient} router={createAppRouter(queryClient, i18n)} />
   </StrictMode>,
 );

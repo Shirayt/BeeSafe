@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 import { parseRequest } from '../http/parse-request.ts';
 import { playerIdOf } from '../middleware/session.ts';
-import { assignClassUnitBody, classParams } from '../schemas/requests.ts';
+import { assignClassUnitBody, classParams, langQuery } from '../schemas/requests.ts';
 import type { ClassAssignmentsService } from '../services/class-assignments.service.ts';
 
 /** HTTP adapter for a teacher's classes and ready-made unit assignments. */
@@ -12,9 +12,10 @@ export class ClassAssignmentsController {
     this.#classes = classes;
   }
 
-  /** GET /api/teacher/classes */
-  list: RequestHandler = async (_req, res) => {
-    res.json(await this.#classes.list(playerIdOf(res)));
+  /** GET /api/teacher/classes?lang= */
+  list: RequestHandler = async (req, res) => {
+    const { query } = parseRequest(req, { query: langQuery });
+    res.json(await this.#classes.list(playerIdOf(res), query.lang));
   };
 
   /** GET /api/teacher/classes/:classId/progress */

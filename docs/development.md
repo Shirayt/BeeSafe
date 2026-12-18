@@ -74,7 +74,7 @@ In VS Code, install the recommended extensions when it asks (`.vscode/extensions
 The services read and save through the repositories in `backend/src/repositories/`: one interface per resource (`units.repository.ts` and the rest). The services know only these interfaces, so the storage can change without changing them. The repositories in `local/` implement them on a store in memory (the tests) or in a JSON file, `backend/data/dev-data.json` (development, git-ignored), and those in `postgres/` on Supabase (`DATA_STORE=supabase`). The Postgres ones are tested on PGlite, with the same migrations.
 
 - Every implementation must pass the contract tests in `backend/test/repositories/contracts/`, so they all behave the same.
-- The ready-made units and the sample feed posts are in `backend/content/he/` (JSON), checked when they are read.
+- The ready-made units and the sample feed posts are in `backend/content/he/` (JSON), checked when they are read. Their Arabic translations are in `backend/content/ar/`, with the same IDs, numbers, flags and tags; a translation that changes anything but the texts stops the server.
 - A data file that cannot be read stops the server with what is wrong, so nothing is lost; `npm run data:reset` deletes it.
 
 ### The server

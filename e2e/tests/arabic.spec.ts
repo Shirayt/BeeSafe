@@ -2,6 +2,7 @@
 // page without losing progress, drawn in the bundled Tajawal, and without sideways scrolling on a computer or a phone.
 import { expect, test, type Page } from '@playwright/test';
 import { credentialsFor, newPlayer } from '../support/player.ts';
+import { friendSpot, untilShown } from '../support/swarm.ts';
 
 const html = (page: Page) => page.locator('html');
 
@@ -190,4 +191,83 @@ test('stage 1 in Arabic: Layan and Adam, the same evidence links solve the case,
         (await page.request.get('/api/me/scores', { headers: player.headers })).json() as Promise<unknown>,
     )
     .toMatchObject({ scores: [{ unitId: 'stranger', stage: 1, bestXp: 140 }] });
+});
+
+const HEBREW = /[֐-׿]/;
+
+test('stage 4 in Arabic: the server’s unit names Maya, and the end says so without Hebrew', async ({
+  page,
+  request,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-01T10:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-12-01T10:00:05Z'));
+  await page.addInitScript(() => {
+    Math.random = () => 0.42;
+  });
+  const player = await newPlayer(page, request);
+  await player.update({ beeChosen: true });
+  await page.goto('/units/stranger/stages/4?lang=ar');
+  const start = page.getByRole('button', { name: 'الطيران مع QueenB' });
+  await untilShown(page, start);
+  await start.click();
+  const ready = page.getByRole('dialog', { name: 'جاهزة؟' });
+  await untilShown(page, ready);
+  await ready.getByRole('button', { name: 'لنطِر!' }).click();
+  await page.clock.runFor(81_000);
+  await expect(page.locator('#hTime')).toHaveText('إلى مايا');
+  const friend = await friendSpot(page);
+  await page.mouse.click(friend.x, friend.y);
+  await page.clock.runFor(8000);
+  const unlocked = page.getByRole('dialog', { name: 'فُتحت قطعة جديدة' });
+  await untilShown(page, unlocked);
+  await unlocked.getByRole('button', { name: 'لاحقًا' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'مايا والسرب معًا' })).toBeVisible();
+  expect(await page.locator('main').innerText()).not.toMatch(HEBREW);
+});
+
+test('in Arabic the teacher sees the server’s units translated, with the same IDs, and the bully unit’s friend is Mazen', async ({
+  page,
+  request,
+}) => {
+  await newPlayer(page, request, 'teacher');
+  const { units } = (await (await page.request.get('/api/units?lang=ar')).json()) as {
+    units: { unit: { id: string; lang: string; title: string } }[];
+  };
+  expect(units.map(({ unit }) => [unit.id, unit.lang])).toEqual([
+    ['stranger', 'ar'],
+    ['bully', 'ar'],
+    ['share', 'ar'],
+    ['feed', 'ar'],
+  ]);
+  await page.goto('/?lang=ar');
+  await expect(page).toHaveTitle('BeeSafe · مساري');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('الغريب اللطيف أكثر من اللازم');
+  /* The other units, in the list the map opens */
+  for (const title of ['كلمات تجرح', 'ماذا أشارك', 'الفيد وأنا'])
+    await expect(page.getByText(title).first()).toBeAttached();
+  await expect(page.getByText('מילים שפוגעות')).toHaveCount(0);
+
+  await page.goto('/units/bully/stages/4');
+  await expect(page.getByRole('button', { name: 'الطيران مع QueenB' })).toBeVisible();
+  await expect(page.locator('main')).toContainText('مازن');
+  expect(await page.locator('main').innerText()).not.toMatch(HEBREW);
+});
+
+test('the educator feed in Arabic: the posts, their tags and what suits the class', async ({
+  page,
+  request,
+}) => {
+  await newPlayer(page, request, 'teacher');
+  await page.goto('/teacher/feed?lang=ar');
+  const fit = page.locator('#fit');
+  await expect(fit.getByRole('heading', { level: 2 })).toContainText('انتحال الهوية');
+  await expect(fit.getByRole('heading', { level: 3 })).toHaveText([
+    'من يكتب حقًا؟',
+    'الحساب الثاني',
+    'الرمز الذي لا نرسله لأحد',
+  ]);
+  await page.locator('#chips').getByRole('button', { name: 'التنمّر' }).click();
+  await expect(page.locator('article.post:visible')).toHaveCount(1);
+  await expect(page.locator('article.post:visible')).toContainText('كلمات تجرح');
+  expect(await page.locator('main').innerText()).not.toMatch(HEBREW);
 });

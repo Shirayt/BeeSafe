@@ -20,7 +20,6 @@ const SECTIONS = [
   'swarm',
   'certificate',
   'createUnit',
-  'educatorFeed',
   'dashboard',
 ] as const satisfies readonly (keyof ContentSections)[];
 const he = Object.fromEntries(SECTIONS.map((section) => [section, contentFor(section, 'he').data])) as {
@@ -51,9 +50,8 @@ function leaves(value: unknown, path: string, into: Map<string, unknown>): Map<s
   return into;
 }
 
-test('every section but the educator feed’s is in Arabic', () => {
-  for (const section of SECTIONS)
-    expect(contentFor(section, ARABIC).lang, section).toBe(section === 'educatorFeed' ? 'he' : ARABIC);
+test('every section is in Arabic', () => {
+  for (const section of SECTIONS) expect(contentFor(section, ARABIC).lang, section).toBe(ARABIC);
 });
 
 test('the Arabic content has the Hebrew shape, IDs, keys, numbers, images and links', () => {

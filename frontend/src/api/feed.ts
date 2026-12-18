@@ -1,5 +1,6 @@
 import type {
   FeedPostView,
+  FeedQuery,
   FeedResponse,
   PostResponse,
   PublishPostRequest,
@@ -9,8 +10,17 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { request, segment } from './http.ts';
 import { queryKeys } from './query-keys.ts';
 
-export const listFeed = async (signal?: AbortSignal): Promise<FeedPostView[]> =>
-  (await request<FeedResponse>('GET', '/feed', { signal })).posts;
+/** The feed; the sample posts in `lang` when they have it */
+export const listFeed = async (lang: string, signal?: AbortSignal): Promise<FeedPostView[]> =>
+  (
+    await request<FeedResponse>(
+      'GET',
+      `/feed?${new URLSearchParams({ lang } satisfies FeedQuery).toString()}`,
+      {
+        signal,
+      },
+    )
+  ).posts;
 
 /** Publishes one of the player's own units */
 export const publishPost = async (post: PublishPostRequest): Promise<FeedPostView> =>
@@ -31,8 +41,8 @@ export const react = ({
 }): Promise<void> =>
   request<undefined>(on ? 'PUT' : 'DELETE', `/feed/posts/${segment(postId)}/${REACTION_PATHS[kind]}`);
 
-export const feedQuery = () =>
-  queryOptions({ queryKey: queryKeys.feed.all, queryFn: ({ signal }) => listFeed(signal) });
+export const feedQuery = (lang: string) =>
+  queryOptions({ queryKey: queryKeys.feed.list(lang), queryFn: ({ signal }) => listFeed(lang, signal) });
 
 export function usePublishPost() {
   const queryClient = useQueryClient();

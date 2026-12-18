@@ -28,6 +28,14 @@ describe('list', () => {
     expect(await units.list({ playerId: ME, role: 'teacher' }, 'en')).toEqual([english]);
   });
 
+  test('in Arabic, the ready-made units come translated, with the same IDs, and a Hebrew unit is left out', async () => {
+    const { units } = await setUpServices();
+    await units.create(ME, newUnit('שלי'));
+    const listed = await units.list({ playerId: ME, role: 'teacher' }, 'ar');
+    expect(listed.map(({ unit }) => unit.id)).toEqual(readyIds);
+    expect(listed.every(({ unit }) => unit.lang === 'ar')).toBe(true);
+  });
+
   test('a student lists only an active assignment, with its class and deadline', async () => {
     const { units, repositories } = await setUpServices();
     const organization = await repositories.organizations.create({ name: 'School', type: 'school' });
@@ -53,6 +61,14 @@ describe('list', () => {
 });
 
 describe('get', () => {
+  test('gives a ready-made unit in the language asked for, if it has a translation', async () => {
+    const { units } = await setUpServices();
+    const teacher = { playerId: ME, role: 'teacher' } as const;
+    expect((await units.get(teacher, 'bully', 'ar')).unit.lang).toBe('ar');
+    expect((await units.get(teacher, 'bully', 'en')).unit.lang).toBe(DEFAULT_LANG);
+    expect((await units.get(teacher, 'bully')).unit.lang).toBe(DEFAULT_LANG);
+  });
+
   test('an unshared unit belongs to its creator', async () => {
     const { units } = await setUpServices();
     const theirs = await units.create(OTHER, newUnit());

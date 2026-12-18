@@ -15,7 +15,6 @@ import { beeKingdom } from './he/bee-kingdom.ts';
 import { swarm } from './he/swarm.ts';
 import { timeMachine } from './he/time-machine.ts';
 import { createUnit } from './he/create-unit.ts';
-import { educatorFeed } from './he/educator-feed.ts';
 import { dashboard } from './he/dashboard.ts';
 import { stages } from './he/stages.ts';
 import { certificate } from './he/certificate.ts';
@@ -34,11 +33,8 @@ const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: Cont
     swarm,
     certificate,
     createUnit,
-    educatorFeed,
     dashboard,
   },
-  /* Arabic: every section but the educator feed's, whose class sign must match the tags of the server's posts,
-     which are still Hebrew (backend/content/he/feed-posts.json) */
   [ARABIC]: ar,
 };
 

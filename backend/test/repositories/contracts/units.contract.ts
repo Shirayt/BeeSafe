@@ -56,5 +56,21 @@ export function unitsRepositoryContract(setUp: SetUp): void {
         { ...created, unit: { ...created.unit, title: newUnit().title } },
       ]);
     });
+    test('in a language with a translation, a ready-made unit comes translated, with the same ID', async () => {
+      const { units } = await setUp();
+      const arabic = content.unitTranslations.filter(({ unit }) => unit.lang === 'ar');
+      expect(arabic.length).toBeGreaterThan(0);
+      expect(await units.listForPlayer(PLAYER_1, 'ar')).toEqual(arabic);
+      const [first] = arabic;
+      expect(await units.findById(first?.unit.id ?? '', 'ar')).toEqual(first);
+    });
+
+    test('in a language with no translation, or none asked, a unit comes in the language it was written in', async () => {
+      const { units } = await setUp();
+      expect(await units.listForPlayer(PLAYER_1, 'en')).toEqual(content.units);
+      const created = await units.create({ unit: newUnit(), createdBy: PLAYER_1 });
+      expect(await units.findById(created.unit.id, 'ar')).toEqual(created);
+      expect(await units.findById(content.units[0]?.unit.id ?? '', 'he')).toEqual(content.units[0]);
+    });
   });
 }

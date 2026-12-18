@@ -2,7 +2,7 @@ import type { ListUnitsResponse, UnitResponse } from '@beesafe/shared';
 import type { RequestHandler } from 'express';
 import { parseRequest } from '../http/parse-request.ts';
 import { playerIdOf, unitViewerOf } from '../middleware/session.ts';
-import { createUnitBody, listUnitsQuery, unitParams } from '../schemas/requests.ts';
+import { createUnitBody, langQuery, listUnitsQuery, unitParams } from '../schemas/requests.ts';
 import type { UnitsService } from '../services/units.service.ts';
 
 /* The handlers are arrow functions, so a route can be given one without losing `this` */
@@ -19,10 +19,12 @@ export class UnitsController {
     res.json({ units: await this.#units.list(unitViewerOf(res), query.lang) } satisfies ListUnitsResponse);
   };
 
-  /** GET /api/units/:unitId */
+  /** GET /api/units/:unitId?lang= */
   get: RequestHandler = async (req, res) => {
-    const { params } = parseRequest(req, { params: unitParams });
-    res.json({ unit: await this.#units.get(unitViewerOf(res), params.unitId) } satisfies UnitResponse);
+    const { params, query } = parseRequest(req, { params: unitParams, query: langQuery });
+    res.json({
+      unit: await this.#units.get(unitViewerOf(res), params.unitId, query.lang),
+    } satisfies UnitResponse);
   };
 
   /** POST /api/units → 201, with the new unit's address in Location */

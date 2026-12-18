@@ -7,26 +7,41 @@ import type { Store } from './store.ts';
 export class LocalUnitsRepository implements UnitsRepository {
   readonly #store: Store;
   readonly #ready: readonly UnitRecord[];
+  /* The ready-made units' translations, by ID and then by language */
+  readonly #translations = new Map<string, Map<string, UnitRecord>>();
   readonly #options: LocalOptions;
   /* The broken saved units already reported, so each is reported once */
   readonly #reported = new Set<string>();
 
-  constructor(store: Store, ready: readonly UnitRecord[], options: LocalOptions) {
+  constructor(
+    store: Store,
+    ready: readonly UnitRecord[],
+    options: LocalOptions,
+    translations: readonly UnitRecord[] = [],
+  ) {
     this.#store = store;
     this.#ready = ready;
     this.#options = options;
+    for (const record of translations) {
+      const byLang = this.#translations.get(record.unit.id) ?? new Map<string, UnitRecord>();
+      byLang.set(record.unit.lang, record);
+      this.#translations.set(record.unit.id, byLang);
+    }
   }
 
-  async listForPlayer(playerId: string): Promise<UnitRecord[]> {
+  async listForPlayer(playerId: string, lang?: string): Promise<UnitRecord[]> {
     const saved = await this.#store.read((data) =>
       data.units.filter((row) => row.createdBy === playerId).map((row) => this.#toRecord(row)),
     );
-    return structuredClone([...this.#ready, ...saved.filter((record) => record !== null)]);
+    return structuredClone([
+      ...this.#ready.map((record) => this.#inLang(record, lang)),
+      ...saved.filter((record) => record !== null),
+    ]);
   }
 
-  async findById(id: string): Promise<UnitRecord | null> {
+  async findById(id: string, lang?: string): Promise<UnitRecord | null> {
     const ready = this.#ready.find(({ unit }) => unit.id === id);
-    if (ready) return structuredClone(ready);
+    if (ready) return structuredClone(this.#inLang(ready, lang));
     const row = await this.#store.read((data) => data.units.find((saved) => saved.id === id));
     return row ? structuredClone(this.#toRecord(row)) : null;
   }
@@ -41,6 +56,12 @@ export class LocalUnitsRepository implements UnitsRepository {
     };
     await this.#store.write((data) => data.units.push(row));
     return { unit: { ...structuredClone(unit), id }, createdBy, createdAt: row.createdAt };
+  }
+
+  /* A ready-made unit in `lang` when it has a translation in it */
+  #inLang(record: UnitRecord, lang: string | undefined): UnitRecord {
+    const translated = lang === undefined ? undefined : this.#translations.get(record.unit.id)?.get(lang);
+    return translated ?? record;
   }
 
   /* A saved unit is upgraded to the current template when it is read. One that no longer fits it is left out and

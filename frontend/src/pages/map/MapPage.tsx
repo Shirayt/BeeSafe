@@ -64,8 +64,9 @@ function AssignedMap({ bee }: { bee: MapBee }) {
 
 function TeacherMap({ bee }: { bee: MapBee }) {
   const { i18n } = useTranslation();
-  const { data: listed } = useSuspenseQuery(unitsQuery(i18n.resolvedLanguage ?? DEFAULT_LANG));
-  const { data: current } = useSuspenseQuery(currentUnitQuery(bee.player.currentUnitId));
+  const lang = i18n.resolvedLanguage ?? DEFAULT_LANG;
+  const { data: listed } = useSuspenseQuery(unitsQuery(lang));
+  const { data: current } = useSuspenseQuery(currentUnitQuery(bee.player.currentUnitId, lang));
   return <UnitMap bee={bee} listed={listed} current={current} teacher />;
 }
 

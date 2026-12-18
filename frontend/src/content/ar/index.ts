@@ -1,4 +1,4 @@
-/* The Arabic content sections (content.ts). The educator feed's is not here: see content.ts */
+/* The Arabic content sections (content.ts) */
 export { stages } from './stages.ts';
 export { queenb } from './queenb.ts';
 export { phoneGeneric } from './phone-generic.ts';

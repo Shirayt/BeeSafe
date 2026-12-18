@@ -23,7 +23,7 @@ export function createLocalRepositories(
   return {
     sessions: new MemorySessionsRepository(),
     ...localEducation(store, new Set(content.units.map(({ unit }) => unit.id)), all),
-    units: new LocalUnitsRepository(store, content.units, all),
+    units: new LocalUnitsRepository(store, content.units, all, content.unitTranslations),
     players: new LocalPlayersRepository(store, all),
     scores: new LocalScoresRepository(store, all),
     stageState: new LocalStageStateRepository(store, all),

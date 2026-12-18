@@ -29,11 +29,11 @@ export class ClassAssignmentsService {
     return organization?.isActive ? classroom : null;
   }
 
-  /** The classes and ready-made units available to the signed-in teacher. */
-  async list(teacherId: string): Promise<TeacherClassesResponse> {
+  /** The classes and ready-made units available to the signed-in teacher, their titles in `lang` when they have it */
+  async list(teacherId: string, lang?: string): Promise<TeacherClassesResponse> {
     const [memberships, units] = await Promise.all([
       this.#repos.memberships.listByPlayer(teacherId),
-      this.#repos.units.listForPlayer(teacherId),
+      this.#repos.units.listForPlayer(teacherId, lang),
     ]);
     const readyUnits = units
       .filter(({ createdBy }) => createdBy === null)
@@ -48,7 +48,7 @@ export class ClassAssignmentsService {
         const assignments = await this.#repos.assignments.listByClass(classId);
         const summaries = await Promise.all(
           assignments.map(async ({ id, unitId }) => {
-            const record = await this.#repos.units.findById(unitId);
+            const record = await this.#repos.units.findById(unitId, lang);
             return record ? { id, unit: { id: unitId, title: record.unit.title } } : null;
           }),
         );

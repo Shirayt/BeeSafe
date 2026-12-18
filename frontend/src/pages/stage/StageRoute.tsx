@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import { useParams } from 'react-router';
 import { unitQuery } from '../../api/units.ts';
+import { useContentLang } from '../../i18n/content-lang.ts';
 import { useUnitContent } from '../../content/unit-content.ts';
 import { useBuddyStagePlace } from '../../queenb/buddy/use-buddy.ts';
 import { parseStageNumber, stagePageFor, type StagePageId } from './stage-pages.ts';
@@ -41,7 +42,8 @@ export function StageRoute() {
   const { unitId } = params;
   if (stage === null || unitId === undefined)
     throw new Error('The stage route was reached without its loader');
-  const { data } = useSuspenseQuery(unitQuery(unitId));
+  const lang = useContentLang();
+  const { data } = useSuspenseQuery(unitQuery(unitId, lang));
   const unit = useUnitContent(data);
   /* QueenB's bee is in every stage; the time machine runs at its own pace, so she gives no hint there */
   useBuddyStagePlace(unit, stage, stage !== TIME_MACHINE_STAGE);

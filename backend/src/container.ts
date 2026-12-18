@@ -74,7 +74,7 @@ export async function createContainer(
   const content = await loadReadyContent();
   logger.info(
     { dataStore: DATA_STORE, ...(DATA_STORE === 'file' && { dataFile: DATA_FILE }) },
-    `Data: ${String(content.units.length)} ready-made units and ${String(content.feedPosts.length)} sample posts`,
+    `Data: ${String(content.units.length)} ready-made units (${String(content.unitTranslations.length)} translations) and ${String(content.feedPosts.length)} sample posts`,
   );
   const warn = (message: string): void => {
     logger.warn(message);
@@ -95,7 +95,7 @@ export async function createContainer(
   const units = new UnitsService(repositories);
   const playersService = new PlayersService({ players, units, now });
   const progress = new ProgressService({ ...repositories, units });
-  const feed = new FeedService({ ...repositories, units });
+  const feed = new FeedService({ ...repositories, units, postTranslations: content.postTranslations });
   return {
     repositories,
     controllers: {
