@@ -33,13 +33,15 @@ The request and response types are in `shared/src/api/`. Errors: 400 for a reque
 
 ### Demo class assignments
 
-`GET /api/teacher/classes` lists the signed-in teacher's active classes and their assignments, along with ready-made units. `POST /api/teacher/classes/:classId/assignments` assigns one ready-made unit. It returns 201 for a new assignment and 200 with `already_assigned` for a repeat. Both routes require a teacher session. The server checks active memberships, classes and organizations and takes the acting teacher from the session. The dashboard labels sample data separately. The Hebrew class assignment strings are drafts for team approval.
+Every class has one owning teacher (`classes.owner_id`), and only she can read it or act on it. All three routes below check that in one place (`services/class-access.ts`): a class that is not hers, is archived or is in an inactive organization is answered 404, the same as one that does not exist. A teacher's membership row gives her no access.
+
+`GET /api/teacher/classes` lists the classes the signed-in teacher owns and their assignments, along with ready-made units. The classes come by academic year, newest first (none last), then by name. `POST /api/teacher/classes/:classId/assignments` assigns one ready-made unit. It returns 201 for a new assignment and 200 with `already_assigned` for a repeat. Both routes require a teacher session. The server takes the acting teacher from the session. The dashboard labels sample data separately. The Hebrew class assignment strings are drafts for team approval.
 
 The student map uses the same assignment rules. An assignment grants access only while it is unarchived, the class is unarchived, the organization is active and the student membership is current. The server groups active assignments by unit and returns the class name and deadline with the unit. A student with no active assignments receives an empty list and a friendly map state. An inaccessible unit is answered as 404 on direct reads, score writes, stage-state reads and writes, resets and current-unit selection.
 
 Assignment access never filters `GET /api/me/scores`: the player still receives every score she earned, so total XP, closet unlocks and certificate counts survive an archived assignment or ended membership. Unit access remains restricted. A stale saved current unit is harmless: the student map chooses the first currently assigned unit, or the empty state.
 
-`GET /api/teacher/classes/:classId/progress` is available to a teacher with an active membership in that active class and organization. Other classes return 404. It returns the assigned unit IDs and active students’ display names, completed stage counts and completion statuses. All four distinct saved stages count, including zero scores. Raw scores, answers, game state and player identifiers stay server-side. Hebrew progress copy is a draft for team approval.
+`GET /api/teacher/classes/:classId/progress` is available to the class's owner. It returns the assigned unit IDs and active students’ display names, completed stage counts and completion statuses. All four distinct saved stages count, including zero scores. Raw scores, answers, game state and player identifiers stay server-side. Hebrew progress copy is a draft for team approval.
 
 ## Data model
 
@@ -50,7 +52,8 @@ players            id (uuid), current_unit_id → units, streak, last_visit (dat
                    all_bee_items_open, all_stages_open, closet_seen, created_at, updated_at,
                    auth_user_id, display_name, role, address_form, is_active
 organizations      id, name, type, is_active, created_at, updated_at
-classes            id, organization_id → organizations, name, academic_year, created_at, archived_at
+classes            id, organization_id → organizations, owner_id → players (a teacher), name, academic_year,
+                   created_at, archived_at
 class_members      id, class_id → classes, player_id → players, joined_at, left_at
 assignments        id, class_id → classes, unit_id → units, assigned_by → players, assigned_at, due_at, archived_at
 login_identities   player_id → players, identifier_digest, auth_alias, key_version, created_at       in `private`
@@ -80,11 +83,11 @@ These repositories prepare the data model for [login and class assignments](plan
 
 The server reads account fields separately from game profiles. All three profile responses pass through the public player schema before serialization. The private table `private.login_identities` stores a player reference, a unique 32-byte keyed digest, an opaque alias, a key version and a creation timestamp. Local storage represents the digest as 64 lowercase hexadecimal characters. Use fictional identities for local development.
 
-Each class belongs to one organization. Memberships connect players to classes. Ending a membership or archiving an assignment preserves history and frees its active unique key for reuse. Foreign keys restrict deletion of referenced organizations, classes, players and units. Membership lists filter ended memberships and assignment lists filter archived assignments. The `assignments.listActiveByStudent` repository contract additionally checks class archive and organization activation; the local and Postgres implementations run the same tests. Services still check roles and account activation before exposing data.
+Each class belongs to one organization and is owned by one teacher. Memberships connect students to classes; the teacher's own membership row is still made, and nothing reads it for access. The database keeps the owner a teacher with a foreign key from `(owner_id, owner_role)` to `players (id, role)`, where `owner_role` is always `teacher`: while a teacher owns a class, her role cannot change and she cannot be deleted. Ending a membership or archiving an assignment preserves history and frees its active unique key for reuse. Foreign keys restrict deletion of referenced organizations, classes, players and units. Membership lists filter ended memberships and assignment lists filter archived assignments. The `assignments.listActiveByStudent` repository contract additionally checks class archive and organization activation; the local and Postgres implementations run the same tests. Services still check roles and account activation before exposing data.
 
-`assignments.createMany` uses one parameterized PostgreSQL insert for the entire batch. A conflicting active class and unit pair rejects the whole batch with `DuplicateAssignmentError` for the future HTTP 409 response. Local stores validate the draft before replacing the old data. Format 3 adds separate account, identity and education collections. Older files upgrade from 1 through 2 to 3 in memory and persist on the next successful write.
+`assignments.createMany` uses one parameterized PostgreSQL insert for the entire batch. A conflicting active class and unit pair rejects the whole batch with `DuplicateAssignmentError` for the future HTTP 409 response. Local stores validate the draft before replacing the old data. Format 3 adds separate account, identity and education collections. Format 4 adds each class's owner. Older files upgrade one version at a time in memory and persist on the next successful write.
 
-Apply migrations in filename order. After deploying, verify in Supabase that `private` is absent from the exposed schemas. Run the [read-only access check](../supabase/checks/education_access.sql) in the SQL editor. Both role rows must show false for every privilege, including inherited grants. PGlite exercises migrations and RLS flags without those hosted roles.
+Apply migrations in filename order, and apply a new one before deploying the code that needs it. `20261219120000_class_ownership.sql` fills each class's owner from its one active teacher, and stops, changing nothing, when a class has none or several. After deploying, verify in Supabase that `private` is absent from the exposed schemas. Run the [read-only access check](../supabase/checks/education_access.sql) in the SQL editor. Both role rows must show false for every privilege, including inherited grants. PGlite exercises migrations and RLS flags without those hosted roles.
 
 ### Login
 

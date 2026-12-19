@@ -145,14 +145,15 @@ All ready-made units are assigned to the local demo student. Use `npm run dev:lo
 
 All routes are under `/api` and return JSON. Health and login are public. The rest use the session cookie. See [docs/architecture.md](docs/architecture.md) for the routes and access rules.
 
-| Area          | Endpoints                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Health        | `GET /health`                                                                                                                  |
-| Login         | `POST /auth/login`, `POST /auth/logout`, `GET /auth/session`, `PUT /me/address-form`                                           |
-| Units         | `GET /units`, `GET /units/:unitId`, `POST /units`                                                                              |
-| Player        | `GET /me`, `PATCH /me`, `POST /me/visits`                                                                                      |
-| Progress      | `GET /me/scores`, `PUT /me/scores/:unitId/:stage`, `DELETE /me/units/:unitId/progress`, `GET/PUT /me/units/:unitId/state/:key` |
-| Educator feed | `GET /feed`, `POST /feed/posts`, `PUT/DELETE /feed/posts/:postId/thanks`, `PUT/DELETE /feed/posts/:postId/save`                |
+| Area            | Endpoints                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Health          | `GET /health`                                                                                                                  |
+| Login           | `POST /auth/login`, `POST /auth/logout`, `GET /auth/session`, `PUT /me/address-form`                                           |
+| Units           | `GET /units`, `GET /units/:unitId`, `POST /units`                                                                              |
+| Player          | `GET /me`, `PATCH /me`, `POST /me/visits`                                                                                      |
+| Progress        | `GET /me/scores`, `PUT /me/scores/:unitId/:stage`, `DELETE /me/units/:unitId/progress`, `GET/PUT /me/units/:unitId/state/:key` |
+| Educator feed   | `GET /feed`, `POST /feed/posts`, `PUT/DELETE /feed/posts/:postId/thanks`, `PUT/DELETE /feed/posts/:postId/save`                |
+| Teacher classes | `GET /teacher/classes`, `GET /teacher/classes/:classId/progress`, `POST /teacher/classes/:classId/assignments`                 |
 
 ## 📚 The Content
 

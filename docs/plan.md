@@ -6,6 +6,8 @@ The product decisions below define the first release. The provider, session desi
 
 ## 1. Agreed product scope
 
+> **Changed on 19 December 2026:** every class has exactly one owning teacher ([decisions.md](decisions.md)). What this plan says about several teachers or co-teachers no longer applies.
+
 | Area               | Decision                                                                                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Login              | Both students and teachers enter an Israeli ID number (תעודת זהות) and password on the same page. Use fictional identities for the demo.         |
