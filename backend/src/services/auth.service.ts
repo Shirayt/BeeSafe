@@ -34,7 +34,12 @@ export class AuthService {
   readonly #now: () => Date;
   readonly #limits = new LoginLimits();
 
-  constructor(repos: Repositories, provider: AuthProvider | null, key: string | undefined, now: () => Date) {
+  constructor(
+    repos: Pick<Repositories, 'sessions' | 'accounts' | 'identities'>,
+    provider: AuthProvider | null,
+    key: string | undefined,
+    now: () => Date,
+  ) {
     this.#repos = repos;
     this.#provider = provider;
     this.#key = key;

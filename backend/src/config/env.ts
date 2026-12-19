@@ -50,6 +50,17 @@ const envSchema = z
       .regex(/^[0-9a-f]{64}$/)
       .optional(),
     LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+    /* The version 5 demo (docs/phone-catalog.md, step 9d): the server starts in this mode or in the live one, never both.
+       Its units are the four ready-made version 5 documents and what teachers create, kept in memory only */
+    UNITS_V5_DEMO: z.stringbool().default(false),
+  })
+  .refine((env) => !env.UNITS_V5_DEMO || env.NODE_ENV !== 'production', {
+    error: 'UNITS_V5_DEMO is a demo: it cannot run with NODE_ENV=production',
+    path: ['UNITS_V5_DEMO'],
+  })
+  .refine((env) => !env.UNITS_V5_DEMO || env.DATA_STORE !== 'supabase', {
+    error: 'UNITS_V5_DEMO keeps its data in memory only: it cannot use DATA_STORE=supabase',
+    path: ['UNITS_V5_DEMO'],
   })
   .refine((env) => env.DATA_STORE !== 'supabase' || env.DATABASE_URL !== undefined, {
     error: 'DATA_STORE=supabase needs DATABASE_URL, the connection string from Supabase',

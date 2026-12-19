@@ -1,4 +1,4 @@
-import { isRichUnit, type StageNumber, type StoredUnit } from '@beesafe/shared';
+import type { StageNumber } from '@beesafe/shared';
 import { useEffect, useState } from 'react';
 import { useContent } from '../../../content/content.ts';
 import type { QueenBLines } from '../../../content/types.ts';
@@ -7,17 +7,17 @@ import type { Expression } from '../../../queenb/drawing.ts';
 import { QueenB } from '../../../queenb/QueenB.tsx';
 import { useBuddyReport } from '../../../queenb/buddy/use-buddy.ts';
 import { useBee } from '../../../queenb/use-bee.ts';
+import { useStageLines } from './stage-lines.ts';
 
 /* She speaks at the end a moment after it appears */
 const ENDING_DELAY_MS = 350;
 
-/** QueenB at the top of a stage's brief. A unit in the template has its own line for some stages */
-export function QueenBOpening({ unit, stage }: { unit: StoredUnit; stage: StageNumber }) {
+/** QueenB at the top of a stage's brief: the stage's own `opening`, or her general line for the stage */
+export function QueenBOpening({ stage }: { stage: StageNumber }) {
   const { data: lines, lang } = useContent('queenb');
   const langAttributes = useLangAttributes(lang);
   const { look } = useBee();
-  const line =
-    (isRichUnit(unit) ? undefined : lines.otherUnits.stageOpenings[stage]) ?? lines.stageOpenings[stage];
+  const line = useStageLines()?.opening ?? lines.stageOpenings[stage];
   return (
     <div className="qbb">
       <span className="qbb-bee">

@@ -1,3 +1,4 @@
+import { timeMachineOf } from '../../../test/time-machines.ts';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { timeMachine } from '../../../content/he/time-machine.ts';
@@ -308,6 +309,20 @@ test('a unit in the template plays its own signs, its own story and its own less
   vi.useRealTimers();
   await waitFor(() => {
     expect(api.changes).toContain('PUT /api/me/scores/bully/3 {"xp":75}');
+  });
+});
+
+test('the delivery case plays through all three screens and saves its score', async () => {
+  const api = mockStudentApi({ player: { beeChosen: true } });
+  const stage = timeMachineOf('missing-package', 'he');
+  await open('missing-package');
+  await toTheGame();
+  await playWeek(stage.warnings.map((w) => w.text));
+  await sendToThePast();
+  expect(document.querySelector('.key')).toHaveTextContent(stage.lesson ?? 'missing lesson');
+  vi.useRealTimers();
+  await waitFor(() => {
+    expect(api.changes).toContain('PUT /api/me/scores/missing-package/3 {"xp":75}');
   });
 });
 

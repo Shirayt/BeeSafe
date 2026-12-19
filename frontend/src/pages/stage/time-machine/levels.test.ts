@@ -1,3 +1,5 @@
+import { timeMachineOf } from '../../../test/time-machines.ts';
+import { timeMachine as arabic } from '../../../content/ar/time-machine.ts';
 import type { StoredUnit } from '@beesafe/shared';
 import { expect, test } from 'vitest';
 import { timeMachine } from '../../../content/he/time-machine.ts';
@@ -10,12 +12,27 @@ const richUnit = { id: 'stranger', rich: true } as unknown as StoredUnit;
 const templateUnit = { id: 'bully', s3: TEMPLATE_STAGES.s3 } as unknown as StoredUnit;
 const bare = (s3: object) => ({ id: 'x', s3 }) as unknown as StoredUnit;
 
-test('a rich unit plays the content as it is', () => {
-  const plan = planFor(richUnit, timeMachine);
-  expect(plan.levels).toBe(timeMachine.levels);
-  expect(plan.story).toMatchObject({ plea: timeMachine.plea, afterReplay: timeMachine.afterReplay });
-  expect(plan.lesson).toBe(timeMachine.end.key);
-});
+for (const lang of ['he', 'ar'] as const) {
+  const original = lang === 'he' ? timeMachine : arabic;
+  test('scripted week matches every original message, reply and day in ' + lang, () => {
+    const plan = planFor(richUnit, original, timeMachineOf('stranger', lang));
+    expect(plan.levels).toEqual(original.levels);
+    expect(plan.story).toEqual({
+      alerts: original.openingAlerts,
+      plea: original.plea,
+      thanks: original.thanks,
+      afterReplay: original.afterReplay,
+    });
+    expect(plan.captions).toEqual(original.photoCaptions);
+    expect(plan.lesson).toBe(original.end.key);
+  });
+  test('the delivery case plays its own warnings in ' + lang, () => {
+    const stage = timeMachineOf('missing-package', lang);
+    const plan = planFor(richUnit, original, stage);
+    expect(signsOf(plan.levels).map((s) => s.t)).toEqual(stage.warnings.map((w) => w.text));
+    expect(plan.lesson).toBe(stage.lesson);
+  });
+}
 
 test('a unit in the template plays its own signs among the ordinary messages', () => {
   const plan = planFor(templateUnit, timeMachine);

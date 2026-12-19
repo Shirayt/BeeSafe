@@ -5,6 +5,7 @@ import { createApp } from '../src/app.ts';
 import { identityDigest } from '../src/auth/digests.ts';
 import { loadConfig } from '../src/config/env.ts';
 import { createContainer } from '../src/container.ts';
+import { createV5DemoContainer } from '../src/container-v5.ts';
 import { createLogger } from '../src/logger.ts';
 import { startServer } from '../src/server.ts';
 import { DEMO_LOGIN_IDS } from './demo-data.ts';
@@ -21,6 +22,7 @@ export function localLoginConfig(env: NodeJS.ProcessEnv) {
     LOG_LEVEL: env.LOG_LEVEL,
     DATA_STORE: 'memory',
     LOGIN_ID_HMAC_KEY: randomBytes(32).toString('hex'),
+    ...(env.UNITS_V5_DEMO !== undefined && { UNITS_V5_DEMO: env.UNITS_V5_DEMO }),
   });
 }
 
@@ -28,14 +30,18 @@ export async function startLocalLogin(env: NodeJS.ProcessEnv, { emptyAssignments
   const config = localLoginConfig(env);
   const logger = createLogger(config);
   const accounts = new Map<string, { id: string; password: string }>();
-  const container = await createContainer({ ...config, NODE_ENV: 'test' }, logger, {
+  const options = {
     testProvider: {
-      verify: (alias, password) => {
+      verify: (alias: string, password: string) => {
         const user = accounts.get(alias);
         return Promise.resolve(user?.password === password ? user.id : null);
       },
     },
-  });
+  };
+  /* One mode at a time: the version 5 demo (UNITS_V5_DEMO) or the live units */
+  const container = config.UNITS_V5_DEMO
+    ? await createV5DemoContainer({ ...config, NODE_ENV: 'test' }, logger, options)
+    : await createContainer({ ...config, NODE_ENV: 'test' }, logger, options);
   const { players, identities, accounts: profiles } = container.repositories;
   const key = config.LOGIN_ID_HMAC_KEY;
   async function provision(idNumber: string, password: string, role: UserRole, firstLogin = false) {
@@ -62,22 +68,15 @@ export async function startLocalLogin(env: NodeJS.ProcessEnv, { emptyAssignments
   }
   const student = await provision(DEMO_LOGIN_IDS.student, 'beesafe-local', 'student');
   const teacher = await provision(DEMO_LOGIN_IDS.teacher, 'beesafe-local', 'teacher');
-  const { organizations, classes, memberships, assignments, units } = container.repositories;
+  const { organizations, classes, memberships, assignments } = container.repositories;
   const org = await organizations.create({ name: 'BeeSafe', type: 'program' });
   const classroom = await classes.create({ name: 'כיתת הדמו', organizationId: org.id, academicYear: null });
   await memberships.join(classroom.id, student.id);
   await memberships.join(classroom.id, teacher.id);
   /** Assign the ready-made units to one local class without duplicating setup logic for test accounts. */
   async function assignReadyUnits(classId: string) {
-    for (const { unit, createdBy } of await units.listForPlayer(teacher.id)) {
-      if (createdBy === null)
-        await assignments.createMany({
-          classIds: [classId],
-          unitId: unit.id,
-          assignedBy: teacher.id,
-          dueAt: null,
-        });
-    }
+    for (const unitId of container.readyUnitIds)
+      await assignments.createMany({ classIds: [classId], unitId, assignedBy: teacher.id, dueAt: null });
   }
   if (!emptyAssignments) await assignReadyUnits(classroom.id);
   const launcher = express();

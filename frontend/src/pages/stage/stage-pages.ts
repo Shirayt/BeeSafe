@@ -5,27 +5,17 @@ import {
   type StageStateKey,
   type StoredUnit,
 } from '@beesafe/shared';
+import { unitsV5Demo } from '../../api/units-mode.ts';
 
-/** The stage pages. A unit in the template can play a stage on a page of its own (stage 1) */
-export type StagePageId =
-  'phone-investigation' | 'phone-feed' | 'phone-generic' | 'bee-kingdom' | 'time-machine' | 'swarm';
+const STAGE_PAGES = {
+  1: 'phone-investigation',
+  2: 'bee-kingdom',
+  3: 'time-machine',
+  4: 'swarm',
+} as const satisfies Record<StageNumber, string>;
 
-interface StagePages {
-  page: StagePageId;
-  /** Other pages for units in the template (not rich), in order: the first that fits. `unit`: that unit only */
-  templatePages?: readonly { unit?: string; page: StagePageId }[];
-}
-
-/* The page of each stage for a rich unit, and for a unit in the template */
-const STAGE_PAGES: Record<StageNumber, StagePages> = {
-  1: {
-    page: 'phone-investigation',
-    templatePages: [{ unit: 'feed', page: 'phone-feed' }, { page: 'phone-generic' }],
-  },
-  2: { page: 'bee-kingdom' },
-  3: { page: 'time-machine' },
-  4: { page: 'swarm' },
-};
+type GamePage = (typeof STAGE_PAGES)[StageNumber];
+export type StagePageId = GamePage | 'phone-feed' | 'phone-generic';
 
 /** What a stage page saves beyond XP, under its key (/me/units/:unitId/state/:key); the stage route loads it with
     the unit, so the page does not wait for it after its code */
@@ -36,11 +26,13 @@ const PAGE_STATE: Partial<Record<StagePageId, StageStateKey>> = {
 
 export const stageStateKeyOf = (page: StagePageId): StageStateKey | undefined => PAGE_STATE[page];
 
+export const stagePageV5 = (stage: StageNumber): GamePage => STAGE_PAGES[stage];
+
 /** The page that plays stage `stage` of `unit` */
 export function stagePageFor(stage: StageNumber, unit: StoredUnit): StagePageId {
-  const { page, templatePages = [] } = STAGE_PAGES[stage];
-  if (isRichUnit(unit)) return page;
-  return templatePages.find((option) => !option.unit || option.unit === unit.id)?.page ?? page;
+  if (unitsV5Demo() || stage !== 1 || isRichUnit(unit)) return stagePageV5(stage);
+  // Only v4 still serves these two phone games.
+  return unit.id === 'feed' ? 'phone-feed' : 'phone-generic';
 }
 
 /** The address of a stage's page */

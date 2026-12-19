@@ -3,6 +3,7 @@
 import { createApp } from './app.ts';
 import { ConfigError, loadConfig, type Config } from './config/env.ts';
 import { createContainer } from './container.ts';
+import { createV5DemoContainer } from './container-v5.ts';
 import { createLogger } from './logger.ts';
 import { startServer } from './server.ts';
 
@@ -30,7 +31,10 @@ for (const event of ['uncaughtException', 'unhandledRejection'] as const)
   });
 
 try {
-  const container = await createContainer(config, logger);
+  /* One mode at a time: the version 5 demo (UNITS_V5_DEMO, in memory) or the live app */
+  const container = config.UNITS_V5_DEMO
+    ? await createV5DemoContainer(config, logger)
+    : await createContainer(config, logger);
   const app = createApp({ config, container, logger });
   const server = await startServer(app, { host: config.HOST, port: config.PORT, logger });
 

@@ -6,8 +6,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:v5": "vite --mode v5demo",
     "build": "vite build",
+    "build:v5": "vite build --mode v5demo",
     "preview": "vite preview",
+    "preview:v5": "vite preview --mode v5demo",
     "typecheck": "tsc --project tsconfig.app.json && tsc --project tsconfig.node.json",
     "test": "vitest run"
   },

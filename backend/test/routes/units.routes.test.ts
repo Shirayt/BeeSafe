@@ -205,3 +205,93 @@ test('GET /api/units/:unitId of a unit that does not exist is a 404', async () =
     .expect(404);
   expect(errorOf(response).code).toBe('unit_not_found');
 });
+
+test('GET /api/units/:id carries the phone case of the unit, in its language, and the list does not', async () => {
+  const { app, meCookie } = await testApp();
+  const get = (path: string) => request(app).get(path).set('Cookie', meCookie).set('Origin', CLIENT_ORIGIN);
+  for (const id of ['stranger', 'missing-package']) {
+    const he = await get(`/api/units/${id}?lang=he`).expect(200);
+    const ar = await get(`/api/units/${id}?lang=ar`).expect(200);
+    const heCase = (he.body as { unit: { phoneCase?: unknown } }).unit.phoneCase;
+    const arCase = (ar.body as { unit: { phoneCase?: unknown } }).unit.phoneCase;
+    expect(heCase).toEqual(content.phoneCases.find((c) => c.unitId === id && c.lang === 'he')?.phoneCase);
+    expect(arCase).toEqual(content.phoneCases.find((c) => c.unitId === id && c.lang === 'ar')?.phoneCase);
+    expect(heCase).toBeDefined();
+    expect(arCase).not.toEqual(heCase);
+  }
+  const list = await get('/api/units?lang=he').expect(200);
+  for (const entry of (list.body as { units: { unit: unknown; phoneCase?: unknown }[] }).units) {
+    expect(entry).not.toHaveProperty('phoneCase');
+  }
+  const bully = await get('/api/units/bully?lang=he').expect(200);
+  expect((bully.body as { unit: { phoneCase?: unknown } }).unit.phoneCase).toBeUndefined();
+});
+
+test('GET /api/units/:id carries the Bee Kingdom of a rich unit, in its language, and the list and other units do not', async () => {
+  const { app, meCookie } = await testApp();
+  const get = (path: string) => request(app).get(path).set('Cookie', meCookie).set('Origin', CLIENT_ORIGIN);
+  for (const id of ['stranger', 'missing-package']) {
+    const he = await get(`/api/units/${id}?lang=he`).expect(200);
+    const ar = await get(`/api/units/${id}?lang=ar`).expect(200);
+    const heKingdom = (he.body as { unit: { beeKingdom?: unknown } }).unit.beeKingdom;
+    const arKingdom = (ar.body as { unit: { beeKingdom?: unknown } }).unit.beeKingdom;
+    expect(heKingdom).toEqual(
+      content.beeKingdoms.find((k) => k.unitId === id && k.lang === 'he')?.beeKingdom,
+    );
+    expect(arKingdom).toEqual(
+      content.beeKingdoms.find((k) => k.unitId === id && k.lang === 'ar')?.beeKingdom,
+    );
+    expect(heKingdom).toBeDefined();
+    expect(arKingdom).not.toEqual(heKingdom);
+  }
+  const list = await get('/api/units?lang=he').expect(200);
+  for (const entry of (list.body as { units: object[] }).units)
+    expect(entry).not.toHaveProperty('beeKingdom');
+  /* A unit with its own s2 plays that */
+  const bully = await get('/api/units/bully?lang=he').expect(200);
+  expect((bully.body as { unit: { beeKingdom?: unknown } }).unit.beeKingdom).toBeUndefined();
+});
+
+test('GET /api/units/:id carries the Time Machine of a rich unit, in its language, and the list and other units do not', async () => {
+  const { app, meCookie } = await testApp();
+  const get = (path: string) => request(app).get(path).set('Cookie', meCookie).set('Origin', CLIENT_ORIGIN);
+  for (const id of ['stranger', 'missing-package']) {
+    const he = await get(`/api/units/${id}?lang=he`).expect(200);
+    const ar = await get(`/api/units/${id}?lang=ar`).expect(200);
+    const heMachine = (he.body as { unit: { timeMachine?: unknown } }).unit.timeMachine;
+    const arMachine = (ar.body as { unit: { timeMachine?: unknown } }).unit.timeMachine;
+    expect(heMachine).toEqual(
+      content.timeMachines.find((k) => k.unitId === id && k.lang === 'he')?.timeMachine,
+    );
+    expect(arMachine).toEqual(
+      content.timeMachines.find((k) => k.unitId === id && k.lang === 'ar')?.timeMachine,
+    );
+    expect(heMachine).toBeDefined();
+    expect(arMachine).not.toEqual(heMachine);
+  }
+  const list = await get('/api/units?lang=he').expect(200);
+  for (const entry of (list.body as { units: object[] }).units)
+    expect(entry).not.toHaveProperty('timeMachine');
+  /* A unit with its own s3 plays that */
+  const bully = await get('/api/units/bully?lang=he').expect(200);
+  expect((bully.body as { unit: { timeMachine?: unknown } }).unit.timeMachine).toBeUndefined();
+});
+
+test('GET /api/units/:id carries the Swarm of a rich unit, in its language, and the list and other units do not', async () => {
+  const { app, meCookie } = await testApp();
+  const get = (path: string) => request(app).get(path).set('Cookie', meCookie).set('Origin', CLIENT_ORIGIN);
+  for (const id of ['stranger', 'missing-package']) {
+    const he = await get(`/api/units/${id}?lang=he`).expect(200);
+    const ar = await get(`/api/units/${id}?lang=ar`).expect(200);
+    const heSwarm = (he.body as { unit: { swarm?: unknown } }).unit.swarm;
+    const arSwarm = (ar.body as { unit: { swarm?: unknown } }).unit.swarm;
+    expect(heSwarm).toEqual(content.swarms.find((k) => k.unitId === id && k.lang === 'he')?.swarm);
+    expect(arSwarm).toEqual(content.swarms.find((k) => k.unitId === id && k.lang === 'ar')?.swarm);
+    expect(heSwarm).toBeDefined();
+    expect(arSwarm).not.toEqual(heSwarm);
+  }
+  const list = await get('/api/units?lang=he').expect(200);
+  for (const entry of (list.body as { units: object[] }).units) expect(entry).not.toHaveProperty('swarm');
+  const bully = await get('/api/units/bully?lang=he').expect(200);
+  expect((bully.body as { unit: { swarm?: unknown } }).unit.swarm).toBeUndefined();
+});

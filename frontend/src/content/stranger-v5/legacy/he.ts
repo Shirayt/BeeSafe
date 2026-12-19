@@ -1,4 +1,4 @@
-import type { PhoneInvestigationText } from '../types.ts';
+import type { PhoneInvestigationText } from './types.ts';
 
 /* Stage 1 for the unit "stranger": everything written in Noa's phone and the links that can be found. The game
    itself, with its drawings and icons, is in pages/stage/phone-investigation/.
@@ -602,7 +602,7 @@ export const phoneInvestigation: PhoneInvestigationText = {
       draft: 'האם נועה ניסתה לבקש עזרה גם ממישהו אחר?',
       secret: 'האם יש עוד הודעה שמנסה להסתיר את הקשר?',
     },
-    otherPair: 'האם יש פריט באפליקציה אחרת שיכול להסביר את המידע שאספת?',
+    otherPair: 'יש עוד פריט בטלפון שיכול להתחבר למה שאספת. נסו למצוא אותו.',
     noPair: 'נסי לחבר שני פריטים ולחשוב מה הם מלמדים יחד.',
   },
   conclusion: [

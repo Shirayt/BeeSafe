@@ -4,15 +4,27 @@ import {
   parseUnit,
   upgrade,
   withoutUnknownFields,
+  checkDraftV5,
+  type ValidateUnitResponse,
   type UnitAssignmentSummary,
-  type UserRole,
+  type BeeKingdom,
+  type Swarm,
+  type TimeMachine,
+  type PhoneCase,
   type UnitRecord,
   type UnitView,
 } from '@beesafe/shared';
+import type {
+  SwarmRecord,
+  TimeMachineRecord,
+  BeeKingdomRecord,
+  PhoneCaseRecord,
+} from '../content/ready-content.ts';
 import { NotFoundError, UnprocessableError } from '../errors/app-error.ts';
 import type { FeedRepository } from '../repositories/feed.repository.ts';
 import type { Repositories } from '../repositories/repositories.ts';
 import type { UnitsRepository } from '../repositories/units.repository.ts';
+import type { UnitViewer } from './unit-access.ts';
 
 /* Fields of the template that the site fills, never the one who writes the unit: they are dropped from a new unit */
 const SITE_FIELDS = ['id', 'mine', 'demo', 'rich', 'n'] as const;
@@ -22,22 +34,70 @@ export const toUnitView = ({ unit, createdBy }: UnitRecord, playerId: string): U
   mine: createdBy === playerId,
 });
 
-/** The authenticated player used for unit authorization. */
-export interface UnitViewer {
-  playerId: string;
-  role: UserRole;
-}
+export type { UnitViewer };
 
 export class UnitsService {
   readonly #units: UnitsRepository;
   readonly #feed: FeedRepository;
 
   readonly #assignments: Repositories['assignments'];
+  /** The phone case of a unit in a language, by `${unit ID}/${language}` */
+  readonly #phoneCases = new Map<string, PhoneCase>();
+  /** The Bee Kingdom of a unit in a language, by `${unit ID}/${language}` */
+  readonly #beeKingdoms = new Map<string, BeeKingdom>();
+  readonly #timeMachines = new Map<string, TimeMachine>();
+  /** The Swarm of a unit in a language, by `${unit ID}/${language}` */
+  readonly #swarms = new Map<string, Swarm>();
 
-  constructor({ units, feed, assignments }: Pick<Repositories, 'units' | 'feed' | 'assignments'>) {
+  constructor(
+    { units, feed, assignments }: Pick<Repositories, 'units' | 'feed' | 'assignments'>,
+    {
+      phoneCases = [],
+      beeKingdoms = [],
+      timeMachines = [],
+      swarms = [],
+    }: {
+      phoneCases?: readonly PhoneCaseRecord[];
+      beeKingdoms?: readonly BeeKingdomRecord[];
+      timeMachines?: readonly TimeMachineRecord[];
+      swarms?: readonly SwarmRecord[];
+    } = {},
+  ) {
     this.#units = units;
     this.#feed = feed;
     this.#assignments = assignments;
+    for (const { unitId, lang, phoneCase } of phoneCases)
+      this.#phoneCases.set(`${unitId}/${lang}`, phoneCase);
+    for (const { unitId, lang, beeKingdom } of beeKingdoms)
+      this.#beeKingdoms.set(`${unitId}/${lang}`, beeKingdom);
+    for (const { unitId, lang, timeMachine } of timeMachines)
+      this.#timeMachines.set(`${unitId}/${lang}`, timeMachine);
+    for (const { unitId, lang, swarm } of swarms) this.#swarms.set(`${unitId}/${lang}`, swarm);
+  }
+
+  /**
+   * The view with the unit's phone case and Bee Kingdom in the language the unit comes in, for a unit that has them. Only
+   * a single unit carries them, as the stage page asks for it: the lists of the map do not need a story each
+   */
+  /** Checks a version 5 draft. Reads nothing and saves nothing */
+  validateDraft(draft: unknown): ValidateUnitResponse {
+    return checkDraftV5(draft);
+  }
+
+  #withCase(view: UnitView): UnitView {
+    const { id, lang } = view.unit;
+    const phoneCase = this.#phoneCases.get(`${id}/${lang}`);
+    const beeKingdom = this.#beeKingdoms.get(`${id}/${lang}`);
+    const timeMachine = this.#timeMachines.get(`${id}/${lang}`);
+    const swarm = this.#swarms.get(`${id}/${lang}`);
+
+    return {
+      ...view,
+      ...(phoneCase && { phoneCase }),
+      ...(beeKingdom && { beeKingdom }),
+      ...(timeMachine && { timeMachine }),
+      ...(swarm && { swarm }),
+    };
   }
 
   /**
@@ -77,11 +137,14 @@ export class UnitsService {
     if (viewer.role === 'student') {
       const assignment = (await this.activeStudentUnits(viewer.playerId)).get(unitId);
       if (!assignment) throw new NotFoundError('unit_not_found', 'Unit not found');
-      return { ...toUnitView(await this.require(unitId, lang), viewer.playerId), assignment };
+      return this.#withCase({
+        ...toUnitView(await this.require(unitId, lang), viewer.playerId),
+        assignment,
+      });
     }
     const record = await this.require(unitId, lang);
     if (!record.createdBy || record.createdBy === viewer.playerId || (await this.#feed.hasSharedUnit(unitId)))
-      return toUnitView(record, viewer.playerId);
+      return this.#withCase(toUnitView(record, viewer.playerId));
     throw new NotFoundError('unit_not_found', 'Unit not found');
   }
 

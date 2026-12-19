@@ -31,6 +31,8 @@ export type ErrorCode =
   | 'invalid_unit'
   | 'post_not_found'
   | 'not_your_unit'
+  | 'unit_changed'
+  | 'unit_published'
   | 'invalid_date';
 
 /** One problem with a request, at its place: `body.title`, `params.stage`. The details of `invalid_request` */

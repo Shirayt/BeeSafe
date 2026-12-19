@@ -25,7 +25,7 @@ const SHEETS = stageSheets(page);
  * the time on each warning sign (the hand button, the space key, or "עצור!" aloud). Then the signs are sent to the
  * past, and QueenB answers each one herself. The game is Shira's (PR #5); the rest is the stage kit's
  */
-export function TimeMachinePage({ unit, stage }: StagePageProps) {
+export function TimeMachinePage({ unit, stage, timeMachine }: StagePageProps) {
   const { t } = useTranslation();
   usePageStyles(SHEETS);
   const { data: content, lang: contentLang } = useContent('timeMachine');
@@ -33,7 +33,7 @@ export function TimeMachinePage({ unit, stage }: StagePageProps) {
   const { xp, add: addXp, set: setXp, reset: resetXp } = useStageXp();
   const { saveXp, unlocked, closeUnlocked } = useStageProgress(unit.id, stage);
 
-  const plan = useMemo(() => planFor(unit, content), [unit, content]);
+  const plan = useMemo(() => planFor(unit, content, timeMachine), [unit, content, timeMachine]);
   const dayName = useCallback(
     (day: number) => dayNameOf(contentLang, day, (other) => t('timeMachine.room.dayNumber', { day: other })),
     [contentLang, t],

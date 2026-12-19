@@ -1,138 +1,52 @@
-/* What stage 4 plays for a unit: the unit's s4, cleaned, or the content's
-   general set when the unit has too few actions */
-import { isRichUnit, LIMITS, type StoredUnit } from '@beesafe/shared';
-import type {
-  HowToPlayPart,
-  ReachFriendText,
-  Squad,
-  SquadAction,
-  SwarmText,
-} from '../../../content/types.ts';
+/* What stage 4 plays for a unit, from its Swarm (version 5 `s4`): the friend, the scenario, the actions and the lesson. The
+   unit's data is played as it is: a Swarm with too few actions is refused when it is read (the validator), and is never
+   filled up with others */
+import { LIMITS_V5, type StoredUnit, type Swarm } from '@beesafe/shared';
+import type { HowToPlayPart, ReachFriendText, Squad, SwarmText } from '../../../content/types.ts';
 
-/** Fewer than these, and the general set is played instead */
-export const MIN_HELPFUL = 4;
-export const MIN_HARMFUL = 3;
 /** The length that still fits a bubble on one line; longer texts wrap to two */
 export const ONE_LINE = 25;
 
 /** Everything stage 4 shows for a unit */
 export interface SquadPlan {
   squad: Squad;
-  /** The brief's two parts, and the line when the friend appears; {friend} is still in them */
+  /** The brief's two parts, and the line when the friend appears, for the friend's gender; {friend} is still in them */
   howToPlay: readonly [HowToPlayPart, HowToPlayPart];
   reachFriend: ReachFriendText;
   /** The lesson at the end */
   lesson: string;
-  /** The actions are the unit's own, written in its language; otherwise the content's general set */
-  ownActions: boolean;
-  /** The lesson is the unit's own s4.lesson */
+  /** The lesson is the unit's own s4.lesson, written in its language */
   ownLesson: boolean;
-  /** What a unit's author would want to fix; the page logs them in development */
-  problems: string[];
 }
 
-/** The unit's own s4, as far as it has one: a rich unit may have none */
-interface RawSquad {
-  friend?: unknown;
-  scenario?: unknown;
-  helpful?: unknown;
-  harmful?: unknown;
+/**
+ * The unit's Swarm: the one the server sends beside the unit (UnitView.swarm) or the unit's own `s4`. Both are version 5
+ * `s4` (version 4's is a subset of it); at the switch to version 5 it is always the unit's own, and this is `unit.s4`
+ */
+export function swarmOf(unit: StoredUnit, beside?: Swarm): Swarm {
+  if (beside) return beside;
+  /* A unit with all of its own stages has its own s4; a rich unit has only the s4 that its Swarm repeats */
+  if ('s2' in unit && unit.s4) return unit.s4;
+  throw new Error(`Unit ${unit.id} has no Swarm: its stage 4 is not in its unit nor beside it`);
 }
 
-/** A text with its spaces tidied, or '' when it is not a text or is empty */
-const tidy = (value: unknown): string =>
-  typeof value === 'string' && value.trim() ? value.trim().replace(/\s+/g, ' ') : '';
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
-/** The actions that have a text: cut to what a bubble holds, with a general "why" for those without one */
-function cleanActions(
-  list: unknown,
-  name: 'helpful' | 'harmful',
-  defaultWhy: string,
-  problems: string[],
-  warnMissing: boolean,
-): SquadAction[] {
-  if (!Array.isArray(list)) {
-    if (warnMissing) problems.push(`"${name}" is missing or not a list`);
-    return [];
-  }
-  const max = LIMITS.maxLength.action;
-  const actions: SquadAction[] = [];
-  list.forEach((action: unknown, i) => {
-    const raw = isRecord(action) ? action : {};
-    let text = tidy(raw.text);
-    if (!text) {
-      problems.push(`${name}[${String(i)}] has no text, skipped`);
-      return;
-    }
-    if (text.length > ONE_LINE)
-      problems.push(
-        `${name}[${String(i)}] "${text}" is ${String(text.length)} characters (aim for ~${String(ONE_LINE)}): it wraps to 2 lines${text.length > max ? ` and is cut at ${String(max)}` : ''}`,
-      );
-    if (text.length > max) text = `${text.slice(0, max - 1)}…`;
-    let why = tidy(raw.why);
-    if (!why) {
-      problems.push(`${name}[${String(i)}] "${text}" has no "why", using a general line`);
-      why = defaultWhy;
-    }
-    actions.push({ text, why });
-  });
-  return actions;
-}
-
-/** The squad, the texts and the lesson of stage 4 for `unit` */
-export function squadFor(unit: StoredUnit, content: SwarmText): SquadPlan {
-  const rich = isRichUnit(unit);
-  const raw: RawSquad | undefined = unit.s4;
-  const problems: string[] = [];
-  if (!raw) problems.push('has no s4 content, using the general set');
-  const general = content.generalSquad;
-
-  let helpful = cleanActions(raw?.helpful, 'helpful', content.defaultWhy.helpful, problems, !!raw);
-  let harmful = cleanActions(raw?.harmful, 'harmful', content.defaultWhy.harmful, problems, !!raw);
-  const ownActions = helpful.length >= MIN_HELPFUL && harmful.length >= MIN_HARMFUL;
-  if (!ownActions) {
-    if (raw)
-      problems.push(
-        `needs at least ${String(MIN_HELPFUL)} helpful and ${String(MIN_HARMFUL)} harmful (has ${String(helpful.length)} / ${String(harmful.length)}), using the general set`,
-      );
-    helpful = [...general.helpful];
-    harmful = [...general.harmful];
-  }
-  const [, mostHelpful] = LIMITS.helpful;
-  const [, mostHarmful] = LIMITS.harmful;
-  if (helpful.length > mostHelpful) {
-    problems.push(`more than ${String(mostHelpful)} helpful items: using the first ${String(mostHelpful)}`);
-    helpful = helpful.slice(0, mostHelpful);
-  }
-  if (harmful.length > mostHarmful) {
-    problems.push(`more than ${String(mostHarmful)} harmful items: using the first ${String(mostHarmful)}`);
-    harmful = harmful.slice(0, mostHarmful);
-  }
-
-  let friend = tidy(raw?.friend);
-  if (!friend) {
-    if (raw) problems.push('"friend" is missing');
-    friend = general.friend;
-  }
-  let scenario = tidy(raw?.scenario);
-  if (!scenario) {
-    if (raw) problems.push('"scenario" is missing');
-    scenario = general.scenario;
-  }
-
-  /* A unit in the template: its friend may be a boy or a girl, so the texts written for any friend */
-  const texts = rich
-    ? { howToPlay: content.brief.howToPlay, reachFriend: content.reachFriend, lesson: content.end.key }
-    : {
-        howToPlay: content.otherUnits.howToPlay,
-        reachFriend: content.otherUnits.reachFriend,
-        lesson: unit.s4.lesson ?? content.otherUnits.lesson,
-      };
-  const ownLesson = !rich && unit.s4.lesson !== undefined;
-  return { squad: { scenario, friend, helpful, harmful }, ...texts, ownActions, ownLesson, problems };
+/** The squad, the texts and the lesson of stage 4 for a Swarm */
+export function squadFor(swarm: Swarm, content: SwarmText): SquadPlan {
+  const { friend, scenario, friendGender, lesson } = swarm;
+  const texts = content.friendTexts[friendGender ?? 'neutral'];
+  return {
+    squad: {
+      friend,
+      scenario,
+      /* The game plays the first of each that a level holds */
+      helpful: swarm.helpful.slice(0, LIMITS_V5.helpful.use),
+      harmful: swarm.harmful.slice(0, LIMITS_V5.harmful.use),
+    },
+    howToPlay: texts.howToPlay,
+    reachFriend: texts.reachFriend,
+    lesson: lesson ?? content.lesson,
+    ownLesson: lesson !== undefined,
+  };
 }
 
 /** `text` with the friend's name in place of {friend} */

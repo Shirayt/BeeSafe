@@ -61,6 +61,17 @@ export const listUnitsQuery = z.object({
 export const langQuery = listUnitsQuery;
 
 /* The unit itself is checked by the unit template (UnitsService.create), which says what is wrong at each field */
+/* A draft to check: anything, since what is wrong with it is what the check answers */
+export const validateUnitBody = z.object({
+  unit: z.unknown().refine((value) => value !== undefined, 'Required'),
+});
+
+/* Editing a version 5 unit (PUT /api/units/:unitId): the whole new document, and the revision it was edited from */
+export const updateUnitBody = z.object({
+  unit: z.unknown().refine((value) => value !== undefined, 'Required'),
+  revision: z.string().min(1).max(100),
+});
+
 export const createUnitBody = z.object({ unit: z.record(z.string(), z.unknown()) });
 
 /* ===== The player ===== */

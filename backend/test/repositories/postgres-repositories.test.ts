@@ -3,6 +3,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createPostgresRepositories } from '../../src/repositories/postgres/create-postgres-repositories.ts';
 import { syncReadyContent } from '../../src/repositories/postgres/sync-ready-content.ts';
+import { loadReadyContent } from '../../src/content/ready-content.ts';
 import { content, newUnit } from '../fixtures/content.ts';
 import { emptyTables, migratedDatabase, pgliteDb } from '../fixtures/pglite.ts';
 import { educationContract } from './contracts/education.contract.ts';
@@ -62,6 +63,43 @@ test('syncing the ready-made content again changes nothing, and keeps the progre
   const score = await scores.saveBest({ playerId: PLAYER_1, unitId, stage: 1, bestXp: 30 });
   await syncReadyContent(db, content);
   expect(await units.listForPlayer(PLAYER_1)).toEqual(content.units);
+  expect(await scores.listByPlayer(PLAYER_1)).toEqual([score]);
+});
+
+test('a unit the production content withholds stays in the database, but cannot be listed or opened, and its progress is kept', async () => {
+  const { scores, units } = await setUp();
+  const production = await loadReadyContent(undefined, undefined, { hideDevUnits: true });
+  const hidden = 'missing-package';
+  expect(content.units.some(({ unit }) => unit.id === hidden)).toBe(true);
+  expect(production.withheldUnitIds).toEqual([hidden]);
+  const score = await scores.saveBest({ playerId: PLAYER_1, unitId: hidden, stage: 1, bestXp: 40 });
+  await syncReadyContent(db, production);
+  const ids = async (lang?: string) => (await units.listForPlayer(PLAYER_1, lang)).map(({ unit }) => unit.id);
+  for (const lang of [undefined, 'he', 'ar']) {
+    expect(await ids(lang)).not.toContain(hidden);
+    expect(await units.findById(hidden, lang)).toBeNull();
+  }
+  expect(await ids()).toEqual(production.units.map(({ unit }) => unit.id));
+  /* Nothing was deleted: the rows, the translations and the progress are all still there */
+  expect(await db.query(`select source, status from units where id = $1`, [hidden])).toEqual([
+    { source: 'ready', status: 'draft' },
+  ]);
+  expect(
+    (await db.query(`select lang from unit_translations where unit_id = $1 order by lang`, [hidden])).length,
+  ).toBeGreaterThan(0);
+  expect(await scores.listByPlayer(PLAYER_1)).toEqual([score]);
+  /* Syncing the production content again changes nothing */
+  await syncReadyContent(db, production);
+  expect(await units.findById(hidden)).toBeNull();
+  /* Shown again (development, or the unit finished): it is back, with its progress */
+  await syncReadyContent(db, content);
+  expect((await units.findById(hidden))?.unit.id).toBe(hidden);
+  expect(await ids()).toContain(hidden);
+  const prod = createPostgresRepositories(db, undefined, production.withheldUnitIds).units;
+  for (const lang of [undefined, 'he', 'ar']) {
+    expect(await prod.findById(hidden, lang)).toBeNull();
+    expect((await prod.listForPlayer(PLAYER_1, lang)).map(({ unit }) => unit.id)).not.toContain(hidden);
+  }
   expect(await scores.listByPlayer(PLAYER_1)).toEqual([score]);
 });
 

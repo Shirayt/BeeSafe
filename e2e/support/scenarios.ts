@@ -133,17 +133,17 @@ async function fillBoard(page: Page) {
   await startCase(page);
   /* Noa's public profile photo, and Dani's gift behind Pixo's bell */
   await openApp(page, 'pixo');
-  await collect('pixo/me');
+  await collect('profile');
   await openApp(page, 'pixo', 'notifications');
-  await collect('pixo/notifications/1');
+  await collect('gift');
   /* The basketball post, which links to nothing */
-  await openApp(page, 'instagram', '1');
-  await collect('instagram/post/1');
+  await openApp(page, 'instagram', 'post-2');
+  await collect('post-2');
   /* Dani's message naming Noa's school */
   await openApp(page, 'msgs', 'dani');
-  await collect('msgs/dani/2/1');
-  await page.locator('[data-connect="pixo/me"]').click();
-  await page.locator('[data-connect="msgs/dani/2/1"]').click();
+  await collect('school-msg');
+  await page.locator('[data-connect="profile"]').click();
+  await page.locator('[data-connect="school-msg"]').click();
   /* The explanations are shuffled, and in the test language their text is not known here: each is tried */
   const options = page.locator('.link-option input');
   for (let option = 0; (await page.locator('#links .linked').count()) === 0; option++) {

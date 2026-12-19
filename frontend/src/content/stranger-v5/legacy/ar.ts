@@ -1,4 +1,4 @@
-import type { PhoneInvestigationText } from '../types.ts';
+import type { PhoneInvestigationText } from './types.ts';
 
 /* Stage 1 for the unit "stranger", in Arabic: Layan's phone (Noa in Hebrew) and the links that can be found. The
    keys, the evidence, the distractors, the images and the dates are the same as in ../he/phone-investigation.ts;
@@ -599,7 +599,7 @@ export const phoneInvestigation: PhoneInvestigationText = {
       draft: 'هل حاولت ليان طلب المساعدة من شخص آخر أيضًا؟',
       secret: 'هل هناك رسالة أخرى تحاول إخفاء العلاقة؟',
     },
-    otherPair: 'هل هناك عنصر في تطبيق آخر يمكن أن يفسّر المعلومة التي جمعتِها؟',
+    otherPair: 'هناك عنصر آخر في الهاتف يمكن ربطه بما جمعتموه. حاولوا العثور عليه.',
     noPair: 'جرّبي أن تربطي بين عنصرين وفكّري ماذا يعلّماننا معًا.',
   },
   conclusion: [
