@@ -1,19 +1,19 @@
 import { m } from 'motion/react';
 import type { MouseEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PhoneInvestigationText } from '../../../content/types.ts';
+import type { PhoneView } from '../../../content/types.ts';
 import { Visual, type StoryPictures } from './art.tsx';
-import { kindOf, type CaseItem } from './case-items.ts';
+import type { CaseItem, EvidenceKind } from './case-items.ts';
 import type { EvidenceHint } from './evidence-hints.ts';
 import { AppIcon, EvidenceHintButton } from './EvidenceHint.tsx';
 import { APPEAR, LEAVE } from './motion.ts';
 
 /** What a card needs from the story: the apps, for its icon, and the pictures */
-export type CardStory = StoryPictures & Pick<PhoneInvestigationText, 'apps'>;
+export type CardStory = StoryPictures & Pick<PhoneView, 'apps'>;
 
 /** The icon of the app an item is from, on the app's colour as on the home screen */
-export function EvidenceIcon({ id, story }: { id: string; story: CardStory }) {
-  return <AppIcon app={kindOf(id, story.apps)} />;
+export function EvidenceIcon({ app }: { app: EvidenceKind }) {
+  return <AppIcon app={app} />;
 }
 
 /** Where the item is from and its day, as one line: "הודעות · דני 20.11" */
@@ -60,7 +60,7 @@ export function BoardCard({ item, story, slot, hint, onPick, onRemove }: BoardCa
     // A click on the card is a shortcut for the mouse; its "link" button does the same for the keyboard
     <m.div className={className} data-card={id} onClick={pickFromCard} {...APPEAR} exit={LEAVE}>
       <div className="ev-head">
-        <EvidenceIcon id={id} story={story} />
+        <EvidenceIcon app={item.place.app} />
         <Source item={item} />
         <EvidenceHintButton hint={hint} story={story} />
         {picked && (
@@ -123,7 +123,7 @@ export function MiniCard({
   return (
     <div className={full ? 'mini full' : 'mini'}>
       <div className="ev-head">
-        <EvidenceIcon id={item.id} story={story} />
+        <EvidenceIcon app={item.place.app} />
         <Source item={item} />
         {children}
       </div>

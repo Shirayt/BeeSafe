@@ -1,3 +1,4 @@
+import { beeKingdomOf } from '../test/bee-kingdoms.ts';
 import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { expect, test } from 'vitest';
@@ -40,7 +41,13 @@ test('a stage loads its unit and shows it in the stage header', async () => {
   mockStudentApi();
   server.use(
     http.get('/api/units/bully', () =>
-      HttpResponse.json({ unit: unitView({ id: 'bully', title: 'בריונות', rich: true }) }),
+      /* A rich unit comes with its Bee Kingdom, as the server sends it */
+      HttpResponse.json({
+        unit: {
+          ...unitView({ id: 'bully', title: 'בריונות', rich: true }),
+          beeKingdom: beeKingdomOf('stranger', 'he'),
+        },
+      }),
     ),
   );
   renderApp('/units/bully/stages/2');

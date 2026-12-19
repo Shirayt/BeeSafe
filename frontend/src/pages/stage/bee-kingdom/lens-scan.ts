@@ -1,6 +1,6 @@
 /* What the truth lens shows on a message: the words that are warning signs,
    marked, and the signs found. The text comes in parts, for React to render */
-import type { KingdomMessage, WarningSign } from '../../../content/types.ts';
+import type { KingdomMessage } from '../../../content/types.ts';
 
 /** A piece of the message's text, marked when it shows a warning sign */
 export interface TextPart {
@@ -62,27 +62,20 @@ export function scanText(
 }
 
 /**
- * The lens on a creature's message. The content's messages are scanned for the content's warning signs; a unit's
- * own messages (`ownMessages`) show their own sign, and mark their own `words`. A red flag whose account pretends
- * to be someone else also shows `impersonationSign`
+ * The lens on a creature's message: a red flag shows its own sign, and marks the `words` that show it; any message may mark
+ * more phrases, each with its sign (`marks`). A red flag whose account pretends to be someone else also shows
+ * `impersonationSign`. It reads only the message: a red flag without a sign has nothing to name
  */
 export function scanMessage(
   message: KingdomMessage,
-  {
-    warningSigns,
-    impersonationSign,
-    ownMessages,
-  }: {
-    warningSigns: readonly WarningSign[];
-    impersonationSign: string;
-    ownMessages: boolean;
-  },
+  { impersonationSign }: { impersonationSign: string },
 ): LensScan {
-  const pretends = message.realSender && message.flag ? [impersonationSign] : [];
-  if (!ownMessages) return scanText(message.text, warningSigns, pretends);
-  const { sign, words, flag } = message;
-  const patterns = flag && words ? [{ sign: sign ?? '', pattern: new RegExp(escapeRegExp(words)) }] : [];
+  const { sign, words, flag, marks = [] } = message;
+  const patterns = [...(flag && words ? [{ sign: sign ?? '', words }] : []), ...marks].map((mark) => ({
+    sign: mark.sign,
+    pattern: new RegExp(escapeRegExp(mark.words)),
+  }));
+  const pretends = message.realSender && flag ? [impersonationSign] : [];
   const scan = scanText(message.text, patterns, [...pretends, ...(flag && sign ? [sign] : [])]);
-  /* A red flag without a sign has nothing to name */
   return { ...scan, signs: scan.signs.filter(Boolean) };
 }

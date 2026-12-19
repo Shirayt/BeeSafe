@@ -6,6 +6,10 @@ import {
   type UnitQuery,
   type UnitResponse,
   type UnitView,
+  type UnitViewV5,
+  type UpdateUnitRequest,
+  type ValidateUnitRequest,
+  type ValidateUnitResponse,
 } from '@beesafe/shared';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError, request, segment } from './http.ts';
@@ -76,3 +80,43 @@ export function useCreateUnit() {
     },
   });
 }
+
+/*
+ * The version 5 demo's units (docs/phone-catalog.md, step 9d): the same paths, with a whole version 5 document in `unit`.
+ * Only a server started with UNITS_V5_DEMO answers these.
+ */
+
+/** Checks a version 5 draft on the server. Saves nothing */
+export const validateUnitV5 = async (unit: unknown): Promise<ValidateUnitResponse> =>
+  request<ValidateUnitResponse>('POST', '/units/validate', { body: { unit } satisfies ValidateUnitRequest });
+
+/** Saves a new version 5 draft. The server gives it its ID, and the `revision` an edit is made from */
+export const createUnitV5 = async (unit: unknown): Promise<UnitViewV5> =>
+  (await request<{ unit: UnitViewV5 }>('POST', '/units', { body: { unit } })).unit;
+
+/** Replaces a draft the teacher made, from the `revision` they opened. A 409 `unit_changed` means it was saved since */
+export const updateUnitV5 = async (unitId: string, unit: unknown, revision: string): Promise<UnitViewV5> =>
+  (
+    await request<{ unit: UnitViewV5 }>('PUT', `/units/${segment(unitId)}`, {
+      body: { unit, revision } satisfies UpdateUnitRequest,
+    })
+  ).unit;
+
+/** Caches a saved version 5 unit as the unit's page reads it, and refreshes the lists it joins */
+function useSavedUnitV5<Variables>(mutationFn: (variables: Variables) => Promise<UnitViewV5>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: (saved) => {
+      queryClient.setQueryData(queryKeys.units.detail(saved.unit.id, saved.unit.lang), saved);
+      return queryClient.invalidateQueries({ queryKey: queryKeys.units.lists });
+    },
+  });
+}
+
+export const useCreateUnitV5 = () => useSavedUnitV5(createUnitV5);
+
+export const useUpdateUnitV5 = () =>
+  useSavedUnitV5(({ unitId, unit, revision }: { unitId: string; unit: unknown; revision: string }) =>
+    updateUnitV5(unitId, unit, revision),
+  );

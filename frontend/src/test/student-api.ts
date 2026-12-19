@@ -14,6 +14,10 @@ import type {
 import { http, HttpResponse } from 'msw';
 import { applyChanges } from '../api/me.ts';
 import { player as makePlayer, unitView } from './fixtures.ts';
+import { beeKingdomOf } from './bee-kingdoms.ts';
+import { swarmOfReady } from './swarms.ts';
+import { timeMachineOf } from './time-machines.ts';
+import { phoneCaseOf } from './phone-cases.ts';
 import { server } from './server.ts';
 
 export interface StudentApiOptions {
@@ -86,9 +90,28 @@ export const TEMPLATE_STAGES = {
 
 /** The ready-made units, as the map lists them: the default unit first */
 export const READY_UNITS: UnitView[] = [
-  unitView({ id: 'stranger', title: 'הזר ברשת', summary: 'מי באמת מאחורי ההודעה?', rich: true }),
+  {
+    ...unitView({ id: 'stranger', title: 'הזר ברשת', summary: 'מי באמת מאחורי ההודעה?', rich: true }),
+    phoneCase: phoneCaseOf('stranger', 'he'),
+    beeKingdom: beeKingdomOf('stranger', 'he'),
+    timeMachine: timeMachineOf('stranger', 'he'),
+    swarm: swarmOfReady('stranger', 'he'),
+  },
   unitView({ id: 'bully', title: 'בריונות ברשת', summary: 'כשמילים פוגעות', ...TEMPLATE_STAGES }),
   unitView({ id: 'feed', title: 'הפיד', summary: 'מה רואים ומה לא', demo: true }),
+  {
+    ...unitView({
+      id: 'missing-package',
+      title: 'החבילה שנעלמה',
+      summary: 'איך מזהים הודעת משלוח מזויפת',
+      rich: true,
+      demo: true,
+    }),
+    phoneCase: phoneCaseOf('missing-package', 'he'),
+    beeKingdom: beeKingdomOf('missing-package', 'he'),
+    timeMachine: timeMachineOf('missing-package', 'he'),
+    swarm: swarmOfReady('missing-package', 'he'),
+  },
 ];
 
 export const score = (unitId: string, stage: ScoreView['stage'], bestXp: number): ScoreView => ({

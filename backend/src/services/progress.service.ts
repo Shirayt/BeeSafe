@@ -8,7 +8,7 @@ import type {
 } from '@beesafe/shared';
 import type { ScoresRepository } from '../repositories/scores.repository.ts';
 import type { StageStateRepository } from '../repositories/stage-state.repository.ts';
-import type { UnitsService, UnitViewer } from './units.service.ts';
+import type { UnitAccess, UnitViewer } from './unit-access.ts';
 
 const toStateView = ({ key, value, updatedAt }: StageState): StageStateView => ({ key, value, updatedAt });
 
@@ -16,12 +16,12 @@ const toStateView = ({ key, value, updatedAt }: StageState): StageStateView => (
 export class ProgressService {
   readonly #scores: ScoresRepository;
   readonly #stageState: StageStateRepository;
-  readonly #units: UnitsService;
+  readonly #units: UnitAccess;
 
   constructor(dependencies: {
     scores: ScoresRepository;
     stageState: StageStateRepository;
-    units: UnitsService;
+    units: UnitAccess;
   }) {
     this.#scores = dependencies.scores;
     this.#stageState = dependencies.stageState;

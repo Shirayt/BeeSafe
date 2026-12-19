@@ -26,7 +26,7 @@ import { KingdomBrief } from './KingdomBrief.tsx';
 import { KingdomEnd, type KingdomResult } from './KingdomEnd.tsx';
 import { KingdomView } from './kingdom-view.ts';
 import { KingdomGame, type KingdomEvent, type WorldResult } from './kingdom-game.ts';
-import { kingdomPlanFor } from './kingdom-messages.ts';
+import { kingdomOf, kingdomPlanFor } from './kingdom-messages.ts';
 import { scanMessage } from './lens-scan.ts';
 import page from './bee-kingdom.css?inline';
 import { TouchPad } from './TouchPad.tsx';
@@ -64,13 +64,17 @@ type Screen = { kind: 'map' } | { kind: 'play' } | { kind: 'over' } | { kind: 'c
  * block its message, or touches it from the side to let it in; the truth lens shows a message's warning signs.
  * Four worlds on a map, each opened by the one before, the last with the cloud of messages
  */
-export function BeeKingdomPage({ unit, stage }: StagePageProps) {
+export function BeeKingdomPage({ unit, stage, beeKingdom }: StagePageProps) {
   const { t } = useTranslation();
   usePageStyles(SHEETS);
   const { data: content, lang: contentLang } = useContent('beeKingdom');
   const lang = useLangAttributes(contentLang);
-  const plan = useMemo(() => kingdomPlanFor(unit, content), [unit, content]);
-  const messagesLang = useLangAttributes(plan.ownMessages ? unit.lang : contentLang);
+  const plan = useMemo(
+    () => kingdomPlanFor(kingdomOf(unit, beeKingdom), content),
+    [unit, beeKingdom, content],
+  );
+  /* The messages are the unit's, in its language */
+  const messagesLang = useLangAttributes(unit.lang);
   const lessonLang = useLangAttributes(plan.ownLesson ? unit.lang : contentLang);
   const sound = useSound();
   const timeouts = useTimeouts();
@@ -254,13 +258,8 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
   }, [game, plan]);
 
   const scanOf = useCallback(
-    (message: KingdomMessage) =>
-      scanMessage(message, {
-        warningSigns: content.warningSigns,
-        impersonationSign: content.impersonationSign,
-        ownMessages: plan.ownMessages,
-      }),
-    [content, plan],
+    (message: KingdomMessage) => scanMessage(message, { impersonationSign: content.impersonationSign }),
+    [content],
   );
 
   /* ===== The map and the worlds ===== */
@@ -332,7 +331,6 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
       <main className="stage">
         {phase === 'brief' && (
           <KingdomBrief
-            unit={unit}
             stage={stage}
             text={content.brief}
             lang={lang}

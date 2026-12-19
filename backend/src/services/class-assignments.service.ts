@@ -10,37 +10,50 @@ import { NotFoundError } from '../errors/app-error.ts';
 import { DuplicateAssignmentError } from '../repositories/education.ts';
 import type { Repositories } from '../repositories/repositories.ts';
 import { listOwnedClasses, requireOwnedClass } from './class-access.ts';
+import type { UnitsRepository } from '../repositories/units.repository.ts';
+import type { AssignableUnits } from './unit-access.ts';
+
+type ClassRepositories = Pick<
+  Repositories,
+  'organizations' | 'classes' | 'memberships' | 'assignments' | 'scores'
+>;
+
+/** The units of the live app, from its units repository */
+export const assignableFromRepository = (units: UnitsRepository): AssignableUnits => ({
+  readyUnits: async (teacherId, lang) =>
+    (await units.listForPlayer(teacherId, lang))
+      .filter(({ createdBy }) => createdBy === null)
+      .map(({ unit }) => ({ id: unit.id, title: unit.title })),
+  titleOf: async (unitId, lang) => (await units.findById(unitId, lang))?.unit.title ?? null,
+  isReady: async (unitId) => (await units.findById(unitId))?.createdBy === null,
+});
 
 /** Lists a teacher's assignable classes and assigns one ready-made unit to a class. */
 export class ClassAssignmentsService {
-  readonly #repos: Pick<
-    Repositories,
-    'organizations' | 'classes' | 'memberships' | 'assignments' | 'units' | 'scores'
-  >;
+  readonly #repos: ClassRepositories;
+  readonly #units: AssignableUnits;
 
-  constructor(repos: Repositories) {
+  /** `units` are the repositories' own unless the app gives its own (the version 5 demo) */
+  constructor(repos: ClassRepositories & { units?: UnitsRepository }, units?: AssignableUnits) {
     this.#repos = repos;
+    const own = units ?? (repos.units ? assignableFromRepository(repos.units) : undefined);
+    if (!own) throw new Error('ClassAssignmentsService needs the units, or a units repository');
+    this.#units = own;
   }
 
   /** The classes and ready-made units available to the signed-in teacher, their titles in `lang` when they have it */
   async list(teacherId: string, lang?: string): Promise<TeacherClassesResponse> {
-    const [owned, units] = await Promise.all([
+    const [owned, readyUnits] = await Promise.all([
       listOwnedClasses(this.#repos, teacherId),
-      this.#repos.units.listForPlayer(teacherId, lang),
+      this.#units.readyUnits(teacherId, lang),
     ]);
-    const readyUnits = units
-      .filter(({ createdBy }) => createdBy === null)
-      .map(({ unit }) => ({
-        id: unit.id,
-        title: unit.title,
-      }));
     const classes = await Promise.all(
       owned.map(async ({ id: classId, name, academicYear }) => {
         const assignments = await this.#repos.assignments.listByClass(classId);
         const summaries = await Promise.all(
           assignments.map(async ({ id, unitId, assignedAt, dueAt }) => {
-            const record = await this.#repos.units.findById(unitId, lang);
-            return record ? { id, unit: { id: unitId, title: record.unit.title }, assignedAt, dueAt } : null;
+            const title = await this.#units.titleOf(unitId, lang);
+            return title === null ? null : { id, unit: { id: unitId, title }, assignedAt, dueAt };
           }),
         );
         const assigned = summaries.filter((item) => item !== null);
@@ -87,8 +100,8 @@ export class ClassAssignmentsService {
   /** Assign a ready-made unit once, to a class the teacher owns. */
   async assign(teacherId: string, classId: string, unitId: string): Promise<AssignClassUnitResponse> {
     await requireOwnedClass(this.#repos, teacherId, classId);
-    const unit = await this.#repos.units.findById(unitId);
-    if (unit?.createdBy !== null) throw new NotFoundError('unit_not_found', 'Ready-made unit not found');
+    if (!(await this.#units.isReady(unitId)))
+      throw new NotFoundError('unit_not_found', 'Ready-made unit not found');
     try {
       await this.#repos.assignments.createMany({
         classIds: [classId],

@@ -11,6 +11,10 @@ interface UnitRow {
   content: unknown;
 }
 
+/* A ready-made unit is shown only while it is approved: syncReadyContent sets the ones the content withholds (units
+   still being built, in production) to draft, and keeps their rows and the progress saved in them */
+const SHOWN = `(u.source <> 'ready' or u.status = 'approved')`;
+
 /* A unit with its content in the language asked for ($1) when it has an approved translation in it, and otherwise
    in the language it was written in. A null language never finds a translation */
 const UNIT = `
@@ -31,7 +35,9 @@ export class PostgresUnitsRepository implements UnitsRepository {
   /* The broken saved units already reported, so each is reported once */
   readonly #reported = new Set<string>();
 
-  constructor(db: Db, warn: (message: string) => void) {
+  readonly #withheld: Set<string>;
+  constructor(db: Db, warn: (message: string) => void, withheld: readonly string[] = []) {
+    this.#withheld = new Set(withheld);
     this.#db = db;
     this.#warn = warn;
   }
@@ -41,7 +47,7 @@ export class PostgresUnitsRepository implements UnitsRepository {
        compared as text, so an ID that is not a UUID finds no units rather than failing */
     const rows = await this.#db.query<UnitRow>(
       `${UNIT}
-       where u.source = 'ready' or u.created_by::text = $2
+       where (u.source = 'ready' and u.status = 'approved') or u.created_by::text = $2
        order by u.source <> 'ready', u.position, u.created_at`,
       [lang ?? null, playerId],
     );
@@ -49,7 +55,7 @@ export class PostgresUnitsRepository implements UnitsRepository {
   }
 
   async findById(id: string, lang?: string): Promise<UnitRecord | null> {
-    const [row] = await this.#db.query<UnitRow>(`${UNIT} where u.id = $2`, [lang ?? null, id]);
+    const [row] = await this.#db.query<UnitRow>(`${UNIT} where u.id = $2 and ${SHOWN}`, [lang ?? null, id]);
     return row ? this.#toRecord(row) : null;
   }
 
@@ -75,6 +81,7 @@ export class PostgresUnitsRepository implements UnitsRepository {
   /* A unit is upgraded to the current template when it is read. One that no longer fits it is left out and
      reported: one broken unit must not break the list of all of them */
   #toRecord({ id, createdBy, createdAt, ready, content }: UnitRow): UnitRecord | null {
+    if (ready && this.#withheld.has(id)) return null;
     const parsed = isRecord(content) && content.rich === true ? parseRichUnit(content) : parseUnit(content);
     if (parsed.ok)
       return ready

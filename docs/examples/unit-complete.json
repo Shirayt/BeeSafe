@@ -1,0 +1,492 @@
+{
+  "templateVersion": 5,
+  "lang": "en",
+  "title": "A new friend online",
+  "summary": "Noa meets a friend in a game, and the friend starts asking for more.",
+  "skills": ["Spots pressure", "Keeps details safe", "Checks who is real", "Tells an adult"],
+  "s1": {
+    "opening": "Noa has a feeling something is off. Let us look at her phone together.",
+    "hints": ["Look for where Noa shared something, and where someone used it."],
+    "brief": {
+      "title": "The case of the new friend",
+      "from": "Mom",
+      "text": "Noa, you have been quiet since Sunday. Can you show me what is going on in your phone?"
+    },
+    "threads": [
+      {
+        "id": "new-friend",
+        "name": "Daniel",
+        "kind": "private"
+      },
+      {
+        "id": "class",
+        "name": "Class 7B",
+        "kind": "group"
+      }
+    ],
+    "notebooks": [
+      {
+        "id": "diary",
+        "name": "Diary"
+      }
+    ],
+    "items": [
+      {
+        "id": "school-message",
+        "app": "messages",
+        "type": "message",
+        "threadId": "new-friend",
+        "from": "Daniel",
+        "text": "How was school today at Cedar High?",
+        "time": "18:05",
+        "clue": true
+      },
+      {
+        "id": "pressure",
+        "app": "messages",
+        "type": "message",
+        "threadId": "new-friend",
+        "from": "Daniel",
+        "text": "Do not tell your parents about the gift, they will take it away",
+        "time": "18:20",
+        "clue": true
+      },
+      {
+        "id": "class-chat",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "Maya",
+        "text": "Who has the maths homework?",
+        "date": "14.03",
+        "time": "17:40"
+      },
+      {
+        "id": "unsent",
+        "app": "messages",
+        "type": "draft",
+        "threadId": "new-friend",
+        "text": "I am not sure I should send this"
+      },
+      {
+        "id": "beach-post",
+        "app": "instagram",
+        "type": "post",
+        "from": "noa.b",
+        "text": "Best sunset ever",
+        "picture": "sunset-beach",
+        "likes": "42",
+        "date": "12.03"
+      },
+      {
+        "id": "beach-comment",
+        "app": "instagram",
+        "type": "comment",
+        "postId": "beach-post",
+        "from": "star_gamer12",
+        "text": "Love this spot! Where is it?"
+      },
+      {
+        "id": "insta-profile",
+        "app": "instagram",
+        "type": "profile",
+        "from": "noa.b",
+        "text": "Sunsets and basketball"
+      },
+      {
+        "id": "gamer-profile",
+        "app": "pixo",
+        "type": "profile",
+        "from": "star_gamer12",
+        "text": "Pro gamer, 12 years old",
+        "picture": "gamer-profile"
+      },
+      {
+        "id": "gift",
+        "app": "pixo",
+        "type": "notification",
+        "from": "star_gamer12",
+        "text": "star_gamer12 sent you 100 coins",
+        "clue": true
+      },
+      {
+        "id": "school-photo",
+        "app": "gallery",
+        "type": "photo",
+        "picture": "school-uniform",
+        "location": "Cedar High",
+        "sharedWith": "Everyone",
+        "clue": true
+      },
+      {
+        "id": "gamer-shot",
+        "app": "gallery",
+        "type": "screenshot",
+        "picture": "gamer-headset",
+        "text": "Saved from the game chat"
+      },
+      {
+        "id": "locker",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "diary",
+        "text": "Locker code: 4417",
+        "date": "10.03"
+      },
+      {
+        "id": "prize",
+        "app": "mail",
+        "type": "email",
+        "from": "Prize Team",
+        "subject": "You won 1,000 coins!",
+        "text": "Click the link and enter your password to claim",
+        "clue": true
+      },
+      {
+        "id": "missed",
+        "app": "calls",
+        "type": "call",
+        "from": "Unknown number",
+        "direction": "missed",
+        "time": "21:15"
+      },
+      {
+        "id": "free-coins",
+        "app": "browser",
+        "type": "search",
+        "text": "free game coins"
+      },
+      {
+        "id": "official",
+        "app": "browser",
+        "type": "result",
+        "from": "game-site",
+        "text": "The game never gives coins by email"
+      },
+      {
+        "id": "reverse",
+        "app": "image-search",
+        "type": "match",
+        "of": "gamer-shot",
+        "site": "headset-ads.example",
+        "text": "The same photo appears in an advertisement"
+      },
+      {
+        "id": "week",
+        "app": "screen-time",
+        "type": "usage",
+        "dailyAverage": "5:20",
+        "hours": [45, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 30, 5, 5, 5, 5, 5, 45, 45],
+        "text": "More than usual"
+      }
+    ],
+    "connections": [
+      {
+        "id": "school-leak",
+        "a": "school-photo",
+        "b": "school-message",
+        "answer": "Daniel knows the school because the photo showed its name, and Noa shared it with everyone",
+        "wrong": [
+          "Daniel goes to the same school, so it is normal that he asks about it",
+          "Noa told Daniel the name of her school in an earlier chat",
+          "Everyone in the class knows the name of the school anyway"
+        ],
+        "question": "What in the photo could someone read?"
+      },
+      {
+        "id": "secret-gift",
+        "a": "gift",
+        "b": "pressure",
+        "answer": "A gift followed by a request for secrecy may be a way to make Noa feel she owes something",
+        "wrong": [
+          "The gift was only a joke, and the secret is part of the joke",
+          "Daniel wants Noa to keep the gift safe from other players",
+          "Parents never allow gifts in games, so the secret is fair"
+        ]
+      },
+      {
+        "id": "same-sender",
+        "a": "prize",
+        "b": "gift",
+        "answer": "Both promise coins for free, which may be one person trying to get Noa to follow a link",
+        "wrong": [
+          "The game company sends coins by email and by gift to every player",
+          "The two have nothing in common, since one is mail and one is a game",
+          "Noa won the prize because she received the gift first"
+        ]
+      },
+      {
+        "id": "asks-twice",
+        "a": "school-message",
+        "b": "pressure",
+        "answer": "First a question about school, then a request to hide things: one step after the other",
+        "wrong": [
+          "Daniel is a good friend who asks a lot of questions about everything",
+          "The two messages are from different days so they do not belong together",
+          "Noa should have answered the school question faster"
+        ]
+      }
+    ],
+    "lesson": "You can stop, save the messages, and tell an adult you trust. It was never your fault."
+  },
+  "s2": {
+    "opening": "Time to sort messages in the Bee Kingdom.",
+    "hints": ["A red flag asks for something, or hurries you."],
+    "messages": [
+      {
+        "from": "Daniel",
+        "text": "Send me your address so I can send a gift",
+        "flag": true,
+        "why": "Nobody needs your address to give you a gift",
+        "sign": "Asks for details",
+        "words": "your address"
+      },
+      {
+        "from": "Unknown",
+        "text": "Do not tell anyone about us",
+        "flag": true,
+        "why": "Secrets are a way to separate you from people who care",
+        "sign": "Secrecy",
+        "words": "Do not tell anyone",
+        "realFrom": "An adult pretending to be a child"
+      },
+      {
+        "from": "Gamer",
+        "text": "Quick! The prize ends in one minute",
+        "flag": true,
+        "why": "Hurry stops you from thinking",
+        "sign": "Hurry",
+        "words": "ends in one minute",
+        "hardOnly": true
+      },
+      {
+        "from": "Maya",
+        "text": "Are you coming to my party on Friday?",
+        "flag": false,
+        "why": "A friend you know, asking something ordinary"
+      },
+      {
+        "from": "Teacher",
+        "text": "Do not forget the trip form",
+        "flag": false,
+        "why": "A reminder from a teacher you know"
+      },
+      {
+        "from": "Mom",
+        "text": "Dinner at seven",
+        "flag": false,
+        "why": "A normal message from home"
+      },
+      {
+        "from": "New friend",
+        "text": "Keep it secret and send me your password",
+        "flag": true,
+        "why": "A secret and a password together",
+        "sign": "Secrecy",
+        "words": "Keep it secret",
+        "marks": [
+          {
+            "sign": "Asks for a password",
+            "words": "your password"
+          }
+        ]
+      },
+      {
+        "from": "Stranger",
+        "text": "Come to the park alone today",
+        "flag": true,
+        "why": "Meeting alone with someone you do not know",
+        "sign": "Meeting alone",
+        "words": "alone"
+      }
+    ],
+    "worlds": [
+      {
+        "world": "garden",
+        "opening": "In the garden, friends are easy to tell apart."
+      },
+      {
+        "world": "city",
+        "opening": "In the city, some accounts pretend.",
+        "messages": [
+          {
+            "from": "Prize",
+            "text": "You won! Click here",
+            "flag": true,
+            "why": "Winning a prize you never entered is a sign",
+            "sign": "Fake prize"
+          },
+          {
+            "from": "Bank",
+            "text": "Your account closes today, send the code",
+            "flag": true,
+            "why": "Hurry and a code",
+            "sign": "Hurry",
+            "realFrom": "A stranger"
+          },
+          {
+            "from": "Unknown",
+            "text": "Send me a photo of your home",
+            "flag": true,
+            "why": "Asking for where you live",
+            "sign": "Asks for details"
+          },
+          {
+            "from": "Mom",
+            "text": "Dinner at seven",
+            "flag": false,
+            "why": "A normal message from home"
+          },
+          {
+            "from": "Maya",
+            "text": "See you at school",
+            "flag": false,
+            "why": "A friend you know"
+          },
+          {
+            "from": "Teacher",
+            "text": "Bring the form",
+            "flag": false,
+            "why": "A reminder from a teacher"
+          }
+        ]
+      }
+    ],
+    "lesson": "A message can look friendly and still be a red flag."
+  },
+  "s3": {
+    "hints": ["The warning comes before the problem."],
+    "chatName": "Daniel",
+    "groupName": "Class 7B",
+    "warnings": [
+      {
+        "id": "asks-school",
+        "from": "Daniel",
+        "app": "Messages",
+        "screen": "chat",
+        "text": "Which school do you go to?",
+        "sign": "Asks for details",
+        "why": "A new friend does not need to know where you study",
+        "reply": "I would rather not say. Tell me about your game."
+      },
+      {
+        "id": "offers-gift",
+        "from": "star_gamer12",
+        "app": "Pixo",
+        "screen": "alerts",
+        "text": "I have a gift. Do not tell your parents",
+        "sign": "A gift and a secret",
+        "why": "A gift with a secret is a way to hold you",
+        "reply": "I am telling my mom about it, thanks."
+      }
+    ],
+    "tricky": [
+      {
+        "id": "maya-asks",
+        "from": "Maya",
+        "app": "Messages",
+        "screen": "group",
+        "text": "Where do you live? I want to send you a card",
+        "why": "Maya is a classmate you know, and the card is for your birthday"
+      }
+    ],
+    "story": {
+      "plea": "Please help me stop what happened.",
+      "thanks": "Thank you. It is a different week now.",
+      "afterReplay": "You stopped it. Try the other signs too.",
+      "captions": ["A bad week", "Worrying", "Better", "Good", "A great week"]
+    },
+    "script": [
+      {
+        "screen": "chat",
+        "name": "Daniel",
+        "sub": "online",
+        "day": 2,
+        "messages": [
+          {
+            "kind": "plain",
+            "text": "Hey! New here?",
+            "from": "Daniel"
+          },
+          {
+            "kind": "warning",
+            "ref": "asks-school"
+          }
+        ]
+      },
+      {
+        "screen": "group",
+        "day": 4,
+        "messages": [
+          {
+            "kind": "tricky",
+            "ref": "maya-asks"
+          }
+        ]
+      },
+      {
+        "screen": "alerts",
+        "day": 6,
+        "messages": [
+          {
+            "kind": "warning",
+            "ref": "offers-gift"
+          }
+        ]
+      }
+    ],
+    "lesson": "Stopping early is easier than fixing later."
+  },
+  "s4": {
+    "opening": "Maya needs help. What would help her?",
+    "hints": ["Help means listening first."],
+    "friend": "Maya",
+    "friendGender": "female",
+    "scenario": "Maya got a message from someone she does not know, asking for her photo. What will help her?",
+    "helpful": [
+      {
+        "text": "Ask what happened",
+        "why": "Listening first makes her feel safe"
+      },
+      {
+        "text": "Listen without blaming",
+        "why": "She needs to know it is not her fault"
+      },
+      {
+        "text": "Save the messages",
+        "why": "They help an adult act"
+      },
+      {
+        "text": "Tell a trusted adult",
+        "why": "An adult can take over"
+      },
+      {
+        "text": "Block the sender",
+        "why": "It stops new messages"
+      },
+      {
+        "text": "Stay with her",
+        "why": "Company helps"
+      }
+    ],
+    "harmful": [
+      {
+        "text": "Say it was her fault",
+        "why": "Better: tell her it was not her fault"
+      },
+      {
+        "text": "Reply to the sender",
+        "why": "Better: do not answer, and save the chat"
+      },
+      {
+        "text": "Delete everything",
+        "why": "Better: save the messages first"
+      },
+      {
+        "text": "Keep it secret",
+        "why": "Better: tell an adult you trust"
+      }
+    ],
+    "lesson": "A friend who listens, saves the evidence and tells an adult helps the most."
+  }
+}

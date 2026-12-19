@@ -1,8 +1,14 @@
-import type { ListUnitsResponse, UnitResponse } from '@beesafe/shared';
+import type { ListUnitsResponse, UnitResponse, ValidateUnitResponse } from '@beesafe/shared';
 import type { RequestHandler } from 'express';
 import { parseRequest } from '../http/parse-request.ts';
 import { playerIdOf, unitViewerOf } from '../middleware/session.ts';
-import { createUnitBody, langQuery, listUnitsQuery, unitParams } from '../schemas/requests.ts';
+import {
+  createUnitBody,
+  validateUnitBody,
+  langQuery,
+  listUnitsQuery,
+  unitParams,
+} from '../schemas/requests.ts';
 import type { UnitsService } from '../services/units.service.ts';
 
 /* The handlers are arrow functions, so a route can be given one without losing `this` */
@@ -35,5 +41,11 @@ export class UnitsController {
       .status(201)
       .location(`/api/units/${encodeURIComponent(unit.unit.id)}`)
       .json({ unit } satisfies UnitResponse);
+  };
+
+  /** POST /api/units/validate → 200 with `ok`, the problems and the advice, even for a draft that is not valid */
+  validate: RequestHandler = (req, res) => {
+    const { body } = parseRequest(req, { body: validateUnitBody });
+    res.json(this.#units.validateDraft(body.unit) satisfies ValidateUnitResponse);
   };
 }

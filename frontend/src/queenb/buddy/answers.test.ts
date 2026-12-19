@@ -3,7 +3,6 @@ import { contentFor } from '../../content/content.ts';
 import { queenb as arabic } from '../../content/ar/queenb.ts';
 import { queenb as hebrew } from '../../content/he/queenb.ts';
 import { UNREVIEWED_DANGER_PHRASES } from '../../content/he/safety-words-unreviewed.ts';
-import { unit } from '../../test/fixtures.ts';
 import {
   CALL_NUMBERS,
   greetingExpression,
@@ -206,12 +205,9 @@ test('the greeting is by the hour, and by the streak outside a stage', () => {
   expect(greetingExpression(20)).toBe('joy');
 });
 
-test('the hints: the rich unit’s, stage 4’s own, a unit’s own, and the general ones for a unit that has none', () => {
-  const rich = unit({ id: 'stranger', rich: true });
-  expect(hintsFor(rich, 1, hebrew)).toBe(hebrew.hints[1]);
-  expect(hintsFor(rich, 4, hebrew)).toBe(hebrew.hints['stage-4']);
-  const own = unit({ id: 'bully', s2: { hints: ['רמז של היחידה'] } });
-  expect(hintsFor(own, 2, hebrew)).toEqual(['רמז של היחידה']);
-  expect(hintsFor(own, 1, hebrew)).toBe(hebrew.otherUnits.hints[1]);
-  expect(hintsFor(own, 4, hebrew)).toBe(hebrew.otherUnits.hints[4]);
+test('the hints are the stage’s own, or the general ones for its number', () => {
+  expect(hintsFor({ hints: ['רמז של השלב'] }, 2, hebrew)).toEqual(['רמז של השלב']);
+  expect(hintsFor({ opening: 'פתיחה בלבד' }, 1, hebrew)).toBe(hebrew.hints[1]);
+  expect(hintsFor(undefined, 4, hebrew)).toBe(hebrew.hints[4]);
+  expect(hintsFor(undefined, 3, arabic)).toBe(arabic.hints[3]);
 });

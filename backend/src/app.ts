@@ -17,14 +17,16 @@ import { classAssignmentsRouter } from './routes/class-assignments.routes.ts';
 import { feedRouter } from './routes/feed.routes.ts';
 import { healthRouter } from './routes/health.routes.ts';
 import { meRouter } from './routes/me.routes.ts';
-import { unitsRouter } from './routes/units.routes.ts';
+import { carriesUnitDocument, unitsRouter } from './routes/units.routes.ts';
 
 /** The largest JSON body the API reads. A unit, the largest thing it is sent, is about 20 kB */
 export const BODY_LIMIT = '100kb';
 
 export interface AppDependencies {
-  config: Pick<Config, 'CLIENT_ORIGIN' | 'TRUST_PROXY_HOPS' | 'CLIENT_DIR' | 'SUPABASE_URL'>;
-  container: Container;
+  config: Pick<Config, 'CLIENT_ORIGIN' | 'TRUST_PROXY_HOPS' | 'CLIENT_DIR' | 'SUPABASE_URL'> &
+    Partial<Pick<Config, 'UNITS_V5_DEMO'>>;
+  /** The live container or the version 5 demo's: the app only needs the controllers */
+  container: Pick<Container, 'controllers'>;
   logger: Logger;
 }
 
@@ -59,7 +61,23 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
     }),
   );
   /* PATCH /api/me is a JSON Merge Patch, which has its own media type; plain JSON is taken too */
-  app.use(express.json({ limit: BODY_LIMIT, type: ['application/json', 'application/merge-patch+json'] }));
+  /* A route that carries a unit document reads its own, larger body, after it has checked that a teacher is asking. Which
+     requests are its is decided by Express's own matching of the mount (so /validate/ and another case count, exactly as
+     they reach the route), and not by comparing the URL as text */
+  const readsOwnBody = new WeakSet<object>();
+  const v5 = config.UNITS_V5_DEMO === true;
+  app.use('/api/units', (req, _res, next) => {
+    if (carriesUnitDocument(req.method, req.path, v5)) readsOwnBody.add(req);
+    next();
+  });
+  app.use(
+    express.json({
+      limit: BODY_LIMIT,
+      type: (req) =>
+        !readsOwnBody.has(req) &&
+        /^application\/(json|merge-patch\+json)\b/i.test(req.headers['content-type'] ?? ''),
+    }),
+  );
   /* Every answer is about the player asking, or about now: no browser or proxy may keep one */
   app.use('/api', (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
