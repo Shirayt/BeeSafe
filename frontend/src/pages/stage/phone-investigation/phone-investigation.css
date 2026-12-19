@@ -1,1132 +1,5 @@
-/* שלב 1: הטלפון של נועה, בעיצוב "חלת דבש רכה".
-   הקבצים המשותפים נטענים לפני הקובץ הזה (stage-sheets.ts): צבעי המותג (--card, --ink, --soft, --pink, --blue,
-   --mint, --yel) מגיעים מ־student.css, והגופנים והצללים מ־theme.css. כאן רק המשטחים החמים והדבש של השלב הזה,
-   שבנויים מהם. */
-
-/* ---- בסיס ---- */
-:root {
-  color-scheme: light dark;
-  --outline: #bfadfb;
-  /* בתוך הטלפון המסך תמיד בהיר, גם במצב כהה */
-  --phone-ink: #2d2545;
-  --phone-soft: #5f5a78;
-  --phone-rule: #ece6ff;
-  --phone-tint: #f6f3ff;
-  --phone-cream: #fffbea;
-  --avatar: linear-gradient(135deg, #3fc0b2, #26a396);
-
-  /* חלת דבש רכה: משטחים חמים, דבש להדגשה, ירוק רך להצלחה וכתום רך ל"עוד לא" */
-  --game-bg: light-dark(#fffaf0, #17142a);
-  --surface: var(--card);
-  --surface-warm: light-dark(#fff7e3, #29233d);
-  --honey: var(--yel);
-  --honey-deep: #e2a224;
-  --honey-soft: light-dark(#fff1c4, #3b3221);
-  --honey-line: light-dark(#f0d48a, #6b5a2c);
-  --comb-empty: light-dark(#fffdf6, #231f36);
-  --ok-bg: light-dark(#e6f6ee, #1d3a2f);
-  --ok-ink: light-dark(#1b6a44, #9be2bd);
-  --ok-line: light-dark(#bfe6d0, #2f6a4f);
-  --warn-bg: light-dark(#fff3e6, #3b2a1e);
-  --warn-ink: light-dark(#94470f, #f5bd8c);
-  --hairline: light-dark(rgba(45, 37, 69, 0.09), rgba(255, 255, 255, 0.09));
-  --shadow-1:
-    0 1px 2px light-dark(rgba(70, 50, 10, 0.06), rgba(0, 0, 0, 0.35)),
-    0 6px 18px -10px light-dark(rgba(70, 50, 10, 0.22), rgba(0, 0, 0, 0.6));
-  --shadow-2:
-    0 2px 4px light-dark(rgba(70, 50, 10, 0.06), rgba(0, 0, 0, 0.35)),
-    0 16px 36px -18px light-dark(rgba(70, 50, 10, 0.3), rgba(0, 0, 0, 0.7));
-  --focus: var(--blue-strong);
-  /* צורת התא, לתגים קטנים */
-  --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-}
-:root[data-theme='light'] {
-  color-scheme: light;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
-}
-/* כמו ב־base.css: לאיזה צד על ציר x נמצא סוף השורה */
-:root {
-  --to-end: 1;
-}
-:root[dir='rtl'] {
-  --to-end: -1;
-}
-/* טקסט שמקלידים: הכיוון נקבע לפי מה שנכתב (שם באנגלית בדף עברי לא יהפוך ל־"!Noa"), ושדה ריק נשאר בכיוון הדף.
-   לא dir="auto": ב־Chrome שדה ריק איתו עובר לשמאל לימין */
-input:not([type]),
-input[type='text'],
-input[type='search'],
-textarea {
-  unicode-bidi: plaintext;
-}
-* {
-  box-sizing: border-box;
-  min-width: 0;
-}
-body {
-  margin: 0;
-  min-height: 100vh;
-  background-color: var(--game-bg);
-  background-image: radial-gradient(
-    circle at 88% 0%,
-    light-dark(rgba(255, 217, 90, 0.2), rgba(255, 217, 90, 0.05)) 0,
-    transparent 42%
-  );
-  background-attachment: fixed;
-  color: var(--ink);
-  font:
-    16px/1.5 Rubik,
-    Nunito,
-    system-ui,
-    sans-serif;
-  overflow-x: clip;
-}
-h1,
-h2,
-h3 {
-  font-family: Fredoka, Rubik, Nunito, sans-serif;
-  font-weight: 600;
-  margin: 0;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-p {
-  margin: 0;
-}
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-button:focus-visible,
-a:focus-visible,
-summary:focus-visible,
-input:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-[hidden] {
-  display: none !important;
-}
-.box {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 22px;
-  box-shadow: var(--shadow-1);
-}
-
-/* ---- כפתורים ---- */
-.btn {
-  background: var(--honey);
-  color: var(--deep);
-  border: 1px solid var(--honey-deep);
-  border-radius: 14px;
-  box-shadow: 0 2px 0 var(--honey-deep);
-  padding: 10px 20px;
-  font-weight: 700;
-  font-size: 16px;
-  min-height: 48px;
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s,
-    background-color 0.12s;
-}
-.btn:hover {
-  background: #ffe27c;
-  transform: translateY(-1px);
-}
-.btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--honey-deep);
-}
-.btn.alt {
-  background: var(--surface);
-  color: var(--ink);
-  border-color: var(--hairline);
-  box-shadow: var(--shadow-1);
-}
-a.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-}
-.btn-small {
-  cursor: pointer;
-  min-height: 40px;
-  padding: 6px 14px;
-  border: 1.5px solid var(--honey-line);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 14px;
-  transition: background-color 0.12s;
-}
-.btn-small:hover {
-  background: var(--honey-soft);
-}
-.btn-small:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.demo {
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 700;
-  background: var(--deep);
-  color: var(--yel);
-  padding: 2px 10px;
-  border-radius: 99px;
-}
-/* מספר קטן ליד כותרת */
-.count-chip {
-  display: inline-grid;
-  place-items: center;
-  min-width: 26px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 99px;
-  background: var(--honey-soft);
-  color: light-dark(var(--deep), var(--honey));
-  font-family: Rubik, Nunito, sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-/* ---- כותרת עליונה: styles/stage-header.css. כאן רק מה ששונה בשלב הזה ---- */
-.xp {
-  color: var(--deep);
-}
-
-/* ---- מסך פתיחה ---- */
-.stage {
-  position: relative;
-  padding: clamp(16px, 2.5vw, 28px) max(4vw, 14px) 64px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-/* קרם ולבן, נגיעות של דבש ולבנדר, פינות מעוגלות וקווים דקים. הכול קומפקטי: בלי כרטיסי פרטים ובלי בחירת רמה */
-.brief {
-  max-width: 560px;
-  margin: 3vh auto 0;
-  padding: clamp(20px, 3.5vw, 32px);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  background: var(--comb-empty);
-  border: 1px solid var(--honey-line);
-  border-radius: 24px;
-  box-shadow: var(--shadow-1);
-}
-.brief .tag {
-  align-self: flex-start;
-  background: var(--honey-soft);
-  color: light-dark(var(--deep), var(--honey));
-  border: 1px solid var(--honey-line);
-  border-radius: 99px;
-  padding: 2px 12px;
-  font-size: 13px;
-  font-weight: 700;
-}
-.brief-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  font-size: clamp(28px, 4.6vw, 38px);
-  line-height: 1.15;
-}
-/* הטלפון הקטן שליד הכותרת, כמו הטלפון שבמשחק */
-.brief-phone {
-  width: 30px;
-  flex: none;
-}
-.brief-phone-frame {
-  fill: #1d1b24;
-}
-.brief-phone-screen {
-  fill: #ffe9a8;
-}
-.brief-phone-dock {
-  fill: rgba(255, 255, 255, 0.7);
-}
-/* ההודעה מטליה: כרטיס לבנדר קטן, כמו התראה */
-.opening-message {
-  background: light-dark(#f3efff, #2a2443);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 12px 16px;
-  font-size: 16px;
-  line-height: 1.6;
-}
-.opening-message strong {
-  display: block;
-  font-size: 14px;
-  color: var(--pink-strong);
-  margin-bottom: 2px;
-}
-.opening-message p {
-  margin: 0;
-}
-.mission {
-  background: var(--surface-warm);
-  color: var(--ink);
-  border: 1px solid var(--honey-line);
-  border-radius: 18px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  overflow-wrap: break-word;
-}
-.mission h3 {
-  margin: 0;
-  font-size: 1.2em;
-}
-/* חלת הדבש של המשימה: קטנה, כ־110 פיקסלים לשישה תאים */
-.mission-comb {
-  width: 112px;
-  height: auto;
-}
-.mission-comb .cell-base,
-.mission-comb .cell-fill {
-  stroke-width: 2;
-}
-.cell-ask {
-  fill: var(--honey-deep);
-  font-family: Fredoka, Rubik, sans-serif;
-  font-weight: 600;
-  font-size: 17px;
-}
-.mission-goal {
-  margin: 0;
-  font-family: Fredoka, Rubik, sans-serif;
-  font-weight: 600;
-  font-size: 21px;
-  color: light-dark(#8a5a12, var(--honey));
-}
-.mission-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-/* המספר בתא דבש קטן, בתחילת השורה (מימין בעברית), והטקסט מיד אחריו */
-.mission-steps li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: start;
-  background: var(--surface);
-  border: 1px solid var(--honey-line);
-  border-radius: 12px;
-  padding: 8px 12px;
-  font-size: 15px;
-}
-.step-num {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 27px;
-  clip-path: var(--hex);
-  background: var(--honey);
-  color: var(--deep);
-  font-family: Fredoka, Rubik, sans-serif;
-  font-weight: 700;
-  font-size: 14px;
-}
-.start-btn {
-  align-self: stretch;
-  background: var(--honey);
-  color: #4a2f0a;
-  border-color: var(--honey-deep);
-  box-shadow: 0 4px 0 var(--honey-deep);
-  border-radius: 16px;
-}
-.start-btn:hover {
-  box-shadow: 0 6px 0 var(--honey-deep);
-}
-.start-btn:active {
-  box-shadow: 0 1px 0 var(--honey-deep);
-}
-
-/* ---- פריסת המשחק: טלפון ולוח חקירה ---- */
-.game {
-  display: none;
-}
-.game.on {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
-  grid-template-areas:
-    'hud hud'
-    'board phone';
-  align-items: start;
-  gap: 20px 28px;
-}
-.hud {
-  grid-area: hud;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  align-items: center;
-  justify-content: space-between;
-  background: light-dark(rgba(255, 255, 255, 0.78), rgba(35, 31, 54, 0.88));
-  border: 1px solid var(--hairline);
-  border-radius: 20px;
-  padding: 8px 10px;
-  box-shadow: var(--shadow-1);
-  backdrop-filter: blur(8px);
-}
-.hud-actions,
-.hud-jump {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.hud .btn {
-  padding: 6px 16px;
-  min-height: 44px;
-  font-size: 15px;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1.5px solid var(--honey-line);
-  box-shadow: none;
-}
-.hud .btn:hover {
-  background: var(--honey-soft);
-}
-.hud .btn-hint {
-  background: var(--honey);
-  color: var(--deep);
-  border-color: var(--honey-deep);
-}
-.hud .btn-hint:hover {
-  background: #ffe27c;
-}
-/* בין הטלפון ללוח: רק כשהם אחד מתחת לשני */
-.hud-jump {
-  display: none;
-}
-.jump-count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  margin-inline-start: 8px;
-  padding: 0 6px;
-  border-radius: 99px;
-  background: var(--honey);
-  color: var(--deep);
-  font-size: 12px;
-  font-weight: 800;
-}
-.count {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  padding: 2px 8px;
-}
-
-/* ---- התאים שסופרים את הקשרים (Honeycomb.tsx) ---- */
-.comb {
-  display: inline-flex;
-  align-items: center;
-}
-.comb .cell {
-  width: 26px;
-  height: 30px;
-  flex: none;
-  overflow: visible;
-}
-.comb .cell + .cell {
-  margin-inline-start: -3px;
-}
-.cell-base {
-  fill: var(--comb-empty);
-  stroke: var(--honey-line);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-.cell-fill {
-  fill: var(--honey);
-  stroke: var(--honey-deep);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.cell-check {
-  fill: none;
-  stroke: var(--deep);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.hex-check {
-  width: 16px;
-  height: 18px;
-  flex: none;
-}
-.link-mark {
-  width: 48px;
-  height: 37px;
-  overflow: visible;
-}
-.link-mark-line {
-  stroke: var(--honey-deep);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 3 5;
-}
-
-/* ---- הטלפון ---- */
-.phone-wrap {
-  grid-area: phone;
-  position: sticky;
-  top: 16px;
-}
-.phone {
-  background: #1d1b24;
-  border-radius: 48px;
-  padding: 11px;
-  box-shadow:
-    var(--shadow-2),
-    inset 0 0 0 1.5px #3b3846,
-    inset 0 0 0 4px #121117;
-  width: 100%;
-  position: relative;
-}
-/* האי בראש המסך */
-.phone::before {
-  content: '';
-  position: absolute;
-  top: 19px;
-  left: 50%; /* כיוון קבוע */
-  transform: translateX(-50%);
-  width: 92px;
-  height: 25px;
-  background: #0b0b0f;
-  border-radius: 99px;
-  z-index: 9;
-}
-/* כפתור הצד, כמו בטלפון אמיתי */
-.phone::after {
-  content: '';
-  position: absolute;
-  top: 150px;
-  right: -3px; /* כיוון קבוע */
-  width: 3px;
-  height: 64px;
-  border-radius: 2px;
-  background: #2b2933;
-}
-.screen {
-  background: var(--phone-tint);
-  color: var(--phone-ink);
-  border-radius: 38px;
-  height: min(760px, calc(100vh - 120px));
-  min-height: 540px;
-  overflow: hidden;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-.status-bar {
-  display: flex;
-  justify-content: space-between;
-  padding: 14px 28px 4px;
-  font-size: 13px;
-  font-weight: 700;
-  direction: ltr;
-  position: relative;
-  z-index: 3;
-  background: #fff;
-}
-.status-bar[data-app='home'] {
-  background: #fffaf1;
-}
-.view {
-  flex: 1;
-  overflow-y: auto;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  outline: none;
-}
-/* מסך חדש נכנס בעדינות. ב־CSS ולא ב־Motion: בדיקת הגרירה מחכה לסוף ההנפשות של המסך (getAnimations) */
-.view.in {
-  animation: screen-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@keyframes screen-in {
-  from {
-    transform: translateY(8px) scale(0.985);
-    opacity: 0;
-  }
-}
-.home-btn {
-  height: 22px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-.home-btn:focus-visible {
-  outline-offset: -3px;
-}
-.home-btn i {
-  width: 120px;
-  height: 5px;
-  border-radius: 99px;
-  background: var(--phone-ink);
-  opacity: 0.7;
-}
-.toast {
-  position: fixed;
-  bottom: 22px;
-  left: 50%; /* כיוון קבוע */
-  transform: translate(-50%, 140%);
-  visibility: hidden;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--hairline);
-  border-radius: 16px;
-  box-shadow: var(--shadow-2);
-  padding: 12px 18px;
-  width: max-content;
-  max-width: min(92vw, 460px);
-  z-index: 40;
-  transition: transform 0.3s cubic-bezier(0.2, 1.2, 0.4, 1);
-  font-size: 15px;
-}
-.toast.on {
-  transform: translate(-50%, 0);
-  visibility: visible;
-}
-.toast b {
-  font-family: Fredoka, Rubik, sans-serif;
-  font-weight: 600;
-  font-size: 18px;
-  display: block;
-}
-.toast.good {
-  background: var(--ok-bg);
-  color: var(--ok-ink);
-  border-color: var(--ok-line);
-}
-
-/* ---- מסך הבית ---- */
-/* מסך הבית: קרם רך, וחלת דבש שכמעט לא רואים. בתוך הטלפון המסך תמיד בהיר, גם במצב כהה, כמו שאר המסכים שלו.
-   הטפט הוא של המסך כולו, כך שהוא נמשך עד הקצה התחתון, מאחורי הפס של כפתור הבית, בלי רצועה בהירה */
-.screen:has(.home) {
-  --home-cream: #fffaf1;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 1 54 16v30L28 61 2 46V16zM28 61v36' fill='none' stroke='%23d9b25a' stroke-opacity='.13' stroke-width='1.2'/%3E%3C/svg%3E"),
-    radial-gradient(120% 70% at 50% 0%, #fffdf8 0%, transparent 70%),
-    linear-gradient(180deg, var(--home-cream) 0%, #fbf2df 100%);
-}
-.home {
-  flex: 1;
-  padding: 22px 10px 12px;
-  display: flex;
-  flex-direction: column;
-}
-/* ארבע בשורה; השורה האחרונה, כשהיא לא מלאה, מתחילה בצד שבו מתחילה השורה (מימין בעברית) */
-.apps {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  row-gap: 20px;
-}
-.apps .app {
-  flex: 0 0 25%;
-}
-.dock {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin-top: auto;
-  padding: 10px 6px;
-  border-radius: 30px;
-  background: rgba(255, 255, 255, 0.52);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow:
-    0 10px 24px -16px rgba(120, 90, 40, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(14px) saturate(1.2);
-}
-.app {
-  background: none;
-  border: 0;
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  color: var(--phone-ink);
-  position: relative;
-  padding: 2px 0;
-  transition: transform 0.15s;
-}
-.app:hover {
-  transform: translateY(-2px);
-}
-/* האייקון: שטוח, בצבע אחד (APP_COLORS), בלי מעבר צבע ובלי צל. מסגרת דקה רק כדי שהבהירים ייראו על הקרם */
-.app .icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(45, 37, 69, 0.08);
-}
-.app .icon svg {
-  width: 32px;
-  height: 32px;
-}
-.app-name {
-  max-width: 100%;
-  padding: 0 2px;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* ההתראות: בפינה העליונה של האייקון, בצד שבו מתחילה השורה.
-   לא לקצר ל-bd: זה שם המחלקה של הדבורה הצפה ב-Buddy.tsx */
-.app .badge {
-  position: absolute;
-  top: -5px;
-  inset-inline-start: calc(50% - 36px);
-  background: #e5574a;
-  color: #fff;
-  border: 2px solid var(--home-cream);
-  border-radius: 99px;
-  min-width: 22px;
-  padding: 0 5px;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 18px;
-  text-align: center;
-  box-shadow: 0 2px 4px -1px rgba(150, 40, 30, 0.35);
-}
-
-/* ---- אפליקציות ---- */
-.app-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px 10px;
-  background: #fff;
-  border-bottom: 1px solid var(--phone-rule);
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  flex: none;
-}
-.app-bar .back {
-  border: 0;
-  background: #fff3cc;
-  color: var(--phone-ink);
-  border-radius: 12px;
-  width: 40px;
-  height: 40px;
-  font-size: 22px;
-  font-weight: 800;
-  flex: none;
-}
-.app-bar .back:hover {
-  background: #ffe7a3;
-}
-.app-bar b {
-  display: block;
-  line-height: 1.2;
-}
-.app-bar small {
-  color: var(--phone-soft);
-  font-size: 12px;
-}
-.ava {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--phone-ink);
-  font-family: Fredoka, Rubik, sans-serif;
-  font-weight: 600;
-  font-size: 19px;
-  border: 1px solid rgba(45, 37, 69, 0.1);
-  flex: none;
-}
-.list {
-  background: #fff;
-  flex: 1;
-}
-.list-row,
-.list-link {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  text-align: start;
-  background: none;
-}
-.list-row {
-  padding: 11px 14px;
-  min-height: 56px;
-  border-bottom: 1px solid #f1ecf8;
-  background: #fff;
-}
-.list-row:hover {
-  background: #fffaeb;
-}
-.list-link {
-  flex: 1;
-  padding: 0;
-  border: 0;
-}
-.list-row .main {
-  flex: 1;
-}
-.list-row b {
-  display: block;
-}
-.list-row small {
-  display: block;
-  color: var(--phone-soft);
-  font-size: 13px;
-}
-.list-link small {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.list-row time {
-  font-size: 12px;
-  color: var(--phone-soft);
-  align-self: flex-start;
-  direction: ltr;
-}
-.list-row .side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-.list-row .unread {
-  background: #c93a2e;
-  color: #fff;
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 800;
-  min-width: 20px;
-  text-align: center;
-  padding: 0 5px;
-}
-.section-title {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--phone-soft);
-  padding: 10px 14px 4px;
-  background: var(--phone-tint);
-}
-.pad .section-title {
-  margin: 0 -14px;
-}
-.toggle {
-  width: 44px;
-  height: 26px;
-  border-radius: 99px;
-  background: #3fc0b2;
-  border: 1px solid rgba(45, 37, 69, 0.12);
-  position: relative;
-  flex: none;
-}
-.toggle::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  right: 2px; /* כיוון קבוע */
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-.chat {
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: var(--phone-tint);
-  flex: 1;
-}
-.day {
-  align-self: center;
-  font-size: 12px;
-  background: #fff;
-  border-radius: 99px;
-  padding: 2px 12px;
-  color: var(--phone-soft);
-  margin: 4px 0;
-}
-.msg {
-  max-width: 84%;
-  padding: 8px 12px;
-  border-radius: 18px;
-  font-size: 15px;
-  line-height: 1.45;
-  align-self: flex-start;
-  background: #fff;
-  border-start-start-radius: 6px;
-  box-shadow: 0 1px 1px rgba(45, 37, 69, 0.06);
-}
-.msg.me {
-  align-self: flex-end;
-  background: #ffeaa8;
-  border-start-start-radius: 18px;
-  border-start-end-radius: 6px;
-}
-.msg time {
-  display: block;
-  font-size: 11px;
-  color: var(--phone-soft);
-  direction: ltr;
-  text-align: end;
-}
-.pad {
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: #fff;
-  flex: 1;
-}
-.tile {
-  border: 1px solid var(--phone-rule);
-  border-radius: 14px;
-  padding: 10px 12px;
-  background: #fdfbff;
-  width: 100%;
-}
-.tile small {
-  display: block;
-  color: var(--phone-soft);
-  font-size: 12px;
-}
-.tile b {
-  display: block;
-}
-.tile .big-number {
-  font-family: Fredoka, Rubik, sans-serif;
-  font-size: 30px;
-  font-weight: 600;
-}
-.tile-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.tile-link > button:first-child {
-  flex: 1;
-  border: 0;
-  padding: 0;
-  background: none;
-  text-align: start;
-}
-.post-image,
-.tile > svg {
-  display: block;
-  width: 100%;
-  border-radius: 12px;
-}
-.thumb {
-  display: block;
-  width: 64px;
-  height: 64px;
-  object-fit: cover;
-  border-radius: 50%;
-}
-.cover {
-  height: 96px;
-  background: repeating-linear-gradient(45deg, #26a396 0 14px, #2f5be0 14px 28px);
-  flex: none;
-}
-.profile-photo {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  margin-top: -50px;
-}
-.profile-photo .frame {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  border: 4px solid #fff;
-  outline: 2px solid var(--phone-ink);
-  background: var(--avatar);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.profile-photo svg {
-  width: 54px;
-}
-.profile-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.profile-name b {
-  display: block;
-  font-family: Fredoka, Rubik, sans-serif;
-  font-size: 22px;
-  font-weight: 600;
-}
-.profile-name small {
-  color: var(--phone-soft);
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  text-align: center;
-}
-.stats b {
-  font-family: Fredoka, Rubik, sans-serif;
-  font-weight: 600;
-  font-size: 22px;
-}
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-  background: #fff;
-}
-.shot {
-  position: relative;
-  aspect-ratio: 1;
-}
-.shot > button:first-child {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  padding: 0;
-}
-.shot .add-btn {
-  position: absolute;
-  bottom: 4px;
-  inset-inline-end: 4px;
-}
-.gallery svg,
-.photo svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.gallery img,
-.photo img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-.photo {
-  position: relative;
-  aspect-ratio: 1;
-}
-.photo .add-btn {
-  position: absolute;
-  bottom: 8px;
-  inset-inline-end: 8px;
-}
-.meta {
-  background: #fff;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-  flex: 1;
-}
-.meta div {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  border-bottom: 1px solid #f1ecf8;
-  padding-bottom: 5px;
-}
-.meta span {
-  color: var(--phone-soft);
-}
-/* תמונה מהבאקט שממלאת את המסגרת שלה (תמונת פרופיל, אווטאר) */
-.photo-fill {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-.ava,
-span.thumb {
-  overflow: hidden;
-}
-.note {
-  background: #fff8d6;
-  flex: 1;
-  padding: 16px;
-  font-size: 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.note-entry {
-  padding: 6px 8px;
-}
-.note-entry b {
-  display: block;
-  font-size: 12px;
-  color: #6f6120;
-}
-.chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 140px;
-  padding: 8px;
-  direction: ltr;
-}
-.chart i {
-  flex: 1;
-  background: #26a396;
-  border-radius: 3px 3px 0 0;
-  min-height: 2px;
-}
-.chart i.night {
-  background: #8a6ee8;
-}
-.chart-axis {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: var(--phone-soft);
-  direction: ltr;
-  padding: 0 8px;
-}
+/* שלב 1 של היחידה "stranger": האפליקציות שיש רק בטלפון של נועה (פיקסו, אינסטגרם, חיפוש תמונה, דואר, שיחות,
+   לוח שנה). נטען אחרי phone-kit/phone-kit.css, שבו הטלפון, הלוח והכרטיסים המשותפים. הצבעים: --phone-* ב־theme.css */
 
 /* ---- פיקסו: הפרופיל של נועה, באותו מבנה כמו של טליה (PixoApp.tsx) ---- */
 .profile-photo.mine {
@@ -1139,7 +12,7 @@ span.thumb {
   flex: none;
 }
 .profile-photo button.frame:hover {
-  outline-color: var(--honey-deep);
+  outline-color: var(--phone-honey-deep);
 }
 .profile-photo .zoom {
   position: absolute;
@@ -1148,10 +21,10 @@ span.thumb {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--phone-screen);
   display: grid;
   place-items: center;
-  box-shadow: 0 1px 3px rgba(45, 37, 69, 0.25);
+  box-shadow: 0 1px 3px var(--phone-zoom-shadow);
 }
 .profile-photo .zoom svg {
   width: 16px;
@@ -1178,8 +51,8 @@ span.thumb {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: #120f1f;
-  color: #fff;
+  background: var(--phone-viewer-bg);
+  color: var(--phone-on-dark);
 }
 .viewer-bar {
   display: flex;
@@ -1192,16 +65,16 @@ span.thumb {
   height: 40px;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  background: var(--phone-on-dark-soft);
+  color: var(--phone-on-dark);
   font-size: 24px;
   line-height: 1;
 }
 .viewer-close:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: var(--phone-on-dark-hover);
 }
 .viewer-close:focus-visible {
-  outline: 3px solid var(--honey);
+  outline: 3px solid var(--phone-honey);
   outline-offset: 2px;
 }
 .viewer-photo {
@@ -1223,7 +96,7 @@ span.thumb {
   align-self: stretch;
 }
 .viewer-photo .my-name small {
-  color: #d9d4ea;
+  color: var(--phone-on-dark-muted);
 }
 .viewer-photo .add-btn {
   align-self: flex-start;
@@ -1232,7 +105,7 @@ span.thumb {
 
 /* ---- אינסטגרם: פרופיל, רשת ופוסט (InstagramApp.tsx) ---- */
 .ig {
-  background: #fff;
+  background: var(--phone-screen);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1263,15 +136,15 @@ span.thumb {
   height: 76px;
   border-radius: 50%;
   padding: 3px;
-  background: conic-gradient(from 200deg, #ffd95a, #fb8c69, #d4479b, #8a6ee8, #ffd95a);
+  background: var(--phone-ig-ring);
   flex: none;
 }
 .ig-avatar span {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border: 3px solid #fff;
-  background: linear-gradient(135deg, #fff1c4, #ffd2c2);
+  border: 3px solid var(--phone-screen);
+  background: var(--phone-ig-avatar);
   display: grid;
   place-items: center;
   font-family: Fredoka, Rubik, sans-serif;
@@ -1357,11 +230,11 @@ span.thumb {
   border-radius: 50%;
   overflow: hidden;
   background: var(--phone-tint);
-  border: 3px solid #fff;
-  outline: 1.5px solid #dbdbdb;
+  border: 3px solid var(--phone-screen);
+  outline: 1.5px solid var(--phone-ig-bubble-line);
 }
 .ig-highlight:hover .ig-bubble {
-  outline-color: var(--honey-deep);
+  outline-color: var(--phone-honey-deep);
 }
 
 /* A highlight's stories, over the profile: the whole screen goes dark, the status bar and the home bar too */
@@ -1370,11 +243,11 @@ span.thumb {
 }
 .screen:has(.story-viewer),
 .screen:has(.story-viewer) .status-bar {
-  background: #0d0d0f;
-  color: #fff;
+  background: var(--phone-story-bg);
+  color: var(--phone-on-dark);
 }
 .screen:has(.story-viewer) .home-btn i {
-  background: #fff;
+  background: var(--phone-on-dark);
 }
 .story-viewer {
   position: absolute;
@@ -1384,8 +257,8 @@ span.thumb {
   flex-direction: column;
   gap: 10px;
   padding: 6px 10px 10px;
-  background: #0d0d0f;
-  color: #fff;
+  background: var(--phone-story-bg);
+  color: var(--phone-on-dark);
 }
 .story-bars {
   display: flex;
@@ -1395,13 +268,13 @@ span.thumb {
   flex: 1;
   height: 2.5px;
   border-radius: 99px;
-  background: rgb(255 255 255 / 35%);
+  background: var(--phone-story-track);
   overflow: hidden;
 }
 .story-bar i {
   display: block;
   height: 100%;
-  background: #fff;
+  background: var(--phone-on-dark);
 }
 /* The story playing fills its bar, from the side the text starts on */
 .story-bar i.playing {
@@ -1434,7 +307,7 @@ span.thumb {
   border: 0;
 }
 .story-head time {
-  color: rgb(255 255 255 / 70%);
+  color: var(--phone-story-muted);
   font-size: 13px;
 }
 .story-close {
@@ -1444,18 +317,18 @@ span.thumb {
   border: 0;
   border-radius: 50%;
   background: none;
-  color: #fff;
+  color: var(--phone-on-dark);
   font-size: 30px;
   line-height: 1;
   display: grid;
   place-items: center;
 }
 .story-close:hover {
-  background: rgb(255 255 255 / 14%);
+  background: var(--phone-story-hover);
 }
 .story-close:focus-visible,
 .story-tap:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--phone-on-dark);
   outline-offset: -2px;
 }
 .story-photo {
@@ -1467,7 +340,7 @@ span.thumb {
   place-items: center;
   border-radius: 14px;
   overflow: hidden;
-  background: #1c1c20;
+  background: var(--phone-story-photo);
 }
 .story-photo img {
   object-fit: contain;
@@ -1482,7 +355,7 @@ span.thumb {
   margin-inline: auto;
   padding: 6px 14px;
   border-radius: 10px;
-  background: rgb(0 0 0 / 55%);
+  background: var(--phone-story-caption);
   font-size: 18px;
   font-weight: 700;
   text-align: center;
@@ -1545,7 +418,7 @@ span.thumb {
 }
 .ig-post {
   position: relative;
-  background: #fff;
+  background: var(--phone-screen);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1595,11 +468,11 @@ span.thumb {
   height: 230px;
   position: relative;
   overflow: hidden;
-  background: var(--avatar);
+  background: var(--phone-avatar);
   display: grid;
   place-items: center;
   flex: none;
-  box-shadow: inset 0 0 0 1px rgba(45, 37, 69, 0.08);
+  box-shadow: inset 0 0 0 1px var(--phone-edge);
 }
 .scan-box svg,
 .scan-box img {
@@ -1617,8 +490,8 @@ span.thumb {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 217, 90, 0.28) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 217, 90, 0.28) 1px, transparent 1px);
+    linear-gradient(var(--phone-scan-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--phone-scan-grid) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 .scan-line {
@@ -1626,8 +499,8 @@ span.thumb {
   inset-inline: 0;
   top: 0;
   height: 10px;
-  background: linear-gradient(transparent, #ffd95a 45%, #fff3c4 50%, #ffd95a 55%, transparent);
-  box-shadow: 0 0 22px 8px rgba(255, 217, 90, 0.55);
+  background: var(--phone-scan-beam);
+  box-shadow: 0 0 22px 8px var(--phone-scan-glow);
 }
 .scan-progress {
   display: grid;
@@ -1644,7 +517,7 @@ span.thumb {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #ffd95a, #e2a224);
+  background: var(--phone-scan-progress);
 }
 .scan-progress small {
   color: var(--phone-soft);
@@ -1680,10 +553,10 @@ span.thumb {
   border-radius: 10px;
   padding: 0;
   overflow: hidden;
-  background: var(--avatar);
+  background: var(--phone-avatar);
 }
 .pick button[aria-pressed='true'] {
-  outline: 3px solid var(--honey-deep);
+  outline: 3px solid var(--phone-honey-deep);
   outline-offset: 2px;
 }
 .pick svg,
@@ -1712,7 +585,7 @@ span.thumb {
   border: 1px solid var(--phone-rule);
   border-radius: 14px;
   overflow: hidden;
-  background: #fdfbff;
+  background: var(--phone-tile);
   height: 100%;
 }
 .result-open {
@@ -1725,7 +598,7 @@ span.thumb {
 .result-image {
   display: block;
   aspect-ratio: 1;
-  background: var(--avatar);
+  background: var(--phone-avatar);
   overflow: hidden;
 }
 .result-image svg {
@@ -1763,7 +636,7 @@ span.thumb {
 .back-link {
   align-self: flex-start;
   border: 0;
-  background: #fff3cc;
+  background: var(--phone-back);
   color: var(--phone-ink);
   border-radius: 99px;
   padding: 8px 14px;
@@ -1771,1066 +644,11 @@ span.thumb {
   min-height: 40px;
 }
 .back-link:hover {
-  background: #ffe7a3;
+  background: var(--phone-back-hover);
 }
 .no-match {
-  border-color: #bfe6d0;
-  background: #f1fbf6;
-}
-
-/* ---- כפתור "לחיבור נוסף" בקשרים שנמצאו (CompletedLinks.tsx) ---- */
-.reuse {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 0 10px;
-  border-radius: 99px;
-  border: 1.5px solid var(--honey-line);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-.reuse:hover {
-  background: var(--honey-soft);
-}
-.reuse[aria-pressed='true'] {
-  background: var(--honey);
-  border-color: var(--honey-deep);
-  color: var(--deep);
-}
-
-/* ---- פריטים שאפשר לאסוף ללוח ---- */
-[data-item] {
-  cursor: grab;
-}
-/* מה שאפשר לאסוף מסומן בעדינות כשמצביעים עליו */
-[data-item]:hover {
-  outline: 2px dashed rgba(226, 162, 36, 0.55);
-  outline-offset: -2px;
-}
-.add-btn {
-  cursor: pointer;
-  display: inline-grid;
-  place-items: center;
-  border: 1.5px solid #f0d48a;
-  border-radius: 10px;
-  background: #fff;
-  color: var(--phone-ink);
-  min-width: 32px;
-  min-height: 32px;
-  padding: 0 6px;
-  margin: 3px;
-  font-weight: 700;
-  line-height: 1;
-  box-shadow: 0 1px 2px rgba(120, 80, 0, 0.12);
-  transition: background-color 0.12s;
-}
-.add-btn:hover:not(:disabled) {
-  background: #fff1c4;
-}
-.add-btn:disabled {
-  background: #e6f6ee;
-  border-color: #bfe6d0;
-  color: #1b6a44;
-  cursor: default;
-  box-shadow: none;
-}
-.add-mark {
-  display: inline-block;
-}
-
-/* ---- לוח החקירה ----
-   בלי שמות כלליים כמו card או row: UnlockDialog.tsx משתמש בהם בחלון "פריט חדש" שנפתח באותו דף. */
-.board {
-  grid-area: board;
-  padding: clamp(16px, 2vw, 24px);
-}
-.board-head h2 {
-  font-size: 28px;
-}
-.board .goal,
-.board .sub {
-  color: var(--soft);
-  font-size: 15px;
-  margin-top: 4px;
-}
-.bee-panel {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--surface-warm);
-  border-radius: 16px;
-  padding: 8px 12px;
-  margin: 14px 0;
-}
-@keyframes bee-float {
-  50% {
-    transform: translateY(-3px);
-  }
-}
-.bee-panel-bee {
-  animation: bee-float 3.6s ease-in-out infinite;
-  display: block;
-  width: 52px;
-  flex: none;
-}
-.bee-panel-say {
-  flex: 1;
-}
-.bee-panel-say b {
-  font-size: 13px;
-  color: var(--soft);
-}
-.bee-panel-say p {
-  font-weight: 600;
-}
-
-/* ---- מקום החיבור (ConnectionWorkspace.tsx) ---- */
-.workspace {
-  background: var(--surface-warm);
-  border: 1px solid var(--honey-line);
-  border-radius: 18px;
-  padding: 14px;
-  margin: 0 0 18px;
-}
-.workspace h3 {
-  font-size: 19px;
-}
-.ws-help {
-  color: var(--soft);
-  font-size: 14px;
-  margin: 2px 0 10px;
-}
-.slots {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 8px;
-  align-items: stretch;
-}
-.slot {
-  display: flex;
-  flex-direction: column;
-}
-.slot > .mini {
-  flex: 1;
-}
-.slot.empty {
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 72px;
-  border: 2px dashed var(--honey-line);
-  border-radius: 14px;
-  background: var(--comb-empty);
-  color: var(--soft);
-  font-weight: 600;
-  font-size: 14px;
-}
-.slot-num,
-.ev-slot {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 27px;
-  flex: none;
-  clip-path: var(--hex);
-  background: var(--honey-soft);
-  color: light-dark(var(--deep), var(--honey));
-  font-size: 13px;
-  font-weight: 800;
-}
-.ev-slot {
-  background: var(--honey);
-  color: var(--deep);
-}
-.slot-out {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex: none;
-  margin-inline-start: auto;
-  border: 0;
-  border-radius: 50%;
-  background: var(--hairline);
-  color: var(--ink);
-  font-size: 20px;
-  line-height: 1;
-}
-.slot-out:hover {
-  background: var(--honey-soft);
-}
-.ws-mark {
-  align-self: center;
-  display: grid;
-  place-items: center;
-}
-.ws-mark.on .cell-base {
-  fill: var(--honey-soft);
-  stroke: var(--honey-deep);
-}
-#linkEditor {
-  margin-top: 12px;
-  scroll-margin: 16px;
-}
-#linkEditor:empty {
-  margin-top: 0;
-}
-.link-status {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 15px;
-}
-.link-status.good {
-  background: var(--ok-bg);
-  color: var(--ok-ink);
-}
-.link-status.bad {
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-}
-.status-dot {
-  width: 10px;
-  height: 11px;
-  flex: none;
-  margin-top: 6px;
-  clip-path: var(--hex);
-  background: var(--honey-deep);
-}
-.link-status.good .status-dot,
-.link-status.bad .status-dot {
-  background: currentColor;
-}
-
-/* השאלה: QueenB שואלת, וההסברים הם כרטיסים לבחירה */
-.ws-bee {
-  margin: 0 0 12px;
-}
-.ws-bee .qbb-bee {
-  width: 60px;
-}
-.ws-bee h3 {
-  font-size: 17px;
-}
-.options {
-  display: grid;
-  gap: 8px;
-}
-.link-option {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1.5px solid var(--hairline);
-  box-shadow: var(--shadow-1);
-  cursor: pointer;
-  font-size: 15px;
-  line-height: 1.45;
-  transition:
-    border-color 0.12s,
-    background-color 0.12s;
-}
-.link-option:hover {
-  border-color: var(--honey-line);
-}
-.link-option:has(input:checked) {
-  border-color: var(--honey-deep);
-  background: var(--honey-soft);
-}
-.link-option input {
-  appearance: none;
-  flex: none;
-  display: grid;
-  place-content: center;
-  width: 20px;
-  height: 20px;
-  margin: 1px 0 0;
-  border-radius: 50%;
-  border: 2px solid var(--honey-deep);
-  background: var(--surface);
-  cursor: pointer;
-}
-.link-option input::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: light-dark(var(--deep), var(--honey));
-  transform: scale(0);
-  transition: transform 0.12s;
-}
-.link-option input:checked::before {
-  transform: scale(1);
-}
-.ws-question form .btn {
-  margin-top: 12px;
-}
-.link-feedback {
-  min-height: 1.5em;
-  margin-top: 8px;
-  color: var(--warn-ink);
-  font-weight: 600;
-}
-.link-feedback.on {
-  background: var(--warn-bg);
-  border-radius: 12px;
-  padding: 8px 12px;
-}
-
-/* קשר שנמצא: שני הכרטיסים מתקרבים סביב תא של דבש */
-.ws-success {
-  display: grid;
-  gap: 10px;
-  justify-items: center;
-}
-.merge {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-}
-.merge-mark {
-  display: grid;
-  place-items: center;
-}
-.merge-hex {
-  width: 40px;
-  height: 46px;
-}
-.ws-success .link-status {
-  width: 100%;
-}
-.xp-gain {
-  background: var(--honey);
-  color: var(--deep);
-  border-radius: 99px;
-  padding: 3px 12px;
-  font-weight: 800;
-  font-size: 15px;
-}
-
-/* ---- כרטיסי הראיות (EvidenceCard.tsx) ---- */
-.ev-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ev-icon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: 9px;
-  border: 1px solid var(--hairline);
-  background: var(--surface-warm);
-  font-size: 15px;
-}
-.ev-icon svg {
-  width: 18px;
-  height: 18px;
-}
-/* ---- רמז הנורה בכרטיס (EvidenceHint.tsx): איפה בטלפון הראיות שהכרטיס מתחבר אליהן ---- */
-/* Its button stays in the card's head; what it shows opens as a line of its own under the head, inside the card,
-   so it never covers the card's text, on any width */
-.ev-hint {
-  display: contents;
-}
-.ev-head:has(.ev-hint) {
-  flex-wrap: wrap;
-}
-.ev-hint-btn {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--honey-line);
-  flex: none;
-  border-radius: 50%;
-  background: var(--honey-soft);
-  color: light-dark(#8a5a12, var(--honey));
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    transform 0.15s;
-}
-.ev-hint-btn:hover,
-.ev-hint-btn[aria-expanded='true'] {
-  background: var(--honey);
-  color: #5c3b08;
-}
-.ev-hint-btn:active {
-  transform: scale(0.92);
-}
-.ev-hint-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.ev-hint-tip {
-  order: 1;
-  flex: 1 0 100%;
-  min-width: 0;
-  padding: 8px 10px;
-  border: 1px solid var(--honey-line);
-  border-radius: 12px;
-  background: var(--surface-warm);
-  color: var(--ink);
-  box-shadow: var(--shadow-1);
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: default;
-}
-.ev-hint-tip ul {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ev-hint-place,
-.ev-hint-none {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.ev-hint-icons {
-  position: relative;
-  display: flex;
-}
-.ev-hint-icons .ev-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-}
-.ev-hint-icons .ev-icon svg {
-  width: 16px;
-  height: 16px;
-}
-/* The bell of the part of the app, on the corner of its icon */
-.ev-hint-badge {
-  position: absolute;
-  bottom: -4px;
-  inset-inline-start: -5px;
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--honey);
-  border: 1.5px solid var(--surface);
-}
-.ev-hint-badge svg {
-  width: 10px;
-  height: 10px;
-  fill: #5c3b08;
-  stroke: #5c3b08;
-  stroke-width: 1.4;
-}
-.ev-hint-none {
-  color: var(--soft);
-}
-.ev-hint-none svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.ev-source {
-  flex: 1;
-  font-size: 13px;
-  line-height: 1.3;
-  color: var(--soft);
-}
-.ev-source b {
-  color: var(--ink);
-  font-weight: 700;
-}
-.ev-date {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
-.ev-visual {
-  display: block;
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--avatar);
-}
-.ev-visual svg,
-.ev-visual img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.mini {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-  padding: 10px 12px;
-  box-shadow: var(--shadow-1);
-}
-.mini p {
-  margin-top: 6px;
-  font-size: 14px;
-  line-height: 1.45;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-}
-/* בשאלה קוראים את שני הכרטיסים במלואם */
-.mini.full p {
-  display: block;
-  -webkit-line-clamp: none;
-  line-clamp: none;
-}
-.mini.full .ev-visual {
-  margin-top: 8px;
-}
-.collected h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 19px;
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  align-items: start;
-  gap: 12px;
-  margin-top: 10px;
-  min-height: 132px;
-  padding: 12px;
-  /* The frame stays through the whole investigation: empty, it says what to drag here; with cards, they are in it */
-  border: 2px dashed var(--honey-line);
-  border-radius: 18px;
-  transition:
-    border-color 0.15s,
-    background-color 0.15s;
-}
-.cards.over {
-  border-color: var(--honey-deep);
-  background: var(--honey-soft);
-}
-.cards-empty {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 18px;
-  color: var(--soft);
-  text-align: center;
-  font-size: 14px;
-}
-.cards-empty-art {
-  width: 84px;
-}
-.cards-empty-art path {
-  fill: var(--comb-empty);
-  stroke: var(--honey-line);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.evidence {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    'head'
-    'text'
-    'actions';
-  gap: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1.5px solid var(--hairline);
-  border-radius: 16px;
-  padding: 12px;
-  box-shadow: var(--shadow-1);
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s,
-    background-color 0.15s;
-}
-.evidence:has(> .ev-visual) {
-  grid-template-columns: 64px minmax(0, 1fr);
-  grid-template-areas:
-    'head head'
-    'visual text'
-    'actions actions';
-}
-.evidence:hover {
-  border-color: var(--honey-line);
-  box-shadow: var(--shadow-2);
-}
-.evidence > .ev-head {
-  grid-area: head;
-}
-.evidence > .ev-visual {
-  grid-area: visual;
-}
-.evidence > p {
-  grid-area: text;
-  font-size: 14.5px;
-  line-height: 1.45;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  line-clamp: 5;
-  overflow: hidden;
-}
-.evidence > .ev-actions {
-  grid-area: actions;
-}
-.evidence.selected {
-  border-color: var(--honey-deep);
-  background: var(--honey-soft);
-  box-shadow:
-    0 0 0 3px light-dark(rgba(226, 162, 36, 0.22), rgba(255, 217, 90, 0.18)),
-    var(--shadow-1);
-}
-.ev-actions {
-  display: flex;
-  gap: 8px;
-}
-.ev-pick,
-.ev-remove {
-  min-height: 44px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 14px;
-  transition:
-    background-color 0.12s,
-    border-color 0.12s;
-}
-.ev-pick {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 1.5px solid var(--honey-line);
-  background: var(--surface);
-  color: var(--ink);
-}
-.ev-pick:hover {
-  background: var(--honey-soft);
-}
-.ev-pick[aria-pressed='true'] {
-  background: var(--honey);
-  border-color: var(--honey-deep);
-  color: var(--deep);
-}
-.ev-pick-mark {
-  font-size: 15px;
-}
-.ev-remove {
-  padding: 0 12px;
-  border: 1.5px solid transparent;
-  background: none;
-  color: var(--soft);
-}
-.ev-remove:hover:not(:disabled) {
-  background: var(--hairline);
-}
-.ev-remove:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-/* ---- הקשרים שנמצאו (CompletedLinks.tsx) ---- */
-.found {
-  margin-top: 18px;
-  border-radius: 16px;
-  background: var(--surface-warm);
-  border: 1px solid var(--hairline);
-}
-.found summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 10px 16px;
-  border-radius: 16px;
-  cursor: pointer;
-  list-style: none;
-  font-family: Fredoka, Rubik, sans-serif;
-  font-weight: 600;
-  font-size: 18px;
-}
-.found summary::-webkit-details-marker {
-  display: none;
-}
-/* חץ למטה, ולמעלה כשהרשימה פתוחה */
-.found summary::after {
-  content: '';
-  width: 9px;
-  height: 9px;
-  margin-inline-start: auto;
-  border-right: 2.5px solid var(--soft); /* כיוון קבוע */
-  border-bottom: 2.5px solid var(--soft);
-  transform: translateY(-3px) rotate(45deg);
-  transition: transform 0.2s;
-}
-.found[open] summary::after {
-  transform: translateY(2px) rotate(-135deg);
-}
-.found summary .hex-check {
-  width: 20px;
-  height: 23px;
-}
-.links {
-  display: grid;
-  gap: 10px;
-  padding: 0 12px 12px;
-}
-.found-empty {
-  color: var(--soft);
-  font-size: 14px;
-}
-.linked {
-  display: grid;
-  gap: 8px;
-  background: var(--surface);
-  border: 1.5px solid var(--ok-line);
-  border-radius: 14px;
-  padding: 12px;
-}
-.linked-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  color: var(--ok-ink);
-}
-.linked-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-}
-.link-mark.small {
-  width: 30px;
-  height: 23px;
-}
-.linked strong {
-  font-size: 15px;
-  line-height: 1.45;
-}
-
-/* ---- סיום ---- */
-.reveal {
-  display: none;
-  max-width: 780px;
-  margin: 28px auto 0;
-  padding: clamp(22px, 4vw, 42px);
-  text-align: center;
-  border-color: var(--honey-line);
-  box-shadow: var(--shadow-2);
-}
-.reveal.on {
-  display: block;
-}
-.reveal-comb {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  margin: 14px 0 4px;
-}
-.reveal-comb .cell {
-  width: 44px;
-  height: 51px;
-}
-.reveal-comb .cell + .cell {
-  margin-inline-start: -5px;
-}
-/* החלה המתפזרת: מאמצע התאים */
-.burst {
-  position: absolute;
-  top: 50%;
-  left: 50%; /* כיוון קבוע */
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.burst svg {
-  position: absolute;
-  translate: -50% -50%;
-  overflow: visible;
-}
-.reveal h2 {
-  font-size: clamp(30px, 5vw, 44px);
-  margin: 6px 0;
-}
-.stars {
-  font-size: 46px;
-  letter-spacing: 6px;
-  margin: 2px 0 8px;
-}
-.stars span {
-  display: inline-block;
-  color: var(--honey);
-  -webkit-text-stroke: 1.5px var(--honey-deep);
-  animation: spin 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
-}
-.stars span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.stars span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-@keyframes spin {
-  from {
-    transform: scale(0) rotate(-120deg);
-  }
-}
-.reveal .lead {
-  font-size: 18px;
-  max-width: 580px;
-  margin: 0 auto 18px;
-}
-.findings {
-  display: grid;
-  gap: 8px;
-  text-align: start;
-  margin: 0 auto 24px;
-  max-width: 600px;
-}
-.findings p {
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--ok-bg);
-  color: var(--ok-ink);
-  font-weight: 600;
-  font-size: 15.5px;
-  line-height: 1.45;
-}
-.findings p:last-child {
-  background: var(--surface-warm);
-  color: var(--ink);
-  font-weight: 500;
-}
-.done {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  align-items: center;
-}
-.done .xp {
-  font-weight: 800;
-  font-size: 18px;
-  background: var(--honey);
-  color: var(--deep);
-  border-radius: 99px;
-  padding: 4px 14px;
-}
-.done .alt {
-  background: var(--surface);
-  color: var(--ink);
-  border-color: var(--hairline);
-}
-.saved-note {
-  font-size: 14px;
-  color: var(--soft);
-  width: 100%;
-}
-.confetti {
-  z-index: 50;
-}
-
-/* ---- מסך צר: הטלפון והלוח אחד מתחת לשני ---- */
-@media (max-height: 660px) {
-  .phone-wrap {
-    position: static;
-  }
-}
-@media (max-width: 780px) {
-  .game.on {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'hud'
-      'phone'
-      'board';
-    gap: 14px;
-  }
-  /* הסרגל נשאר למעלה בזמן הגלילה, עם הדרך לטלפון וללוח */
-  .hud {
-    position: sticky;
-    top: 0;
-    z-index: 15;
-    border-radius: 0 0 18px 18px;
-    margin-inline: calc(-1 * max(4vw, 14px));
-    padding: 8px max(4vw, 14px);
-  }
-  .hud-actions .btn {
-    padding: 6px 12px;
-  }
-  .hud-jump {
-    display: flex;
-    width: 100%;
-  }
-  .hud-jump .btn {
-    flex: 1;
-  }
-  .phone-wrap {
-    position: static;
-    width: 100%;
-    max-width: 400px;
-    justify-self: center;
-    scroll-margin-top: 124px;
-  }
-  .board {
-    scroll-margin-top: 124px;
-  }
-  .screen {
-    height: min(720px, calc(100svh - 150px));
-    min-height: 520px;
-  }
-  #linkEditor {
-    scroll-margin-top: 124px;
-  }
-}
-@media (max-width: 560px) {
-  .slots,
-  .merge,
-  .linked-pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ws-mark,
-  .merge-mark,
-  .link-mark.small {
-    justify-self: center;
-  }
-  .ws-mark svg,
-  .link-mark.small {
-    rotate: 90deg;
-  }
-  .phone {
-    border-radius: 42px;
-    padding: 9px;
-  }
-  .screen {
-    border-radius: 34px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* ---- דואר: תיבת הדואר הנכנס ומייל פתוח (MailApp ב־PhoneScreens.tsx) ---- */
-.mail-row .ava,
-.mail-from .ava {
-  background: var(--phone-tint);
-}
-.mail-row .main {
-  min-width: 0;
-}
-.mail-top {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.list-row .mail-top b {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mail-row .subject {
-  display: block;
-  font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.mail-row.unread .mail-top b,
-.mail-row.unread .subject {
-  font-weight: 800;
-}
-.mail-row.unread .mail-top time {
-  color: #2f7fd0;
-  font-weight: 700;
-}
-.mail {
-  background: #fff;
-  flex: 1;
-  padding: 16px 16px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.mail h2 {
-  margin: 0;
-  font-size: 20px;
-  line-height: 1.3;
-}
-.mail-from {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--phone-rule);
-}
-.mail-from .main {
-  flex: 1;
-}
-.mail-from b,
-.mail-from small {
-  display: block;
-}
-.mail-from small,
-.mail-from time {
-  font-size: 12px;
-  color: var(--phone-soft);
-}
-.mail-from time {
-  direction: ltr;
-  align-self: flex-start;
-}
-.mail-body p {
-  margin: 0 0 10px;
-  font-size: 15px;
-  line-height: 1.6;
-}
-.mail .add-btn {
-  align-self: flex-start;
+  border-color: var(--phone-no-match-line);
+  background: var(--phone-no-match-bg);
 }
 
 /* ---- הודעות: טיוטה שלא נשלחה, בתיבת הכתיבה שמתחת לשיחה ---- */
@@ -2841,7 +659,7 @@ span.thumb {
   align-items: flex-end;
   gap: 8px;
   padding: 8px 10px;
-  background: #fff;
+  background: var(--phone-screen);
   border-top: 1px solid var(--phone-rule);
 }
 .draft {
@@ -2871,8 +689,8 @@ span.thumb {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #d9d4e8;
-  color: #fff;
+  background: var(--phone-send-idle);
+  color: var(--phone-on-fill);
 }
 /* החץ מצביע לכיוון הכתיבה */
 .composer .send:dir(rtl) {
@@ -2905,25 +723,12 @@ span.thumb {
   stroke-linejoin: round;
 }
 
-/* ---- רשימות של שורות (התראות פיקסו, שיחות) ---- */
-ul.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.pixo-notification .main {
-  min-width: 0;
-}
-.pixo-notification b {
-  font-weight: 600;
-}
-
 /* ---- שיחות: היסטוריית השיחות ---- */
 .call-tabs {
   display: flex;
   gap: 6px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--phone-screen);
   border-bottom: 1px solid var(--phone-rule);
 }
 .call-tabs button {
@@ -2938,7 +743,7 @@ ul.list {
 }
 .call-tabs button[aria-pressed='true'] {
   background: var(--phone-ink);
-  color: #fff;
+  color: var(--phone-on-fill);
 }
 .call small {
   display: flex;
@@ -2956,14 +761,14 @@ ul.list {
   flex: none;
 }
 .call.incoming .call-arrow {
-  color: #2f7fd0;
+  color: var(--phone-call-in);
 }
 .call.outgoing .call-arrow {
-  color: #1f9d68;
+  color: var(--phone-call-out);
 }
 .call.missed b,
 .call.missed small {
-  color: #c93a2e;
+  color: var(--phone-alert);
 }
 .call .side time {
   align-self: auto;
@@ -2972,7 +777,7 @@ ul.list {
 /* ---- לוח השנה (CalendarApp.tsx) ---- */
 .cal {
   flex: 1;
-  background: #fff;
+  background: var(--phone-screen);
   padding: 8px 12px 16px;
 }
 .cal-month {
@@ -3035,8 +840,8 @@ ul.list {
 }
 /* Today: the red of the calendar's icon */
 .cal-day.today {
-  background: #e0675a;
-  color: #fff;
+  background: var(--phone-today);
+  color: var(--phone-on-fill);
 }
 .cal-dots {
   display: flex;
@@ -3051,7 +856,7 @@ ul.list {
   flex: none;
 }
 .cal-day.today .cal-dot {
-  outline: 1px solid #fff;
+  outline: 1px solid var(--phone-on-fill);
 }
 .cal-section {
   margin: 12px 0 0;

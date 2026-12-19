@@ -15,7 +15,7 @@ test('the schema compiles in Ajv strict mode', () => {
 });
 
 test('every version has a migration step, and every ready unit has the current version', () => {
-  expect(VERSION).toBe(4);
+  expect(VERSION).toBe(5);
   for (let version = 2; version <= VERSION; version++)
     expect(migrations[version], `version ${String(version)}`).toBeTypeOf('function');
   for (const unit of readyUnits) expect(unit.templateVersion, unit.id).toBe(VERSION);
@@ -49,6 +49,8 @@ test('the ready units keep the length limits the games need', () => {
 test('LIMITS, built from the schema, has the numbers the games use', () => {
   expect(LIMITS).toEqual({
     clues: [4, 6],
+    decoys: [0, 4],
+    links: [3, 6],
     messages: [6, 20],
     redFlags: 3,
     safeMessages: 3,
@@ -69,7 +71,17 @@ test('the example unit for Claude has exactly the fields Claude is asked to writ
   expect(example(unitSchema, asked)).toEqual({
     title: '',
     summary: '',
-    s1: { case: '', intro: '', clues: [{ title: '', text: '', why: '', step: '' }] },
+    s1: {
+      case: '',
+      intro: '',
+      owner: '',
+      groupName: '',
+      clues: [
+        { id: '', title: '', text: '', why: '', screen: 'chat', from: '', time: '', day: '', step: '' },
+      ],
+      decoys: [{ id: '', text: '', why: '', screen: 'chat', from: '', time: '', day: '' }],
+      links: [{ a: '', b: '', answer: '', wrong: [''], hint: '' }],
+    },
     s2: { messages: [{ from: '', text: '', flag: true, why: '', sign: '', words: '' }] },
     s3: {
       chatName: '',

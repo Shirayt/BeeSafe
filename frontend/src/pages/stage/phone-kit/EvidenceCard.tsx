@@ -1,15 +1,21 @@
 import { m } from 'motion/react';
 import type { MouseEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PhoneInvestigationText } from '../../../content/types.ts';
-import { Visual, type StoryPictures } from './art.tsx';
-import { kindOf, type CaseItem } from './case-items.ts';
+import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
+import type { CaseVisual } from '../../../content/types.ts';
+import { kindOf, type CaseApp, type CaseItem } from './case-item.ts';
 import type { EvidenceHint } from './evidence-hints.ts';
 import { AppIcon, EvidenceHintButton } from './EvidenceHint.tsx';
 import { APPEAR, LEAVE } from './motion.ts';
 
-/** What a card needs from the story: the apps, for its icon, and the pictures */
-export type CardStory = StoryPictures & Pick<PhoneInvestigationText, 'apps'>;
+/** What a card needs from the story: the apps, for its icon and its place's name, and how to draw a picture (a story
+    whose items have none gives no `picture`) */
+export interface CardStory {
+  apps: readonly (CaseApp & { name: string })[];
+  /** The language the items are written in, when it can differ from the page's (a unit's phone) */
+  lang?: string | undefined;
+  picture?: ((name: CaseVisual, className: string) => ReactNode) | undefined;
+}
 
 /** The icon of the app an item is from, on the app's colour as on the home screen */
 export function EvidenceIcon({ id, story }: { id: string; story: CardStory }) {
@@ -17,10 +23,10 @@ export function EvidenceIcon({ id, story }: { id: string; story: CardStory }) {
 }
 
 /** Where the item is from and its day, as one line: "הודעות · דני 20.11" */
-function Source({ item }: { item: CaseItem }) {
+function Source({ item, lang }: { item: CaseItem; lang: string | undefined }) {
   return (
     <small className="ev-source">
-      <b>{item.source}</b>
+      <b {...useLangAttributes(lang)}>{item.source}</b>
       {item.date && (
         <>
           {' '}
@@ -49,6 +55,7 @@ export interface BoardCardProps {
  */
 export function BoardCard({ item, story, slot, hint, onPick, onRemove }: BoardCardProps) {
   const { t } = useTranslation();
+  const lang = useLangAttributes(story.lang);
   const { id, visual, text } = item;
   const picked = slot !== undefined;
   const pickFromCard = (event: MouseEvent) => {
@@ -61,7 +68,7 @@ export function BoardCard({ item, story, slot, hint, onPick, onRemove }: BoardCa
     <m.div className={className} data-card={id} onClick={pickFromCard} {...APPEAR} exit={LEAVE}>
       <div className="ev-head">
         <EvidenceIcon id={id} story={story} />
-        <Source item={item} />
+        <Source item={item} lang={story.lang} />
         <EvidenceHintButton hint={hint} story={story} />
         {picked && (
           <span className="ev-slot" aria-hidden="true">
@@ -69,12 +76,8 @@ export function BoardCard({ item, story, slot, hint, onPick, onRemove }: BoardCa
           </span>
         )}
       </div>
-      {visual && (
-        <span className="ev-visual">
-          <Visual name={visual} pictures={story} className="photo-fill" />
-        </span>
-      )}
-      <p>{text}</p>
+      {visual && <span className="ev-visual">{story.picture?.(visual, 'photo-fill')}</span>}
+      <p {...lang}>{text}</p>
       <div className="ev-actions">
         <button
           type="button"
@@ -120,19 +123,16 @@ export function MiniCard({
   full?: boolean;
   children?: ReactNode;
 }) {
+  const lang = useLangAttributes(story.lang);
   return (
     <div className={full ? 'mini full' : 'mini'}>
       <div className="ev-head">
         <EvidenceIcon id={item.id} story={story} />
-        <Source item={item} />
+        <Source item={item} lang={story.lang} />
         {children}
       </div>
-      {item.visual && full && (
-        <span className="ev-visual">
-          <Visual name={item.visual} pictures={story} className="photo-fill" />
-        </span>
-      )}
-      <p>{item.text}</p>
+      {item.visual && full && <span className="ev-visual">{story.picture?.(item.visual, 'photo-fill')}</span>}
+      <p {...lang}>{item.text}</p>
     </div>
   );
 }

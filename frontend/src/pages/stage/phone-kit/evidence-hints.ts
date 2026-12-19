@@ -1,5 +1,5 @@
-import type { CaseAppId, CasePair } from '../../../content/types.ts';
-import { placeOf, type CaseItem, type ItemPlace } from './case-items.ts';
+import type { CasePair } from '../../../content/types.ts';
+import { placeOf, type CaseApp, type CaseItem, type ItemPlace } from './case-item.ts';
 
 /**
  * The hint of a card on the board: where in the phone the items it links to are (their app, and the part of the app),
@@ -16,7 +16,7 @@ export function evidenceHint(
   item: CaseItem,
   items: ReadonlyMap<string, CaseItem>,
   pairs: readonly CasePair[],
-  apps: readonly { id: CaseAppId }[],
+  apps: readonly CaseApp[],
 ): EvidenceHint {
   if (!item.key) return { linked: false };
   const otherKeys = new Set(pairs.flatMap(({ a, b }) => (a === item.key ? [b] : b === item.key ? [a] : [])));

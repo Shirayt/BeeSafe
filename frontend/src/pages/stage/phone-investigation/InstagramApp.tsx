@@ -1,10 +1,11 @@
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Visual } from './art.tsx';
+import { Visual } from '../phone-kit/art.tsx';
 import { itemId } from './case-items.ts';
-import { Collectible } from './Collectible.tsx';
-import { AppBar, GoButton, type ScreenProps } from './PhoneScreens.tsx';
+import { Collectible } from '../phone-kit/Collectible.tsx';
+import { AppBar, GoButton } from '../phone-kit/phone-parts.tsx';
+import { type ScreenProps } from './PhoneScreens.tsx';
 import { StoryViewer } from './StoryViewer.tsx';
 
 /* Noa's Instagram: her profile with its counters, bio, highlights and grid of posts, and a post opened with its

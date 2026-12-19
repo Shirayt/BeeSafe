@@ -1,4 +1,4 @@
-import type { GameId, Unit } from '@beesafe/shared';
+import { phoneIds, type GameId, type Unit } from '@beesafe/shared';
 import { useTranslation } from 'react-i18next';
 import { Editable } from './Editable.tsx';
 import { useReview } from './review-context.ts';
@@ -17,19 +17,31 @@ function Labeled({ label, path, value }: { label: string; path: string; value: s
 
 function Evidence({ part }: { part: Unit['s1'] }) {
   const { t } = useTranslation();
+  const ids = phoneIds(part.clues, 'c');
+  /* A link names its clues by ID; the teacher sees their titles */
+  const titleOf = (id: string) => part.clues[ids.indexOf(id)]?.title ?? id;
   return (
     <>
       <p>
         <Editable path="s1.case" value={part.case} tag="b" />
         <br />
         <Editable path="s1.intro" value={part.intro} />
+        <br />
+        <Labeled label={t('createUnit.games.evidence.owner')} path="s1.owner" value={part.owner} />
       </p>
       <div className="items">
         {part.clues.map((clue, i) => (
           // eslint-disable-next-line @eslint-react/no-array-index-key
           <div className="it" key={i}>
             <Editable path={`s1.clues.${String(i)}.title`} value={clue.title} tag="b" />
-            <Editable path={`s1.clues.${String(i)}.text`} value={clue.text} />
+            <span>
+              <Editable
+                path={`s1.clues.${String(i)}.from`}
+                value={clue.from ?? ''}
+                label={t('createUnit.review.senderOptional')}
+              />
+              : <Editable path={`s1.clues.${String(i)}.text`} value={clue.text} />
+            </span>
             <small>
               <Editable path={`s1.clues.${String(i)}.why`} value={clue.why} />
             </small>
@@ -42,6 +54,56 @@ function Evidence({ part }: { part: Unit['s1'] }) {
             </small>
           </div>
         ))}
+        {(part.decoys ?? []).map((decoy, i) => {
+          const path = `s1.decoys.${String(i)}`;
+          return (
+            <div className="it" key={`d${String(i)}`}>
+              <b>
+                <span className="flag g">{t('createUnit.games.evidence.decoy')}</span>
+              </b>
+              <span>
+                <Editable
+                  path={`${path}.from`}
+                  value={decoy.from ?? ''}
+                  label={t('createUnit.review.senderOptional')}
+                />
+                : <Editable path={`${path}.text`} value={decoy.text} />
+              </span>
+              <small>
+                <Editable path={`${path}.why`} value={decoy.why} />
+              </small>
+            </div>
+          );
+        })}
+        {(part.links ?? []).map((link, i) => {
+          const path = `s1.links.${String(i)}`;
+          return (
+            <div className="it" key={`l${String(i)}`}>
+              <b>
+                <span className="flag r">{t('createUnit.games.evidence.link')}</span>{' '}
+                {t('createUnit.games.evidence.between', { a: titleOf(link.a), b: titleOf(link.b) })}
+              </b>
+              <Editable path={`${path}.answer`} value={link.answer} />
+              {link.wrong.map((wrong, w) => (
+                // eslint-disable-next-line @eslint-react/no-array-index-key
+                <small key={w}>
+                  <Labeled
+                    label={t('createUnit.games.evidence.wrong')}
+                    path={`${path}.wrong.${String(w)}`}
+                    value={wrong}
+                  />
+                </small>
+              ))}
+              <small>
+                <Labeled
+                  label={t('createUnit.games.evidence.hint')}
+                  path={`${path}.hint`}
+                  value={link.hint}
+                />
+              </small>
+            </div>
+          );
+        })}
       </div>
     </>
   );

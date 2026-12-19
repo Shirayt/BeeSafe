@@ -36,5 +36,20 @@ export function problemMessage(t: TFunction, problem: UnitProblem): string {
       return problem.params.suggestion === undefined
         ? t('unitProblems.unknownField')
         : t('unitProblems.unknownFieldLike', { suggestion: problem.params.suggestion });
+    /* The rules of stage 1 (shared/src/unit/phone-problems.ts) */
+    case 'bad-id':
+      return t('unitProblems.badId');
+    case 'duplicate-id':
+      return t('unitProblems.duplicateId', problem.params);
+    case 'unknown-clue':
+      return t('unitProblems.unknownClue', problem.params);
+    case 'clue-not-linked':
+      return t('unitProblems.clueNotLinked', problem.params);
+    case 'self-link':
+      return t('unitProblems.selfLink');
+    case 'duplicate-link':
+      return t('unitProblems.duplicateLink');
+    case 'duplicate-option':
+      return t('unitProblems.duplicateOption');
   }
 }

@@ -7,8 +7,7 @@ import {
 } from '@beesafe/shared';
 
 /** The stage pages. A unit in the template can play a stage on a page of its own (stage 1) */
-export type StagePageId =
-  'phone-investigation' | 'phone-feed' | 'phone-generic' | 'bee-kingdom' | 'time-machine' | 'swarm';
+export type StagePageId = 'phone-investigation' | 'phone-feed' | 'bee-kingdom' | 'time-machine' | 'swarm';
 
 interface StagePages {
   page: StagePageId;
@@ -19,8 +18,10 @@ interface StagePages {
 /* The page of each stage for a rich unit, and for a unit in the template */
 const STAGE_PAGES: Record<StageNumber, StagePages> = {
   1: {
+    /* Every unit plays it in the phone of "stranger" (case-plan.ts fills it for a unit in the template), but "feed",
+       whose game is another: spotting what makes the feed hurt */
     page: 'phone-investigation',
-    templatePages: [{ unit: 'feed', page: 'phone-feed' }, { page: 'phone-generic' }],
+    templatePages: [{ unit: 'feed', page: 'phone-feed' }],
   },
   2: { page: 'bee-kingdom' },
   3: { page: 'time-machine' },

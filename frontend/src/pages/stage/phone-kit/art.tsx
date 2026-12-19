@@ -156,8 +156,9 @@ export function CaseArt({ name }: { name: CaseArtName }) {
   );
 }
 
-/** Dani's profile photo, filling its frame */
+/** Dani's profile photo, filling its frame; nothing in a phone without one */
 export function DaniPhoto({ pictures: { images, danisPhoto } }: { pictures: StoryPictures }) {
+  if (!danisPhoto) return null;
   return <img className="photo-fill" src={phoneImageUrl(danisPhoto)} alt={images[danisPhoto]} />;
 }
 

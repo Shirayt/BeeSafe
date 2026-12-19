@@ -5,8 +5,9 @@
  * original has it.
  */
 
-/** Strings that are not texts: they stay as the original has them */
-const FIXED_STRINGS = new Set(['id', 'screen']);
+/** Strings that are not texts: they stay as the original has them. In stage 1: the IDs, a link's clues (a, b) and
+    the pictures, which saved boards and the game read */
+const FIXED_STRINGS = new Set(['id', 'screen', 'a', 'b', 'picture']);
 /** The language the translation is in: it differs by design */
 const OWN_LANGUAGE = 'lang';
 

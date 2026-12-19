@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CaseProfileId, PhoneInvestigationText } from '../../../content/types.ts';
-import { Visual } from './art.tsx';
+import type { CaseProfile, PhoneInvestigationText } from '../../../content/types.ts';
+import { Visual } from '../phone-kit/art.tsx';
 import { itemId } from './case-items.ts';
-import { Collectible } from './Collectible.tsx';
-import { AppBar, GoButton, TileLink, type ScreenProps } from './PhoneScreens.tsx';
+import { Collectible } from '../phone-kit/Collectible.tsx';
+import { AppBar, GoButton } from '../phone-kit/phone-parts.tsx';
+import { TileLink, type ScreenProps } from './PhoneScreens.tsx';
 
 /* Pixo: Noa's own profile, built as the other profiles are (Talia's, Dani's), with her picture that opens large;
    the profiles of her friends; and its notifications, behind the bell in its bar */
@@ -12,8 +13,9 @@ import { AppBar, GoButton, TileLink, type ScreenProps } from './PhoneScreens.tsx
 /** The screen of Pixo's notifications (arg) */
 const NOTIFICATIONS = 'notifications';
 
-const isProfile = (story: PhoneInvestigationText, id: string | undefined): id is CaseProfileId =>
-  id !== undefined && Object.hasOwn(story.profiles, id);
+/** The profile of a friend that `id` names, if there is one */
+const profileOf = (story: PhoneInvestigationText, id: string | undefined): CaseProfile | undefined =>
+  id !== undefined && Object.hasOwn(story.profiles, id) ? story.profiles[id] : undefined;
 
 /** A profile's numbers: days on the app, friends and posts */
 function Stats({ stats, app }: { stats: { days: number; friends: number; posts: number }; app: string }) {
@@ -53,8 +55,8 @@ export function PixoApp({ story, go, arg }: ScreenProps & { arg?: string | undef
   const { t } = useTranslation();
   const pixo = story.apps.find((app) => app.id === 'pixo')?.name ?? '';
   if (arg === NOTIFICATIONS) return <Notifications story={story} go={go} pixo={pixo} />;
-  if (!isProfile(story, arg)) return <MyProfile story={story} go={go} pixo={pixo} />;
-  const profile = story.profiles[arg];
+  const profile = profileOf(story, arg);
+  if (arg === undefined || !profile) return <MyProfile story={story} go={go} pixo={pixo} />;
   return (
     <>
       <AppBar
@@ -209,11 +211,11 @@ function MyProfile({ story, go, pixo }: Pick<ScreenProps, 'story' | 'go'> & { pi
           <Stats stats={stats} app={pixo} />
         </div>
         <div className="section-title">{t('phoneInvestigation.phone.friendsProfiles')}</div>
-        {(Object.keys(story.profiles) as CaseProfileId[]).map((id) => (
+        {Object.entries(story.profiles).map(([id, { name }]) => (
           <TileLink
             key={id}
             id={itemId.profileLink(id)}
-            label={t('phoneInvestigation.phone.profileOf', { name: story.profiles[id].name })}
+            label={t('phoneInvestigation.phone.profileOf', { name })}
             to={{ app: 'pixo', arg: id }}
             go={go}
           />

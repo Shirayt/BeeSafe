@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CaseCalendarEvent } from '../../../content/types.ts';
-import { AppBar, type ScreenProps } from './PhoneScreens.tsx';
+import { AppBar } from '../phone-kit/phone-parts.tsx';
+import { type ScreenProps } from './PhoneScreens.tsx';
 
 /* Noa's calendar: a month, from Sunday, with today marked and a dot under each day with events; a day chosen shows
    its events, and under them the events to come. Its days and events are in the story (calendar). Ordinary life

@@ -2,13 +2,13 @@ import { expect, test } from 'vitest';
 import { unit } from '../../test/fixtures.ts';
 import { parseStageNumber, stagePageFor } from './stage-pages.ts';
 
-test('a rich unit plays every stage on its own page; a template unit can play stage 1 on another', () => {
+test('every unit plays stage 1 in the phone investigation, but "feed"; the other stages on their own pages', () => {
   const rich = unit({ id: 'stranger', rich: true });
   const feed = unit({ id: 'feed' });
   const other = unit({ id: 'u123' });
   expect(stagePageFor(1, rich)).toBe('phone-investigation');
   expect(stagePageFor(1, feed)).toBe('phone-feed');
-  expect(stagePageFor(1, other)).toBe('phone-generic');
+  expect(stagePageFor(1, other)).toBe('phone-investigation');
   for (const each of [rich, feed, other]) expect(stagePageFor(2, each)).toBe('bee-kingdom');
 });
 

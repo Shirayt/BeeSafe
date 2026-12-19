@@ -33,7 +33,7 @@ export const phoneInvestigation: PhoneInvestigationText = {
       id: 'dani',
       name: 'דני',
       initial: 'ד',
-      color: 'var(--avatar)',
+      color: 'var(--phone-avatar)',
       photo: 'dani',
       status: 'מחובר עכשיו',
       preview: 'למה את לא עונה?',
@@ -625,4 +625,286 @@ export const phoneInvestigation: PhoneInvestigationText = {
     ],
   },
   end: { title: 'תיק החקירה פוענח!' },
+
+  /* ===== The phone of a unit in the template =====
+     Everyday life only, the same in every such unit: nothing in it goes on the board. The unit's clues and decoys are
+     put in it (pages/stage/phone-investigation/case-plan.ts): private chats before these, group messages in 'class',
+     alerts in Pixo, posts in Instagram, lines in 'diary'. Written without the owner's name and without addressing
+     them as a boy or a girl, so it suits every unit */
+  otherUnits: {
+    owner: 'בעל הטלפון',
+    from: 'מספר לא שמור',
+    days: ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'אתמול', 'היום'],
+    colors: ['var(--phone-avatar)', '#FFD95A', '#A2EADF', '#E4DBFF', '#CFF5EE'],
+    brief: { tag: 'תיק חקירה', messageFrom: 'הודעה מ־QueenB' },
+    inOrder: {
+      answer: 'שני הפריטים הם חלק מאותו דפוס, וביחד הם מראים שמשהו לא בסדר.',
+      wrong: [
+        'שני הפריטים לא קשורים זה לזה.',
+        'זה צירוף מקרים, ואין סיבה לדאגה.',
+        'רק אחד מהם חשוב, והשני סתם רעש.',
+      ],
+    },
+    phone: {
+      clock: '21:47',
+      homeScreen: { date: 'יום שלישי · 1.12', temperature: '18°', weather: 'מעונן חלקית' },
+      apps: [
+        { id: 'msgs', name: 'הודעות', color: '#3FC0B2' },
+        { id: 'pixo', name: 'פיקסו', color: '#8A6EE8' },
+        { id: 'gallery', name: 'גלריה', color: '#FFD95A' },
+        { id: 'search', name: 'חיפוש תמונה', color: '#fff' },
+        { id: 'notes', name: 'פתקים', color: '#FFE680' },
+        { id: 'web', name: 'דפדפן', color: '#26A396' },
+        { id: 'time', name: 'זמן מסך', color: '#A2EADF' },
+        { id: 'settings', name: 'הגדרות', color: '#B8B2C6' },
+        { id: 'instagram', name: 'אינסטגרם', color: '#7354D1' },
+        { id: 'mail', name: 'דואר', color: '#A2EADF' },
+        { id: 'calls', name: 'שיחות', color: '#3FC0B2' },
+        { id: 'calendar', name: 'לוח שנה', color: '#fff' },
+      ],
+      dock: ['msgs', 'gallery', 'web', 'settings'],
+      threads: [
+        {
+          id: 'class',
+          name: 'הכיתה שלנו',
+          initial: 'כ',
+          color: '#CFF5EE',
+          preview: 'עדי: צבעי גואש ומכחול',
+          time: '16:22',
+          days: [
+            {
+              date: '24.11',
+              messages: [
+                { text: 'מיה: מישהו יודע מה צריך להביא מחר לשיעור אמנות?', time: '16:21' },
+                { text: 'עדי: צבעי גואש ומכחול', time: '16:22' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'mom',
+          name: 'אמא',
+          initial: 'א',
+          color: '#E4DBFF',
+          preview: 'החוג היום בחמש, נכון?',
+          time: '17:32',
+          days: [
+            {
+              date: '25.11',
+              messages: [
+                { text: 'קנית לחם בדרך?', time: '17:20' },
+                { text: 'כן', time: '17:31', mine: true },
+                { text: 'החוג היום בחמש, נכון?', time: '17:32' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'grandma',
+          name: 'סבתא',
+          initial: 'ס',
+          color: '#FFD95A',
+          preview: 'מחכה לכם בשישי ❤️',
+          time: '19:05',
+          days: [
+            {
+              date: '23.11',
+              messages: [
+                { text: 'הכנתי עוגיות, מחכה לכם בשישי ❤️', time: '19:04' },
+                { text: 'יש!! 😋', time: '19:05', mine: true },
+              ],
+            },
+          ],
+        },
+      ],
+      myProfile: {
+        name: '',
+        detail: 'פרופיל לחברים בלבד',
+        title: '',
+        bio: 'משחקים · מוזיקה · ציור',
+        stats: { days: 280, friends: 47, posts: 4 },
+      },
+      profiles: {
+        shir: {
+          name: 'שיר',
+          title: 'שיר, 13',
+          bio: 'שחייה · סרטים · חברים',
+          stats: { days: 300, friends: 52, posts: 6 },
+          about: 'אוהבת לצלם שקיעות',
+          posts: 'פיצה עם החברים 🍕',
+        },
+      },
+      pixoNotifications: [
+        { initial: 'ש', text: 'שיר אהבה את התמונה שלך', time: '20.11' },
+        { initial: 'פ', text: 'עלית לשלב 12 במשחק! 🏆', time: '18.11' },
+      ],
+      instagram: {
+        status: 'חשבון ציבורי',
+        account: { name: 'my.day.13', detail: 'חשבון ציבורי' },
+        displayName: '',
+        bio: ['🎨 ציור · 🎵 מוזיקה', 'שקיעות זה הכי 🌅'],
+        counts: { posts: 2, followers: 186, following: 203 },
+        highlights: [
+          {
+            label: 'ים',
+            cover: 'bundled/gallery/sunset-beach.webp',
+            stories: [
+              { visual: 'bundled/gallery/sunset-beach.webp', date: '12.11', caption: 'שקיעה בים 🌅' },
+            ],
+          },
+          {
+            label: 'ציורים',
+            cover: 'bundled/gallery/drawing.webp',
+            stories: [{ visual: 'bundled/gallery/drawing.webp', date: '17.11', caption: 'ציור חדש 🎨' }],
+          },
+        ],
+        posts: [
+          {
+            title: 'ערב פיצה 🍕',
+            detail: '15.11 · פוסט ציבורי',
+            visual: 'bundled/gallery/pizza.webp',
+            likes: 29,
+            comments: [{ from: 'swim_13', text: 'בלעדיי?! 😅' }],
+          },
+          {
+            title: 'שקיעה יפה',
+            detail: '12.11 · פוסט ציבורי',
+            visual: 'bundled/gallery/sunset-beach.webp',
+            likes: 34,
+            comments: [{ from: 'colors.k', text: 'איזה צבעים 😍' }],
+          },
+        ],
+      },
+      photos: [
+        { title: 'שקיעה בים', date: '12.11', place: 'חוף הים', art: 'bundled/gallery/sunset-beach.webp' },
+        { title: 'שקיעה מהחלון', date: '14.11', place: 'בבית', art: 'bundled/gallery/sunset-window.webp' },
+        { title: 'פיצה', date: '15.11', place: 'פיצריה במרכז', art: 'bundled/gallery/pizza.webp' },
+        { title: 'ציור שלי', date: '17.11', place: 'בבית', art: 'bundled/gallery/drawing.webp' },
+        { title: 'הרים', date: '02.11', place: 'טיול שנתי', art: 'bundled/gallery/mountains.webp' },
+        { title: 'ירח', date: '19.11', place: 'מרפסת', art: 'bundled/gallery/moon.webp' },
+        { title: 'סבא בגינה', date: '20.11', place: 'גינה', art: 'family/grandpa.jpg' },
+        { title: 'מחברת', date: '25.11', place: 'כיתה', art: 'bundled/gallery/homework.webp' },
+        { title: 'כדור', date: '28.11', place: 'מגרש', art: 'bundled/gallery/basketball.webp' },
+        { title: 'פיקניק עם אבא', date: '05.11', place: 'פארק', art: 'family/dad.jpg' },
+        { title: 'החתול שלנו', date: '29.11', place: 'בבית', art: 'home/cat.jpg' },
+      ],
+      searchablePhotos: [0, 3, 6],
+      notes: [
+        {
+          id: 'diary',
+          name: 'יומן',
+          preview: '20.11 – היום',
+          entries: [
+            { date: '20.11', text: 'היה כיף אצל סבא וסבתא.' },
+            { date: '24.11', text: 'לסיים את העבודה במדעים עד יום חמישי.' },
+          ],
+        },
+        {
+          id: 'hw',
+          name: 'שיעורי בית',
+          preview: "מתמטיקה עמ' 42",
+          entries: [{ text: "מתמטיקה עמ' 42, תרגילים 1–8" }, { text: 'להביא חולצה לבנה ביום חמישי' }],
+        },
+        {
+          id: 'shop',
+          name: 'לקנות',
+          preview: 'מחברת, עפרונות',
+          entries: [{ text: 'מחברת משבצות' }, { text: 'עפרונות' }, { text: 'מתנה לסבתא' }],
+        },
+      ],
+      webHistory: [
+        { query: 'מתכון לעוגיות שוקולד', time: '17:10' },
+        { query: 'חילוק שברים תרגיל', time: '16:22' },
+        { query: 'שירים חדשים 2026', time: '21:05' },
+        { query: 'איך מגיעים לבריכה העירונית', time: '11:30' },
+      ],
+      records: {
+        mail: [
+          {
+            from: 'מזכירות בית הספר',
+            subject: 'עדכון מבית הספר',
+            date: '25.11',
+            time: '08:30',
+            body: [
+              'שלום לתלמידות ולתלמידים,',
+              'ביום חמישי הקרוב נצא לטיול שכבתי. כדאי להביא כובע, בקבוק מים וארוחת עשר.',
+              'בברכה, מזכירות בית הספר',
+            ],
+          },
+          {
+            from: 'הספרייה העירונית',
+            subject: 'תזכורת מהספרייה',
+            date: '28.11',
+            time: '16:05',
+            body: ['שלום,', 'הספרים שביקשת מחכים בדלפק ההשאלה עד יום ראשון.', 'נשמח לראותך, צוות הספרייה'],
+          },
+          {
+            from: 'פיקסו',
+            subject: 'ניוזלטר משחקים: אירוע החורף מתחיל',
+            date: '30.11',
+            time: '12:00',
+            body: ['אירוע החורף מתחיל השבוע!', 'שחקו כל יום וקבלו פרסים מיוחדים.', 'צוות פיקסו'],
+            unread: true,
+          },
+        ],
+        calls: [
+          { thread: 'mom', kind: 'incoming', date: '30.11', time: '18:00' },
+          { thread: 'grandma', kind: 'outgoing', date: '29.11', time: '19:15' },
+          { thread: 'mom', kind: 'missed', date: '28.11', time: '13:10' },
+          { thread: 'grandma', kind: 'incoming', date: '26.11', time: '17:25' },
+        ],
+      },
+      screenTime: {
+        dailyAverage: "2 ש' 40 ד'",
+        change: 'ירידה של 5% מהשבוע שעבר',
+        hourlyUse: [
+          0, 0, 0, 0, 0, 0, 0, 0.2, 0.3, 0.1, 0.1, 0.2, 0.3, 0.2, 0.5, 0.6, 0.7, 0.6, 0.8, 0.9, 0.7, 0.5, 0.2,
+          0,
+        ],
+        nightHours: 0,
+        mostUsed: "הודעות · 50 ד' ביום",
+      },
+      calendar: {
+        today: '2026-12-01',
+        weekdays: ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'],
+        months: [
+          'ינואר',
+          'פברואר',
+          'מרץ',
+          'אפריל',
+          'מאי',
+          'יוני',
+          'יולי',
+          'אוגוסט',
+          'ספטמבר',
+          'אוקטובר',
+          'נובמבר',
+          'דצמבר',
+        ],
+        events: [
+          { date: '2026-11-26', title: 'טיול שכבתי', time: '08:00', color: '#3FC0B2' },
+          { date: '2026-12-03', title: 'מבחן במתמטיקה', time: '08:30', color: '#E0675A' },
+          { date: '2026-12-04', title: 'ביקור אצל סבתא', color: '#8863D9' },
+          { date: '2026-12-10', title: 'להחזיר ספר לספרייה', color: '#459FE4' },
+          { date: '2026-12-21', title: 'שיעור ציור', time: '17:30', color: '#D65391' },
+        ],
+      },
+      settings: [
+        {
+          title: 'פרטיות',
+          rows: [
+            { title: 'חשבון פרטי', detail: 'רק חברים רואים פוסטים', isOn: false },
+            { title: 'מי יכול לשלוח לי הודעות', detail: 'אנשי קשר' },
+          ],
+        },
+        {
+          title: 'כללי',
+          rows: [
+            { title: 'מצב לילה', detail: 'מ־22:00', isOn: true },
+            { title: 'התראות', detail: 'הכול מופעל', isOn: true },
+          ],
+        },
+      ],
+    },
+  },
 };

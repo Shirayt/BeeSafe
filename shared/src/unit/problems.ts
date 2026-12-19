@@ -11,11 +11,12 @@ import type { SchemaNode } from '../json-schema/schema-node.ts';
 import { fits, validate, type SchemaError } from '../json-schema/validator.ts';
 import { isRecord } from '../records.ts';
 import { closestName } from './closest-name.ts';
+import { phoneProblems, type PhoneProblemParams } from './phone-problems.ts';
 import { MATCHING_GROUPS, unitSchema, type MatchingGroup } from './schema.ts';
 
 type NoParams = Record<string, never>;
 
-export interface ProblemParams {
+export interface ProblemParams extends PhoneProblemParams {
   'missing-unit': NoParams;
   'missing-part': NoParams;
   'missing-list': NoParams;
@@ -53,6 +54,13 @@ const CODES: Record<ProblemCode, true> = {
   'not-allowed': true,
   'not-in-text': true,
   'unknown-field': true,
+  'bad-id': true,
+  'duplicate-id': true,
+  'unknown-clue': true,
+  'clue-not-linked': true,
+  'self-link': true,
+  'duplicate-link': true,
+  'duplicate-option': true,
 };
 export const PROBLEM_CODES = Object.keys(CODES) as ProblemCode[];
 
@@ -188,13 +196,13 @@ function compareKeys(a: number[], b: number[]): number {
 }
 
 /**
- * What is missing or wrong in the unit, in the order a person reads it. An empty list means the unit is valid.
+ * What is missing or wrong in the unit, in the order a person reads it: by the template, and by the rules of stage 1
+ * between its fields (phone-problems.ts). An empty list means the unit is valid.
  * Run upgrade() first on a unit that may be from an older version.
  */
 export function problems(unit: unknown): UnitProblem[] {
   if (!isRecord(unit)) return [problem('', 'missing-unit', {})];
-  return validate(unitSchema, unit)
-    .map(toProblem)
+  return [...validate(unitSchema, unit).map(toProblem), ...phoneProblems(unit)]
     .map((found) => ({ found, key: readingKey(found) }))
     .sort((a, b) => compareKeys(a.key, b.key))
     .map(({ found }) => found);

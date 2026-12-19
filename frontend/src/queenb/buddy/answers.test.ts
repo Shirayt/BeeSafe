@@ -212,6 +212,21 @@ test('the hints: the rich unit’s, stage 4’s own, a unit’s own, and the gen
   expect(hintsFor(rich, 4, hebrew)).toBe(hebrew.hints['stage-4']);
   const own = unit({ id: 'bully', s2: { hints: ['רמז של היחידה'] } });
   expect(hintsFor(own, 2, hebrew)).toEqual(['רמז של היחידה']);
-  expect(hintsFor(own, 1, hebrew)).toBe(hebrew.otherUnits.hints[1]);
   expect(hintsFor(own, 4, hebrew)).toBe(hebrew.otherUnits.hints[4]);
+});
+
+test('the phone investigation of a unit in the template has hints about connecting evidence, which never say where evidence is', () => {
+  const linkCase = unit({ id: 'bully' });
+  const feed = unit({ id: 'feed' });
+  for (const lines of [hebrew, arabic]) {
+    expect(hintsFor(linkCase, 1, lines)).toBe(lines.otherUnits.linkHints);
+    /* "feed" plays stage 1 on a page of its own, where the clues are found, not linked */
+    expect(hintsFor(feed, 1, lines)).toBe(lines.otherUnits.hints[1]);
+    expect(hintsFor(linkCase, 2, lines)).toBe(lines.otherUnits.hints[2]);
+    expect(lines.otherUnits.linkHints.length).toBeGreaterThan(1);
+  }
+  /* No hint of link mode names an app of the phone */
+  const apps = /צ'אט|צ׳אט|קבוצה|התראות|דואר|גלריה|פתקים|الدردشة|المجموعة|الإشعارات|البريد|المعرض|ملاحظات/;
+  for (const hint of [...hebrew.otherUnits.linkHints, ...arabic.otherUnits.linkHints])
+    expect(hint).not.toMatch(apps);
 });

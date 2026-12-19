@@ -31,7 +31,7 @@ export const phoneInvestigation: PhoneInvestigationText = {
       id: 'dani',
       name: 'آدم',
       initial: 'آ',
-      color: 'var(--avatar)',
+      color: 'var(--phone-avatar)',
       photo: 'dani',
       status: 'متصل الآن',
       preview: 'لماذا لا تردّين؟',
@@ -622,4 +622,298 @@ export const phoneInvestigation: PhoneInvestigationText = {
     ],
   },
   end: { title: 'حُلّ ملف التحقيق!' },
+
+  /* ===== The phone of a unit in the template =====
+     The same as in ../he/phone-investigation.ts, with the same IDs, in Arabic. Everyday life only: nothing in it goes
+     on the board. Written without the owner's name and without addressing them as a boy or a girl */
+  otherUnits: {
+    owner: 'صاحب الهاتف',
+    from: 'رقم غير محفوظ',
+    days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'أمس', 'اليوم'],
+    colors: ['var(--phone-avatar)', '#FFD95A', '#A2EADF', '#E4DBFF', '#CFF5EE'],
+    brief: { tag: 'ملف تحقيق', messageFrom: 'رسالة من QueenB' },
+    inOrder: {
+      answer: 'العنصران جزء من النمط نفسه، ومعًا يُظهران أن هناك شيئًا ليس على ما يرام.',
+      wrong: [
+        'لا علاقة بين العنصرين.',
+        'هذه مجرد صدفة، ولا سبب للقلق.',
+        'واحد منهما فقط مهم، والآخر لا معنى له.',
+      ],
+    },
+    phone: {
+      clock: '21:47',
+      homeScreen: { date: 'الثلاثاء · 1.12', temperature: '18°', weather: 'غائم جزئيًا' },
+      apps: [
+        { id: 'msgs', name: 'الرسائل', color: '#3FC0B2' },
+        { id: 'pixo', name: 'Pixo', color: '#8A6EE8' },
+        { id: 'gallery', name: 'المعرض', color: '#FFD95A' },
+        { id: 'search', name: 'البحث بالصورة', color: '#fff' },
+        { id: 'notes', name: 'الملاحظات', color: '#FFE680' },
+        { id: 'web', name: 'المتصفح', color: '#26A396' },
+        { id: 'time', name: 'وقت الشاشة', color: '#A2EADF' },
+        { id: 'settings', name: 'الإعدادات', color: '#B8B2C6' },
+        { id: 'instagram', name: 'Instagram', color: '#7354D1' },
+        { id: 'mail', name: 'البريد', color: '#A2EADF' },
+        { id: 'calls', name: 'المكالمات', color: '#3FC0B2' },
+        { id: 'calendar', name: 'التقويم', color: '#fff' },
+      ],
+      dock: ['msgs', 'gallery', 'web', 'settings'],
+      threads: [
+        {
+          id: 'class',
+          name: 'صفّنا',
+          initial: 'ص',
+          color: '#CFF5EE',
+          preview: 'جود: ألوان غواش وفرشاة',
+          time: '16:22',
+          days: [
+            {
+              date: '24.11',
+              messages: [
+                { text: 'ميار: هل يعرف أحد ماذا نحضر غدًا لحصة الفنون؟', time: '16:21' },
+                { text: 'جود: ألوان غواش وفرشاة', time: '16:22' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'mom',
+          name: 'أمي',
+          initial: 'أ',
+          color: '#E4DBFF',
+          preview: 'الحصة اليوم في الخامسة، صح؟',
+          time: '17:32',
+          days: [
+            {
+              date: '25.11',
+              messages: [
+                { text: 'هل اشتريت الخبز في الطريق؟', time: '17:20' },
+                { text: 'نعم', time: '17:31', mine: true },
+                { text: 'الحصة اليوم في الخامسة، صح؟', time: '17:32' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'grandma',
+          name: 'جدتي',
+          initial: 'ج',
+          color: '#FFD95A',
+          preview: 'بانتظاركم يوم الجمعة ❤️',
+          time: '19:05',
+          days: [
+            {
+              date: '23.11',
+              messages: [
+                { text: 'خبزت كعكًا، بانتظاركم يوم الجمعة ❤️', time: '19:04' },
+                { text: 'رائع!! 😋', time: '19:05', mine: true },
+              ],
+            },
+          ],
+        },
+      ],
+      myProfile: {
+        name: '',
+        detail: 'ملف للأصدقاء فقط',
+        title: '',
+        bio: 'ألعاب · موسيقى · رسم',
+        stats: { days: 280, friends: 47, posts: 4 },
+      },
+      profiles: {
+        shir: {
+          name: 'ريم',
+          title: 'ريم، 13',
+          bio: 'سباحة · أفلام · أصدقاء',
+          stats: { days: 300, friends: 52, posts: 6 },
+          about: 'تحب تصوير الغروب',
+          posts: 'بيتزا مع الأصدقاء 🍕',
+        },
+      },
+      pixoNotifications: [
+        { initial: 'ر', text: 'أعجبت ريم بصورتك', time: '20.11' },
+        { initial: 'P', text: 'وصلت إلى المستوى 12 في اللعبة! 🏆', time: '18.11' },
+      ],
+      instagram: {
+        status: 'حساب عام',
+        account: { name: 'my.day.13', detail: 'حساب عام' },
+        displayName: '',
+        bio: ['🎨 رسم · 🎵 موسيقى', 'الغروب هو الأجمل 🌅'],
+        counts: { posts: 2, followers: 186, following: 203 },
+        highlights: [
+          {
+            label: 'البحر',
+            cover: 'bundled/gallery/sunset-beach.webp',
+            stories: [
+              { visual: 'bundled/gallery/sunset-beach.webp', date: '12.11', caption: 'غروب على البحر 🌅' },
+            ],
+          },
+          {
+            label: 'رسومات',
+            cover: 'bundled/gallery/drawing.webp',
+            stories: [{ visual: 'bundled/gallery/drawing.webp', date: '17.11', caption: 'رسمة جديدة 🎨' }],
+          },
+        ],
+        posts: [
+          {
+            title: 'سهرة بيتزا 🍕',
+            detail: '15.11 · منشور عام',
+            visual: 'bundled/gallery/pizza.webp',
+            likes: 29,
+            comments: [{ from: 'swim_13', text: 'من دوني؟! 😅' }],
+          },
+          {
+            title: 'غروب جميل',
+            detail: '12.11 · منشور عام',
+            visual: 'bundled/gallery/sunset-beach.webp',
+            likes: 34,
+            comments: [{ from: 'colors.k', text: 'ما أجمل الألوان 😍' }],
+          },
+        ],
+      },
+      photos: [
+        {
+          title: 'غروب على البحر',
+          date: '12.11',
+          place: 'شاطئ البحر',
+          art: 'bundled/gallery/sunset-beach.webp',
+        },
+        {
+          title: 'غروب من النافذة',
+          date: '14.11',
+          place: 'في البيت',
+          art: 'bundled/gallery/sunset-window.webp',
+        },
+        { title: 'بيتزا', date: '15.11', place: 'مطعم بيتزا في المركز', art: 'bundled/gallery/pizza.webp' },
+        { title: 'رسمتي', date: '17.11', place: 'في البيت', art: 'bundled/gallery/drawing.webp' },
+        { title: 'جبال', date: '02.11', place: 'الرحلة السنوية', art: 'bundled/gallery/mountains.webp' },
+        { title: 'القمر', date: '19.11', place: 'الشرفة', art: 'bundled/gallery/moon.webp' },
+        { title: 'جدّي في الحديقة', date: '20.11', place: 'الحديقة', art: 'family/grandpa.jpg' },
+        { title: 'دفتر', date: '25.11', place: 'الصف', art: 'bundled/gallery/homework.webp' },
+        { title: 'كرة', date: '28.11', place: 'الملعب', art: 'bundled/gallery/basketball.webp' },
+        { title: 'نزهة مع أبي', date: '05.11', place: 'المنتزه', art: 'family/dad.jpg' },
+        { title: 'قطتنا', date: '29.11', place: 'في البيت', art: 'home/cat.jpg' },
+      ],
+      searchablePhotos: [0, 3, 6],
+      notes: [
+        {
+          id: 'diary',
+          name: 'اليوميات',
+          preview: '20.11 – اليوم',
+          entries: [
+            { date: '20.11', text: 'قضينا وقتًا ممتعًا عند جدي وجدتي.' },
+            { date: '24.11', text: 'إنهاء مشروع العلوم حتى يوم الخميس.' },
+          ],
+        },
+        {
+          id: 'hw',
+          name: 'الواجبات',
+          preview: 'رياضيات ص 42',
+          entries: [{ text: 'رياضيات ص 42، التمارين 1–8' }, { text: 'إحضار قميص أبيض يوم الخميس' }],
+        },
+        {
+          id: 'shop',
+          name: 'للشراء',
+          preview: 'دفتر، أقلام رصاص',
+          entries: [{ text: 'دفتر مربعات' }, { text: 'أقلام رصاص' }, { text: 'هدية لجدتي' }],
+        },
+      ],
+      webHistory: [
+        { query: 'وصفة كعك بالشوكولاتة', time: '17:10' },
+        { query: 'تمرين قسمة الكسور', time: '16:22' },
+        { query: 'أغانٍ جديدة 2026', time: '21:05' },
+        { query: 'كيف أصل إلى المسبح البلدي', time: '11:30' },
+      ],
+      records: {
+        mail: [
+          {
+            from: 'سكرتارية المدرسة',
+            subject: 'تحديث من المدرسة',
+            date: '25.11',
+            time: '08:30',
+            body: [
+              'مرحبًا بالطالبات والطلاب،',
+              'يوم الخميس القادم سنخرج في رحلة للطبقة كلها. يُستحسن إحضار قبعة وقارورة ماء ووجبة خفيفة.',
+              'مع التحية، سكرتارية المدرسة',
+            ],
+          },
+          {
+            from: 'المكتبة البلدية',
+            subject: 'تذكير من المكتبة',
+            date: '28.11',
+            time: '16:05',
+            body: [
+              'مرحبًا،',
+              'الكتب المطلوبة بانتظارك عند مكتب الإعارة حتى يوم الأحد.',
+              'مع التحية، طاقم المكتبة',
+            ],
+          },
+          {
+            from: 'Pixo',
+            subject: 'نشرة الألعاب: فعالية الشتاء تبدأ',
+            date: '30.11',
+            time: '12:00',
+            body: ['فعالية الشتاء تبدأ هذا الأسبوع!', 'العبوا كل يوم واحصلوا على جوائز مميزة.', 'فريق Pixo'],
+            unread: true,
+          },
+        ],
+        calls: [
+          { thread: 'mom', kind: 'incoming', date: '30.11', time: '18:00' },
+          { thread: 'grandma', kind: 'outgoing', date: '29.11', time: '19:15' },
+          { thread: 'mom', kind: 'missed', date: '28.11', time: '13:10' },
+          { thread: 'grandma', kind: 'incoming', date: '26.11', time: '17:25' },
+        ],
+      },
+      screenTime: {
+        dailyAverage: '2 س 40 د',
+        change: 'انخفاض بنسبة 5% عن الأسبوع الماضي',
+        hourlyUse: [
+          0, 0, 0, 0, 0, 0, 0, 0.2, 0.3, 0.1, 0.1, 0.2, 0.3, 0.2, 0.5, 0.6, 0.7, 0.6, 0.8, 0.9, 0.7, 0.5, 0.2,
+          0,
+        ],
+        nightHours: 0,
+        mostUsed: 'الرسائل · 50 د في اليوم',
+      },
+      calendar: {
+        today: '2026-12-01',
+        weekdays: ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'],
+        months: [
+          'كانون الثاني',
+          'شباط',
+          'آذار',
+          'نيسان',
+          'أيار',
+          'حزيران',
+          'تموز',
+          'آب',
+          'أيلول',
+          'تشرين الأول',
+          'تشرين الثاني',
+          'كانون الأول',
+        ],
+        events: [
+          { date: '2026-11-26', title: 'رحلة الطبقة', time: '08:00', color: '#3FC0B2' },
+          { date: '2026-12-03', title: 'امتحان رياضيات', time: '08:30', color: '#E0675A' },
+          { date: '2026-12-04', title: 'زيارة جدتي', color: '#8863D9' },
+          { date: '2026-12-10', title: 'إعادة كتاب إلى المكتبة', color: '#459FE4' },
+          { date: '2026-12-21', title: 'حصة رسم', time: '17:30', color: '#D65391' },
+        ],
+      },
+      settings: [
+        {
+          title: 'الخصوصية',
+          rows: [
+            { title: 'حساب خاص', detail: 'الأصدقاء فقط يرون المنشورات', isOn: false },
+            { title: 'من يمكنه مراسلتي', detail: 'جهات الاتصال' },
+          ],
+        },
+        {
+          title: 'عام',
+          rows: [
+            { title: 'الوضع الليلي', detail: 'من 22:00', isOn: true },
+            { title: 'الإشعارات', detail: 'كلها مفعّلة', isOn: true },
+          ],
+        },
+      ],
+    },
+  },
 };

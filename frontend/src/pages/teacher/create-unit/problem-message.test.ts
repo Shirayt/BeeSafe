@@ -21,11 +21,18 @@ const PROBLEMS: Record<(typeof PROBLEM_CODES)[number], UnitProblem> = {
   'not-allowed': { path: 's1.clues.0.screen', code: 'not-allowed', params: { allowed: ['chat', 'group'] } },
   'not-in-text': { path: 's2.messages.0.words', code: 'not-in-text', params: { of: 'text' } },
   'unknown-field': { path: 'titel', code: 'unknown-field', params: { suggestion: 'title' } },
+  'bad-id': { path: 's1.clues.0.id', code: 'bad-id', params: {} },
+  'duplicate-id': { path: 's1.decoys.1.id', code: 'duplicate-id', params: { id: 'nickname' } },
+  'unknown-clue': { path: 's1.links.0.a', code: 'unknown-clue', params: { id: 'nicknam' } },
+  'clue-not-linked': { path: 's1.clues.5', code: 'clue-not-linked', params: { id: 'giving-up' } },
+  'self-link': { path: 's1.links.1', code: 'self-link', params: {} },
+  'duplicate-link': { path: 's1.links.2', code: 'duplicate-link', params: {} },
+  'duplicate-option': { path: 's1.links.0.wrong', code: 'duplicate-option', params: {} },
 };
 
-test('every kind of problem has a text, and none is a missing key', () => {
+test.each(['he', 'ar'])('every kind of problem has a text in %s, and none is a missing key', (lng) => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-  const { t } = createI18n({ lng: 'he' });
+  const { t } = createI18n({ lng });
   for (const code of PROBLEM_CODES) {
     const text = problemMessage(t, PROBLEMS[code]);
     expect(text, code).not.toBe('');
@@ -40,4 +47,5 @@ test('the details are in the text', () => {
   expect(problemMessage(t, PROBLEMS['too-few-matching'])).toBe('צריך לפחות 3 דגלים אדומים, יש 1');
   expect(problemMessage(t, PROBLEMS['unknown-field'])).toBe('שדה לא מוכר, אולי title?');
   expect(problemMessage(t, { path: 'x', code: 'unknown-field', params: {} })).toBe('שדה לא מוכר');
+  expect(problemMessage(t, PROBLEMS['unknown-clue'])).toBe('אין ראיה עם המזהה nicknam');
 });

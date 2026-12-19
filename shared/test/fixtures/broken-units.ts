@@ -32,7 +32,11 @@ export const BROKEN_UNITS: BrokenUnit[] = [
     break: (u) => {
       setAt(u, 's1.clues.0.screen', 'mail');
     },
-    expected: () => ['s1.clues.0.screen', 'not-allowed', { allowed: ['chat', 'group', 'alerts'] }],
+    expected: () => [
+      's1.clues.0.screen',
+      'not-allowed',
+      { allowed: ['chat', 'group', 'alerts', 'social', 'notes'] },
+    ],
   },
   {
     name: 'a red flag without a sign',

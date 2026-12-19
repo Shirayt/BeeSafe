@@ -37,6 +37,9 @@ export interface QueenBLines {
   otherUnits: {
     stageOpenings: Partial<Record<StageNumber, string>>;
     hints: Record<StageNumber, readonly string[]>;
+    /** Stage 1 of a unit whose phone is played by links (s1.phone, mode link): they lead to thinking about how two
+        pieces of evidence connect, and never say where evidence is or which items are evidence */
+    linkHints: readonly string[];
   };
   /** When she enters a page. {greeting} is the greeting of the hour, {days} the days in a row */
   greetings: {
@@ -69,19 +72,6 @@ export interface QueenBLines {
     selfHarm: { words: readonly string[]; reply: string };
     danger: { words: readonly string[]; reply: string };
     personalInfo: { patterns: readonly RegExp[]; reply: string };
-  };
-}
-
-/** Stage 1 for a unit in the template (pages/stage/phone-generic). The clues and the story come from the unit's s1 */
-export interface PhoneGenericText {
-  brief: { tag: string };
-  otherUnits: {
-    /** The brief's second line */
-    instructions: string;
-    /** Next to the number of clues */
-    mission: string;
-    endingTitle: string;
-    endingText: string;
   };
 }
 
@@ -255,7 +245,10 @@ export interface PhoneFeedText {
   end: { title: string; key: string };
 }
 
-/* ===== Stage 1 for the unit "stranger" (pages/stage/phone-investigation) ===== */
+/* ===== Stage 1, the phone investigation (pages/stage/phone-investigation) =====
+   The unit "stranger" plays it in Noa's phone, written here in full. A unit in the template plays it in the same
+   phone, filled with everyday life (otherUnits.phone), with the unit's own clues, decoys and links put in it
+   (case-plan.ts) */
 
 export type CaseAppId =
   | 'msgs'
@@ -270,7 +263,8 @@ export type CaseAppId =
   | 'mail'
   | 'calls'
   | 'calendar';
-export type CaseProfileId = 'talia' | 'dani';
+/** A profile in Pixo, by its ID: Talia's and Dani's in Noa's phone */
+export type CaseProfileId = string;
 /** The drawings of the gallery and the posts (CaseArt) */
 export type CaseArtName =
   'sunset' | 'pizza' | 'drawing' | 'mountains' | 'stars' | 'flowers' | 'bike' | 'cake' | 'notebook' | 'ball';
@@ -385,12 +379,14 @@ export interface CasePhoto {
   sharedWith?: string;
 }
 
-/** A true link: `a` and `b` are the keys of its two items */
+/** A true link: `a` and `b` are the keys of its two items. `hint`: QueenB's question when only one of them is on
+    the board (a unit's link); without one, the story's, by `a` */
 export interface CasePair {
   a: string;
   b: string;
   answer: string;
   wrong: readonly string[];
+  hint?: string;
 }
 
 export interface PhoneInvestigationText {
@@ -433,9 +429,9 @@ export interface PhoneInvestigationText {
   photos: readonly CasePhoto[];
   /** Places in `photos` */
   searchablePhotos: readonly number[];
-  /** Dani's profile photo */
-  danisPhoto: CaseImagePath;
-  danisPhotoMatches: {
+  /** Dani's profile photo. Only Noa's phone has one: there the image search offers it first */
+  danisPhoto?: CaseImagePath;
+  danisPhotoMatches?: {
     title: string;
     /** site = where it was found; visual = the picture the result shows */
     match: { source: string; text: string; key?: string; site: string; visual: CaseVisual };
@@ -494,7 +490,40 @@ export interface PhoneInvestigationText {
     steps: readonly string[];
   };
   end: { title: string };
+  /** For a unit in the template: the phone, and the case's texts the unit does not write */
+  otherUnits: {
+    /** Everyday life in the phone. The unit's clues and decoys are put in it */
+    phone: CasePhone;
+    /** The phone's owner, when the unit does not name them */
+    owner: string;
+    /** Who wrote a clue or a decoy in a private chat, when the unit does not say */
+    from: string;
+    /** The days of the clues and the decoys, in their order, when they do not say (the last ones are the latest) */
+    days: readonly string[];
+    /** The colours of the chats the unit adds, in turn */
+    colors: readonly string[];
+    brief: { tag: string; messageFrom: string };
+    /** The link between two clues in a row, for a unit that writes no links (written before links were in the
+        template): one right explanation for all of them, and wrong ones */
+    inOrder: { answer: string; wrong: readonly string[] };
+  };
 }
+
+/** The phone a unit in the template is played in: everything of Noa's phone that is life, not the case. Noa's photos'
+    descriptions (images), and her case's texts that suit every case (the hints for no pair or another pair, the
+    steps, the end's title), are the ones the unit uses */
+export type CasePhone = Omit<
+  PhoneInvestigationText,
+  | 'images'
+  | 'pairs'
+  | 'hints'
+  | 'conclusion'
+  | 'brief'
+  | 'end'
+  | 'danisPhoto'
+  | 'danisPhotoMatches'
+  | 'otherUnits'
+>;
 
 /* ===== The certificate (pages/certificate) ===== */
 
@@ -759,7 +788,6 @@ export interface DashboardText {
 export interface ContentSections {
   stages: readonly StageText[];
   queenb: QueenBLines;
-  phoneGeneric: PhoneGenericText;
   phoneFeed: PhoneFeedText;
   phoneInvestigation: PhoneInvestigationText;
   beeKingdom: BeeKingdomText;

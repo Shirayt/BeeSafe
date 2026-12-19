@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { phoneInvestigation as story } from '../../../content/he/phone-investigation.ts';
 import { createI18n } from '../../../i18n/i18n.ts';
-import { caseItems, itemId, placeOf, type CaseItem } from './case-items.ts';
+import { placeOf, type CaseItem } from './case-item.ts';
+import { caseItems, itemId } from '../phone-investigation/case-items.ts';
 import { evidenceHint } from './evidence-hints.ts';
 
 const items = caseItems(story, createI18n({ lng: 'he' }).t);
@@ -13,18 +14,18 @@ const hintOf = (id: string, inItems: ReadonlyMap<string, CaseItem> = items, pair
 
 test('each item of evidence shows where the item it links to is: its app, and Pixo’s notifications as a place of their own', () => {
   const expected: Record<string, unknown> = {
-    [itemId.message('dani', 3, 2)]: [{ app: 'pixo', section: 'notifications' }],
-    [itemId.pixoNotification(1)]: [{ app: 'msgs' }],
-    [itemId.myProfile()]: [{ app: 'msgs' }],
-    [itemId.message('dani', 2, 1)]: [{ app: 'pixo' }],
-    [itemId.profile('dani', 'photo')]: [{ app: 'search' }],
-    [itemId.searchResult('match')]: [{ app: 'pixo' }],
-    [itemId.instagramPost(0)]: [{ app: 'msgs' }],
-    [itemId.message('dani', 2, 0)]: [{ app: 'instagram' }],
-    [itemId.draft('mom')]: [{ app: 'msgs' }],
-    [itemId.message('talia', 2, 0)]: [{ app: 'msgs' }],
-    [itemId.message('dani', 4, 0)]: [{ app: 'msgs' }],
-    [itemId.message('dani', 5, 0)]: [{ app: 'msgs' }],
+    [itemId.message('dani', 3, 2)]: [{ app: 'pixo', kind: 'pixo', section: 'notifications' }],
+    [itemId.pixoNotification(1)]: [{ app: 'msgs', kind: 'msgs' }],
+    [itemId.myProfile()]: [{ app: 'msgs', kind: 'msgs' }],
+    [itemId.message('dani', 2, 1)]: [{ app: 'pixo', kind: 'pixo' }],
+    [itemId.profile('dani', 'photo')]: [{ app: 'search', kind: 'search' }],
+    [itemId.searchResult('match')]: [{ app: 'pixo', kind: 'pixo' }],
+    [itemId.instagramPost(0)]: [{ app: 'msgs', kind: 'msgs' }],
+    [itemId.message('dani', 2, 0)]: [{ app: 'instagram', kind: 'instagram' }],
+    [itemId.draft('mom')]: [{ app: 'msgs', kind: 'msgs' }],
+    [itemId.message('talia', 2, 0)]: [{ app: 'msgs', kind: 'msgs' }],
+    [itemId.message('dani', 4, 0)]: [{ app: 'msgs', kind: 'msgs' }],
+    [itemId.message('dani', 5, 0)]: [{ app: 'msgs', kind: 'msgs' }],
   };
   const evidence = [...items.values()].filter(({ key }) => key);
   expect(evidence.map(({ id }) => id).sort()).toEqual(Object.keys(expected).sort());
@@ -38,9 +39,13 @@ test('each of the 6 distractors links to nothing', () => {
 });
 
 test('a place comes from the item’s ID: its app, and the part of it when it has one', () => {
-  expect(placeOf(itemId.pixoNotification(0), story.apps)).toEqual({ app: 'pixo', section: 'notifications' });
-  expect(placeOf(itemId.profile('dani', 'photo'), story.apps)).toEqual({ app: 'pixo' });
-  expect(placeOf(itemId.call(5), story.apps)).toEqual({ app: 'calls' });
+  expect(placeOf(itemId.pixoNotification(0), story.apps)).toEqual({
+    app: 'pixo',
+    kind: 'pixo',
+    section: 'notifications',
+  });
+  expect(placeOf(itemId.profile('dani', 'photo'), story.apps)).toEqual({ app: 'pixo', kind: 'pixo' });
+  expect(placeOf(itemId.call(5), story.apps)).toEqual({ app: 'calls', kind: 'calls' });
   expect(placeOf('nowhere/1', story.apps)).toBeUndefined();
 });
 
@@ -66,8 +71,15 @@ test('a future case: an item in several links shows each place once, and a key w
   ];
   expect(hintOf('mail/0', future, pairs)).toEqual({
     linked: true,
-    places: [{ app: 'msgs' }, { app: 'pixo', section: 'notifications' }, { app: 'time' }],
+    places: [
+      { app: 'msgs', kind: 'msgs' },
+      { app: 'pixo', kind: 'pixo', section: 'notifications' },
+      { app: 'time', kind: 'time' },
+    ],
   });
-  expect(hintOf('time/chart', future, pairs)).toEqual({ linked: true, places: [{ app: 'mail' }] });
+  expect(hintOf('time/chart', future, pairs)).toEqual({
+    linked: true,
+    places: [{ app: 'mail', kind: 'mail' }],
+  });
   expect(hintOf('notes/diary/0', future, pairs)).toEqual({ linked: false });
 });

@@ -17,7 +17,20 @@ export { deepFreeze, isRecord, type JsonRecord } from './records.ts';
 export type { SchemaNode } from './json-schema/schema-node.ts';
 export { at, example, fieldAt, fields, type FieldFilter, type SchemaField } from './json-schema/fields.ts';
 
-export { games, MATCHING_GROUPS, SCREENS, unitSchema, VERSION, type MatchingGroup } from './unit/schema.ts';
+export {
+  games,
+  LINKS_TO_WIN,
+  MATCHING_GROUPS,
+  PHONE_ID,
+  PHONE_SCREENS,
+  SCREENS,
+  unitSchema,
+  VERSION,
+  type MatchingGroup,
+  type PhoneScreen,
+} from './unit/schema.ts';
+export { PHONE_DRAWINGS, PHONE_PHOTOS, PHONE_PICTURES, type PhonePicture } from './unit/pictures.ts';
+export { phoneIds, phoneProblems } from './unit/phone-problems.ts';
 export type { Unit } from './unit/unit.generated.ts';
 export { LIMITS } from './unit/limits.ts';
 export { migrations } from './unit/migrations.ts';

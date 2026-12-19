@@ -1,12 +1,12 @@
-import { m } from 'motion/react';
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CaseAppId, CaseCall, CaseThread, PhoneInvestigationText } from '../../../content/types.ts';
-import { APP_COLORS, APP_ICONS, calendarIcon } from './app-icons.tsx';
-import { Visual, type StoryPictures } from './art.tsx';
+import { APP_ICONS, calendarIcon } from '../phone-kit/app-icons.tsx';
+import { Visual, type StoryPictures } from '../phone-kit/art.tsx';
 import { CHART_HOURS, itemId, PHOTO_YEAR, threadPhoto } from './case-items.ts';
-import { Collectible } from './Collectible.tsx';
-import type { Screen } from './collect-context.ts';
+import { Collectible } from '../phone-kit/Collectible.tsx';
+import { AppBar, GoButton, HomeApps } from '../phone-kit/phone-parts.tsx';
+import type { Screen } from './screen.ts';
 
 /* The screens of Noa's phone */
 
@@ -17,48 +17,6 @@ export interface ScreenProps {
 
 const appName = (story: PhoneInvestigationText, id: CaseAppId) =>
   story.apps.find((app) => app.id === id)?.name ?? '';
-
-export function AppBar({
-  title,
-  subtitle,
-  back = 'home',
-  avatar,
-  action,
-  go,
-}: {
-  title: string;
-  subtitle?: string | undefined;
-  /** The screen "back" goes to: home, or the app's list */
-  back?: Screen['app'];
-  /** The profile picture by the title */
-  avatar?: ReactNode;
-  /** A button of the app at the end of the bar */
-  action?: ReactNode;
-  go: (screen: Screen) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="app-bar">
-      <button
-        type="button"
-        className="back"
-        data-go={back}
-        aria-label={t('common.back')}
-        onClick={() => {
-          go({ app: back });
-        }}
-      >
-        ›
-      </button>
-      {avatar}
-      <span>
-        <b>{title}</b>
-        {subtitle && <small>{subtitle}</small>}
-      </span>
-      {action}
-    </div>
-  );
-}
 
 /** A chat's profile picture: its photo, or its initial on its colour, as avatarHtml() */
 export function Avatar({ thread, pictures }: { thread: CaseThread; pictures: StoryPictures }) {
@@ -73,36 +31,6 @@ export function Avatar({ thread, pictures }: { thread: CaseThread; pictures: Sto
     <span className="ava" style={{ background: thread.color }}>
       {thread.initial}
     </span>
-  );
-}
-
-/** A button that opens a screen; its data-go and data-arg say which, for the tests */
-export function GoButton({
-  to,
-  go,
-  className,
-  label,
-  children,
-}: {
-  to: Screen;
-  go: (screen: Screen) => void;
-  className?: string;
-  label?: string;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      className={className}
-      data-go={to.app}
-      data-arg={to.arg ?? ''}
-      aria-label={label}
-      onClick={() => {
-        go(to);
-      }}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -145,52 +73,16 @@ const ListRow = ({
   </Collectible>
 );
 
-/* The icons come in one after another as the home screen shows, quickly; a tap presses one in a little */
-const ICON_IN = { opacity: 0, scale: 0.86 };
-const ICON_SHOWN = { opacity: 1, scale: 1 };
-const ICON_STEP_S = 0.018;
-const ICON_TAP = { scale: 0.9 };
-
 export function HomeScreen({ story, go }: ScreenProps) {
   /* The calendar's icon shows today, as on a real phone */
   const today = Number(story.calendar.today.slice(8));
-  /* Each app's flat colour (APP_COLORS), the same as on the board's cards */
-  const icon = (id: CaseAppId, order: number) => (
-    <m.span
-      className="icon"
-      style={{ background: APP_COLORS[id] }}
-      initial={ICON_IN}
-      animate={ICON_SHOWN}
-      transition={{ duration: 0.22, ease: 'easeOut', delay: order * ICON_STEP_S }}
-      whileTap={ICON_TAP}
-    >
-      {id === 'calendar' ? calendarIcon(today) : APP_ICONS[id]}
-    </m.span>
-  );
   return (
-    <div className="home">
-      <div className="apps">
-        {story.apps.map(({ id, name, badge }, order) => (
-          <GoButton key={id} to={{ app: id }} go={go} className="app">
-            {icon(id, order)}
-            <span className="app-name">{name}</span>
-            {badge !== undefined && <span className="badge">{badge}</span>}
-          </GoButton>
-        ))}
-      </div>
-      <div className="dock">
-        {story.dock.map((id) => {
-          const app = story.apps.find((each) => each.id === id);
-          return (
-            app && (
-              <GoButton key={id} to={{ app: id }} go={go} className="app" label={app.name}>
-                {icon(id, story.apps.length)}
-              </GoButton>
-            )
-          );
-        })}
-      </div>
-    </div>
+    <HomeApps
+      apps={story.apps}
+      dock={story.dock}
+      go={go}
+      iconOf={(id) => (id === 'calendar' ? calendarIcon(today) : APP_ICONS[id])}
+    />
   );
 }
 

@@ -16,9 +16,6 @@ const STAGE_PAGES: Record<StagePageId, LazyExoticComponent<ComponentType<StagePa
   'phone-feed': lazy(async () => ({
     default: (await import('./phone-feed/PhoneFeedPage.tsx')).PhoneFeedPage,
   })),
-  'phone-generic': lazy(async () => ({
-    default: (await import('./phone-generic/PhoneGenericPage.tsx')).PhoneGenericPage,
-  })),
   'bee-kingdom': lazy(async () => ({
     default: (await import('./bee-kingdom/BeeKingdomPage.tsx')).BeeKingdomPage,
   })),

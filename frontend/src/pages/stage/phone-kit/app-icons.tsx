@@ -1,24 +1,31 @@
-/* The apps' icons on Noa's phone in stage 1 for the unit "stranger": flat drawings on their own colours */
+/* The apps' icons of the phone in stage 1: flat drawings on their own colours. Noa's phone (the unit "stranger") has
+   its twelve apps; a unit in the template has a chat, its group and its alerts */
 import type { ReactNode } from 'react';
 import type { CaseAppId } from '../../../content/types.ts';
+
+/** The apps a phone can have: Noa's, and the three of a unit in the template (SCREENS in the unit template) */
+export type AppKind = CaseAppId | 'chat' | 'group' | 'alerts';
 
 /* Flat icons, as on a real phone: one solid colour each, a white (or coloured) symbol, no gradient or shadow */
 const W = '#fff';
 
-/** Each app's icon colour, on the home screen, in the dock and on the board's cards */
-export const APP_COLORS: Record<CaseAppId, string> = {
-  msgs: '#36B976',
-  pixo: '#8863D9',
-  gallery: '#FFFDF7',
-  search: '#498FDE',
-  notes: '#FFDB65',
-  web: '#E8F6FF',
-  time: '#7972D3',
-  settings: '#929BAA',
-  instagram: '#D65391',
-  mail: '#459FE4',
-  calls: '#36B976',
-  calendar: '#fff',
+/** Each app's icon colour, on the home screen, in the dock and on the board's cards: --phone-app-* in theme.css */
+export const APP_COLORS: Record<AppKind, string> = {
+  msgs: 'var(--phone-app-msgs)',
+  pixo: 'var(--phone-app-pixo)',
+  gallery: 'var(--phone-app-gallery)',
+  search: 'var(--phone-app-search)',
+  notes: 'var(--phone-app-notes)',
+  web: 'var(--phone-app-web)',
+  time: 'var(--phone-app-time)',
+  settings: 'var(--phone-app-settings)',
+  instagram: 'var(--phone-app-instagram)',
+  mail: 'var(--phone-app-mail)',
+  calls: 'var(--phone-app-calls)',
+  calendar: 'var(--phone-app-calendar)',
+  chat: 'var(--phone-app-chat)',
+  group: 'var(--phone-app-group)',
+  alerts: 'var(--phone-app-alerts)',
 };
 
 const CALENDAR_RED = '#E0675A';
@@ -41,7 +48,7 @@ export function calendarIcon(day?: number) {
   );
 }
 
-export const APP_ICONS: Record<CaseAppId, ReactNode> = {
+export const APP_ICONS: Record<AppKind, ReactNode> = {
   msgs: (
     <svg viewBox="0 0 24 24">
       <path
@@ -147,4 +154,27 @@ export const APP_ICONS: Record<CaseAppId, ReactNode> = {
     </svg>
   ),
   calendar: calendarIcon(),
+  /* A unit in the template: the chat is a bubble like the messages' one, the group two friends, the alerts a bell */
+  chat: (
+    <svg viewBox="0 0 24 24">
+      <path
+        d="M12 4c4.7 0 8.5 3 8.5 6.8s-3.8 6.8-8.5 6.8c-.9 0-1.8-.1-2.6-.3L5 19.5l1-3.4C4.5 14.8 3.5 12.9 3.5 10.8 3.5 7 7.3 4 12 4z"
+        fill={W}
+      />
+    </svg>
+  ),
+  group: (
+    <svg viewBox="0 0 24 24">
+      <circle cx="8.6" cy="8.8" r="3.1" fill={W} />
+      <circle cx="15.8" cy="9.6" r="2.6" fill={W} />
+      <path d="M2.8 19.5c.6-3.6 2.9-5.6 5.8-5.6s5.2 2 5.8 5.6z" fill={W} />
+      <path d="M14.4 19.5c-.2-1.7-.8-3.1-1.7-4.2a5 5 0 0 1 3.1-1c2.5 0 4.4 1.8 4.9 5.2z" fill={W} />
+    </svg>
+  ),
+  alerts: (
+    <svg viewBox="0 0 24 24">
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" fill={W} />
+      <path d="M10 20.5a2 2 0 0 0 4 0" fill={W} />
+    </svg>
+  ),
 };

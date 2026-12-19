@@ -8,7 +8,7 @@ export interface Unit {
   /**
    * גרסת התבנית. הפונקציה upgrade ממלאת אותה כשקוראים את היחידה
    */
-  templateVersion: 4;
+  templateVersion: 5;
   /**
    * שם קבוע באנגלית. לא משנים אחרי שתלמידות התחילו, כי ההתקדמות נשמרת לפיו
    */
@@ -59,9 +59,17 @@ export interface Unit {
      */
     case: string;
     /**
-     * הסיפור: 1–2 משפטים על דמות שנקלעה לבעיה
+     * הסיפור: 1–2 משפטים על דמות שנקלעה לבעיה, ממי שמבקש/ת לבדוק את הטלפון
      */
     intro: string;
+    /**
+     * השם של בעל/ת הטלפון. בלעדיו: שם כללי
+     */
+    owner?: string;
+    /**
+     * שם הקבוצה בהודעות, כשיש ראיה או מסיח בקבוצה. בלעדיו: קבוצת הכיתה
+     */
+    groupName?: string;
     /**
      * הראיות שמתגלות בטלפון של הדמות
      *
@@ -70,6 +78,10 @@ export interface Unit {
      * Items: ראיה
      */
     clues: {
+      /**
+       * המזהה של הראיה. בלעדיו: c0, c1… לפי הסדר. אותיות אנגליות קטנות, ספרות ומקפים (street-sign). קבוע: לא משנים אותו בתרגום ולא אחרי שתלמידות התחילו, כי הלוח שנשמר מצביע עליו
+       */
+      id?: string;
       /**
        * שם הראיה
        */
@@ -83,13 +95,168 @@ export interface Unit {
        */
       why: string;
       /**
-       * איפה ההודעה מופיעה: 'chat' צ'אט פרטי, 'group' קבוצה, 'alerts' התראות
+       * איפה בטלפון: 'chat' הודעה בצ'אט פרטי עם from, 'group' הודעה בקבוצה, 'alerts' התראה ברשת המשחקים, 'social' פוסט בחשבון האינסטגרם של בעל/ת הטלפון, 'notes' שורה ביומן. בלי screen: שתי הראיות הראשונות בצ'אט, שתיים בקבוצה והשאר בהתראות
        */
-      screen?: 'chat' | 'group' | 'alerts';
+      screen?: 'chat' | 'group' | 'alerts' | 'social' | 'notes';
+      /**
+       * מי כתב: איש הקשר בצ'אט, הכותב בקבוצה, השולח בהתראה. בלעדיו בצ'אט: שם כללי
+       */
+      from?: string;
+      /**
+       * השעה (18:40)
+       */
+      time?: string;
+      /**
+       * היום או התאריך (שני, אתמול, 28.11). בלעדיו: לפי הסדר, מהשבוע האחרון
+       */
+      day?: string;
+      /**
+       * תמונה מתוך הרשימה הסגורה (unit/pictures.ts), לפוסט או להתראה: ציור לפי שמו, או תמונה מאושרת לפי הנתיב שלה
+       */
+      picture?:
+        | 'sunset'
+        | 'pizza'
+        | 'drawing'
+        | 'mountains'
+        | 'stars'
+        | 'flowers'
+        | 'bike'
+        | 'cake'
+        | 'notebook'
+        | 'ball'
+        | 'bundled/gallery/basketball.webp'
+        | 'bundled/gallery/birthday.webp'
+        | 'bundled/gallery/drawing.webp'
+        | 'bundled/gallery/homework.webp'
+        | 'bundled/gallery/moon.webp'
+        | 'bundled/gallery/mountains.webp'
+        | 'bundled/gallery/pizza.webp'
+        | 'bundled/gallery/sunset-beach.webp'
+        | 'bundled/gallery/sunset-window.webp'
+        | 'family/grandpa.jpg'
+        | 'family/itai-bike.jpg'
+        | 'family/dad.jpg'
+        | 'family/dad-itai-beach.jpg'
+        | 'home/cat.jpg'
+        | 'home/school-gate.jpg'
+        | 'places/village-aerial.jpg'
+        | 'places/village-street.jpg'
+        | 'places/mountain-town.jpg'
+        | 'places/alley-scooter.jpg'
+        | 'stage-3/gaming-desk.jpg'
+        | 'stage-3/coins-card.jpg'
+        | 'stage-3/free-skins.jpg';
       /**
        * מילה או שתיים שמתארות את הראיה כשלב בדפוס, לשרשרת בסוף השלב
        */
       step?: string;
+    }[];
+    /**
+     * מסיחים: פריטים שנראים חשודים ואינם ראיות
+     *
+     * @minItems 0
+     *
+     * Items: מסיח: פריט שנראה חשוד אבל אינו ראיה. אפשר לאסוף אותו ללוח, והוא לא מתחבר לשום ראיה
+     */
+    decoys?: {
+      /**
+       * המזהה של המסיח. בלעדיו: d0, d1… לפי הסדר. אותיות אנגליות קטנות, ספרות ומקפים (street-sign). קבוע: לא משנים אותו בתרגום ולא אחרי שתלמידות התחילו, כי הלוח שנשמר מצביע עליו
+       */
+      id?: string;
+      /**
+       * מה רואים בטלפון
+       */
+      text: string;
+      /**
+       * למה זו לא ראיה, אף שזה נראה חשוד. למורה ולמי שבודקת את התוכן
+       */
+      why: string;
+      /**
+       * איפה בטלפון: 'chat' הודעה בצ'אט פרטי עם from, 'group' הודעה בקבוצה, 'alerts' התראה ברשת המשחקים, 'social' פוסט בחשבון האינסטגרם של בעל/ת הטלפון, 'notes' שורה ביומן. בלי screen: שתי הראיות הראשונות בצ'אט, שתיים בקבוצה והשאר בהתראות
+       */
+      screen?: 'chat' | 'group' | 'alerts' | 'social' | 'notes';
+      /**
+       * מי כתב: איש הקשר בצ'אט, הכותב בקבוצה, השולח בהתראה. בלעדיו בצ'אט: שם כללי
+       */
+      from?: string;
+      /**
+       * השעה (18:40)
+       */
+      time?: string;
+      /**
+       * היום או התאריך (שני, אתמול, 28.11). בלעדיו: לפי הסדר, מהשבוע האחרון
+       */
+      day?: string;
+      /**
+       * תמונה מתוך הרשימה הסגורה (unit/pictures.ts), לפוסט או להתראה: ציור לפי שמו, או תמונה מאושרת לפי הנתיב שלה
+       */
+      picture?:
+        | 'sunset'
+        | 'pizza'
+        | 'drawing'
+        | 'mountains'
+        | 'stars'
+        | 'flowers'
+        | 'bike'
+        | 'cake'
+        | 'notebook'
+        | 'ball'
+        | 'bundled/gallery/basketball.webp'
+        | 'bundled/gallery/birthday.webp'
+        | 'bundled/gallery/drawing.webp'
+        | 'bundled/gallery/homework.webp'
+        | 'bundled/gallery/moon.webp'
+        | 'bundled/gallery/mountains.webp'
+        | 'bundled/gallery/pizza.webp'
+        | 'bundled/gallery/sunset-beach.webp'
+        | 'bundled/gallery/sunset-window.webp'
+        | 'family/grandpa.jpg'
+        | 'family/itai-bike.jpg'
+        | 'family/dad.jpg'
+        | 'family/dad-itai-beach.jpg'
+        | 'home/cat.jpg'
+        | 'home/school-gate.jpg'
+        | 'places/village-aerial.jpg'
+        | 'places/village-street.jpg'
+        | 'places/mountain-town.jpg'
+        | 'places/alley-scooter.jpg'
+        | 'stage-3/gaming-desk.jpg'
+        | 'stage-3/coins-card.jpg'
+        | 'stage-3/free-skins.jpg';
+    }[];
+    /**
+     * הקשרים האמיתיים בין הראיות. כל ראיה בקשר אחד לפחות, וכל 3 קשרים שונים פותרים את התיק. בלעדיהם: הראיות מחוברות לפי הסדר, עם הסברים כלליים
+     *
+     * @minItems 3
+     *
+     * Items: קשר אמיתי בין שתי ראיות
+     */
+    links?: {
+      /**
+       * ראיה אחת: ה־id שלה ב־clues (או c0, c1… לפי הסדר). אותיות אנגליות קטנות, ספרות ומקפים (street-sign). קבוע: לא משנים אותו בתרגום ולא אחרי שתלמידות התחילו, כי הלוח שנשמר מצביע עליו
+       */
+      a: string;
+      /**
+       * הראיה השנייה. אותיות אנגליות קטנות, ספרות ומקפים (street-sign). קבוע: לא משנים אותו בתרגום ולא אחרי שתלמידות התחילו, כי הלוח שנשמר מצביע עליו
+       */
+      b: string;
+      /**
+       * ההסבר הנכון של הקשר. רק מה ששתי הראיות מראות יחד, בלי לקבוע סיבה או כוונה שלא רואים בהן ("ייתכן ש…")
+       */
+      answer: string;
+      /**
+       * ההסברים השגויים, שמוצגים יחד עם הנכון
+       *
+       * @minItems 2
+       * @maxItems 3
+       *
+       * Items: הסבר שגוי, שנשמע סביר
+       */
+      wrong: string[];
+      /**
+       * שאלה מנחה של QueenB כשרק אחת משתי הראיות על הלוח. בלי לגלות איפה השנייה. בלעדיה: שאלה כללית
+       */
+      hint?: string;
     }[];
     /**
      * המשפט בסוף השלב. בלעדיו מופיע summary

@@ -90,4 +90,8 @@ export const migrations: Readonly<Record<number, Migration>> = {
     delete u.s5;
     return u;
   },
+  /* 4 → 5 (2026-12-19): stage 1 is played in the phone of the unit "stranger". Its clues may say where in the phone
+     they are (more screens), who wrote them and when, and have IDs; the unit may add decoys and the links between the
+     clues. All of it is new and optional, so a unit from version 4 is already a unit of version 5 */
+  5: (u) => u,
 };

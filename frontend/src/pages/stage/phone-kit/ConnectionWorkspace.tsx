@@ -1,9 +1,10 @@
 import { m } from 'motion/react';
 import { useId, type RefObject, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import { QueenB } from '../../../queenb/QueenB.tsx';
 import { useBee } from '../../../queenb/use-bee.ts';
-import type { CaseItem } from './case-items.ts';
+import type { CaseItem } from './case-item.ts';
 import { MiniCard, type CardStory } from './EvidenceCard.tsx';
 import { HexCheck, LinkMark } from './Honeycomb.tsx';
 import { APPEAR, SHAKE, SOFT } from './motion.ts';
@@ -20,6 +21,10 @@ export type LinkEditor =
       second: CaseItem;
       /** The right explanation and the wrong ones, shuffled once */
       options: readonly string[];
+      /** The pair's own question, when the story gives one; else the general one */
+      question?: string | undefined;
+      /** The language of the options and of the pair's question, when it can differ from the page's */
+      lang?: string | undefined;
       /** The last explanation chosen was wrong */
       wrong: boolean;
     }
@@ -190,7 +195,8 @@ function Question({
   const { t } = useTranslation();
   const { look } = useBee();
   const headingId = useId();
-  const { options, wrong } = editor;
+  const { options, wrong, question } = editor;
+  const lang = useLangAttributes(editor.lang);
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const chosen = options[Number(new FormData(event.currentTarget).get('relation'))];
@@ -203,7 +209,13 @@ function Question({
           <QueenB look={look} expression={wrong ? 'think' : 'happy'} still decorative />
         </span>
         <span className="qbb-say">
-          <h3 id={headingId}>{t('phoneInvestigation.board.whatLink')}</h3>
+          {question === undefined ? (
+            <h3 id={headingId}>{t('phoneInvestigation.board.whatLink')}</h3>
+          ) : (
+            <h3 id={headingId} {...lang}>
+              {question}
+            </h3>
+          )}
         </span>
       </div>
       <m.form onSubmit={submit} variants={SHAKES} animate={wrong ? shakeFor(refusals) : 'still'}>
@@ -211,7 +223,7 @@ function Question({
           {options.map((option, index) => (
             <label key={option} className="link-option">
               <input type="radio" name="relation" value={index} required />
-              <span>{option}</span>
+              <span {...lang}>{option}</span>
             </label>
           ))}
         </div>

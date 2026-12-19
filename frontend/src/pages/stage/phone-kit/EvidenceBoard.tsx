@@ -1,20 +1,22 @@
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useId, useRef, useState, type DragEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PhoneInvestigationText } from '../../../content/types.ts';
+import type { CasePair } from '../../../content/types.ts';
 import { isLinked, LINKS_TO_WIN, type CaseBoard } from './case-board.ts';
-import type { CaseItem } from './case-items.ts';
+import type { CaseItem } from './case-item.ts';
 import { DRAG_TYPE } from './collect-context.ts';
 import { CompletedLinks } from './CompletedLinks.tsx';
 import { ConnectionWorkspace, type LinkEditor } from './ConnectionWorkspace.tsx';
-import { BoardCard } from './EvidenceCard.tsx';
+import { BoardCard, type CardStory } from './EvidenceCard.tsx';
 import { evidenceHint } from './evidence-hints.ts';
 
 export interface EvidenceBoardProps {
   board: CaseBoard;
   items: ReadonlyMap<string, CaseItem>;
   /** The pairs, and what the cards' icons and pictures need */
-  story: Pick<PhoneInvestigationText, 'pairs' | 'apps' | 'images' | 'danisPhoto'>;
+  story: CardStory & { pairs: readonly CasePair[] };
+  /** The links that solve the case */
+  needed?: number;
   /** The cards picked for the link being made, in their places */
   picked: readonly string[];
   editor: LinkEditor;
@@ -35,6 +37,7 @@ export function EvidenceBoard({
   board,
   items,
   story,
+  needed = LINKS_TO_WIN,
   picked,
   editor,
   refusals,
@@ -60,7 +63,7 @@ export function EvidenceBoard({
       <header className="board-head">
         <h2 id="boardTitle">{t('phoneInvestigation.board.title')}</h2>
         <p className="goal" role="status">
-          {t('phoneInvestigation.board.goal', { count: LINKS_TO_WIN })}
+          {t('phoneInvestigation.board.goal', { count: needed })}
         </p>
       </header>
 

@@ -14,7 +14,7 @@ import {
   withLink,
   withoutCard,
 } from './case-board.ts';
-import { caseItems, itemId } from './case-items.ts';
+import { caseItems, itemId } from '../phone-investigation/case-items.ts';
 
 const items = caseItems(story, createI18n({ lng: 'he' }).t);
 const { pairs } = story;

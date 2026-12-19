@@ -2,7 +2,7 @@ import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CaseHighlight } from '../../../content/types.ts';
-import { Visual, type VisualProps } from './art.tsx';
+import { Visual, type VisualProps } from '../phone-kit/art.tsx';
 
 /* How long a story stays before the next one of its highlight; the last one stays until closed */
 const STORY_MS = 5000;

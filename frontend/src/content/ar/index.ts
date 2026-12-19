@@ -1,7 +1,6 @@
 /* The Arabic content sections (content.ts) */
 export { stages } from './stages.ts';
 export { queenb } from './queenb.ts';
-export { phoneGeneric } from './phone-generic.ts';
 export { phoneFeed } from './phone-feed.ts';
 export { phoneInvestigation } from './phone-investigation.ts';
 export { beeKingdom } from './bee-kingdom.ts';

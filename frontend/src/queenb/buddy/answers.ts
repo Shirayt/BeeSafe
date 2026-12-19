@@ -5,6 +5,7 @@
  */
 import { isRichUnit, STAGES, type StageKey, type StageNumber, type StoredUnit } from '@beesafe/shared';
 import type { QueenBLines } from '../../content/types.ts';
+import { stagePageFor } from '../../pages/stage/stage-pages.ts';
 import type { Expression } from '../drawing.ts';
 import { UNREVIEWED_DANGER_PHRASES } from '../../content/he/safety-words-unreviewed.ts';
 
@@ -165,5 +166,9 @@ export function hintsFor(
   const own = STAGES.find((each) => each.n === stage);
   /* A unit need not have the content of every stage */
   const content = own && (unit as Partial<Record<StageKey, { hints?: string[] }>>)[own.key];
-  return content?.hints ?? lines.otherUnits.hints[stage];
+  if (content?.hints) return content.hints;
+  /* Stage 1 in the phone investigation: the general hints of stage 1 send the player to look for suspicious messages,
+     and name where they are. There the evidence is not marked, and the task is to connect two pieces of it */
+  if (stagePageFor(stage, unit) === 'phone-investigation') return lines.otherUnits.linkHints;
+  return lines.otherUnits.hints[stage];
 }

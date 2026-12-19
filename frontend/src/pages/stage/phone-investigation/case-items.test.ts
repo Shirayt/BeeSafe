@@ -3,7 +3,8 @@ import { phoneInvestigation as story } from '../../../content/he/phone-investiga
 import { createI18n } from '../../../i18n/i18n.ts';
 import { PSEUDO_LANG } from '../../../i18n/languages.ts';
 import { pseudoLocalize } from '../../../i18n/pseudo.ts';
-import { caseItems, itemId, kindOf } from './case-items.ts';
+import { caseItems, itemId } from './case-items.ts';
+import { kindOf } from '../phone-kit/case-item.ts';
 
 const items = caseItems(story, createI18n({ lng: 'he' }).t);
 const item = (id: string) => {

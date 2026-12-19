@@ -1,7 +1,7 @@
 import type { StageNumber, StoredUnit } from '@beesafe/shared';
 import { m } from 'motion/react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PhoneInvestigationText } from '../../../content/types.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import { QueenBOpening } from '../kit/QueenBLines.tsx';
 import { APP_COLORS } from './app-icons.tsx';
@@ -32,7 +32,7 @@ function PhoneIcon() {
           width="5"
           height="5"
           rx="1.5"
-          fill={color}
+          style={{ fill: color }}
         />
       ))}
       <rect x="6" y="37" width="18" height="5" rx="2.5" className="brief-phone-dock" />
@@ -43,26 +43,57 @@ function PhoneIcon() {
 export interface BriefProps {
   unit: StoredUnit;
   stage: StageNumber;
-  story: PhoneInvestigationText;
+  /** The case's label, in the language of `tagLang` */
+  tag: string;
+  tagLang: string;
+  /** The case's title and the message that opens it, in the language of `storyLang` */
+  title: string;
+  messageFrom?: string | undefined;
+  message: readonly string[];
   storyLang: string;
-  /** The links that solve the case */
+  /** The mission: what it asks for (a line, or more), and the honeycomb: how many of all the cells it needs */
+  goal: ReactNode;
   needed: number;
+  total: number;
+  /** Its steps, in the language of `stepsLang` */
+  steps: readonly string[];
+  stepsLang: string;
+  /** What comes before the button, such as the levels to choose from */
+  children?: ReactNode;
+  start: { label: string; id: string };
   onStart: () => void;
 }
 
 /**
- * The opening screen: the case's label and title, Talia's message, and the mission, with a honeycomb of the case's
- * links (how many solve it, of all of them), its steps, and the button that opens the phone
+ * The opening screen of stage 1: the case's label and title, the message that opens it, and the mission, with a
+ * honeycomb of what solves it (how many, of all of them), its steps, and the button that opens the phone
  */
-export function Brief({ unit, stage, story, storyLang, needed, onStart }: BriefProps) {
+export function Brief({
+  unit,
+  stage,
+  tag,
+  tagLang,
+  title,
+  messageFrom,
+  message,
+  storyLang,
+  goal,
+  needed,
+  total,
+  steps,
+  stepsLang,
+  children,
+  start,
+  onStart,
+}: BriefProps) {
   const { t } = useTranslation();
+  const tagAttributes = useLangAttributes(tagLang);
   const lang = useLangAttributes(storyLang);
-  const { tag, title, messageFrom, message, steps } = story.brief;
-  const total = story.pairs.length;
+  const stepsAttributes = useLangAttributes(stepsLang);
   return (
     <m.section className="brief box" id="brief" {...APPEAR}>
       <QueenBOpening unit={unit} stage={stage} />
-      <span className="tag" {...lang}>
+      <span className="tag" {...tagAttributes}>
         {tag}
       </span>
       <h2 className="brief-title" {...lang}>
@@ -70,7 +101,7 @@ export function Brief({ unit, stage, story, storyLang, needed, onStart }: BriefP
         <span>{title}</span>
       </h2>
       <div className="opening-message" {...lang}>
-        <strong>{messageFrom}</strong>
+        {messageFrom && <strong>{messageFrom}</strong>}
         {message.map((line) => (
           <p key={line}>{line}</p>
         ))}
@@ -78,8 +109,8 @@ export function Brief({ unit, stage, story, storyLang, needed, onStart }: BriefP
       <section className="mission" aria-labelledby="missionTitle">
         <h3 id="missionTitle">{t('phoneInvestigation.brief.mission')}</h3>
         <MissionComb needed={Math.min(needed, total)} total={total} />
-        <p className="mission-goal">{t('phoneInvestigation.brief.goal', { needed, total })}</p>
-        <ol className="mission-steps" {...lang}>
+        <p className="mission-goal">{goal}</p>
+        <ol className="mission-steps" {...stepsAttributes}>
           {steps.map((step, index) => (
             <li key={step}>
               <span className="step-num" aria-hidden="true">
@@ -90,8 +121,9 @@ export function Brief({ unit, stage, story, storyLang, needed, onStart }: BriefP
           ))}
         </ol>
       </section>
-      <button type="button" className="btn start-btn" id="startBtn" onClick={onStart}>
-        {t('phoneInvestigation.brief.start')}
+      {children}
+      <button type="button" className="btn start-btn" id={start.id} onClick={onStart}>
+        {start.label}
       </button>
     </m.section>
   );

@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next';
 import type { CaseVisual, PhoneInvestigationText } from '../../../content/types.ts';
 import { useTimeouts } from '../../../hooks/use-timeouts.ts';
 import { useSound } from '../../../sound/sound-context.ts';
-import { Visual } from './art.tsx';
+import { Visual } from '../phone-kit/art.tsx';
 import { itemId } from './case-items.ts';
-import { Collectible } from './Collectible.tsx';
-import { APPEAR, EASE } from './motion.ts';
-import { AppBar, type ScreenProps } from './PhoneScreens.tsx';
+import { Collectible } from '../phone-kit/Collectible.tsx';
+import { APPEAR, EASE } from '../phone-kit/motion.ts';
+import { AppBar } from '../phone-kit/phone-parts.tsx';
+import { type ScreenProps } from './PhoneScreens.tsx';
 
 /* How long a scan takes */
 const SCAN_MS = 1800;
@@ -42,18 +43,24 @@ export function ImageSearch({ story, go, daniPhotoScanned, onDaniPhotoScanned }:
   const timeouts = useTimeouts();
   const calm = useReducedMotion();
   const appName = story.apps.find((app) => app.id === 'search')?.name ?? '';
+  /* Dani's photo, first, in the phone that has it */
+  const dani = story.danisPhotoMatches && story.profiles.dani;
   const choices: Choice[] = [
-    {
-      button: DANI_BUTTON,
-      name: 'dani',
-      label: t('phoneInvestigation.phone.profilePhotoOf', { name: story.profiles.dani.name }),
-    },
+    ...(dani
+      ? [
+          {
+            button: DANI_BUTTON,
+            name: 'dani' as const,
+            label: t('phoneInvestigation.phone.profilePhotoOf', { name: dani.name }),
+          },
+        ]
+      : []),
     ...story.searchablePhotos.flatMap((index) => {
       const photo = story.photos[index];
       return photo ? [{ button: `photo-${String(index)}`, name: photo.art, label: photo.title }] : [];
     }),
   ];
-  const [chosen, setChosen] = useState(DANI_BUTTON);
+  const [chosen, setChosen] = useState(choices[0]?.button ?? DANI_BUTTON);
   const [scanning, setScanning] = useState(false);
   /* The photo whose scan ended in this visit */
   const [scanned, setScanned] = useState<string | null>(null);
@@ -186,6 +193,7 @@ function ScanResults({
       </m.div>
     );
   const matches = story.danisPhotoMatches;
+  if (!matches) return null;
   return (
     <>
       <h3 className="match-title">{matches.title}</h3>
@@ -231,10 +239,12 @@ function LargeResult({
 }: Pick<ScreenProps, 'story' | 'go'> & { result: ResultId; title: string; onBack: () => void }) {
   const { t } = useTranslation();
   const backRef = useRef<HTMLButtonElement>(null);
-  const { source, text, site, visual } = story.danisPhotoMatches[result];
+  const found = story.danisPhotoMatches?.[result];
   useEffect(() => {
     backRef.current?.focus();
   }, []);
+  if (!found) return null;
+  const { source, text, site, visual } = found;
   return (
     <>
       <AppBar title={title} subtitle={t('phoneInvestigation.search.similar')} go={go} />

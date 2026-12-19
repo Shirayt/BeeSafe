@@ -18,7 +18,6 @@ import type { ContentSections } from './types.ts';
 const SECTIONS = [
   'stages',
   'queenb',
-  'phoneGeneric',
   'phoneFeed',
   'phoneInvestigation',
   'beeKingdom',

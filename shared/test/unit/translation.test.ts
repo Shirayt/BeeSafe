@@ -2,12 +2,14 @@ import { expect, test } from 'vitest';
 import { translationProblems } from '../../src/unit/translation.ts';
 import { bully } from '../fixtures/ready-units.ts';
 
-/* A translation of the bully unit: every text changed, the rest as it is */
+/* A translation of the bully unit: every text changed, the rest as it is (the IDs, the screens, a link's clues and the
+   pictures) */
+const FIXED = new Set(['id', 'screen', 'a', 'b', 'picture']);
 function translated(): Record<string, unknown> {
   const texts = new Map<string, string>();
   const walk = (value: unknown, key: string): unknown => {
     if (typeof value === 'string') {
-      if (key === 'id' || key === 'screen') return value;
+      if (FIXED.has(key)) return value;
       if (!texts.has(value)) texts.set(value, `ar ${String(texts.size)}`);
       return texts.get(value);
     }

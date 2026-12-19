@@ -10,7 +10,6 @@ import { pseudoLocalize } from '../i18n/pseudo.ts';
 import { queenb } from './he/queenb.ts';
 import { phoneInvestigation } from './he/phone-investigation.ts';
 import { phoneFeed } from './he/phone-feed.ts';
-import { phoneGeneric } from './he/phone-generic.ts';
 import { beeKingdom } from './he/bee-kingdom.ts';
 import { swarm } from './he/swarm.ts';
 import { timeMachine } from './he/time-machine.ts';
@@ -25,7 +24,6 @@ const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: Cont
   [DEFAULT_LANG]: {
     stages,
     queenb,
-    phoneGeneric,
     phoneFeed,
     phoneInvestigation,
     beeKingdom,

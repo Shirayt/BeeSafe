@@ -1,10 +1,10 @@
 import { createContext, use, type DragEvent } from 'react';
-import type { CaseAppId } from '../../../content/types.ts';
-import type { CaseItem } from './case-items.ts';
+import type { AppKind } from './app-icons.tsx';
+import type { CaseItem } from './case-item.ts';
 
 /** What the phone shows: the home screen or an app */
-export interface Screen {
-  app: 'home' | CaseAppId;
+export interface PhoneScreen<A extends string = AppKind> {
+  app: 'home' | A;
   /** In an app's list: the thread, the profile, the photo (its place) or the note open */
   arg?: string | undefined;
 }

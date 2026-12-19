@@ -1,8 +1,9 @@
-import type { JsonValue } from '@beesafe/shared';
+import { LINKS_TO_WIN, type JsonValue } from '@beesafe/shared';
 import type { CasePair, PhoneInvestigationText } from '../../../content/types.ts';
-import type { CaseItem } from './case-items.ts';
+import type { CaseItem } from './case-item.ts';
 
-export const LINKS_TO_WIN = 3;
+/* Any LINKS_TO_WIN distinct links solve a case: the same 3 in every investigation, fixed by the game (shared) */
+export { LINKS_TO_WIN };
 export const XP_PER_LINK = 30;
 export const XP_SOLVED = 50;
 
@@ -24,20 +25,20 @@ export const EMPTY_BOARD: CaseBoard = { cards: [], links: [] };
 const BOARD_VERSION = 1;
 
 /** The pair two items make, in either order, or undefined when they make none */
-export const pairOf = (
+export const pairOf = <P extends CasePair>(
   first: CaseItem | undefined,
   second: CaseItem | undefined,
-  pairs: readonly CasePair[],
-): CasePair | undefined =>
+  pairs: readonly P[],
+): P | undefined =>
   first?.key && second?.key
     ? pairs.find(({ a, b }) => (a === first.key && b === second.key) || (a === second.key && b === first.key))
     : undefined;
 
-export const linkPair = (
+export const linkPair = <P extends CasePair>(
   link: CaseLink,
   items: ReadonlyMap<string, CaseItem>,
-  pairs: readonly CasePair[],
-): CasePair | undefined => pairOf(items.get(link.a), items.get(link.b), pairs);
+  pairs: readonly P[],
+): P | undefined => pairOf(items.get(link.a), items.get(link.b), pairs);
 
 /** The case is solved by any LINKS_TO_WIN links (readBoard and explain keep them distinct) */
 export const isCaseSolved = (links: readonly CaseLink[]): boolean => links.length >= LINKS_TO_WIN;
@@ -125,12 +126,16 @@ export function readBoard(
 export function guidingQuestion(
   board: CaseBoard,
   items: ReadonlyMap<string, CaseItem>,
-  story: Pick<PhoneInvestigationText, 'pairs' | 'hints'>,
+  story: {
+    /* A pair may bring its own question (a unit's link); else the story's, by the pair's `a` */
+    pairs: readonly CasePair[];
+    hints: PhoneInvestigationText['hints'];
+  },
 ): string {
   const keys = new Set(board.cards.map((id) => items.get(id)?.key));
   const halfFound = story.pairs.find(
     (pair) => keys.has(pair.a) !== keys.has(pair.b) && !hasLink(board, pair, items, story.pairs),
   );
   const { byPair, otherPair, noPair } = story.hints;
-  return halfFound ? (byPair[halfFound.a] ?? otherPair) : noPair;
+  return halfFound ? (halfFound.hint ?? byPair[halfFound.a] ?? otherPair) : noPair;
 }

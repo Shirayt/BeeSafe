@@ -48,7 +48,7 @@ test('the direction sign for transforms is defined for both reading directions',
 });
 
 /* The phone investigation does not load base.css, so it has the rule of its own */
-test.each(['styles/base.css', 'pages/stage/phone-investigation/phone-investigation.css'])(
+test.each(['styles/base.css', 'pages/stage/phone-kit/phone-kit.css'])(
   'typed text takes its direction from what is typed (%s)',
   (name) => {
     expect(textOf(name)).toMatch(/textarea \{\s*unicode-bidi: plaintext;/);

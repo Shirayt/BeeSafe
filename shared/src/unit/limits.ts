@@ -28,6 +28,8 @@ function flaggedAtLeast(flag: boolean): number {
 
 export const LIMITS = deepFreeze({
   clues: range('s1.clues'),
+  decoys: range('s1.decoys'),
+  links: range('s1.links'),
   messages: range('s2.messages'),
   redFlags: flaggedAtLeast(true),
   safeMessages: flaggedAtLeast(false),

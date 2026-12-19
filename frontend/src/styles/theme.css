@@ -274,6 +274,142 @@
   --blue-strong: #1c8379; /* teal-600: fills behind white text (4.6:1) */
 }
 
+/* ---- The phone of stage 1 (pages/stage/phone-kit, phone-investigation, phone-generic) ----
+   Only phone pages read these; the --phone- prefix keeps them apart from the tokens of every other page.
+   Inside the phone the screen stays light in dark mode, like a real phone; the page around it follows the theme. */
+:root {
+  --phone-outline: #bfadfb;
+  /* Inside the phone the screen is always light, also in dark mode */
+  --phone-ink: #2d2545;
+  --phone-soft: #5f5a78;
+  --phone-rule: #ece6ff;
+  --phone-tint: #f6f3ff;
+  --phone-cream: #fffbea;
+  --phone-avatar: linear-gradient(135deg, #3fc0b2, #26a396);
+
+  /* Soft honeycomb: warm surfaces, honey for emphasis, soft green for success and soft orange for "not yet" */
+  --phone-game-bg: light-dark(#fffaf0, #17142a);
+  --phone-surface: var(--card);
+  --phone-surface-warm: light-dark(#fff7e3, #29233d);
+  --phone-honey: var(--yel);
+  --phone-honey-deep: #e2a224;
+  --phone-honey-soft: light-dark(#fff1c4, #3b3221);
+  --phone-honey-line: light-dark(#f0d48a, #6b5a2c);
+  --phone-comb-empty: light-dark(#fffdf6, #231f36);
+  --phone-ok-bg: light-dark(#e6f6ee, #1d3a2f);
+  --phone-ok-ink: light-dark(#1b6a44, #9be2bd);
+  --phone-ok-line: light-dark(#bfe6d0, #2f6a4f);
+  --phone-warn-bg: light-dark(#fff3e6, #3b2a1e);
+  --phone-warn-ink: light-dark(#94470f, #f5bd8c);
+  --phone-hairline: light-dark(rgba(45, 37, 69, 0.09), rgba(255, 255, 255, 0.09));
+  --phone-shadow-1:
+    0 1px 2px light-dark(rgba(70, 50, 10, 0.06), rgba(0, 0, 0, 0.35)),
+    0 6px 18px -10px light-dark(rgba(70, 50, 10, 0.22), rgba(0, 0, 0, 0.6));
+  --phone-shadow-2:
+    0 2px 4px light-dark(rgba(70, 50, 10, 0.06), rgba(0, 0, 0, 0.35)),
+    0 16px 36px -18px light-dark(rgba(70, 50, 10, 0.3), rgba(0, 0, 0, 0.7));
+  --phone-focus: var(--blue-strong);
+  /* The cell's shape, for small tags */
+  --phone-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  --phone-home-cream: #fffaf1;
+  --phone-page-glow: light-dark(rgba(255, 217, 90, 0.2), rgba(255, 217, 90, 0.05));
+  --phone-honey-hover: #ffe27c;
+  --phone-frame: #1d1b24;
+  --phone-brief-screen: #ffe9a8;
+  --phone-brief-dock: rgba(255, 255, 255, 0.7);
+  --phone-message-bg: light-dark(#f3efff, #2a2443);
+  --phone-honey-text: light-dark(#8a5a12, var(--phone-honey));
+  --phone-on-honey: #4a2f0a;
+  --phone-hud-bg: light-dark(rgba(255, 255, 255, 0.78), rgba(35, 31, 54, 0.88));
+  --phone-frame-edge: #3b3846;
+  --phone-frame-inner: #121117;
+  --phone-island: #0b0b0f;
+  --phone-side-button: #2b2933;
+  --phone-screen: #fff;
+  --phone-home-glow: #fffdf8;
+  --phone-home-cream-end: #fbf2df;
+  --phone-dock-bg: rgba(255, 255, 255, 0.52);
+  --phone-dock-line: rgba(255, 255, 255, 0.85);
+  --phone-dock-shadow: rgba(120, 90, 40, 0.45);
+  --phone-dock-shine: rgba(255, 255, 255, 0.9);
+  --phone-edge: rgba(45, 37, 69, 0.08);
+  --phone-badge: #e5574a;
+  --phone-on-fill: #fff;
+  --phone-badge-shadow: rgba(150, 40, 30, 0.35);
+  --phone-back: #fff3cc;
+  --phone-back-hover: #ffe7a3;
+  --phone-avatar-line: rgba(45, 37, 69, 0.1);
+  --phone-row-line: #f1ecf8;
+  --phone-row-hover: #fffaeb;
+  --phone-alert: #c93a2e;
+  --phone-toggle-on: #3fc0b2;
+  --phone-toggle-line: rgba(45, 37, 69, 0.12);
+  --phone-toggle-knob: #fff;
+  --phone-toggle-knob-shadow: rgba(0, 0, 0, 0.2);
+  --phone-bubble: #fff;
+  --phone-bubble-shadow: rgba(45, 37, 69, 0.06);
+  --phone-bubble-mine: #ffeaa8;
+  --phone-tile: #fdfbff;
+  --phone-cover-a: #26a396;
+  --phone-cover-b: #2f5be0;
+  --phone-note: #fff8d6;
+  --phone-note-ink: #6f6120;
+  --phone-chart-day: #26a396;
+  --phone-chart-night: #8a6ee8;
+  --phone-zoom-shadow: rgba(45, 37, 69, 0.25);
+  --phone-viewer-bg: #120f1f;
+  --phone-on-dark: #fff;
+  --phone-on-dark-soft: rgba(255, 255, 255, 0.14);
+  --phone-on-dark-hover: rgba(255, 255, 255, 0.24);
+  --phone-on-dark-muted: #d9d4ea;
+  --phone-ig-ring: conic-gradient(from 200deg, #ffd95a, #fb8c69, #d4479b, #8a6ee8, #ffd95a);
+  --phone-ig-avatar: linear-gradient(135deg, #fff1c4, #ffd2c2);
+  --phone-ig-bubble-line: #dbdbdb;
+  --phone-story-bg: #0d0d0f;
+  --phone-story-track: rgb(255 255 255 / 35%);
+  --phone-story-muted: rgb(255 255 255 / 70%);
+  --phone-story-hover: rgb(255 255 255 / 14%);
+  --phone-story-photo: #1c1c20;
+  --phone-story-caption: rgb(0 0 0 / 55%);
+  --phone-scan-grid: rgba(255, 217, 90, 0.28);
+  --phone-scan-beam: linear-gradient(transparent, #ffd95a 45%, #fff3c4 50%, #ffd95a 55%, transparent);
+  --phone-scan-glow: rgba(255, 217, 90, 0.55);
+  --phone-scan-progress: linear-gradient(90deg, #ffd95a, #e2a224);
+  --phone-no-match-line: #bfe6d0;
+  --phone-no-match-bg: #f1fbf6;
+  --phone-collect-outline: rgba(226, 162, 36, 0.55);
+  --phone-add-line: #f0d48a;
+  --phone-add-shadow: rgba(120, 80, 0, 0.12);
+  --phone-add-hover: #fff1c4;
+  --phone-added-bg: #e6f6ee;
+  --phone-added-line: #bfe6d0;
+  --phone-added-ink: #1b6a44;
+  --phone-hint-ink: #5c3b08;
+  --phone-selected-ring: light-dark(rgba(226, 162, 36, 0.22), rgba(255, 217, 90, 0.18));
+  --phone-mail-unread: #2f7fd0;
+  --phone-send-idle: #d9d4e8;
+  --phone-call-in: #2f7fd0;
+  --phone-call-out: #1f9d68;
+  --phone-today: #e0675a;
+  /* Each app's flat icon colour: the home screen, the dock, the board's cards and the brief's small phone */
+  --phone-app-msgs: #36b976;
+  --phone-app-pixo: #8863d9;
+  --phone-app-gallery: #fffdf7;
+  --phone-app-search: #498fde;
+  --phone-app-notes: #ffdb65;
+  --phone-app-web: #e8f6ff;
+  --phone-app-time: #7972d3;
+  --phone-app-settings: #929baa;
+  --phone-app-instagram: #d65391;
+  --phone-app-mail: #459fe4;
+  --phone-app-calls: #36b976;
+  --phone-app-calendar: #fff;
+  /* A unit in the template: its chat, its group and its alerts, in colours of the same palette */
+  --phone-app-chat: var(--phone-app-msgs);
+  --phone-app-group: var(--phone-app-mail);
+  --phone-app-alerts: var(--phone-badge);
+}
+
 .header-account {
   display: inline-flex;
   align-items: center;

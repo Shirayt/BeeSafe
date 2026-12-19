@@ -1,9 +1,10 @@
 import { m } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import type { CasePair } from '../../../content/types.ts';
 import { linkPair, type CaseLink } from './case-board.ts';
-import type { CaseItem } from './case-items.ts';
+import type { CaseItem } from './case-item.ts';
 import { MiniCard, type CardStory } from './EvidenceCard.tsx';
 import { HexCheck, LinkMark } from './Honeycomb.tsx';
 import { APPEAR } from './motion.ts';
@@ -33,6 +34,7 @@ const shortText = (text: string) => {
 export function CompletedLinks({ links, items, pairs, story, picked, onPick }: CompletedLinksProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const lang = useLangAttributes(story.lang);
   const card = (item: CaseItem | undefined) =>
     item && (
       <MiniCard item={item} story={story}>
@@ -80,7 +82,7 @@ export function CompletedLinks({ links, items, pairs, story, picked, onPick }: C
                 <LinkMark className="link-mark small" />
                 {card(second)}
               </div>
-              <strong>{linkPair(link, items, pairs)?.answer}</strong>
+              <strong {...lang}>{linkPair(link, items, pairs)?.answer}</strong>
             </m.div>
           );
         })}

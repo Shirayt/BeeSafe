@@ -14,8 +14,9 @@
 import type { SchemaNode } from '../json-schema/schema-node.ts';
 import { deepFreeze } from '../records.ts';
 import { STAGES, type GameId } from '../stages.ts';
+import { PHONE_PICTURES } from './pictures.ts';
 
-export const VERSION = 4;
+export const VERSION = 5;
 
 /** The groups of messages that stage 2 needs at least some of. The client names them for people */
 export const MATCHING_GROUPS = ['redFlags', 'safeMessages'] as const;
@@ -85,20 +86,89 @@ const action = object(
   'פעולה',
 );
 
+/* ===== Stage 1 (s1) =====
+   Every unit plays stage 1 in the same phone as the unit "stranger": an everyday phone the game brings, with its
+   apps and its ordinary life, and the unit's clues and decoys put in its apps. The player collects items to the
+   board, joins two, and picks what links them. How many links win, and the XP, belong to the game, not to the
+   content: any LINKS_TO_WIN distinct true links solve the case */
+
+/** Links that solve the investigation: fixed by the game, the same in every unit */
+export const LINKS_TO_WIN = 3;
+/** Where in the phone a clue or a decoy of stage 1 is. The first three are the screens of stage 3 too */
+export const PHONE_SCREENS = [...SCREENS, 'social', 'notes'] as const;
+export type PhoneScreen = (typeof PHONE_SCREENS)[number];
+/** An ID in stage 1: lowercase English letters and digits, words joined by "-" (phone-problems.ts checks the shape) */
+export const PHONE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const phoneId = (description: string): SchemaNode => ({
+  type: 'string',
+  pattern: '\\S',
+  maxLength: 40,
+  description: `${description}. אותיות אנגליות קטנות, ספרות ומקפים (street-sign). קבוע: לא משנים אותו בתרגום ולא אחרי שתלמידות התחילו, כי הלוח שנשמר מצביע עליו`,
+});
+const shortText = (description: string): SchemaNode => text(description, { maxLength: 20 });
+/* Where an item of stage 1 is, who wrote it and when: the same for a clue and a decoy */
+const inPhone = {
+  screen: {
+    enum: PHONE_SCREENS,
+    description:
+      "איפה בטלפון: 'chat' הודעה בצ'אט פרטי עם from, 'group' הודעה בקבוצה, 'alerts' התראה ברשת המשחקים, 'social' פוסט בחשבון האינסטגרם של בעל/ת הטלפון, 'notes' שורה ביומן. בלי screen: שתי הראיות הראשונות בצ'אט, שתיים בקבוצה והשאר בהתראות",
+  },
+  from: text("מי כתב: איש הקשר בצ'אט, הכותב בקבוצה, השולח בהתראה. בלעדיו בצ'אט: שם כללי"),
+  time: shortText('השעה (18:40)'),
+  day: shortText('היום או התאריך (שני, אתמול, 28.11). בלעדיו: לפי הסדר, מהשבוע האחרון'),
+  picture: {
+    enum: PHONE_PICTURES,
+    description:
+      'תמונה מתוך הרשימה הסגורה (unit/pictures.ts), לפוסט או להתראה: ציור לפי שמו, או תמונה מאושרת לפי הנתיב שלה',
+    ...notAsked,
+  },
+} satisfies Record<string, SchemaNode>;
+
+const decoy = object(
+  {
+    id: phoneId('המזהה של המסיח. בלעדיו: d0, d1… לפי הסדר'),
+    text: text('מה רואים בטלפון'),
+    why: text('למה זו לא ראיה, אף שזה נראה חשוד. למורה ולמי שבודקת את התוכן'),
+    ...inPhone,
+  },
+  ['text', 'why'],
+  'מסיח: פריט שנראה חשוד אבל אינו ראיה. אפשר לאסוף אותו ללוח, והוא לא מתחבר לשום ראיה',
+);
+
+const link = object(
+  {
+    a: phoneId('ראיה אחת: ה־id שלה ב־clues (או c0, c1… לפי הסדר)'),
+    b: phoneId('הראיה השנייה'),
+    answer: text(
+      'ההסבר הנכון של הקשר. רק מה ששתי הראיות מראות יחד, בלי לקבוע סיבה או כוונה שלא רואים בהן ("ייתכן ש…")',
+    ),
+    wrong: list(text('הסבר שגוי, שנשמע סביר'), { min: 2 }, 'ההסברים השגויים, שמוצגים יחד עם הנכון', {
+      maxItems: 3,
+    }),
+    hint: text('שאלה מנחה של QueenB כשרק אחת משתי הראיות על הלוח. בלי לגלות איפה השנייה. בלעדיה: שאלה כללית'),
+  },
+  ['a', 'b', 'answer', 'wrong'],
+  'קשר אמיתי בין שתי ראיות',
+);
+
 /* ===== The games =====
    Each game's part of a unit, by gameId. description = what the game is, without the stage's number */
 export const games = deepFreeze({
   evidence: object(
     {
       case: text('כותרת תיק החקירה'),
-      intro: text('הסיפור: 1–2 משפטים על דמות שנקלעה לבעיה'),
+      intro: text('הסיפור: 1–2 משפטים על דמות שנקלעה לבעיה, ממי שמבקש/ת לבדוק את הטלפון'),
+      owner: text('השם של בעל/ת הטלפון. בלעדיו: שם כללי'),
+      groupName: text('שם הקבוצה בהודעות, כשיש ראיה או מסיח בקבוצה. בלעדיו: קבוצת הכיתה'),
       clues: list(
         object(
           {
+            id: phoneId('המזהה של הראיה. בלעדיו: c0, c1… לפי הסדר'),
             title: text('שם הראיה'),
             text: text('מה רואים בטלפון'),
             why: text('למה זו ראיה'),
-            screen,
+            ...inPhone,
             step: text('מילה או שתיים שמתארות את הראיה כשלב בדפוס, לשרשרת בסוף השלב'),
           },
           ['title', 'text', 'why'],
@@ -106,6 +176,12 @@ export const games = deepFreeze({
         ),
         { min: 4, maxUsed: 6, recommended: 6 },
         'הראיות שמתגלות בטלפון של הדמות',
+      ),
+      decoys: list(decoy, { min: 0, maxUsed: 4, recommended: 3 }, 'מסיחים: פריטים שנראים חשודים ואינם ראיות'),
+      links: list(
+        link,
+        { min: LINKS_TO_WIN, maxUsed: 6, recommended: 4 },
+        `הקשרים האמיתיים בין הראיות. כל ראיה בקשר אחד לפחות, וכל ${String(LINKS_TO_WIN)} קשרים שונים פותרים את התיק. בלעדיהם: הראיות מחוברות לפי הסדר, עם הסברים כלליים`,
       ),
       lesson: text('המשפט בסוף השלב. בלעדיו מופיע summary', notAsked),
       hints,

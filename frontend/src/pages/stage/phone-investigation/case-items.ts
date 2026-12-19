@@ -6,21 +6,7 @@ import type {
   CaseVisual,
   PhoneInvestigationText,
 } from '../../../content/types.ts';
-
-/** Something in Noa's phone that can be put on the board */
-export interface CaseItem {
-  /** Stable: built from where the item is in the story, so a saved board finds it again */
-  id: string;
-  /** Its key in the story's pairs; '' for a distractor, which links to nothing */
-  key: string;
-  /** What its card shows: the item's texts, one per line, as the screen shows them */
-  text: string;
-  /** The day it is from: its own, or the first date in its text */
-  date: string;
-  /** Where it was found: the app, and the thread, note, profile or photo */
-  source: string;
-  visual?: CaseVisual | undefined;
-}
+import type { CaseItem } from '../phone-kit/case-item.ts';
 
 /**
  * The ID of each item, from where it is: a thread and the place of the message in it, a note and its entry…
@@ -57,34 +43,6 @@ export const itemId = {
   screenTime: (part: 'average' | 'chart' | 'mostUsed') => `time/${part}`,
   setting: (section: number, row: number) => `settings/${String(section)}/${String(row)}`,
 };
-
-/** Where an item is from, for the icon of its card: one of the phone's apps */
-export type EvidenceKind = CaseAppId;
-
-/** The kind of the item `id`, from the first part of its ID (the app's); undefined for an ID that is not an item's */
-export function kindOf(id: string, apps: readonly { id: CaseAppId }[]): EvidenceKind | undefined {
-  const head = id.slice(0, id.indexOf('/'));
-  return apps.find((app) => app.id === head)?.id;
-}
-
-/** A part of an app that is a place of its own, with its own name: Pixo's notifications, behind its bell */
-export type AppSection = 'notifications';
-/* The parts of apps, by the first two parts of an item's ID (itemId) */
-const SECTIONS: Readonly<Record<string, AppSection>> = { 'pixo/notifications': 'notifications' };
-
-/** Where an item is in the phone: its app, and the part of the app when it is in one (SECTIONS) */
-export interface ItemPlace {
-  app: EvidenceKind;
-  section?: AppSection;
-}
-
-/** The place of the item `id`, from its ID; undefined for an ID that is not an item's */
-export function placeOf(id: string, apps: readonly { id: CaseAppId }[]): ItemPlace | undefined {
-  const app = kindOf(id, apps);
-  if (!app) return undefined;
-  const section = SECTIONS[id.split('/', 2).join('/')];
-  return section ? { app, section } : { app };
-}
 
 /** The hours under the screen time chart */
 export const CHART_HOURS = ['00', '06', '12', '18', '23'] as const;
@@ -158,10 +116,7 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
     key: myProfile.key,
     visual: myProfile.visual,
   });
-  for (const [id, profile] of Object.entries(story.profiles) as [
-    CaseProfileId,
-    PhoneInvestigationText['profiles'][CaseProfileId],
-  ][]) {
+  for (const [id, profile] of Object.entries(story.profiles)) {
     const { name } = profile;
     add(
       itemId.profile(id, 'photo'),
@@ -206,11 +161,12 @@ export function caseItems(story: PhoneInvestigationText, t: TFunction): Readonly
     );
   });
 
-  const { match } = story.danisPhotoMatches;
-  add(itemId.searchResult('match'), inApp('search'), lines(match.source, match.text), {
-    key: match.key,
-    visual: 'dani',
-  });
+  const match = story.danisPhotoMatches?.match;
+  if (match)
+    add(itemId.searchResult('match'), inApp('search'), lines(match.source, match.text), {
+      key: match.key,
+      visual: 'dani',
+    });
 
   for (const note of story.notes)
     note.entries.forEach(({ date, text, key, collectible }, entry) => {
