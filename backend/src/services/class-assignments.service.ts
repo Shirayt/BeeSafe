@@ -9,6 +9,7 @@ import {
 import { NotFoundError } from '../errors/app-error.ts';
 import { DuplicateAssignmentError } from '../repositories/education.ts';
 import type { Repositories } from '../repositories/repositories.ts';
+import { listOwnedClasses, requireOwnedClass } from './class-access.ts';
 
 /** Lists a teacher's assignable classes and assigns one ready-made unit to a class. */
 export class ClassAssignmentsService {
@@ -21,18 +22,10 @@ export class ClassAssignmentsService {
     this.#repos = repos;
   }
 
-  /** A teacher's active memberships define the classes visible to the dashboard. */
-  async #activeClass(classId: string) {
-    const classroom = await this.#repos.classes.find(classId);
-    if (!classroom || classroom.archivedAt) return null;
-    const organization = await this.#repos.organizations.find(classroom.organizationId);
-    return organization?.isActive ? classroom : null;
-  }
-
   /** The classes and ready-made units available to the signed-in teacher, their titles in `lang` when they have it */
   async list(teacherId: string, lang?: string): Promise<TeacherClassesResponse> {
-    const [memberships, units] = await Promise.all([
-      this.#repos.memberships.listByPlayer(teacherId),
+    const [owned, units] = await Promise.all([
+      listOwnedClasses(this.#repos, teacherId),
       this.#repos.units.listForPlayer(teacherId, lang),
     ]);
     const readyUnits = units
@@ -42,9 +35,7 @@ export class ClassAssignmentsService {
         title: unit.title,
       }));
     const classes = await Promise.all(
-      memberships.map(async ({ classId }) => {
-        const classroom = await this.#activeClass(classId);
-        if (!classroom) return null;
+      owned.map(async ({ id: classId, name, academicYear }) => {
         const assignments = await this.#repos.assignments.listByClass(classId);
         const summaries = await Promise.all(
           assignments.map(async ({ id, unitId }) => {
@@ -52,24 +43,16 @@ export class ClassAssignmentsService {
             return record ? { id, unit: { id: unitId, title: record.unit.title } } : null;
           }),
         );
-        return { id: classId, name: classroom.name, assignments: summaries.filter((item) => item !== null) };
+        const assigned = summaries.filter((item) => item !== null);
+        return { id: classId, name, academicYear, assignments: assigned };
       }),
     );
-    return { classes: classes.filter((item) => item !== null), readyUnits };
-  }
-
-  async #requireClass(teacherId: string, classId: string): Promise<void> {
-    const memberships = await this.#repos.memberships.listByPlayer(teacherId);
-    if (
-      !memberships.some((membership) => membership.classId === classId) ||
-      !(await this.#activeClass(classId))
-    )
-      throw new NotFoundError('class_not_found', 'Class not found');
+    return { classes, readyUnits };
   }
 
   /** Report saved stages for the active students and units in a teacher's own class. */
   async progress(teacherId: string, classId: string): Promise<ClassProgressResponse> {
-    await this.#requireClass(teacherId, classId);
+    await requireOwnedClass(this.#repos, teacherId, classId);
     const assignments = await this.#repos.assignments.listByClass(classId);
     if (assignments.length === 0) return { units: [] };
     const assignedIds = new Set(assignments.map(({ unitId }) => unitId));
@@ -100,9 +83,9 @@ export class ClassAssignmentsService {
     };
   }
 
-  /** Assign a ready-made unit once, after checking the teacher's active class membership. */
+  /** Assign a ready-made unit once, to a class the teacher owns. */
   async assign(teacherId: string, classId: string, unitId: string): Promise<AssignClassUnitResponse> {
-    await this.#requireClass(teacherId, classId);
+    await requireOwnedClass(this.#repos, teacherId, classId);
     const unit = await this.#repos.units.findById(unitId);
     if (unit?.createdBy !== null) throw new NotFoundError('unit_not_found', 'Ready-made unit not found');
     try {

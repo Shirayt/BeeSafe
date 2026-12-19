@@ -11,6 +11,7 @@ import { ClassProgress } from './ClassProgress.tsx';
 const classroom: TeacherClassView = {
   id: 'a',
   name: 'Demo class',
+  academicYear: null,
   assignments: [
     { id: 'a1', unit: { id: 'bully', title: 'Bullying' } },
     { id: 'a2', unit: { id: 'stranger', title: 'Strangers' } },

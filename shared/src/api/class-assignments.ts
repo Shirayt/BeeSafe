@@ -10,10 +10,11 @@ export interface ClassAssignmentView {
   unit: ClassUnit;
 }
 
-/** A teacher's active class and its current ready-made assignments. */
+/** A class the teacher owns, not archived, and its current ready-made assignments. */
 export interface TeacherClassView {
   id: string;
   name: string;
+  academicYear: string | null;
   assignments: ClassAssignmentView[];
 }
 
