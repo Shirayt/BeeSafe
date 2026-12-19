@@ -72,8 +72,13 @@ export interface EducationRepositories {
     deactivate(id: string): Promise<Organization | null>;
   };
   classes: {
-    create(input: Pick<Classroom, 'name' | 'organizationId' | 'academicYear'>): Promise<Classroom>;
+    /** The owner must be a teacher: a class is never saved without one */
+    create(
+      input: Pick<Classroom, 'name' | 'organizationId' | 'academicYear' | 'ownerId'>,
+    ): Promise<Classroom>;
     find(id: string): Promise<Classroom | null>;
+    /** Every class of the owner, archived ones too, oldest first */
+    listByOwner(ownerId: string): Promise<Classroom[]>;
     archive(id: string): Promise<Classroom | null>;
   };
   memberships: {

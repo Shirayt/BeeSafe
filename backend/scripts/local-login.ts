@@ -64,7 +64,12 @@ export async function startLocalLogin(env: NodeJS.ProcessEnv, { emptyAssignments
   const teacher = await provision(DEMO_LOGIN_IDS.teacher, 'beesafe-local', 'teacher');
   const { organizations, classes, memberships, assignments, units } = container.repositories;
   const org = await organizations.create({ name: 'BeeSafe', type: 'program' });
-  const classroom = await classes.create({ name: 'כיתת הדמו', organizationId: org.id, academicYear: null });
+  const classroom = await classes.create({
+    name: 'כיתת הדמו',
+    organizationId: org.id,
+    academicYear: null,
+    ownerId: teacher.id,
+  });
   await memberships.join(classroom.id, student.id);
   await memberships.join(classroom.id, teacher.id);
   /** Assign the ready-made units to one local class without duplicating setup logic for test accounts. */
@@ -105,6 +110,7 @@ export async function startLocalLogin(env: NodeJS.ProcessEnv, { emptyAssignments
           name: 'Test class ' + id,
           organizationId: org.id,
           academicYear: null,
+          ownerId: teacher.id,
         });
         await memberships.join(fixtureClass.id, playerId);
         await memberships.join(fixtureClass.id, teacher.id);

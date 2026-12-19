@@ -11,11 +11,13 @@ test('only a teacher of an active class can list it or assign ready-made units',
     organizationId: org.id,
     name: 'Fictional class',
     academicYear: null,
+    ownerId: ME,
   });
   const unrelated = await repositories.classes.create({
     organizationId: org.id,
     name: 'Other class',
     academicYear: null,
+    ownerId: OTHER,
   });
   await repositories.memberships.join(classroom.id, ME);
   await repositories.memberships.join(unrelated.id, OTHER);

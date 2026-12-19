@@ -76,13 +76,22 @@ export function localEducation(
         }),
     },
     classes: {
-      create: ({ organizationId, name, academicYear }) =>
+      create: ({ organizationId, name, academicYear, ownerId }) =>
         write((data) => {
-          const row = { organizationId, name, academicYear, id: newId(), createdAt: now(), archivedAt: null };
+          const row = {
+            organizationId,
+            name,
+            academicYear,
+            ownerId,
+            id: newId(),
+            createdAt: now(),
+            archivedAt: null,
+          };
           data.classes.push(row);
           return row;
         }),
       find: (id) => read((data) => data.classes.find((c) => c.id === id) ?? null),
+      listByOwner: (ownerId) => read((data) => data.classes.filter((c) => c.ownerId === ownerId)),
       archive: (id) => write((data) => archive(data.classes, id, now())),
     },
     memberships: {

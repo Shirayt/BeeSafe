@@ -85,17 +85,6 @@ export async function seedDemo(
     "insert into organizations(id,name,type) values ($1,'BeeSafe Demo','program') on conflict(id) do nothing",
     [org],
   );
-  await db.query(
-    "insert into classes(id,organization_id,name) values ($1,$2,'Demo') on conflict(id) do nothing",
-    [classroom, org],
-  );
-  const [group] = await db.query(
-    `select 1 from classes c join organizations o on o.id=c.organization_id
- where c.id=$1 and o.id=$2 and o.name='BeeSafe Demo' and o.type='program' and o.is_active
- and c.name='Demo' and c.archived_at is null`,
-    [classroom, org],
-  );
-  if (!group) throw new DemoSeedError('The demo organization or class was changed or archived');
   const users: DemoUser[] = [];
   for (const person of people) {
     const entry = saved.accounts.find((a) => a.idNumber === person.idNumber);
@@ -120,12 +109,27 @@ export async function seedDemo(
       [playerId, entry.authId, role, displayName, digest, alias],
     );
     if (!match) throw new DemoSeedError(`The ${role} account conflicts with the one already there`);
+    users.push({ ...entry, alias });
+  }
+  /* After the accounts, so the class is made with its owner */
+  const owner = people[0].playerId;
+  await db.query(
+    "insert into classes(id,organization_id,name,owner_id) values ($1,$2,'Demo',$3) on conflict(id) do nothing",
+    [classroom, org, owner],
+  );
+  const [group] = await db.query(
+    `select 1 from classes c join organizations o on o.id=c.organization_id
+ where c.id=$1 and o.id=$2 and o.name='BeeSafe Demo' and o.type='program' and o.is_active
+ and c.name='Demo' and c.archived_at is null and c.owner_id=$3`,
+    [classroom, org, owner],
+  );
+  if (!group) throw new DemoSeedError('The demo organization or class was changed or archived');
+  for (const { playerId } of people) {
     await db.query(
       `insert into class_members(class_id,player_id) values($1,$2)
  on conflict(class_id,player_id) where left_at is null do nothing`,
       [classroom, playerId],
     );
-    users.push({ ...entry, alias });
   }
   for (const user of users) await ensureUser(user);
 }

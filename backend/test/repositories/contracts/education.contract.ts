@@ -3,21 +3,50 @@ import { DuplicateAssignmentError, DuplicateMembershipError } from '../../../src
 import { ClassAssignmentsService } from '../../../src/services/class-assignments.service.ts';
 import { PLAYER_1, PLAYER_2, type SetUp } from './setup.ts';
 
+/* Owns the fixture's classes. A player of its own, since the tests change the accounts of the other two */
+const OWNER = 'a02da1ba-09fd-4da3-99e1-f84cd2de0009';
+
 export function educationContract(setUp: SetUp) {
   async function fixture() {
     const repos = await setUp();
-    for (const id of [PLAYER_1, PLAYER_2]) await repos.players.findOrCreate(id);
+    for (const id of [PLAYER_1, PLAYER_2, OWNER]) await repos.players.findOrCreate(id);
+    /** Makes the player a teacher, as an owner must be */
+    const teacher = (playerId: string) =>
+      repos.accounts.save({
+        playerId,
+        authUserId: playerId,
+        displayName: 'Teacher',
+        role: 'teacher',
+        isActive: true,
+        addressForm: null,
+      });
+    await teacher(OWNER);
     const org = await repos.organizations.create({ name: 'QueenB', type: 'program' });
-    const make = (name: string) => repos.classes.create({ organizationId: org.id, name, academicYear: null });
+    const make = (name: string, ownerId = OWNER) =>
+      repos.classes.create({ organizationId: org.id, name, academicYear: null, ownerId });
     const a = await make('A');
     const b = await make('B');
     const batch = { unitId: 'stranger', assignedBy: PLAYER_1, dueAt: null };
-    return { ...repos, org, a, b, batch };
+    return { ...repos, org, a, b, batch, teacher, make };
   }
   describe('accounts and education', () => {
     test('class progress counts zero scores and omits inactive students and assignments', async () => {
       const repos = await fixture();
-      const { a, b, batch, org, accounts, assignments, memberships, organizations, players, scores } = repos;
+      const {
+        batch,
+        org,
+        accounts,
+        assignments,
+        memberships,
+        organizations,
+        players,
+        scores,
+        make,
+        teacher,
+      } = repos;
+      await teacher(PLAYER_1);
+      const a = await make('Progress', PLAYER_1);
+      const b = await make('Elsewhere');
       const disabled = 'a02da1ba-09fd-4da3-99e1-f84cd2de0001';
       const departed = 'a02da1ba-09fd-4da3-99e1-f84cd2de0002';
       const outsider = 'a02da1ba-09fd-4da3-99e1-f84cd2de0003';
@@ -205,7 +234,7 @@ export function educationContract(setUp: SetUp) {
       const { organizations, org, classes, memberships, a, b } = await fixture();
       await expect(organizations.create({ name: '  ', type: 'program' })).rejects.toThrow();
       await expect(
-        classes.create({ organizationId: org.id, name: '\t', academicYear: null }),
+        classes.create({ organizationId: org.id, name: '\t', academicYear: null, ownerId: OWNER }),
       ).rejects.toThrow();
       expect(await organizations.find(org.id)).toEqual(org);
       expect(await classes.find(a.id)).toEqual(a);
@@ -277,6 +306,7 @@ export function educationContract(setUp: SetUp) {
         organizationId: activeOrganization.id,
         name: 'C',
         academicYear: null,
+        ownerId: OWNER,
       });
       await memberships.join(activeClass.id, PLAYER_1);
       await assignments.createMany({ ...batch, classIds: [activeClass.id] });

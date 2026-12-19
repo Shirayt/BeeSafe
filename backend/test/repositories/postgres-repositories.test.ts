@@ -193,8 +193,10 @@ test('the browser’s keys can read nothing: every table has Row Level Security 
 
 test('history restricts parent deletes, including ended memberships and archived assignments', async () => {
   const { organizations, classes, memberships, assignments } = await setUp();
+  await db.query("update players set role = 'teacher' where id = $1", [PLAYER_2]);
   const org = await organizations.create({ name: 'School', type: 'school' });
-  const make = (name: string) => classes.create({ organizationId: org.id, name, academicYear: null });
+  const make = (name: string) =>
+    classes.create({ organizationId: org.id, name, academicYear: null, ownerId: PLAYER_2 });
   const roster = await make('Roster');
   const lesson = await make('Lesson');
   await memberships.join(roster.id, PLAYER_1);

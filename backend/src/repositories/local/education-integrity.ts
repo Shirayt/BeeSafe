@@ -6,6 +6,7 @@ export function validEducation(data: LocalData): boolean {
   const players = new Set(data.players.map((p) => p.id));
   const orgs = new Set(organizations.map((o) => o.id));
   const groups = new Set(classes.map((c) => c.id));
+  const teachers = new Set(accounts.filter((a) => a.role === 'teacher').map((a) => a.playerId));
   const unique = (keys: string[]) => new Set(keys).size === keys.length;
   return (
     players.size === data.players.length &&
@@ -19,7 +20,7 @@ export function validEducation(data: LocalData): boolean {
     unique(identities.map((i) => i.playerId)) &&
     unique(identities.map((i) => i.authAlias)) &&
     unique(identities.map((i) => i.identifierDigest)) &&
-    classes.every((c) => orgs.has(c.organizationId)) &&
+    classes.every((c) => orgs.has(c.organizationId) && teachers.has(c.ownerId)) &&
     unique(memberships.map((m) => m.id)) &&
     memberships.every((m) => players.has(m.playerId) && groups.has(m.classId)) &&
     unique(memberships.filter((m) => !m.leftAt).map((m) => m.classId + ':' + m.playerId)) &&

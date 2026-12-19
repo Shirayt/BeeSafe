@@ -87,6 +87,7 @@ test('a feed share does not give students access without an assignment', async (
     organizationId: organization.id,
     name: 'Class',
     academicYear: null,
+    ownerId: ME,
   });
   await repositories.memberships.join(classroom.id, STUDENT);
   await repositories.assignments.createMany({
@@ -110,7 +111,7 @@ test('students in different classes cannot list or reach each other’s units', 
   const { app, studentCookie, otherStudentCookie, repositories } = await testApp();
   const organization = await repositories.organizations.create({ name: 'School', type: 'school' });
   const makeClass = (name: string) =>
-    repositories.classes.create({ organizationId: organization.id, name, academicYear: null });
+    repositories.classes.create({ organizationId: organization.id, name, academicYear: null, ownerId: ME });
   const [firstClass, secondClass] = await Promise.all([makeClass('A'), makeClass('B')]);
   await repositories.memberships.join(firstClass.id, STUDENT);
   await repositories.memberships.join(secondClass.id, OTHER_STUDENT);

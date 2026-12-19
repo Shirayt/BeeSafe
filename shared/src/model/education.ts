@@ -15,6 +15,8 @@ export interface Classroom {
   organizationId: string;
   name: string;
   academicYear: string | null;
+  /** The one teacher who owns the class. Only she can read it or act on it */
+  ownerId: string;
   createdAt: string;
   archivedAt: string | null;
 }
