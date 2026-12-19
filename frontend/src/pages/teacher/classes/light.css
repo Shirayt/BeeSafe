@@ -1,0 +1,5 @@
+/* The class and units pages are light also when the system or the site is dark: the design has one dark panel, with
+   light text in --line, which in dark colors is as dark as the panel */
+:root:root {
+  color-scheme: light;
+}

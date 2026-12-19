@@ -71,9 +71,14 @@ export default defineConfig([
     rules: { 'beesafe/no-hardcoded-text': 'error' },
   },
   {
-    // Player data is saved through the API. The language choice is a device preference.
+    // Player data is saved through the API. The language choices and a teacher's last class are device preferences.
     files: ['frontend/src/**/*.{ts,tsx}'],
-    ignores: ['frontend/src/i18n/choose-lang.ts', 'frontend/src/**/*.test.{ts,tsx}', 'frontend/src/test/**'],
+    ignores: [
+      'frontend/src/i18n/choose-lang.ts',
+      'frontend/src/lib/teacher-preferences.ts',
+      'frontend/src/**/*.test.{ts,tsx}',
+      'frontend/src/test/**',
+    ],
     rules: {
       'no-restricted-globals': ['error', ...BROWSER_STORAGE.map((name) => ({ name, message: USE_THE_API }))],
       'no-restricted-properties': [

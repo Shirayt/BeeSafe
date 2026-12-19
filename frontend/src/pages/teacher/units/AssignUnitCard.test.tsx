@@ -3,13 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { expect, test } from 'vitest';
 import he from '../../../i18n/locales/he.json';
-import { renderWithProviders } from '../../../test/render.tsx';
+import { renderApp } from '../../../test/render.tsx';
 import { server } from '../../../test/server.ts';
-import { ClassAssignments } from './ClassAssignments.tsx';
 
 const text = he.classAssignments;
 const unit = { id: 'bully', title: 'Bullying' };
-const classroom = { id: 'class-1', name: 'Demo class', assignments: [] };
+const classrooms = [
+  { id: 'class-1', name: 'First class', academicYear: null, assignments: [] },
+  { id: 'class-2', name: 'Second class', academicYear: null, assignments: [] },
+];
 
 function holdRequest() {
   let resolve: () => void = () => {
@@ -23,36 +25,21 @@ function holdRequest() {
   return { promise, resolve };
 }
 
-test('loading and a failed class fetch have a retry', async () => {
+test('assigns to the class in the address only: the form waits, a failure retries, and success is announced', async () => {
   const pending = holdRequest();
-  server.use(
-    http.get(
-      '/api/teacher/classes',
-      async () => {
-        await pending.promise;
-        return new HttpResponse(null, { status: 503 });
-      },
-      { once: true },
-    ),
-    http.get('/api/teacher/classes', () => HttpResponse.json({ classes: [], readyUnits: [unit] })),
-  );
-  const user = userEvent.setup();
-  renderWithProviders(<ClassAssignments />);
-  const section = within(screen.getByRole('region', { name: text.title }));
-  expect(section.getByRole('status')).toHaveTextContent(text.loading);
-  pending.resolve();
-  expect(await screen.findByRole('alert')).toHaveTextContent(text.loadFailed);
-  await user.click(screen.getByRole('button', { name: text.retry }));
-  expect(await screen.findByText(text.noClass)).toBeVisible();
-});
-
-test('disables the form while assigning and retries the failed unit before announcing success', async () => {
-  const pending = holdRequest();
+  const posted: string[] = [];
   let assigned = false;
   server.use(
     http.get('/api/teacher/classes', () =>
       HttpResponse.json({
-        classes: [{ ...classroom, assignments: assigned ? [{ id: 'a', unit }] : [] }],
+        classes: classrooms.map((classroom) =>
+          classroom.id === 'class-2' && assigned
+            ? {
+                ...classroom,
+                assignments: [{ id: 'a', unit, assignedAt: '2026-12-08T08:00:00.000Z', dueAt: null }],
+              }
+            : classroom,
+        ),
         readyUnits: [unit],
       }),
     ),
@@ -64,15 +51,16 @@ test('disables the form while assigning and retries the failed unit before annou
       },
       { once: true },
     ),
-    http.post('/api/teacher/classes/:classId/assignments', async ({ request }) => {
+    http.post('/api/teacher/classes/:classId/assignments', async ({ request, params }) => {
       expect(await request.json()).toEqual({ unitId: unit.id });
+      posted.push(String(params.classId));
       assigned = true;
       return HttpResponse.json({ outcome: 'assigned' });
     }),
   );
   const user = userEvent.setup();
-  renderWithProviders(<ClassAssignments />);
-  const card = within(await screen.findByRole('region', { name: classroom.name }));
+  renderApp('/teacher/classes/class-2/units');
+  const card = within(await screen.findByRole('region', { name: 'Second class' }));
   expect(card.getByText(text.empty)).toBeVisible();
   await user.selectOptions(card.getByLabelText(text.pick), unit.id);
   await user.click(card.getByRole('button', { name: text.assign }));
@@ -82,7 +70,6 @@ test('disables the form while assigning and retries the failed unit before annou
   expect(await card.findByRole('alert')).toHaveTextContent(text.assignFailed);
   await user.click(card.getByRole('button', { name: text.retry }));
   expect(await card.findByRole('listitem')).toHaveTextContent(unit.title);
-  expect(card.getByText(text.assigned.replace('{{unit}}', unit.title))).toHaveTextContent(
-    text.assigned.replace('{{unit}}', unit.title),
-  );
+  expect(card.getByText(text.assigned.replace('{{unit}}', unit.title))).toBeVisible();
+  expect(posted).toEqual(['class-2']);
 });

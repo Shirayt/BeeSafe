@@ -10,11 +10,9 @@
     "incomplete": "טרם הושלם"
   },
   "classAssignments": {
-    "title": "הכיתות שלך",
     "loading": "טוענים את הכיתות…",
     "loadFailed": "לא הצלחנו לטעון את הכיתות.",
     "retry": "לנסות שוב",
-    "noClass": "אין כרגע כיתות משויכות.",
     "pick": "בחירת יחידה",
     "choose": "אפשר לבחור יחידה",
     "noUnits": "אין יחידות זמינות להקצאה",
@@ -24,8 +22,7 @@
     "alreadyAssigned": "היחידה ״{{unit}}״ כבר הוקצתה לכיתה.",
     "assignFailed": "לא הצלחנו להקצות את היחידה. אפשר לנסות שוב.",
     "assignedUnits": "יחידות שהוקצו",
-    "empty": "עדיין לא הוקצו יחידות לכיתה.",
-    "sample": "תצוגת דוגמה · הנתונים שלהלן להמחשה בלבד"
+    "empty": "עדיין לא הוקצו יחידות לכיתה."
   },
   "login": {
     "brand": "BeeSafe",
@@ -855,23 +852,16 @@
     }
   },
   "teacher": {
-    "staff": "צוות חינוכי",
     "demoData": "נתוני דמו",
     "cancel": "ביטול",
     "classOption": "{{className}} · {{students}}",
     "classSoon": "{{className}} · בקרוב",
     "nav": {
       "label": "ניווט",
-      "classes": "הכיתות שלי",
       "createUnit": "יצירת יחידה",
       "feed": "פיד אנשי חינוך"
     },
     "studentView": "תצוגת תלמידה",
-    "demoUser": {
-      "initials": "ח2",
-      "name": "המחנכת של ח'2",
-      "school": "חטיבת ביניים"
-    },
     "demoClasses": {
       "c2": "ח'2",
       "c3": "ח'3",
@@ -1007,153 +997,7 @@
     }
   },
   "dashboard": {
-    "pageTitle": "BeeSafe · ממשק מורים",
-    "assigned": "משימה פעילה · הוקצתה ב־{{date}}",
-    "heading": "{{unit}} · {{className}}",
-    "classPick": "בחירת כיתה",
-    "dueHtml_one": "נשאר <b>{{count}}</b> יום עד {{date}}",
-    "dueHtml_two": "נשארו <b>{{count}}</b> ימים עד {{date}}",
-    "dueHtml_other": "נשארו <b>{{count}}</b> ימים עד {{date}}",
-    "lastSeen": {
-      "never": "לא נכנס/ה",
-      "today": "היום",
-      "yesterday": "אתמול",
-      "daysAgo_one": "לפני יום",
-      "daysAgo_two": "לפני יומיים",
-      "daysAgo_other": "לפני {{count}} ימים"
-    },
-    "status": {
-      "done": "סיים/ה",
-      "none": "לא התחיל/ה",
-      "stuck": "תקוע/ה",
-      "go": "בדרך"
-    },
-    "filters": {
-      "label": "סינון",
-      "all": "הכול",
-      "stuck": "תקועים",
-      "none": "לא התחילו",
-      "go": "בדרך",
-      "done": "סיימו"
-    },
-    "strip": {
-      "label": "תמונת מצב",
-      "average": "התקדמות ממוצעת",
-      "finished": "סיימו וקיבלו תעודה",
-      "active": "פעילים השבוע",
-      "cheers": "הודעות עידוד נשלחו"
-    },
-    "today": {
-      "title": "מה דורש אותך היום",
-      "pushTag": "דחיפה",
-      "pushTitle_one": "תלמיד אחד צריך דחיפה",
-      "pushTitle_two": "שני תלמידים צריכים דחיפה",
-      "pushTitle_other": "{{count}} תלמידים צריכים דחיפה",
-      "pushNames": "{{names}}. לא נכנסו 5 ימים או יותר, או עוד לא התחילו.",
-      "pushNamesMore": "{{names}} ועוד. לא נכנסו 5 ימים או יותר, או עוד לא התחילו.",
-      "cheerAll": "עידוד אישי לכולם",
-      "allCheered": "כולם קיבלו עידוד היום",
-      "weakestTag": "הסימן הכי חלש",
-      "weakestText": "מהכיתה זיהו אותו נכון. על ההודעה הזו נפלו הכי הרבה:",
-      "allSigns": "לכל הסימנים",
-      "lessonTag": "מוכן למחר",
-      "lessonTextHtml": "דיון קצר על <b>{{first}}</b> ועל <b>{{second}}</b>, עם הודעות אמיתיות מהמשחק ושאלות לכיתה.",
-      "lessonNote": "Claude מכין את המערך. את עוברת עליו ומחליטה.",
-      "lessonButton": "להכין את השיעור"
-    },
-    "signs": {
-      "title": "מה הכיתה יודעת לזהות",
-      "text": "אחוז ההחלטות הנכונות בכל סוג של סימן אזהרה, בכל המשחקים. הסימן החלש ביותר מופיע ראשון.",
-      "privacy": "נתון של הכיתה כולה, בלי שמות. סימן מוצג רק אחרי {{count}} תלמידים לפחות.",
-      "met_one": "תלמיד אחד נתקל",
-      "met_two": "שני תלמידים נתקלו",
-      "met_other": "{{count}} תלמידים נתקלו",
-      "correct": "{{percent}} החלטות נכונות",
-      "lesson": "שיעור על זה",
-      "tooFew": "עוד אין מספיק תלמידים כדי להציג בלי לחשוף מישהו"
-    },
-    "table": {
-      "title": "התלמידים",
-      "search": "חיפוש שם",
-      "cheerSelected": "שליחת עידוד לנבחרים",
-      "selectAll": "בחירת כל המוצגים",
-      "select": "בחירת {{name}}",
-      "selected_one": "נבחר תלמיד אחד",
-      "selected_two": "{{count}} נבחרו",
-      "selected_other": "{{count}} נבחרו",
-      "name": "שם",
-      "progressColumn": "התקדמות",
-      "progress": "{{done}} מתוך {{total}} שלבים",
-      "status": "מצב",
-      "lastActive": "פעילות אחרונה",
-      "actions": "פעולות",
-      "cheer": "עידוד",
-      "sentToday": "נשלח היום",
-      "empty": "אין תלמידים שמתאימים לסינון"
-    },
-    "side": {
-      "label": "נתוני הכיתה",
-      "funnel": "איפה התלמידים במסלול"
-    },
-    "activity": {
-      "title": "פעילות ב־{{count}} הימים האחרונים",
-      "label": "מספר תלמידים פעילים בכל יום. {{days}}",
-      "day_one": "פעיל אחד · {{day}}",
-      "day_two": "{{count}} פעילים · {{day}}",
-      "day_other": "{{count}} פעילים · {{day}}",
-      "weekAgo": "לפני שבוע",
-      "twoWeeksAgo": "לפני שבועיים"
-    },
-    "privacy": {
-      "title": "מה את רואה, ומה לא",
-      "stages": "איזה שלבים הושלמו ומתי",
-      "activity": "XP ופעילות אחרונה",
-      "signs": "אחוזי זיהוי של הכיתה כולה, בלי שמות",
-      "answers": "מה כל תלמיד ענה במשחקים",
-      "choices": "בחירות אישיות בתוך השיחות"
-    },
-    "drawer": {
-      "label": "פרטי תלמיד",
-      "progress": "ההתקדמות במסלול",
-      "done": "הושלם",
-      "inProgress": "בתהליך",
-      "notYet": "עוד לא",
-      "lastActive": "פעילות אחרונה:",
-      "cheersSent": "עידודים שנשלחו:",
-      "noCheers": "עדיין לא",
-      "privacy": "מוצגים רק שלבים ותאריכים. התשובות במשחקים לא נשמרות אצל המורה.",
-      "sendCheer": "שליחת עידוד ל{{name}}"
-    },
-    "cheer": {
-      "title": "הודעת עידוד",
-      "text": "נוסח ההודעה",
-      "nameToken": "{שם}",
-      "stageToken": "{שלב}",
-      "hint": "{{name}} ו־{{stage}} מתחלפים אוטומטית לכל תלמיד. ההודעה תופיע אצלו במפה, ליד הדמות המלווה.",
-      "toOne": "אל: {{name}} · {{done}}/{{total}} שלבים",
-      "toMany": "אל: {{count}} תלמידים · כל אחד יקבל את ההודעה עם השם שלו",
-      "send": "שליחה",
-      "sentOne": "ההודעה נשלחה ל{{name}}",
-      "sentMany_one": "נשלחה הודעה אישית אחת",
-      "sentMany_two": "נשלחו שתי הודעות אישיות",
-      "sentMany_other": "נשלחו {{count}} הודעות אישיות"
-    },
-    "lesson": {
-      "title": "שיעור של 10 דקות",
-      "preparing": "מכין את השיעור...",
-      "claudeReading": "Claude עובר על נתוני הכיתה",
-      "sample": "מערך לדוגמה",
-      "noAi": "אין כאן חיבור ל-AI, לכן מוצג מערך מוכן מראש",
-      "goal": "המטרה:",
-      "minutes": "{{n}} דק'",
-      "board": "על הלוח",
-      "boardCopy": "על הלוח: \"{{text}}\"",
-      "again": "ניסוח אחר",
-      "print": "הדפסה",
-      "copy": "העתקה",
-      "copied": "המערך הועתק",
-      "copyFailed": "לא הצלחתי להעתיק. אפשר לסמן ולהעתיק ידנית"
-    }
+    "pageTitle": "BeeSafe · ממשק מורים"
   },
   "educatorFeed": {
     "tags": {
@@ -1295,5 +1139,33 @@
       "finished": "סיימת את \"{{title}}\"",
       "xp": "צברה {{xp, number}} XP ביחידה"
     }
+  },
+  "teacherShell": {
+    "nav": {
+      "home": "הכיתה שלי",
+      "units": "יחידות"
+    },
+    "classLabel": "כיתה",
+    "language": "שפה",
+    "lang": {
+      "he": "עברית",
+      "ar": "العربية"
+    }
+  },
+  "teacherHome": {
+    "assign": "להקצאת יחידה",
+    "notFound": {
+      "title": "הכיתה לא נמצאה",
+      "text": "אין לך כיתה בכתובת הזו.",
+      "home": "חזרה לכיתה שלי"
+    },
+    "noClasses": {
+      "title": "עוד אין לך כיתה",
+      "text": "כשתשויך אליך כיתה, היא תופיע כאן."
+    }
+  },
+  "teacherUnits": {
+    "pageTitle": "BeeSafe · יחידות",
+    "title": "יחידות הלמידה"
   }
 }

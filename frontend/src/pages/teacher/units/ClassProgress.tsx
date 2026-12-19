@@ -3,6 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { classProgressQuery } from '../../../api/class-assignments.ts';
+import { Button } from '../../../components/Button.tsx';
+import { isMissingClass } from '../classes/class-errors.ts';
+import { ClassNotFound } from '../classes/states.tsx';
 
 /** Completion for the real class, with each student's name and saved stages per assigned unit. */
 export function ClassProgress({ classroom }: { classroom: TeacherClassView }) {
@@ -10,21 +13,20 @@ export function ClassProgress({ classroom }: { classroom: TeacherClassView }) {
   const headingId = useId();
   const result = useQuery(classProgressQuery(classroom.id));
   return (
-    <section className="class-progress" aria-labelledby={headingId}>
-      <h4 id={headingId}>{t('classProgress.title')}</h4>
+    <section className="tw:mt-4 tw:border-0 tw:border-t tw:border-rule tw:pt-4" aria-labelledby={headingId}>
+      <h3 id={headingId} className="tw:text-[18px]">
+        {t('classProgress.title')}
+      </h3>
       {result.isPending ? (
         <p role="status">{t('classProgress.loading')}</p>
+      ) : isMissingClass(result.error) ? (
+        <ClassNotFound />
       ) : result.isError ? (
-        <div>
+        <div className="tw:flex tw:flex-col tw:items-start tw:gap-2">
           <p role="alert">{t('classProgress.error')}</p>
-          <button
-            className="btn alt"
-            type="button"
-            disabled={result.isFetching}
-            onClick={() => void result.refetch()}
-          >
+          <Button variant="secondary" disabled={result.isFetching} onClick={() => void result.refetch()}>
             {t('classAssignments.retry')}
-          </button>
+          </Button>
         </div>
       ) : result.data.units.length === 0 ? (
         <p>{t('classProgress.noAssignments')}</p>
@@ -36,19 +38,29 @@ export function ClassProgress({ classroom }: { classroom: TeacherClassView }) {
           if (!title) return null;
           const occurrences = new Map<string, number>();
           return (
-            <section className="class-progress-unit" key={unit.unitId} aria-label={title}>
-              <h5>{title}</h5>
+            <section className="tw:mt-3" key={unit.unitId} aria-label={title}>
+              <h4 className="tw:m-0 tw:mb-1">
+                <bdi>{title}</bdi>
+              </h4>
               {unit.students.map(({ name, stagesCompleted, done }) => {
                 const occurrence = (occurrences.get(name) ?? 0) + 1;
                 occurrences.set(name, occurrence);
                 return (
-                  <div className="class-progress-entry" key={JSON.stringify([name, occurrence])}>
+                  <div
+                    className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-x-4 tw:gap-y-1 tw:py-2"
+                    key={JSON.stringify([name, occurrence])}
+                  >
                     <bdi>{name}</bdi>
-                    <div className="class-progress-count">
-                      <progress aria-hidden="true" max={STAGE_COUNT} value={stagesCompleted} />
+                    <div className="tw:flex tw:items-center tw:gap-2">
+                      <progress
+                        aria-hidden="true"
+                        className="tw:w-32 tw:accent-pink-strong"
+                        max={STAGE_COUNT}
+                        value={stagesCompleted}
+                      />
                       <span>{t('classProgress.stages', { done: stagesCompleted, total: STAGE_COUNT })}</span>
                     </div>
-                    <strong className={done ? 'class-progress-done' : undefined}>
+                    <strong className={done ? 'tw:text-blue-strong' : 'tw:font-medium tw:text-soft'}>
                       {t(done ? 'classProgress.done' : 'classProgress.incomplete')}
                     </strong>
                   </div>

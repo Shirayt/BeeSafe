@@ -61,7 +61,7 @@ test('shows the teacher header with the page marked, and the topics that have a 
   renderApp('/teacher/create-unit');
   expect(await screen.findByRole('heading', { name: 'יחידה חדשה' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'יצירת יחידה' })).toHaveAttribute('aria-current', 'page');
-  expect(screen.getByRole('link', { name: 'הכיתות שלי' })).not.toHaveAttribute('aria-current');
+  expect(screen.getByRole('link', { name: 'הכיתה שלי' })).not.toHaveAttribute('aria-current');
   expect(screen.getByRole('button', { name: 'בריונות ברשת' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'דימוי עצמי ופילטרים' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'הונאות וקישורים חשודים' })).not.toBeInTheDocument();

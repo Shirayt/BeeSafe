@@ -15,7 +15,6 @@ import { beeKingdom } from './he/bee-kingdom.ts';
 import { swarm } from './he/swarm.ts';
 import { timeMachine } from './he/time-machine.ts';
 import { createUnit } from './he/create-unit.ts';
-import { dashboard } from './he/dashboard.ts';
 import { stages } from './he/stages.ts';
 import { certificate } from './he/certificate.ts';
 import * as ar from './ar/index.ts';
@@ -33,7 +32,6 @@ const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: Cont
     swarm,
     certificate,
     createUnit,
-    dashboard,
   },
   [ARABIC]: ar,
 };

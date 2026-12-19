@@ -21,7 +21,8 @@
      screen built with Tailwind, leave the page sheet out of what it styles.
    ========================================================================== */
 
-@layer theme, utilities;
+/* base: the element rules of a page sheet that a tw: class must be able to change (teacher.css) */
+@layer base, theme, utilities;
 @import 'tailwindcss/theme.css' layer(theme) prefix(tw);
 @import 'tailwindcss/utilities.css' layer(utilities);
 

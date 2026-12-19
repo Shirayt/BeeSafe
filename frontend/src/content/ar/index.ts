@@ -9,4 +9,3 @@ export { timeMachine } from './time-machine.ts';
 export { swarm } from './swarm.ts';
 export { certificate } from './certificate.ts';
 export { createUnit } from './create-unit.ts';
-export { dashboard } from './dashboard.ts';

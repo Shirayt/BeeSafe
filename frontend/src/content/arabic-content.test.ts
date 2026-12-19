@@ -26,7 +26,6 @@ const SECTIONS = [
   'swarm',
   'certificate',
   'createUnit',
-  'dashboard',
 ] as const satisfies readonly (keyof ContentSections)[];
 const he = Object.fromEntries(SECTIONS.map((section) => [section, contentFor(section, 'he').data])) as {
   [S in (typeof SECTIONS)[number]]: ContentSections[S];

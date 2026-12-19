@@ -10,11 +10,9 @@
     "incomplete": "لم تكتمل بعد"
   },
   "classAssignments": {
-    "title": "صفوفك",
     "loading": "جارٍ تحميل الصفوف…",
     "loadFailed": "تعذّر تحميل الصفوف.",
     "retry": "المحاولة مجددًا",
-    "noClass": "لا توجد صفوف مرتبطة بكِ حاليًا.",
     "pick": "اختيار وحدة",
     "choose": "يمكنكِ اختيار وحدة",
     "noUnits": "لا توجد وحدات متاحة للإسناد",
@@ -24,8 +22,7 @@
     "alreadyAssigned": "الوحدة «{{unit}}» مُسندة إلى الصف من قبل.",
     "assignFailed": "تعذّر إسناد الوحدة. يمكن المحاولة مجددًا.",
     "assignedUnits": "الوحدات المُسندة",
-    "empty": "لم تُسنَد أي وحدات إلى الصف بعد.",
-    "sample": "عرض تجريبي · البيانات أدناه للتوضيح فقط"
+    "empty": "لم تُسنَد أي وحدات إلى الصف بعد."
   },
   "login": {
     "brand": "BeeSafe",
@@ -915,23 +912,16 @@
     }
   },
   "teacher": {
-    "staff": "الطاقم التربوي",
     "demoData": "بيانات تجريبية",
     "cancel": "إلغاء",
     "classOption": "{{className}} · {{students}}",
     "classSoon": "{{className}} · قريبًا",
     "nav": {
       "label": "التنقّل",
-      "classes": "صفوفي",
       "createUnit": "إنشاء وحدة",
       "feed": "موجز التربويين"
     },
     "studentView": "عرض الطالبة",
-    "demoUser": {
-      "initials": "ث2",
-      "name": "مربّية صف ثامن 2",
-      "school": "مدرسة إعدادية"
-    },
     "demoClasses": {
       "c2": "ثامن 2",
       "c3": "ثامن 3",
@@ -1100,174 +1090,7 @@
     }
   },
   "dashboard": {
-    "pageTitle": "BeeSafe · واجهة المعلمين",
-    "assigned": "مهمة نشطة · أُسندت في {{date}}",
-    "heading": "{{unit}} · {{className}}",
-    "classPick": "اختيار صف",
-    "dueHtml_zero": "بقي <b>{{count}}</b> يوم حتى {{date}}",
-    "dueHtml_one": "بقي يوم <b>واحد</b> حتى {{date}}",
-    "dueHtml_two": "بقي <b>يومان</b> حتى {{date}}",
-    "dueHtml_few": "بقيت <b>{{count}}</b> أيام حتى {{date}}",
-    "dueHtml_many": "بقي <b>{{count}}</b> يومًا حتى {{date}}",
-    "dueHtml_other": "بقي <b>{{count}}</b> يوم حتى {{date}}",
-    "lastSeen": {
-      "never": "لم يدخل/تدخل",
-      "today": "اليوم",
-      "yesterday": "أمس",
-      "daysAgo_zero": "قبل {{count}} أيام",
-      "daysAgo_one": "قبل يوم",
-      "daysAgo_two": "قبل يومين",
-      "daysAgo_few": "قبل {{count}} أيام",
-      "daysAgo_many": "قبل {{count}} يومًا",
-      "daysAgo_other": "قبل {{count}} يوم"
-    },
-    "status": {
-      "done": "أنهى/ت",
-      "none": "لم يبدأ/تبدأ",
-      "stuck": "عالق/ة",
-      "go": "في الطريق"
-    },
-    "filters": {
-      "label": "تصفية",
-      "all": "الكل",
-      "stuck": "عالقون",
-      "none": "لم يبدؤوا",
-      "go": "في الطريق",
-      "done": "أنهوا"
-    },
-    "strip": {
-      "label": "لمحة عامة",
-      "average": "متوسط التقدّم",
-      "finished": "أنهوا وحصلوا على شهادة",
-      "active": "نشطون هذا الأسبوع",
-      "cheers": "رسائل تشجيع أُرسلت"
-    },
-    "today": {
-      "title": "ما يحتاج إلى اهتمامكِ اليوم",
-      "pushTag": "دفعة",
-      "pushTitle_zero": "{{count}} طلاب يحتاجون إلى دفعة",
-      "pushTitle_one": "طالب واحد يحتاج إلى دفعة",
-      "pushTitle_two": "طالبان يحتاجان إلى دفعة",
-      "pushTitle_few": "{{count}} طلاب يحتاجون إلى دفعة",
-      "pushTitle_many": "{{count}} طالبًا يحتاجون إلى دفعة",
-      "pushTitle_other": "{{count}} طالب يحتاجون إلى دفعة",
-      "pushNames": "{{names}}. لم يدخلوا منذ 5 أيام أو أكثر، أو لم يبدؤوا بعد.",
-      "pushNamesMore": "{{names}} وآخرون. لم يدخلوا منذ 5 أيام أو أكثر، أو لم يبدؤوا بعد.",
-      "cheerAll": "تشجيع شخصي للجميع",
-      "allCheered": "حصل الجميع على تشجيع اليوم",
-      "weakestTag": "العلامة الأضعف",
-      "weakestText": "من الصف تعرّفوا عليها بشكل صحيح. هذه الرسالة خدعت أكبر عدد منهم:",
-      "allSigns": "إلى كل العلامات",
-      "lessonTag": "جاهز للغد",
-      "lessonTextHtml": "نقاش قصير حول <b>{{first}}</b> و<b>{{second}}</b>، مع رسائل حقيقية من اللعبة وأسئلة للصف.",
-      "lessonNote": "Claude يُعدّ خطة الدرس. أنتِ تراجعينها وتقرّرين.",
-      "lessonButton": "إعداد الدرس"
-    },
-    "signs": {
-      "title": "ما يعرف الصف التعرّف عليه",
-      "text": "نسبة القرارات الصحيحة في كل نوع من علامات التحذير، في كل الألعاب. العلامة الأضعف تظهر أولًا.",
-      "privacy": "بيانات للصف كله، بلا أسماء. تُعرض العلامة فقط إذا واجهها {{count}} من الطلاب على الأقل.",
-      "met_zero": "واجهها {{count}} طلاب",
-      "met_one": "واجهها طالب واحد",
-      "met_two": "واجهها طالبان",
-      "met_few": "واجهها {{count}} طلاب",
-      "met_many": "واجهها {{count}} طالبًا",
-      "met_other": "واجهها {{count}} طالب",
-      "correct": "القرارات الصحيحة: {{percent}}",
-      "lesson": "درس عن هذا",
-      "tooFew": "لا يوجد بعد عدد كافٍ من الطلاب للعرض دون كشف أحد"
-    },
-    "table": {
-      "title": "الطلاب",
-      "search": "البحث عن اسم",
-      "cheerSelected": "إرسال تشجيع للمحدَّدين",
-      "selectAll": "تحديد كل المعروضين",
-      "select": "تحديد {{name}}",
-      "selected_zero": "لم يُحدَّد أحد",
-      "selected_one": "حُدّد طالب واحد",
-      "selected_two": "حُدّد طالبان",
-      "selected_few": "حُدّد {{count}} طلاب",
-      "selected_many": "حُدّد {{count}} طالبًا",
-      "selected_other": "حُدّد {{count}} طالب",
-      "name": "الاسم",
-      "progressColumn": "التقدّم",
-      "progress": "المراحل: {{done}} من {{total}}",
-      "status": "الحالة",
-      "lastActive": "آخر نشاط",
-      "actions": "إجراءات",
-      "cheer": "تشجيع",
-      "sentToday": "أُرسل اليوم",
-      "empty": "لا يوجد طلاب يطابقون التصفية"
-    },
-    "side": {
-      "label": "بيانات الصف",
-      "funnel": "أين الطلاب في المسار"
-    },
-    "activity": {
-      "title": "النشاط في الأيام الـ{{count}} الأخيرة",
-      "label": "عدد الطلاب النشطين في كل يوم. {{days}}",
-      "day_zero": "{{count}} نشطين · {{day}}",
-      "day_one": "نشط واحد · {{day}}",
-      "day_two": "نشطان · {{day}}",
-      "day_few": "{{count}} نشطين · {{day}}",
-      "day_many": "{{count}} نشطًا · {{day}}",
-      "day_other": "{{count}} نشط · {{day}}",
-      "weekAgo": "قبل أسبوع",
-      "twoWeeksAgo": "قبل أسبوعين"
-    },
-    "privacy": {
-      "title": "ما الذي ترينه، وما الذي لا ترينه",
-      "stages": "أي المراحل اكتملت ومتى",
-      "activity": "XP وآخر نشاط",
-      "signs": "نسب التعرّف للصف كله، بلا أسماء",
-      "answers": "ماذا أجاب كل طالب في الألعاب",
-      "choices": "الاختيارات الشخصية داخل المحادثات"
-    },
-    "drawer": {
-      "label": "تفاصيل الطالب",
-      "progress": "التقدّم في المسار",
-      "done": "مكتملة",
-      "inProgress": "قيد التقدّم",
-      "notYet": "ليس بعد",
-      "lastActive": "آخر نشاط:",
-      "cheersSent": "تشجيعات أُرسلت:",
-      "noCheers": "ليس بعد",
-      "privacy": "تُعرض المراحل والتواريخ فقط. الإجابات في الألعاب لا تُحفظ عند المعلمة.",
-      "sendCheer": "إرسال تشجيع إلى {{name}}"
-    },
-    "cheer": {
-      "title": "رسالة تشجيع",
-      "text": "نص الرسالة",
-      "nameToken": "{الاسم}",
-      "stageToken": "{المرحلة}",
-      "hint": "{{name}} و{{stage}} يُستبدلان تلقائيًا لكل طالب. ستظهر الرسالة له في الخريطة، بجانب الشخصية المرافقة.",
-      "toOne": "إلى: {{name}} · المراحل {{done}}/{{total}}",
-      "toMany": "إلى: {{count}} من الطلاب · كل واحد سيتلقّى الرسالة باسمه",
-      "send": "إرسال",
-      "sentOne": "أُرسلت الرسالة إلى {{name}}",
-      "sentMany_zero": "لم تُرسل رسائل",
-      "sentMany_one": "أُرسلت رسالة شخصية واحدة",
-      "sentMany_two": "أُرسلت رسالتان شخصيتان",
-      "sentMany_few": "أُرسلت {{count}} رسائل شخصية",
-      "sentMany_many": "أُرسلت {{count}} رسالة شخصية",
-      "sentMany_other": "أُرسلت {{count}} رسالة شخصية"
-    },
-    "lesson": {
-      "title": "درس من 10 دقائق",
-      "preparing": "جارٍ إعداد الدرس...",
-      "claudeReading": "Claude يراجع بيانات الصف",
-      "sample": "خطة درس نموذجية",
-      "noAi": "لا يوجد هنا اتصال بالذكاء الاصطناعي، لذلك تُعرض خطة جاهزة مسبقًا",
-      "goal": "الهدف:",
-      "minutes": "{{n}} د",
-      "board": "على اللوح",
-      "boardCopy": "على اللوح: \"{{text}}\"",
-      "again": "صياغة أخرى",
-      "print": "طباعة",
-      "copy": "نسخ",
-      "copied": "نُسخت الخطة",
-      "copyFailed": "تعذّر النسخ. يمكن التحديد والنسخ يدويًا"
-    }
+    "pageTitle": "BeeSafe · واجهة المعلمين"
   },
   "educatorFeed": {
     "tags": {
@@ -1427,5 +1250,33 @@
       "finished": "أنهيتِ \"{{title}}\"",
       "xp": "جمعت {{xp, number}} XP في الوحدة"
     }
+  },
+  "teacherShell": {
+    "nav": {
+      "home": "صفّي",
+      "units": "الوحدات"
+    },
+    "classLabel": "الصف",
+    "language": "اللغة",
+    "lang": {
+      "he": "עברית",
+      "ar": "العربية"
+    }
+  },
+  "teacherHome": {
+    "assign": "إسناد وحدة إلى الصف",
+    "notFound": {
+      "title": "لم يُعثر على الصف",
+      "text": "لا يوجد لديكِ صف في هذا العنوان.",
+      "home": "العودة إلى صفّي"
+    },
+    "noClasses": {
+      "title": "لا يوجد لديكِ صف بعد",
+      "text": "عندما يُسند إليكِ صف، سيظهر هنا."
+    }
+  },
+  "teacherUnits": {
+    "pageTitle": "BeeSafe · الوحدات",
+    "title": "الوحدات التعليمية"
   }
 }

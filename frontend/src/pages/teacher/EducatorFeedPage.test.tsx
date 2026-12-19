@@ -106,7 +106,6 @@ test('shows the header with the page marked, what suits the class, and the posts
   renderApp('/teacher/feed');
   expect(await screen.findByRole('heading', { name: 'פיד אנשי חינוך נתוני דמו' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'פיד אנשי חינוך' })).toHaveAttribute('aria-current', 'page');
-  expect(screen.getByText('חטיבת ביניים')).toBeInTheDocument();
 
   const fit = within(byId('fit'));
   expect(fit.getByRole('heading', { level: 2 })).toHaveTextContent("כיתה ח'2 מזהה התחזות רק ב־31%");
