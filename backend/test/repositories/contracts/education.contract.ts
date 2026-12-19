@@ -230,6 +230,45 @@ export function educationContract(setUp: SetUp) {
       expect(await identities.findByDigest(identity.identifierDigest)).toEqual(created);
       expect(await players.findById(PLAYER_1)).toEqual(player);
     });
+    test('classes are listed by their owner, archived ones too', async () => {
+      const { classes, a, b, make, teacher } = await fixture();
+      await teacher(PLAYER_1);
+      const mine = await make('Mine', PLAYER_1);
+      await classes.archive(b.id);
+      expect(mine.ownerId).toBe(PLAYER_1);
+      expect((await classes.find(a.id))?.ownerId).toBe(OWNER);
+      expect((await classes.listByOwner(OWNER)).map(({ name }) => name).sort()).toEqual(['A', 'B']);
+      expect(await classes.listByOwner(PLAYER_1)).toEqual([mine]);
+      expect(await classes.listByOwner(PLAYER_2)).toEqual([]);
+      expect(await classes.listByOwner('abc')).toEqual([]);
+    });
+    test('only a teacher can own a class', async () => {
+      const { accounts, classes, make } = await fixture();
+      /* A player without a role, then a student, then nobody */
+      await expect(make('No role', PLAYER_1)).rejects.toThrow();
+      await accounts.save({
+        playerId: PLAYER_1,
+        authUserId: PLAYER_1,
+        displayName: 'Student',
+        role: 'student',
+        isActive: true,
+        addressForm: null,
+      });
+      await expect(make('Student', PLAYER_1)).rejects.toThrow();
+      await expect(make('Nobody', 'a02da1ba-09fd-4da3-99e1-f84cd2de0008')).rejects.toThrow();
+      expect(await classes.listByOwner(PLAYER_1)).toEqual([]);
+    });
+    test('an owner stays a teacher while she owns a class, and can still be disabled', async () => {
+      const { accounts, teacher } = await fixture();
+      const owner = await teacher(OWNER);
+      await expect(accounts.save({ ...owner, role: 'student' })).rejects.toThrow();
+      await expect(accounts.save({ ...owner, role: null, isActive: false })).rejects.toThrow();
+      expect((await accounts.find(OWNER))?.role).toBe('teacher');
+      expect((await accounts.save({ ...owner, isActive: false })).isActive).toBe(false);
+      /* A teacher who owns none can change role */
+      const other = await teacher(PLAYER_2);
+      expect((await accounts.save({ ...other, role: 'student' })).role).toBe('student');
+    });
     test('active memberships are unique and can be ended and renewed', async () => {
       const { organizations, org, classes, memberships, a, b } = await fixture();
       await expect(organizations.create({ name: '  ', type: 'program' })).rejects.toThrow();

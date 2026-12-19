@@ -5,11 +5,20 @@ import type { Db } from '../../src/repositories/postgres/db.ts';
 
 const MIGRATIONS = new URL('../../../supabase/migrations/', import.meta.url);
 
-/** A new database with every migration run, in the order of their names (the date they start with) */
-export async function migratedDatabase(afterInitial?: (pg: PGlite) => Promise<void>): Promise<PGlite> {
+export const migrationSql = (name: string): Promise<string> => readFile(new URL(name, MIGRATIONS), 'utf8');
+
+/**
+ * A new database with every migration run, in the order of their names (the date they start with). With
+ * `stopBefore`, only the ones before the migration of that name, to test it on data that is already there
+ */
+export async function migratedDatabase(
+  afterInitial?: (pg: PGlite) => Promise<void>,
+  { stopBefore }: { stopBefore?: string } = {},
+): Promise<PGlite> {
   const pg = new PGlite();
   for (const name of (await readdir(MIGRATIONS)).filter((file) => file.endsWith('.sql')).sort()) {
-    await pg.exec(await readFile(new URL(name, MIGRATIONS), 'utf8'));
+    if (name === stopBefore) break;
+    await pg.exec(await migrationSql(name));
     if (name === '20261216120000_initial_tables.sql') await afterInitial?.(pg);
   }
   return pg;

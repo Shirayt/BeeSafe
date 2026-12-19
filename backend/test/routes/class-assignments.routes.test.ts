@@ -87,11 +87,18 @@ async function classrooms() {
 }
 
 test('a teacher sees all her classes, by academic year and then name, and one with none sees an empty list', async () => {
-  const { make, listed, meCookie, otherCookie } = await classrooms();
+  const { app, make, listed, meCookie, otherCookie } = await classrooms();
   await make('No year');
   await make('Class 10', '2026-2027');
   await make('Old', '2025-2026');
-  await make('Class 2', '2026-2027');
+  const second = await make('Class 2', '2026-2027');
+  /* Ownership is enough: the class has no membership rows */
+  await request(app)
+    .post(`/api/teacher/classes/${second.id}/assignments`)
+    .set('Cookie', meCookie)
+    .set('Origin', CLIENT_ORIGIN)
+    .send({ unitId: 'bully' })
+    .expect(201);
   expect((await listed(meCookie)).map(({ name, academicYear }) => [name, academicYear])).toEqual([
     ['Class 2', '2026-2027'],
     ['Class 10', '2026-2027'],

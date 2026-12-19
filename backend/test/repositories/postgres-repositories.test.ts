@@ -226,6 +226,17 @@ test('history restricts parent deletes, including ended memberships and archived
   }
 });
 
+test('the owner of a class cannot be deleted, even with no membership or assignment', async () => {
+  const { organizations, classes } = await setUp();
+  await db.query("update players set role = 'teacher' where id = $1", [PLAYER_1]);
+  const org = await organizations.create({ name: 'School', type: 'school' });
+  await classes.create({ organizationId: org.id, name: 'A', academicYear: null, ownerId: PLAYER_1 });
+  await expect(db.query('delete from players where id = $1', [PLAYER_1])).rejects.toMatchObject({
+    code: '23001',
+    constraint: 'classes_owner_fkey',
+  });
+});
+
 test('the database rejects a short digest even on direct inserts', async () => {
   await setUp();
   await expect(
