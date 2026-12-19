@@ -2,7 +2,6 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { i18n as I18n } from 'i18next';
 import { createBrowserRouter, data, redirect, type RouteObject } from 'react-router';
 import { teacherClassesQuery } from '../api/class-assignments.ts';
-import { feedQuery } from '../api/feed.ts';
 import { meQuery } from '../api/me.ts';
 import { scoresQuery, stageStateQuery } from '../api/progress.ts';
 import { unitQuery } from '../api/units.ts';
@@ -156,19 +155,6 @@ export function createRoutes(queryClient: QueryClient, i18n: I18n): RouteObject[
               lazy: {
                 Component: async () =>
                   (await import('../pages/teacher/units/TeacherUnitsPage.tsx')).TeacherUnitsPage,
-              },
-            },
-            {
-              path: 'teacher/feed',
-              /* The feed is loaded with the page's code, so the page shows with its posts */
-              loader: async () => {
-                const session = await teacher();
-                await queryClient.query(feedQuery(teacherLang(session))).catch(ignore);
-                return null;
-              },
-              lazy: {
-                Component: async () =>
-                  (await import('../pages/teacher/EducatorFeedPage.tsx')).EducatorFeedPage,
               },
             },
           ],

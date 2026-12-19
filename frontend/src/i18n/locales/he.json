@@ -266,11 +266,7 @@
     }
   },
   "units": {
-    "heading": "יחידה: {{title}}",
-    "feedPost": {
-      "now": "עכשיו",
-      "mineTag": "שלי"
-    }
+    "heading": "יחידה: {{title}}"
   },
   "unitProblems": {
     "missingUnit": "היחידה חסרה",
@@ -852,14 +848,9 @@
     }
   },
   "teacher": {
-    "demoData": "נתוני דמו",
-    "cancel": "ביטול",
-    "classOption": "{{className}} · {{students}}",
-    "classSoon": "{{className}} · בקרוב",
     "nav": {
       "label": "ניווט",
-      "createUnit": "יצירת יחידה",
-      "feed": "פיד אנשי חינוך"
+      "createUnit": "יצירת יחידה"
     },
     "studentView": "תצוגת תלמידה",
     "demoClasses": {
@@ -977,8 +968,6 @@
       "classes": "כיתות",
       "classNeeded": "צריך לבחור לפחות כיתה אחת",
       "due": "תאריך יעד",
-      "share": "לשתף בפיד אנשי החינוך",
-      "shareText": "מורים אחרים יוכלו להוסיף את היחידה לכיתות שלהם. השם שלך יופיע כיוצרת.",
       "back": "חזרה לבדיקה",
       "submit": "הקצאת היחידה"
     },
@@ -990,7 +979,6 @@
       "classes_two": "שתי כיתות",
       "classes_other": "{{count}} כיתות",
       "due": "תאריך יעד {{date}}",
-      "shared": "היחידה פורסמה גם בפיד אנשי החינוך",
       "dashboard": "לדשבורד הכיתה",
       "play": "לשחק ביחידה בתור תלמידה",
       "newUnit": "יחידה חדשה"
@@ -998,104 +986,6 @@
   },
   "dashboard": {
     "pageTitle": "BeeSafe · ממשק מורים"
-  },
-  "educatorFeed": {
-    "tags": {
-      "impersonation": "התחזות",
-      "verification_code": "קוד אימות",
-      "bullying": "בריונות",
-      "bystanders": "צופים מהצד",
-      "personal_info": "מידע אישי",
-      "peer_pressure": "לחץ חברתי",
-      "the_feed": "הפיד",
-      "self_image": "דימוי עצמי",
-      "night_hours": "שעות הלילה"
-    },
-    "pageTitle": "BeeSafe · פיד אנשי חינוך",
-    "lead": "יחידות ושיעורים שמורות יצרו ושיתפו. כל יחידה כאן עברה את ארבעת אישורי הבדיקה לפני השיתוף.",
-    "shareButton": "שיתוף יחידה שיצרתי",
-    "label": "הפיד",
-    "allPosts": "כל השיתופים",
-    "search": "חיפוש יחידה",
-    "top": "הכי מועילות החודש",
-    "empty": "לא נמצא שיתוף שמתאים לחיפוש",
-    "gain": "זיהוי עלה מ־{{before}} ל־{{after}}",
-    "kinds": {
-      "unit": "יחידה",
-      "lesson": "שיעור 10 דקות"
-    },
-    "filters": {
-      "byTag": "סינון לפי נושא",
-      "byKind": "סינון לפי סוג",
-      "allTags": "הכול",
-      "allKinds": "כל הסוגים",
-      "units": "יחידות",
-      "lessons": "שיעורים"
-    },
-    "rules": {
-      "title": "איך זה עובד",
-      "checked": "משתפים רק יחידה שעברה את ארבעת אישורי הבדיקה.",
-      "copy": "הקצאה יוצרת עותק בכיתה שלך. אפשר לערוך אותו בלי לשנות את המקור.",
-      "data": "הנתונים על שיפור הם של כיתות שלמות, בלי שמות."
-    },
-    "fit": {
-      "tag": "מתאים לכיתה שלך",
-      "titleHtml": "כיתה {{className}} מזהה {{sign}} רק ב־<b>{{percent}}</b>",
-      "text": "אלה היחידות והשיעורים שעזרו הכי הרבה לכיתות אחרות בדיוק בזה.",
-      "toDashboard": "לנתונים בדשבורד",
-      "gain_one": "זיהוי {{sign}} בכיתה אחת ששיחקה",
-      "gain_two": "זיהוי {{sign}} בשתי כיתות ששיחקו",
-      "gain_other": "זיהוי {{sign}} ב־{{count}} כיתות ששיחקו",
-      "used_one": "כיתה אחת השתמשה · {{thanks}}",
-      "used_two": "שתי כיתות השתמשו · {{thanks}}",
-      "used_other": "{{count}} כיתות השתמשו · {{thanks}}"
-    },
-    "post": {
-      "mine": "{{name}} (את)",
-      "fromUnit": "מתוך היחידה",
-      "gain_one": "זיהוי הסימן לפני ואחרי, בכיתה אחת",
-      "gain_two": "זיהוי הסימן לפני ואחרי, בשתי כיתות",
-      "gain_other": "זיהוי הסימן לפני ואחרי, ב־{{count}} כיתות",
-      "checked": "✓ עברה {{count}} אישורי בדיקה",
-      "classes_one": "כיתה אחת",
-      "classes_two": "שתי כיתות",
-      "classes_other": "{{count}} כיתות",
-      "thanks_one": "תודה אחת",
-      "thanks_two": "שתי תודות",
-      "thanks_other": "{{count}} תודות",
-      "save": "שמירה",
-      "saved": "נשמר",
-      "tryAsStudent": "לנסות כתלמידה",
-      "assign": "להקצות",
-      "assignToClass": "להקצות לכיתה",
-      "forTomorrow": "לשיעור מחר",
-      "details": "לפרטים"
-    },
-    "assign": {
-      "title": "הקצאה לכיתה",
-      "sub": "\"{{title}}\" · {{who}}. הכיתה תקבל עותק שאפשר לערוך.",
-      "class": "לאיזו כיתה",
-      "due": "עד מתי"
-    },
-    "share": {
-      "title": "שיתוף עם מורות אחרות",
-      "hint": "בוחרים יחידה שיצרת ואישרת, ומוסיפים משפט אחד על איך היא עבדה אצלך.",
-      "say": "משפט מהכיתה שלך",
-      "sayExample": "הכיתה התחברה במיוחד ל...",
-      "submit": "שיתוף",
-      "noUnits": "עוד לא יצרת יחידה.",
-      "toCreate": "ליצירת יחידה",
-      "afterApproval": "אחרי האישור היא תופיע כאן."
-    },
-    "toast": {
-      "saved": "נשמר אצלך",
-      "unsaved": "הוסר מהשמורים",
-      "lessonAdded": "\"{{title}}\" נוסף לשיעור של מחר",
-      "toDashboard": "לדשבורד",
-      "assigned": "\"{{title}}\" הוקצתה לכיתה {{className}} עד {{date}}",
-      "seeAsStudent": "לראות כתלמידה",
-      "shared": "היחידה שותפה בפיד"
-    }
   },
   "app": {
     "loading": "טוענים…",

@@ -133,7 +133,7 @@ test('the language chosen changes the teacher pages only, is kept, and the site 
 
   await user.selectOptions(select, 'ar');
   /* The existing teacher texts are in Arabic too */
-  expect(await screen.findByRole('link', { name: ar.teacher.nav.feed })).toBeInTheDocument();
+  expect(await screen.findByRole('link', { name: ar.teacher.nav.createUnit })).toBeInTheDocument();
   expect(document.documentElement).toHaveAttribute('lang', 'ar');
   expect(document.documentElement).toHaveAttribute('dir', 'rtl');
   expect(screen.getByRole('main').closest('div[lang]')).toHaveAttribute('lang', 'ar');

@@ -8,5 +8,4 @@ export const createUnit: CreateUnitText = {
     { label: 'דימוי עצמי ופילטרים', unitId: 'feed', words: /דימוי|פילטר|פיד|השווא|לייק|אלגורית/ },
     { label: 'הונאות וקישורים חשודים' },
   ],
-  demoTeacher: { name: "המחנכת של ח'2", role: 'חטיבת ביניים', grade: "ח'" },
 };

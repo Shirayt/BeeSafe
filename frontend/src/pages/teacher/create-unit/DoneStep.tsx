@@ -11,7 +11,6 @@ export interface Assigned {
   classes: number;
   /** The due date field's value, as it was chosen */
   due: string;
-  shared: boolean;
 }
 
 export interface DoneStepProps {
@@ -34,7 +33,6 @@ export function DoneStep({ assigned, playing, onPlay, onNew }: DoneStepProps) {
       t('createUnit.done.due', {
         date: format.date(due, { day: 'numeric', month: 'numeric', timeZone: 'UTC' }),
       }),
-    assigned.shared && t('createUnit.done.shared'),
   ]
     .filter(Boolean)
     .join(' · ');

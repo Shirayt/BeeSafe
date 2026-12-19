@@ -25,12 +25,9 @@ test('/ is the map, with its title and its styles', async () => {
 
 test('the closet and each teacher page have their route', async () => {
   mockStudentApi();
-  /* The feed page shows its posts with its title */
-  server.use(http.get('/api/feed', () => HttpResponse.json({ posts: [] })));
   for (const [path, title] of [
     ['/teacher/create-unit', 'BeeSafe · יצירת יחידה'],
     ['/teacher/dashboard', 'BeeSafe · ממשק מורים'],
-    ['/teacher/feed', 'BeeSafe · פיד אנשי חינוך'],
     ['/closet', 'BeeSafe · הארון של QueenB'],
   ] as const) {
     const { unmount } = renderApp(path);

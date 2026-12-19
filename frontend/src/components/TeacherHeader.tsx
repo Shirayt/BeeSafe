@@ -14,18 +14,11 @@ const LINK =
   'tw:inline-flex tw:min-h-11 tw:items-center tw:rounded-[12px] tw:px-4 tw:font-medium tw:text-ink tw:no-underline tw:aria-[current=page]:bg-deep tw:aria-[current=page]:text-white';
 const SELECT = 'tw:min-h-11 tw:rounded-[12px] tw:border-[1.5px] tw:border-line tw:bg-card tw:px-3';
 
-/** `school` is not shown any more; the educator feed still passes it */
-export interface TeacherHeaderProps {
-  // eslint-disable-next-line @eslint-react/no-unused-props -- the feed's own code is not changed with the header
-  school?: boolean;
-}
-
 /**
  * The top row of the teacher pages: the logo, the pages there are, the choice of class (on a class page, when she has
  * more than one) and of language, and who is signed in
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- see TeacherHeaderProps
-export function TeacherHeader(_: TeacherHeaderProps) {
+export function TeacherHeader() {
   const { t } = useTranslation();
   const lang = useContentLang();
   const session = useQuery(sessionQuery()).data;
@@ -66,9 +59,6 @@ export function TeacherHeader(_: TeacherHeaderProps) {
         {/* NavLink sets aria-current="page" on the link of the page shown */}
         <NavLink className={LINK} to="/teacher/create-unit">
           {t('teacher.nav.createUnit')}
-        </NavLink>
-        <NavLink className={LINK} to="/teacher/feed">
-          {t('teacher.nav.feed')}
         </NavLink>
       </nav>
       <div className="tw:ms-auto tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-2">

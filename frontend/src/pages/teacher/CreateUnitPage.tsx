@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { usePublishPost } from '../../api/feed.ts';
 import { useUpdateMe } from '../../api/me.ts';
 import { unitQuery, useCreateUnit } from '../../api/units.ts';
 import { contentLangOf } from '../../i18n/content-lang.ts';
@@ -46,12 +45,6 @@ interface Draft {
   topic: string;
 }
 
-/** The unit as it was saved, so that a second try to assign it does not save it twice */
-interface Saved {
-  unit: Unit;
-  id: string;
-}
-
 /** /teacher/create-unit: a teacher makes a unit from a topic, reviews and approves it, and assigns it */
 export function CreateUnitPage() {
   const { t } = useTranslation();
@@ -81,7 +74,6 @@ function CreateUnitFlow({ onNew }: { onNew: () => void }) {
   const timeouts = useTimeouts();
   const { data: content } = useContent('createUnit');
   const createUnit = useCreateUnit();
-  const publishPost = usePublishPost();
   const updateMe = useUpdateMe();
 
   const [step, setStep] = useState<StepNumber>(1);
@@ -97,7 +89,6 @@ function CreateUnitFlow({ onNew }: { onNew: () => void }) {
   const [defaultDue] = useState(() => defaultDueDate(new Date()));
   /* A draft is a new review: it starts its own step, with its own edits */
   const [draftNumber, setDraftNumber] = useState(0);
-  const savedRef = useRef<Saved>(null);
   const firstRenderRef = useRef(true);
 
   /* A new screen starts at the top, and the screen reader reads it from its heading */
@@ -165,30 +156,18 @@ function CreateUnitFlow({ onNew }: { onNew: () => void }) {
     }
   };
 
-  const assign = async ({ classIds, due, share }: Assignment): Promise<void> => {
+  const assign = async ({ classIds, due }: Assignment): Promise<void> => {
     if (!unit) return;
     setSaving(true);
     try {
-      /* Saved once: when saving worked and sharing did not, trying again must not save a second copy */
-      const unitId =
-        savedRef.current?.unit === unit ? savedRef.current.id : (await createUnit.mutateAsync(unit)).unit.id;
-      savedRef.current = { unit, id: unitId };
+      const unitId = (await createUnit.mutateAsync(unit)).unit.id;
       const classes = DEMO_CLASSES.filter(({ id }) => classIds.includes(id));
-      if (share)
-        await publishPost.mutateAsync({
-          unitId,
-          classes: classes.length,
-          authorName: content.demoTeacher.name,
-          authorRole: content.demoTeacher.role,
-          grade: content.demoTeacher.grade,
-        });
       setAssigned({
         unitId,
         title: unit.title,
         students: classes.reduce((sum, { students }) => sum + students, 0),
         classes: classes.length,
         due,
-        shared: share,
       });
       setStep(4);
       throwConfetti({ count: 60, maxDelay: 0.5 });

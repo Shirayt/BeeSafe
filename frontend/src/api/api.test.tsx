@@ -9,7 +9,6 @@ import { server } from '../test/server.ts';
 import { applyChanges, updateMe, useUpdateMe } from './me.ts';
 import { saveScore, useSaveStageState } from './progress.ts';
 import { queryKeys } from './query-keys.ts';
-import { feedQuery, react } from './feed.ts';
 import { teacherClassesQuery } from './class-assignments.ts';
 import { currentUnitQuery, unitQuery } from './units.ts';
 import { createQueryClient } from './query-client.ts';
@@ -31,11 +30,9 @@ test('the endpoints are called with their method, path and body', async () => {
   );
   await updateMe({ beeChosen: true });
   await saveScore({ unitId: 'a b', stage: 2, xp: 5 });
-  await react({ postId: 'p1', kind: 'thanks', on: false });
   expect(calls).toEqual([
     'PATCH /api/me application/merge-patch+json {"beeChosen":true}',
     'PUT /api/me/scores/a%20b/2 application/json {"xp":5}',
-    'DELETE /api/feed/posts/p1/thanks',
   ]);
 });
 
@@ -210,7 +207,6 @@ test('content is asked for in a language, and each language has its own cache en
       const lang = url.searchParams.get('lang') ?? '';
       if (url.pathname.startsWith('/api/units/'))
         return HttpResponse.json({ unit: unitView({ id: 'bully', title: lang, lang }) });
-      if (url.pathname === '/api/feed') return HttpResponse.json({ posts: [] });
       return HttpResponse.json({ classes: [], units: [] });
     }),
   );
@@ -220,13 +216,11 @@ test('content is asked for in a language, and each language has its own cache en
   expect([hebrew.unit.title, arabic.unit.title]).toEqual(['he', 'ar']);
   expect(client.getQueryData(queryKeys.units.detail('bully', 'he'))).toEqual(hebrew);
   await client.query(currentUnitQuery('bully', 'ar'));
-  await client.query(feedQuery('ar'));
   await client.query(teacherClassesQuery('ar'));
   expect(asked).toEqual([
     '/api/units/bully?lang=he',
     '/api/units/bully?lang=ar',
     '/api/units/bully?lang=ar',
-    '/api/feed?lang=ar',
     '/api/teacher/classes?lang=ar',
   ]);
 });

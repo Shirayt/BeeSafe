@@ -712,8 +712,6 @@ export interface UnitTopic {
 /** The unit creation page (pages/teacher/create-unit) */
 export interface CreateUnitText {
   topics: readonly UnitTopic[];
-  /** Who appears as the author when the teacher shares a unit in the educator feed (until there is login) */
-  demoTeacher: { name: string; role: string; grade: string };
 }
 
 export interface ContentSections {
