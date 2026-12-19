@@ -41,7 +41,7 @@ The student map uses the same assignment rules. An assignment grants access only
 
 Assignment access never filters `GET /api/me/scores`: the player still receives every score she earned, so total XP, closet unlocks and certificate counts survive an archived assignment or ended membership. Unit access remains restricted. A stale saved current unit is harmless: the student map chooses the first currently assigned unit, or the empty state.
 
-`GET /api/teacher/classes/:classId/progress` is available to the class's owner. It returns the assigned unit IDs and active students’ display names, completed stage counts and completion statuses. All four distinct saved stages count, including zero scores. Raw scores, answers, game state and player identifiers stay server-side. Hebrew progress copy is a draft for team approval.
+`GET /api/teacher/classes/:classId/progress` is available to the class's owner. It returns the assigned unit IDs and, for each active student, the display name, the completed stages and their count, the completion status and the day of the last visit (`lastVisit`, written when the student's map opens, with the browser's date). All four distinct saved stages count, including zero scores. Raw scores, answers, game state and player identifiers stay server-side. The roster and the scores are one query each, so the cost does not grow with the class. `GET /api/teacher/classes` gives each assignment its `assignedAt` and `dueAt`. Hebrew progress copy is a draft for team approval.
 
 ## Data model
 

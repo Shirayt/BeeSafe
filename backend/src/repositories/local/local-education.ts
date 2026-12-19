@@ -114,6 +114,17 @@ export function localEducation(
         }),
       listByPlayer: (id) => read((data) => data.memberships.filter((m) => m.playerId === id && !m.leftAt)),
       listByClass: (id) => read((data) => data.memberships.filter((m) => m.classId === id && !m.leftAt)),
+      listRoster: (id) =>
+        read((data) => {
+          const accounts = new Map(data.accounts.map((account) => [account.playerId, account]));
+          const visits = new Map(data.players.map((player) => [player.id, player.lastVisit]));
+          return data.memberships.flatMap(({ classId, playerId, leftAt }) => {
+            const account = classId === id && !leftAt ? accounts.get(playerId) : undefined;
+            if (!account) return [];
+            const { displayName, role, isActive } = account;
+            return [{ playerId, displayName, role, isActive, lastVisit: visits.get(playerId) ?? null }];
+          });
+        }),
     },
     assignments: {
       async createMany(input) {

@@ -67,6 +67,10 @@ test('only the owner of an active class can list it, see its progress or assign 
   expect(assigned.body).toMatchObject({
     classes: [{ id: classroom.id, assignments: [{ unit: { id: 'bully' } }, { unit: { id: 'stranger' } }] }],
   });
+  for (const assignment of (assigned.body as TeacherClassesResponse).classes[0]?.assignments ?? []) {
+    expect(assignment.assignedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(assignment.dueAt).toBeNull();
+  }
   await repositories.organizations.deactivate(org.id);
   await assign(meCookie, classroom.id, 'bully').expect(404);
   expect((await list(meCookie).expect(200)).body).toMatchObject({ classes: [] });

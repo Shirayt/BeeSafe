@@ -3,6 +3,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createPostgresRepositories } from '../../src/repositories/postgres/create-postgres-repositories.ts';
 import { syncReadyContent } from '../../src/repositories/postgres/sync-ready-content.ts';
+import { ClassAssignmentsService } from '../../src/services/class-assignments.service.ts';
 import { content, newUnit } from '../fixtures/content.ts';
 import { emptyTables, migratedDatabase, pgliteDb } from '../fixtures/pglite.ts';
 import { educationContract } from './contracts/education.contract.ts';
@@ -55,6 +56,59 @@ describe('the Postgres repositories', () => {
   stageStateRepositoryContract(setUp);
   feedRepositoryContract(setUp);
 });
+
+test('class progress takes the same number of queries for one student and for a full class', async () => {
+  const setup = await setUp();
+  let queries = 0;
+  const counted = createPostgresRepositories({
+    query: (text, params) => {
+      queries += 1;
+      return db.query(text, params);
+    },
+  });
+  const { organizations, classes, memberships, assignments, players, accounts, scores } = setup;
+  await db.query("update players set role = 'teacher' where id = $1", [PLAYER_1]);
+  const org = await organizations.create({ name: 'School', type: 'school' });
+  const classroom = await classes.create({
+    organizationId: org.id,
+    name: 'A',
+    academicYear: null,
+    ownerId: PLAYER_1,
+  });
+  await assignments.createMany({
+    unitId: 'stranger',
+    classIds: [classroom.id],
+    assignedBy: PLAYER_1,
+    dueAt: null,
+  });
+  const join = async (playerId: string) => {
+    await players.findOrCreate(playerId);
+    await accounts.save({
+      playerId,
+      authUserId: playerId,
+      displayName: 'Student',
+      role: 'student',
+      isActive: true,
+      addressForm: null,
+    });
+    await memberships.join(classroom.id, playerId);
+    await scores.saveBest({ playerId, unitId: 'stranger', stage: 1, bestXp: 10 });
+  };
+  const service = new ClassAssignmentsService(counted);
+  const measure = async () => {
+    queries = 0;
+    const result = await service.progress(PLAYER_1, classroom.id);
+    return { queries, students: result.units[0]?.students.length };
+  };
+
+  await join(PLAYER_2);
+  const one = await measure();
+  for (let n = 10; n < 40; n += 1) await join(`a02da1ba-09fd-4da3-99e1-f84cd2de00${String(n)}`);
+  const many = await measure();
+
+  expect([one.students, many.students]).toEqual([1, 31]);
+  expect(many.queries).toBe(one.queries);
+}, 30_000);
 
 test('syncing the ready-made content again changes nothing, and keeps the progress saved in it', async () => {
   const { scores, units } = await setUp();

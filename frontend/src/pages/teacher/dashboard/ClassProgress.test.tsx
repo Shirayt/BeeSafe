@@ -13,8 +13,18 @@ const classroom: TeacherClassView = {
   name: 'Demo class',
   academicYear: null,
   assignments: [
-    { id: 'a1', unit: { id: 'bully', title: 'Bullying' } },
-    { id: 'a2', unit: { id: 'stranger', title: 'Strangers' } },
+    {
+      id: 'a1',
+      unit: { id: 'bully', title: 'Bullying' },
+      assignedAt: '2026-12-01T08:00:00.000Z',
+      dueAt: null,
+    },
+    {
+      id: 'a2',
+      unit: { id: 'stranger', title: 'Strangers' },
+      assignedAt: '2026-12-02T08:00:00.000Z',
+      dueAt: null,
+    },
   ],
 };
 const path = '/api/teacher/classes/a/progress';

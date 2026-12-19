@@ -82,12 +82,18 @@ export function educationContract(setUp: SetUp) {
       await scores.saveBest({ playerId: PLAYER_2, unitId: 'bully', stage: 4, bestXp: 90 });
       await scores.saveBest({ playerId: PLAYER_1, unitId: 'stranger', stage: 1, bestXp: 90 });
       await scores.saveBest({ playerId: PLAYER_2, unitId: 'feed', stage: 1, bestXp: 90 });
+      await players.update(PLAYER_2, { lastVisit: '2026-12-18' });
       const result = await service.progress(PLAYER_1, a.id);
       expect(result.units).toHaveLength(2);
+      /* The teacher owns the class and has a membership row in it, and is not among the students */
+      const student = { name: 'Student', lastVisit: '2026-12-18' };
       expect(result.units).toEqual(
         expect.arrayContaining([
-          { unitId: 'stranger', students: [{ name: 'Student', stagesCompleted: 4, done: true }] },
-          { unitId: 'bully', students: [{ name: 'Student', stagesCompleted: 1, done: false }] },
+          {
+            unitId: 'stranger',
+            students: [{ ...student, stagesCompleted: 4, stages: [1, 2, 3, 4], done: true }],
+          },
+          { unitId: 'bully', students: [{ ...student, stagesCompleted: 1, stages: [4], done: false }] },
         ]),
       );
       await expect(service.progress(outsider, a.id)).rejects.toMatchObject({
@@ -103,6 +109,38 @@ export function educationContract(setUp: SetUp) {
         code: 'class_not_found',
         status: 404,
       });
+    });
+    test('the roster has each current member once, with her account and her last visit', async () => {
+      const { accounts, memberships, players, a, b } = await fixture();
+      await accounts.save({
+        playerId: PLAYER_1,
+        authUserId: PLAYER_1,
+        displayName: 'Visited',
+        role: 'student',
+        isActive: true,
+        addressForm: null,
+      });
+      await players.update(PLAYER_1, { lastVisit: '2026-12-01' });
+      await memberships.join(a.id, PLAYER_1);
+      await memberships.join(a.id, PLAYER_2);
+      await memberships.join(b.id, OWNER);
+      await memberships.join(a.id, OWNER);
+      await memberships.leave(a.id, OWNER);
+      const roster = await memberships.listRoster(a.id);
+      expect(roster).toHaveLength(2);
+      expect(roster).toEqual(
+        expect.arrayContaining([
+          {
+            playerId: PLAYER_1,
+            displayName: 'Visited',
+            role: 'student',
+            isActive: true,
+            lastVisit: '2026-12-01',
+          },
+          { playerId: PLAYER_2, displayName: null, role: null, isActive: false, lastVisit: null },
+        ]),
+      );
+      expect(await memberships.listRoster('abc')).toEqual([]);
     });
     test('malformed IDs behave like absent records and leave active memberships intact', async () => {
       const { accounts, organizations, classes, memberships, assignments, a } = await fixture();

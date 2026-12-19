@@ -1,3 +1,5 @@
+import type { StageNumber } from '../model/progress.ts';
+
 /** A ready-made unit as the teacher's assignment picker names it. */
 export interface ClassUnit {
   id: string;
@@ -8,6 +10,10 @@ export interface ClassUnit {
 export interface ClassAssignmentView {
   id: string;
   unit: ClassUnit;
+  /** ISO 8601 */
+  assignedAt: string;
+  /** ISO 8601, or null when there is no due date */
+  dueAt: string | null;
 }
 
 /** A class the teacher owns, not archived, and its current ready-made assignments. */
@@ -39,11 +45,15 @@ export interface AssignClassUnitResponse {
   outcome: 'assigned' | 'already_assigned';
 }
 
-/** The only student fields shown in the teacher's progress card. */
+/** The only student fields the teacher gets about a class: no scores, answers or identifiers. */
 export interface StudentUnitCompletion {
   name: string;
   stagesCompleted: number;
+  /** The stages of the unit with a saved result, in their order */
+  stages: StageNumber[];
   done: boolean;
+  /** The day of the student's last visit (YYYY-MM-DD), the same in every unit; null when she never visited */
+  lastVisit: string | null;
 }
 
 /** Completion for active students, grouped by the class's active assigned units. */

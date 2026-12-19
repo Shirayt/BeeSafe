@@ -1,6 +1,6 @@
 import {
-  completedStageCount,
   STAGE_COUNT,
+  STAGES,
   type AssignClassUnitResponse,
   type ClassProgressResponse,
   type StageNumber,
@@ -15,7 +15,7 @@ import { listOwnedClasses, requireOwnedClass } from './class-access.ts';
 export class ClassAssignmentsService {
   readonly #repos: Pick<
     Repositories,
-    'organizations' | 'classes' | 'memberships' | 'assignments' | 'units' | 'accounts' | 'scores'
+    'organizations' | 'classes' | 'memberships' | 'assignments' | 'units' | 'scores'
   >;
 
   constructor(repos: Repositories) {
@@ -38,9 +38,9 @@ export class ClassAssignmentsService {
       owned.map(async ({ id: classId, name, academicYear }) => {
         const assignments = await this.#repos.assignments.listByClass(classId);
         const summaries = await Promise.all(
-          assignments.map(async ({ id, unitId }) => {
+          assignments.map(async ({ id, unitId, assignedAt, dueAt }) => {
             const record = await this.#repos.units.findById(unitId, lang);
-            return record ? { id, unit: { id: unitId, title: record.unit.title } } : null;
+            return record ? { id, unit: { id: unitId, title: record.unit.title }, assignedAt, dueAt } : null;
           }),
         );
         const assigned = summaries.filter((item) => item !== null);
@@ -50,34 +50,35 @@ export class ClassAssignmentsService {
     return { classes, readyUnits };
   }
 
-  /** Report saved stages for the active students and units in a teacher's own class. */
+  /** Report saved stages and last visits for the active students and units in a teacher's own class. */
   async progress(teacherId: string, classId: string): Promise<ClassProgressResponse> {
     await requireOwnedClass(this.#repos, teacherId, classId);
     const assignments = await this.#repos.assignments.listByClass(classId);
     if (assignments.length === 0) return { units: [] };
-    const assignedIds = new Set(assignments.map(({ unitId }) => unitId));
-    const memberships = await this.#repos.memberships.listByClass(classId);
-    const roster = await Promise.all(
-      memberships.map(async ({ playerId }) => {
-        const account = await this.#repos.accounts.find(playerId);
-        if (!account?.isActive || account.role !== 'student' || !account.displayName) return null;
-        const stagesByUnit = new Map<string, StageNumber[]>();
-        for (const { unitId, stage } of await this.#repos.scores.listByPlayer(playerId)) {
-          if (!assignedIds.has(unitId)) continue;
-          const stages = stagesByUnit.get(unitId) ?? [];
-          stages.push(stage);
-          stagesByUnit.set(unitId, stages);
-        }
-        return { name: account.displayName, stagesByUnit };
-      }),
+    /* The roster and the scores are one read each, so a big class costs no more queries than a small one */
+    const roster = await this.#repos.memberships.listRoster(classId);
+    const students = roster.flatMap(({ playerId, displayName, role, isActive, lastVisit }) =>
+      isActive && role === 'student' && displayName ? [{ playerId, name: displayName, lastVisit }] : [],
     );
-    const students = roster.filter((student) => student !== null);
+    const scores = await this.#repos.scores.listByPlayers(students.map(({ playerId }) => playerId));
+    const saved = new Map<string, Set<StageNumber>>();
+    for (const { playerId, unitId, stage } of scores) {
+      const key = JSON.stringify([playerId, unitId]);
+      saved.set(key, (saved.get(key) ?? new Set<StageNumber>()).add(stage));
+    }
     return {
       units: assignments.map(({ unitId }) => ({
         unitId,
-        students: students.map(({ name, stagesByUnit }) => {
-          const stagesCompleted = completedStageCount(stagesByUnit.get(unitId) ?? []);
-          return { name, stagesCompleted, done: stagesCompleted === STAGE_COUNT };
+        students: students.map(({ playerId, name, lastVisit }) => {
+          const done = saved.get(JSON.stringify([playerId, unitId]));
+          const stages = STAGES.map(({ n }) => n).filter((n) => done?.has(n));
+          return {
+            name,
+            stagesCompleted: stages.length,
+            stages,
+            done: stages.length === STAGE_COUNT,
+            lastVisit,
+          };
         }),
       })),
     };

@@ -12,6 +12,7 @@ import {
   DuplicateMembershipError,
   type ActiveStudentAssignment,
   type EducationRepositories,
+  type RosterEntry,
   type Account,
   type LoginIdentity,
 } from '../education.ts';
@@ -138,6 +139,16 @@ export function postgresEducation(db: Db): EducationRepositories {
       listByClass: (id) =>
         listByIds<ClassMembership>(
           `select ${MEMBERSHIP} from class_members where class_id = $1 and left_at is null order by joined_at, id`,
+          [id],
+        ),
+      listRoster: (id) =>
+        listByIds<RosterEntry>(
+          `select p.id as "playerId", p.display_name as "displayName", p.role, p.is_active as "isActive",
+             p.last_visit::text as "lastVisit"
+           from class_members m
+           join players p on p.id = m.player_id
+           where m.class_id = $1 and m.left_at is null
+           order by m.joined_at, m.id`,
           [id],
         ),
       listByPlayer: (id) =>
