@@ -252,22 +252,3 @@ test('in Arabic the teacher sees the server’s units translated, with the same 
   await expect(page.locator('main')).toContainText('مازن');
   expect(await page.locator('main').innerText()).not.toMatch(HEBREW);
 });
-
-test('the educator feed in Arabic: the posts, their tags and what suits the class', async ({
-  page,
-  request,
-}) => {
-  await newPlayer(page, request, 'teacher');
-  await page.goto('/teacher/feed?lang=ar');
-  const fit = page.locator('#fit');
-  await expect(fit.getByRole('heading', { level: 2 })).toContainText('انتحال الهوية');
-  await expect(fit.getByRole('heading', { level: 3 })).toHaveText([
-    'من يكتب حقًا؟',
-    'الحساب الثاني',
-    'الرمز الذي لا نرسله لأحد',
-  ]);
-  await page.locator('#chips').getByRole('button', { name: 'التنمّر' }).click();
-  await expect(page.locator('article.post:visible')).toHaveCount(1);
-  await expect(page.locator('article.post:visible')).toContainText('كلمات تجرح');
-  expect(await page.locator('main').innerText()).not.toMatch(HEBREW);
-});

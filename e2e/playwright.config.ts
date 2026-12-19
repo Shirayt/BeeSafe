@@ -13,12 +13,6 @@ const CLIENT_URL = `http://localhost:${String(CLIENT_PORT)}`;
 const CI = Boolean(process.env.CI);
 /* The tag of the tests that draw with WebGL */
 const WEBGL = /@webgl/;
-/* The tests that change the educator feed, which every player shares: thanks and saves (they change the counts
-   others see), and publishing (a post stays). The other tests read the feed as it is at the start, so these run after
-   them, and the publishing ones after the reacting ones */
-const FEED_REACTS = /@feed-reacts/;
-const FEED_PUBLISHES = /@feed-publishes/;
-
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -34,21 +28,7 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      grepInvert: new RegExp([WEBGL, FEED_REACTS, FEED_PUBLISHES].map(({ source }) => source).join('|')),
-    },
-    {
-      name: 'chromium-feed-reacts',
-      use: { ...devices['Desktop Chrome'] },
-      grep: FEED_REACTS,
-      workers: 1,
-      dependencies: ['chromium'],
-    },
-    {
-      name: 'chromium-feed-publishes',
-      use: { ...devices['Desktop Chrome'] },
-      grep: FEED_PUBLISHES,
-      workers: 1,
-      dependencies: ['chromium-feed-reacts'],
+      grepInvert: WEBGL,
     },
     /* The 3D of stage 2, drawn by the browser's WebGL in software: several at once starve each other until a
        canvas comes out black, so these run one at a time, beside the rest */

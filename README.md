@@ -19,7 +19,7 @@
 BeeSafe is a Duolingo-style learning app about online safety for children, built for the QueenB BeSafe hackathon (23/12/2026). The site is in Hebrew (right to left) and built to support more languages.
 
 - **Students** follow a map of units, play four games in each, collect XP and a daily streak, dress their bee in the closet, and get a certificate with their name when a unit is done
-- **Teachers** get a demo dashboard, an educator feed to share units (thanks and saves), and a flow to create a unit
+- **Teachers** get a class page, a units page where they assign a unit and follow their students' progress, and a flow to create a unit
 - **QueenB** is a chat bee on the map, in the closet and in every game. She gives ready-made hints and answers questions, and has **no AI today**. Every message goes through a safety check first, nothing is sent to the API or saved, and the chat of a visit is in memory only
 - **Units** are JSON, checked against one versioned JSON Schema (the unit template), so any topic plays in all four games
 
@@ -84,7 +84,7 @@ BeeSafe/
 │   │   │   ├── closet/             # Bee costumes
 │   │   │   ├── certificate/        # End-of-unit certificate
 │   │   │   ├── stage/              # The games, and what they share (kit/)
-│   │   │   └── teacher/            # Dashboard, educator feed, create unit
+│   │   │   └── teacher/            # Class page, units, create unit
 │   │   ├── queenb/                 # QueenB's chat bee
 │   │   ├── content/he/             # Learning content and QueenB's lines
 │   │   ├── i18n/                   # Interface texts (locales/he.json)
@@ -145,15 +145,15 @@ All ready-made units are assigned to the local demo student. Use `npm run dev:lo
 
 All routes are under `/api` and return JSON. Health and login are public. The rest use the session cookie. See [docs/architecture.md](docs/architecture.md) for the routes and access rules.
 
-| Area            | Endpoints                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Health          | `GET /health`                                                                                                                  |
-| Login           | `POST /auth/login`, `POST /auth/logout`, `GET /auth/session`, `PUT /me/address-form`                                           |
-| Units           | `GET /units`, `GET /units/:unitId`, `POST /units`                                                                              |
-| Player          | `GET /me`, `PATCH /me`, `POST /me/visits`                                                                                      |
-| Progress        | `GET /me/scores`, `PUT /me/scores/:unitId/:stage`, `DELETE /me/units/:unitId/progress`, `GET/PUT /me/units/:unitId/state/:key` |
-| Educator feed   | `GET /feed`, `POST /feed/posts`, `PUT/DELETE /feed/posts/:postId/thanks`, `PUT/DELETE /feed/posts/:postId/save`                |
-| Teacher classes | `GET /teacher/classes`, `GET /teacher/classes/:classId/progress`, `POST /teacher/classes/:classId/assignments`                 |
+| Area                            | Endpoints                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Health                          | `GET /health`                                                                                                                  |
+| Login                           | `POST /auth/login`, `POST /auth/logout`, `GET /auth/session`, `PUT /me/address-form`                                           |
+| Units                           | `GET /units`, `GET /units/:unitId`, `POST /units`                                                                              |
+| Player                          | `GET /me`, `PATCH /me`, `POST /me/visits`                                                                                      |
+| Progress                        | `GET /me/scores`, `PUT /me/scores/:unitId/:stage`, `DELETE /me/units/:unitId/progress`, `GET/PUT /me/units/:unitId/state/:key` |
+| Educator feed (no page uses it) | `GET /feed`, `POST /feed/posts`, `PUT/DELETE /feed/posts/:postId/thanks`, `PUT/DELETE /feed/posts/:postId/save`                |
+| Teacher classes                 | `GET /teacher/classes`, `GET /teacher/classes/:classId/progress`, `POST /teacher/classes/:classId/assignments`                 |
 
 ## 📚 The Content
 

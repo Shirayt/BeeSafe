@@ -102,9 +102,7 @@ test('from a topic to an assigned unit: review, approve every stage, assign and 
   expect(
     await screen.findByRole('heading', { name: '"המילים שלי" הוקצתה ל־60 תלמידים' }),
   ).toBeInTheDocument();
-  expect(
-    screen.getByText(/שתי כיתות · תאריך יעד 24\.12/),
-  ).toBeInTheDocument();
+  expect(screen.getByText(/שתי כיתות · תאריך יעד 24\.12/)).toBeInTheDocument();
   expect(sent.unit?.title).toBe('המילים שלי');
   /* The sample's own fields are not sent: the unit is a new one */
   expect(sent.unit).not.toHaveProperty('id');
