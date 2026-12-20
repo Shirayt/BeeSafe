@@ -192,7 +192,7 @@ erDiagram
     FEED_POSTS ||--o{ FEED_REACTIONS : receives
 ```
 
-Preserve the [initial migration](../supabase/migrations/20261216120000_initial_tables.sql). Extend `players` and retain `units`, `unit_translations`, `stage_scores`, `stage_state`, `feed_posts` and `feed_reactions`. Keep unit IDs as text and application player IDs as UUIDs.
+Preserve the [initial migration](../supabase/migrations/20261216203410_initial_tables.sql). Extend `players` and retain `units`, `unit_translations`, `stage_scores`, `stage_state`, `feed_posts` and `feed_reactions`. Keep unit IDs as text and application player IDs as UUIDs.
 
 ## 7. Proposed schema
 

@@ -4,7 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import type { Db, TransactionalDb } from '../../src/repositories/postgres/db.ts';
 
 const MIGRATIONS = new URL('../../../supabase/migrations/', import.meta.url);
-const INITIAL_MIGRATION = '20261216120000_initial_tables.sql';
+const INITIAL_MIGRATION = '20261216203410_initial_tables.sql';
 
 // These migrations run against Supabase's managed storage schema, which PGlite does not provide.
 const SUPABASE_STORAGE_MIGRATIONS: ReadonlySet<string> = new Set([

@@ -25,9 +25,10 @@
  *
  * Usage (from backend/, with DATABASE_URL in the environment or backend/.env):
  *   node --env-file-if-exists=.env scripts/convert-units-v5.ts plan <out-dir> [--decisions <decisions.json>]
- *   node --env-file-if-exists=.env scripts/convert-units-v5.ts apply <out-dir>/plan.json --target <database host>
- *   node --env-file-if-exists=.env scripts/convert-units-v5.ts revert <out-dir>/before.json --target <database host>
- * `--target` must be the host of DATABASE_URL, so a write never goes to a database by accident. Keep <out-dir> outside
+ *   node --env-file-if-exists=.env scripts/convert-units-v5.ts apply <out-dir>/plan.json --target <project ref>
+ *   node --env-file-if-exists=.env scripts/convert-units-v5.ts revert <out-dir>/before.json --target <project ref>
+ * `--target` must name the database of DATABASE_URL (on Supabase its project ref, otherwise its host), so a write
+ * never goes to a database by accident. Keep <out-dir> outside
  * Git: the before-images are the live content and the students' boards. <decisions.json> is an object by "unit/player":
  * { "stranger/<player id>": "reset" }. Without it, no board may lose anything.
  */
