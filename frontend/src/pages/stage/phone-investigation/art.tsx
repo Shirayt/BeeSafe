@@ -1,7 +1,6 @@
-/* The pictures of stage 1 for the unit "stranger": the gallery's drawings, Dani's photo, and the
-   story's photos */
+/* The pictures of stage 1 for the unit "stranger": the gallery's drawings and the story's photos */
 import { useId, type ReactNode } from 'react';
-import type { CaseArtName, CaseVisual, PhoneInvestigationText } from '../../../content/types.ts';
+import type { CaseArtName, CaseVisual, PhoneView } from '../../../content/types.ts';
 import { phoneImageUrl } from './phone-images.ts';
 
 interface DrawingParts {
@@ -134,8 +133,8 @@ const ART: Record<CaseArtName, DrawingParts> = {
   },
 };
 
-/** What the story says about its photos: what a screen reader reads for each, and which one is Dani's */
-export type StoryPictures = Pick<PhoneInvestigationText, 'images' | 'danisPhoto'>;
+/** What the story says about its photos: what a screen reader reads for each */
+export type StoryPictures = Pick<PhoneView, 'images'>;
 
 /** A drawing of the gallery. Its gradient's id is the component's own: the same drawing can be in the phone and
     on the board at once */
@@ -156,11 +155,6 @@ export function CaseArt({ name }: { name: CaseArtName }) {
   );
 }
 
-/** Dani's profile photo, filling its frame */
-export function DaniPhoto({ pictures: { images, danisPhoto } }: { pictures: StoryPictures }) {
-  return <img className="photo-fill" src={phoneImageUrl(danisPhoto)} alt={images[danisPhoto]} />;
-}
-
 const isArt = (name: CaseVisual): name is CaseArtName => Object.hasOwn(ART, name);
 
 export interface VisualProps {
@@ -168,12 +162,11 @@ export interface VisualProps {
   name?: CaseVisual | undefined;
   pictures: StoryPictures;
   /** For a photo */
-  className?: string;
+  className?: string | undefined;
 }
 
-/** A picture of the story by its name: a drawing, Dani's photo, or a photo the story describes */
+/** A picture of the story by its name: a drawing, or a photo the story describes */
 export function Visual({ name, pictures, className }: VisualProps) {
-  if (name === 'dani') return <DaniPhoto pictures={pictures} />;
   if (name === undefined) return null;
   if (isArt(name)) return <CaseArt name={name} />;
   if (!Object.hasOwn(pictures.images, name)) return null;

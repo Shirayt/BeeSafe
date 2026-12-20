@@ -12,7 +12,10 @@
     "data:reset": "node --env-file-if-exists=.env scripts/reset-data.ts",
     "auth:check": "node --env-file-if-exists=.env scripts/check-auth.ts",
     "db:seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.ts",
-    "dev:login": "node scripts/dev-login.ts"
+    "dev:login": "node scripts/dev-login.ts",
+    "eval:generation": "node scripts/eval-generation.ts",
+    "dev:login:v5": "node scripts/dev-login.ts --v5",
+    "dev:login:rehearsal": "node scripts/rehearsal-login.ts"
   },
   "dependencies": {
     "@beesafe/shared": "^0.1.0",

@@ -21,7 +21,7 @@ import { Garden } from './Garden.tsx';
 import { measureText } from './measure-text.ts';
 import { prefersReducedMotion } from '../kit/reduced-motion.ts';
 import { SpriteSheet } from './SpriteSheet.tsx';
-import { squadFor, withFriend } from './squad.ts';
+import { squadFor, swarmOf, withFriend } from './squad.ts';
 import page from './swarm.css?inline';
 import { SwarmArena } from './SwarmArena.tsx';
 import type { Sprites } from './swarm-draw.ts';
@@ -60,14 +60,15 @@ const minutes = (seconds: number) =>
  * Stage 4, Bee Squad: QueenB collects the actions that help a friend, marks with
  * honey the ones that don't, and flies her swarm to the friend. The unit's s4 gives the friend and the actions
  */
-export function SwarmPage({ unit, stage }: StagePageProps) {
+export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
   const { t } = useTranslation();
   usePageStyles(SHEETS);
   const { data: content, lang: contentLang } = useContent('swarm');
   const lang = useLangAttributes(contentLang);
-  const plan = useMemo(() => squadFor(unit, content), [unit, content]);
+  const plan = useMemo(() => squadFor(swarmOf(unit, swarm), content), [unit, swarm, content]);
   const { squad } = plan;
-  const actionsLang = useLangAttributes(plan.ownActions ? unit.lang : contentLang);
+  /* The friend and the actions are the unit's, in its language */
+  const actionsLang = useLangAttributes(unit.lang);
   const lessonLang = useLangAttributes(plan.ownLesson ? unit.lang : contentLang);
   const sound = useSound();
   const { look } = useBee();
@@ -86,12 +87,6 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
   const [sprites, setSprites] = useState<Sprites | null>(null);
   const [spriteWidth, setSpriteWidth] = useState(0);
   const gameRef = useRef<HTMLElement>(null);
-
-  /* For a unit's author: what in its s4 was cleaned or replaced */
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    for (const problem of plan.problems) console.warn(`[Bee Squad] unit "${unit.id}": ${problem}`);
-  }, [plan, unit.id]);
 
   const tone = (frequency: number, seconds: number, type?: OscillatorType, volume?: number) => {
     sound.tone(frequency, seconds, type, volume);
@@ -244,7 +239,7 @@ export function SwarmPage({ unit, stage }: StagePageProps) {
         {phase === 'brief' && (
           <div className="brief-scene" id="briefScene">
             <section className="brief box" id="brief">
-              <QueenBOpening unit={unit} stage={stage} />
+              <QueenBOpening stage={stage} />
               <span className="tag" {...lang}>
                 {content.brief.tag}
               </span>

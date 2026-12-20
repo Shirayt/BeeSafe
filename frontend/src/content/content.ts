@@ -8,14 +8,12 @@ import { useTranslation } from 'react-i18next';
 import { ARABIC, DEFAULT_LANG, PSEUDO_LANG } from '../i18n/languages.ts';
 import { pseudoLocalize } from '../i18n/pseudo.ts';
 import { queenb } from './he/queenb.ts';
-import { phoneInvestigation } from './he/phone-investigation.ts';
 import { phoneFeed } from './he/phone-feed.ts';
 import { phoneGeneric } from './he/phone-generic.ts';
 import { beeKingdom } from './he/bee-kingdom.ts';
 import { swarm } from './he/swarm.ts';
 import { timeMachine } from './he/time-machine.ts';
 import { createUnit } from './he/create-unit.ts';
-import { dashboard } from './he/dashboard.ts';
 import { stages } from './he/stages.ts';
 import { certificate } from './he/certificate.ts';
 import * as ar from './ar/index.ts';
@@ -27,13 +25,11 @@ const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: Cont
     queenb,
     phoneGeneric,
     phoneFeed,
-    phoneInvestigation,
     beeKingdom,
     timeMachine,
     swarm,
     certificate,
     createUnit,
-    dashboard,
   },
   [ARABIC]: ar,
 };

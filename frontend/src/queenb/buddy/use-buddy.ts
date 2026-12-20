@@ -1,5 +1,6 @@
-import type { StageNumber, StoredUnit } from '@beesafe/shared';
+import type { StageNumber } from '@beesafe/shared';
 import { useCallback, useEffect, useEffectEvent } from 'react';
+import type { StageLines } from '../../pages/stage/kit/stage-lines.ts';
 import { useBuddyBus } from './buddy-context.ts';
 import type { BuddyEvent } from './buddy-bus.ts';
 
@@ -15,16 +16,16 @@ export function useBuddyPlace(kind: 'map' | 'closet'): void {
   }, [bus, kind]);
 }
 
-/** The page is a stage of `unit`: her hints are the unit's, and she says what the stage's lines say */
-export function useBuddyStagePlace(unit: StoredUnit, stage: StageNumber, idleHint = true): void {
+/** The page is a stage: her hints are the stage's own (`lines`), or the general ones */
+export function useBuddyStagePlace(stage: StageNumber, lines: StageLines | undefined, idleHint = true): void {
   const bus = useBuddyBus();
   useEffect(() => {
-    const place = { kind: 'stage', stage, unit, idleHint } as const;
+    const place = { kind: 'stage', stage, lines, idleHint } as const;
     bus.setPlace(place);
     return () => {
       bus.clearPlace(place);
     };
-  }, [bus, unit, stage, idleHint]);
+  }, [bus, lines, stage, idleHint]);
 }
 
 /** What a page tells QueenB: `report({ type: 'right' })` */

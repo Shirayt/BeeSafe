@@ -1,106 +1,137 @@
-import type { StoredUnit } from '@beesafe/shared';
+import { LIMITS_V5, type StoredUnit, type Swarm } from '@beesafe/shared';
 import { describe, expect, test } from 'vitest';
-import { swarm } from '../../../content/he/swarm.ts';
-import { squadFor, withFriend } from './squad.ts';
+import { swarm as arabic } from '../../../content/ar/swarm.ts';
+import { swarm as hebrew } from '../../../content/he/swarm.ts';
+import arabicUnits from '../../../../../backend/content/ar/units.json';
+import hebrewUnits from '../../../../../backend/content/he/units.json';
+import { READY_UNITS } from '../../../test/student-api.ts';
+import { swarmOfReady } from '../../../test/swarms.ts';
+import { squadFor, swarmOf, withFriend } from './squad.ts';
 
-const action = (n: number, why = `why ${String(n)}`) => ({ text: `action ${String(n)}`, why });
+const action = (n: number) => ({ text: `action ${String(n)}`, why: `why ${String(n)}` });
 const actions = (count: number) => Array.from({ length: count }, (_, i) => action(i + 1));
-
-/** A unit in the template with these s4 fields; the rest of the unit is not read */
-const templateUnit = (s4: Record<string, unknown>) =>
-  ({ id: 'kind', lang: 'he', s4: { friend: 'יואב', scenario: 'מה קרה', ...s4 } }) as unknown as StoredUnit;
-const richUnit = (s4?: Record<string, unknown>) =>
-  ({ id: 'stranger', lang: 'he', rich: true, ...(s4 && { s4 }) }) as unknown as StoredUnit;
+const swarmWith = (fields: Partial<Swarm> = {}): Swarm => ({
+  friend: 'יואב',
+  scenario: 'מה קרה',
+  helpful: actions(6),
+  harmful: actions(4),
+  ...fields,
+});
 
 describe('squadFor', () => {
-  test('a unit in the template plays its own actions, with the texts for any friend and its own lesson', () => {
-    const plan = squadFor(templateUnit({ helpful: actions(6), harmful: actions(4), lesson: 'שיעור' }), swarm);
+  test('plays the unit’s friend, scenario and actions as they are', () => {
+    const plan = squadFor(swarmWith(), hebrew);
     expect(plan.squad).toEqual({
       friend: 'יואב',
       scenario: 'מה קרה',
       helpful: actions(6),
       harmful: actions(4),
     });
-    expect(plan.howToPlay).toBe(swarm.otherUnits.howToPlay);
-    expect(plan.reachFriend).toBe(swarm.otherUnits.reachFriend);
-    expect(plan).toMatchObject({ lesson: 'שיעור', ownActions: true, ownLesson: true, problems: [] });
   });
 
-  test('without its own lesson, a unit in the template ends with the general one', () => {
-    const plan = squadFor(templateUnit({ helpful: actions(6), harmful: actions(4) }), swarm);
-    expect(plan).toMatchObject({ lesson: swarm.otherUnits.lesson, ownLesson: false });
+  test('without a gender, the texts that address the friend as neither, and the content’s lesson', () => {
+    const plan = squadFor(swarmWith(), hebrew);
+    expect(plan.howToPlay).toBe(hebrew.friendTexts.neutral.howToPlay);
+    expect(plan.reachFriend).toBe(hebrew.friendTexts.neutral.reachFriend);
+    expect(plan).toMatchObject({ lesson: hebrew.lesson, ownLesson: false });
   });
 
-  test('the rich unit plays its s4 with the brief and lesson of the content', () => {
-    const plan = squadFor(
-      richUnit({ friend: 'מאיה', scenario: 'מה קרה', helpful: actions(7), harmful: actions(5) }),
-      swarm,
-    );
-    expect(plan.squad.friend).toBe('מאיה');
-    expect(plan.howToPlay).toBe(swarm.brief.howToPlay);
-    expect(plan).toMatchObject({ lesson: swarm.end.key, ownActions: true, ownLesson: false });
-  });
+  test.each(['female', 'male'] as const)(
+    'a %s friend gets the texts written for her or him, in each language',
+    (gender) => {
+      for (const content of [hebrew, arabic]) {
+        const plan = squadFor(swarmWith({ friendGender: gender }), content);
+        expect(plan.howToPlay).toBe(content.friendTexts[gender].howToPlay);
+        expect(plan.reachFriend).toBe(content.friendTexts[gender].reachFriend);
+      }
+      expect(hebrew.friendTexts.female.reachFriend).not.toEqual(hebrew.friendTexts.male.reachFriend);
+      expect(arabic.friendTexts.female.reachFriend).not.toEqual(arabic.friendTexts.male.reachFriend);
+    },
+  );
 
-  test('a unit without s4 plays the general set, and says so', () => {
-    const plan = squadFor(richUnit(), swarm);
-    expect(plan.squad).toEqual(swarm.generalSquad);
-    expect(plan.ownActions).toBe(false);
-    expect(plan.problems).toEqual(['has no s4 content, using the general set']);
-  });
-
-  test('too few actions with a text: the general set', () => {
-    const plan = squadFor(
-      templateUnit({ helpful: [...actions(3), { text: '  ', why: 'x' }], harmful: actions(4) }),
-      swarm,
-    );
-    expect(plan.squad.helpful).toEqual(swarm.generalSquad.helpful);
-    expect(plan.squad.harmful).toEqual(swarm.generalSquad.harmful);
-    expect(plan.problems).toEqual([
-      'helpful[3] has no text, skipped',
-      'needs at least 4 helpful and 3 harmful (has 3 / 4), using the general set',
-    ]);
-  });
-
-  test('texts are tidied, cut at what a bubble holds, and given a general "why" when they have none', () => {
-    const long = 'א'.repeat(45);
-    const plan = squadFor(
-      templateUnit({
-        helpful: [{ text: '  לשאול   מה  שלומה ', why: '' }, { text: long, why: 'כי' }, ...actions(4)],
-        harmful: actions(4),
-      }),
-      swarm,
-    );
-    expect(plan.squad.helpful[0]).toEqual({ text: 'לשאול מה שלומה', why: swarm.defaultWhy.helpful });
-    expect(plan.squad.helpful[1]?.text).toBe(`${'א'.repeat(39)}…`);
-    expect(plan.problems).toEqual([
-      'helpful[0] "לשאול מה שלומה" has no "why", using a general line',
-      `helpful[1] "${long}" is 45 characters (aim for ~25): it wraps to 2 lines and is cut at 40`,
-    ]);
-  });
-
-  test('at most 10 helpful and 8 harmful actions are played', () => {
-    const plan = squadFor(templateUnit({ helpful: actions(12), harmful: actions(9) }), swarm);
-    expect(plan.squad.helpful).toEqual(actions(10));
-    expect(plan.squad.harmful).toEqual(actions(8));
-    expect(plan.problems).toEqual([
-      'more than 10 helpful items: using the first 10',
-      'more than 8 harmful items: using the first 8',
-    ]);
-  });
-
-  test('a missing friend or scenario comes from the general set', () => {
-    const plan = squadFor(
-      templateUnit({ friend: ' ', scenario: undefined, helpful: actions(6), harmful: actions(4) }),
-      swarm,
-    );
-    expect(plan.squad).toMatchObject({
-      friend: swarm.generalSquad.friend,
-      scenario: swarm.generalSquad.scenario,
+  test('the unit’s own lesson replaces the content’s', () => {
+    expect(squadFor(swarmWith({ lesson: 'שיעור' }), hebrew)).toMatchObject({
+      lesson: 'שיעור',
+      ownLesson: true,
     });
-    expect(plan.problems).toEqual(['"friend" is missing', '"scenario" is missing']);
+  });
+
+  test('plays the first 10 helpful and the first 8 harmful actions', () => {
+    const plan = squadFor(swarmWith({ helpful: actions(14), harmful: actions(12) }), hebrew);
+    expect(plan.squad.helpful).toEqual(actions(LIMITS_V5.helpful.use));
+    expect(plan.squad.harmful).toEqual(actions(LIMITS_V5.harmful.use));
+  });
+
+  test('never fills a Swarm up with actions that are not the unit’s', () => {
+    const plan = squadFor(swarmWith({ helpful: actions(2), harmful: actions(1) }), hebrew);
+    expect(plan.squad.helpful).toHaveLength(2);
+    expect(plan.squad.harmful).toHaveLength(1);
+  });
+
+  test('has the same two parts and line for each gender and language, with the friend’s name where it was', () => {
+    for (const content of [hebrew, arabic])
+      for (const texts of Object.values(content.friendTexts)) {
+        expect(texts.howToPlay).toHaveLength(2);
+        expect(texts.howToPlay[0].text).toContain('{friend}');
+        expect(texts.howToPlay[1].title).toContain('{friend}');
+      }
+  });
+});
+
+describe('the Swarm of a ready-made unit', () => {
+  test.each([
+    ['stranger', 'female'],
+    ['missing-package', 'male'],
+  ] as const)('%s has its friend’s gender, and plays in Hebrew and in Arabic', (unitId, gender) => {
+    for (const [lang, content] of [
+      ['he', hebrew],
+      ['ar', arabic],
+    ] as const) {
+      const plan = squadFor(swarmOfReady(unitId, lang), content);
+      expect(swarmOfReady(unitId, lang).friendGender).toBe(gender);
+      expect(plan.howToPlay).toBe(content.friendTexts[gender].howToPlay);
+      expect(plan.ownLesson).toBe(true);
+      expect(plan.squad.helpful.length).toBeGreaterThanOrEqual(LIMITS_V5.helpful.min);
+      expect(plan.squad.harmful.length).toBeGreaterThanOrEqual(LIMITS_V5.harmful.min);
+    }
+  });
+
+  test('Noa’s actions are the ones her unit’s own s4 has, in each language', () => {
+    for (const [lang, units] of [
+      ['he', hebrewUnits],
+      ['ar', arabicUnits],
+    ] as const) {
+      const own = (units.find(({ id }) => id === 'stranger') as { s4: Swarm }).s4;
+      expect(swarmOfReady('stranger', lang)).toMatchObject({
+        friend: own.friend,
+        scenario: own.scenario,
+        helpful: own.helpful,
+        harmful: own.harmful,
+      });
+    }
+  });
+});
+
+describe('where a unit’s Swarm comes from', () => {
+  const unitNamed = (id: string): StoredUnit => {
+    const view = READY_UNITS.find((each) => each.unit.id === id);
+    if (!view) throw new Error(`No unit ${id}`);
+    return view.unit;
+  };
+
+  test('the one beside the unit, or else the unit’s own s4', () => {
+    const beside = swarmOfReady('stranger', 'he');
+    expect(swarmOf(unitNamed('stranger'), beside)).toBe(beside);
+    const bully = unitNamed('bully');
+    if (!('s2' in bully)) throw new Error('bully has its own stages');
+    expect(swarmOf(bully)).toBe(bully.s4);
+  });
+
+  test('a rich unit without its Swarm has no stage 4 to play, not its s4 alone', () => {
+    expect(() => swarmOf(unitNamed('stranger'))).toThrow(/no Swarm/);
   });
 });
 
 test('withFriend puts the friend’s name in every {friend}', () => {
-  expect(withFriend('{friend} צריכה אותך, עופי אל {friend}', 'מאיה')).toBe('מאיה צריכה אותך, עופי אל מאיה');
+  expect(withFriend('{friend} ו{friend}', 'מאיה')).toBe('מאיה ומאיה');
 });

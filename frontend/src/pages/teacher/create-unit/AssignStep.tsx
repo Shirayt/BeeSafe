@@ -8,8 +8,6 @@ export interface Assignment {
   classIds: readonly string[];
   /** The due date field's value (YYYY-MM-DD); empty when she cleared it */
   due: string;
-  /** Share the unit in the educator feed */
-  share: boolean;
 }
 
 export interface AssignStepProps {
@@ -21,12 +19,11 @@ export interface AssignStepProps {
   onAssign: (assignment: Assignment) => void;
 }
 
-/** Step 3: which classes, by when, and whether to share the unit with other teachers */
+/** Step 3: which classes, and by when */
 export function AssignStep({ defaultDue, busy, onBack, onAssign }: AssignStepProps) {
   const { t } = useTranslation();
   const [classIds, setClassIds] = useState<readonly string[]>([DEMO_CLASSES[0].id]);
   const [due, setDue] = useState(defaultDue);
-  const [share, setShare] = useState(true);
   const [error, setError] = useState('');
 
   const toggleClass = (id: string, on: boolean) => {
@@ -39,7 +36,7 @@ export function AssignStep({ defaultDue, busy, onBack, onAssign }: AssignStepPro
       setError(t('createUnit.assign.classNeeded'));
       return;
     }
-    onAssign({ classIds, due, share });
+    onAssign({ classIds, due });
   };
 
   return (
@@ -78,23 +75,6 @@ export function AssignStep({ defaultDue, busy, onBack, onAssign }: AssignStepPro
             setDue(event.target.value);
           }}
         />
-      </div>
-      <div className="fld">
-        {/* The label's text is in the spans next to the box, which the rule does not look into */}
-        {/* eslint-disable-next-line jsx-a11y-x/label-has-associated-control */}
-        <label className="tog">
-          <input
-            type="checkbox"
-            checked={share}
-            onChange={(event) => {
-              setShare(event.target.checked);
-            }}
-          />
-          <span>
-            <b>{t('createUnit.assign.share')}</b>
-            <small>{t('createUnit.assign.shareText')}</small>
-          </span>
-        </label>
       </div>
       <div className="row">
         <button className="btn alt" type="button" onClick={onBack}>

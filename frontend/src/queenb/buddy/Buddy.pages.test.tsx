@@ -106,7 +106,7 @@ test('on a wide screen her bee floats, and is not in the header', async () => {
 
 test('she is not on a page without her, such as the teacher’s', async () => {
   mockStudentApi({ player: { beeChosen: true } });
-  renderApp('/teacher/feed');
+  renderApp('/teacher/create-unit');
   await screen.findByRole('heading', { level: 1 });
   expect(screen.queryByRole('button', { name: 'לדבר עם QueenB' })).not.toBeInTheDocument();
 });

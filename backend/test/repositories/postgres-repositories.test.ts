@@ -3,6 +3,8 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createPostgresRepositories } from '../../src/repositories/postgres/create-postgres-repositories.ts';
 import { syncReadyContent } from '../../src/repositories/postgres/sync-ready-content.ts';
+import { ClassAssignmentsService } from '../../src/services/class-assignments.service.ts';
+import { loadReadyContent } from '../../src/content/ready-content.ts';
 import { content, newUnit } from '../fixtures/content.ts';
 import { emptyTables, migratedDatabase, pgliteDb } from '../fixtures/pglite.ts';
 import { educationContract } from './contracts/education.contract.ts';
@@ -56,12 +58,102 @@ describe('the Postgres repositories', () => {
   feedRepositoryContract(setUp);
 });
 
+test('class progress takes the same number of queries for one student and for a full class', async () => {
+  const setup = await setUp();
+  let queries = 0;
+  const counted = createPostgresRepositories({
+    query: (text, params) => {
+      queries += 1;
+      return db.query(text, params);
+    },
+  });
+  const { organizations, classes, memberships, assignments, players, accounts, scores } = setup;
+  await db.query("update players set role = 'teacher' where id = $1", [PLAYER_1]);
+  const org = await organizations.create({ name: 'School', type: 'school' });
+  const classroom = await classes.create({
+    organizationId: org.id,
+    name: 'A',
+    academicYear: null,
+    ownerId: PLAYER_1,
+  });
+  await assignments.createMany({
+    unitId: 'stranger',
+    classIds: [classroom.id],
+    assignedBy: PLAYER_1,
+    dueAt: null,
+  });
+  const join = async (playerId: string) => {
+    await players.findOrCreate(playerId);
+    await accounts.save({
+      playerId,
+      authUserId: playerId,
+      displayName: 'Student',
+      role: 'student',
+      isActive: true,
+      addressForm: null,
+    });
+    await memberships.join(classroom.id, playerId);
+    await scores.saveBest({ playerId, unitId: 'stranger', stage: 1, bestXp: 10 });
+  };
+  const service = new ClassAssignmentsService(counted);
+  const measure = async () => {
+    queries = 0;
+    const result = await service.progress(PLAYER_1, classroom.id);
+    return { queries, students: result.units[0]?.students.length };
+  };
+
+  await join(PLAYER_2);
+  const one = await measure();
+  for (let n = 10; n < 40; n += 1) await join(`a02da1ba-09fd-4da3-99e1-f84cd2de00${String(n)}`);
+  const many = await measure();
+
+  expect([one.students, many.students]).toEqual([1, 31]);
+  expect(many.queries).toBe(one.queries);
+}, 30_000);
+
 test('syncing the ready-made content again changes nothing, and keeps the progress saved in it', async () => {
   const { scores, units } = await setUp();
   const unitId = content.units[0]?.unit.id ?? '';
   const score = await scores.saveBest({ playerId: PLAYER_1, unitId, stage: 1, bestXp: 30 });
   await syncReadyContent(db, content);
   expect(await units.listForPlayer(PLAYER_1)).toEqual(content.units);
+  expect(await scores.listByPlayer(PLAYER_1)).toEqual([score]);
+});
+
+test('a unit the production content withholds stays in the database, but cannot be listed or opened, and its progress is kept', async () => {
+  const { scores, units } = await setUp();
+  const production = await loadReadyContent(undefined, undefined, { hideDevUnits: true });
+  const hidden = 'missing-package';
+  expect(content.units.some(({ unit }) => unit.id === hidden)).toBe(true);
+  expect(production.withheldUnitIds).toEqual([hidden]);
+  const score = await scores.saveBest({ playerId: PLAYER_1, unitId: hidden, stage: 1, bestXp: 40 });
+  await syncReadyContent(db, production);
+  const ids = async (lang?: string) => (await units.listForPlayer(PLAYER_1, lang)).map(({ unit }) => unit.id);
+  for (const lang of [undefined, 'he', 'ar']) {
+    expect(await ids(lang)).not.toContain(hidden);
+    expect(await units.findById(hidden, lang)).toBeNull();
+  }
+  expect(await ids()).toEqual(production.units.map(({ unit }) => unit.id));
+  /* Nothing was deleted: the rows, the translations and the progress are all still there */
+  expect(await db.query(`select source, status from units where id = $1`, [hidden])).toEqual([
+    { source: 'ready', status: 'draft' },
+  ]);
+  expect(
+    (await db.query(`select lang from unit_translations where unit_id = $1 order by lang`, [hidden])).length,
+  ).toBeGreaterThan(0);
+  expect(await scores.listByPlayer(PLAYER_1)).toEqual([score]);
+  /* Syncing the production content again changes nothing */
+  await syncReadyContent(db, production);
+  expect(await units.findById(hidden)).toBeNull();
+  /* Shown again (development, or the unit finished): it is back, with its progress */
+  await syncReadyContent(db, content);
+  expect((await units.findById(hidden))?.unit.id).toBe(hidden);
+  expect(await ids()).toContain(hidden);
+  const prod = createPostgresRepositories(db, undefined, production.withheldUnitIds).units;
+  for (const lang of [undefined, 'he', 'ar']) {
+    expect(await prod.findById(hidden, lang)).toBeNull();
+    expect((await prod.listForPlayer(PLAYER_1, lang)).map(({ unit }) => unit.id)).not.toContain(hidden);
+  }
   expect(await scores.listByPlayer(PLAYER_1)).toEqual([score]);
 });
 
@@ -193,8 +285,10 @@ test('the browser’s keys can read nothing: every table has Row Level Security 
 
 test('history restricts parent deletes, including ended memberships and archived assignments', async () => {
   const { organizations, classes, memberships, assignments } = await setUp();
+  await db.query("update players set role = 'teacher' where id = $1", [PLAYER_2]);
   const org = await organizations.create({ name: 'School', type: 'school' });
-  const make = (name: string) => classes.create({ organizationId: org.id, name, academicYear: null });
+  const make = (name: string) =>
+    classes.create({ organizationId: org.id, name, academicYear: null, ownerId: PLAYER_2 });
   const roster = await make('Roster');
   const lesson = await make('Lesson');
   await memberships.join(roster.id, PLAYER_1);
@@ -222,6 +316,17 @@ test('history restricts parent deletes, including ended memberships and archived
   ] as const) {
     await expect(db.query(`delete from ${table} where id=$1`, [id])).rejects.toMatchObject({ code: '23001' });
   }
+});
+
+test('the owner of a class cannot be deleted, even with no membership or assignment', async () => {
+  const { organizations, classes } = await setUp();
+  await db.query("update players set role = 'teacher' where id = $1", [PLAYER_1]);
+  const org = await organizations.create({ name: 'School', type: 'school' });
+  await classes.create({ organizationId: org.id, name: 'A', academicYear: null, ownerId: PLAYER_1 });
+  await expect(db.query('delete from players where id = $1', [PLAYER_1])).rejects.toMatchObject({
+    code: '23001',
+    constraint: 'classes_owner_fkey',
+  });
 });
 
 test('the database rejects a short digest even on direct inserts', async () => {

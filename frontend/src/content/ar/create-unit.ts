@@ -21,5 +21,4 @@ export const createUnit: CreateUnitText = {
     },
     { label: 'الاحتيال والروابط المريبة' },
   ],
-  demoTeacher: { name: 'مربّية صف ثامن 2', role: 'مدرسة إعدادية', grade: 'الثامن' },
 };

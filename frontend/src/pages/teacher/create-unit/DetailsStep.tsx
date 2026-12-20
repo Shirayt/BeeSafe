@@ -1,8 +1,9 @@
-import { STAGES } from '@beesafe/shared';
+import { STAGES, GENERATION_AGE_GROUPS } from '@beesafe/shared';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useContent } from '../../../content/content.ts';
 import { AGES, DEFAULT_AGE, readyTopics, type AgeId } from './create-unit.ts';
+import { unitsV5Demo } from '../../../api/units-mode.ts';
 import { GAME_COLORS, useWorkText } from './game-texts.ts';
 
 /** What each template in the list on the side is doing while the unit is made */
@@ -71,7 +72,7 @@ export function DetailsStep({
     <div className="two">
       <form className="card form" noValidate onSubmit={submit}>
         <h1>{t('createUnit.form.title')}</h1>
-        <p className="lead">{t('createUnit.form.lead')}</p>
+        <p className="lead">{t(unitsV5Demo() ? 'createUnit.v5.lead' : 'createUnit.form.lead')}</p>
         <div className="fld">
           <label htmlFor="topic">{t('createUnit.form.topic')}</label>
           <input
@@ -111,10 +112,10 @@ export function DetailsStep({
         </div>
         <div className="fld">
           <div className="fld-title" id="age-title">
-            {t('createUnit.form.age')}
+            {t(unitsV5Demo() ? 'createUnit.v5.age' : 'createUnit.form.age')}
           </div>
           <div className="seg" role="group" aria-labelledby="age-title">
-            {AGES.map((option) => (
+            {AGES.map((option, i) => (
               <button
                 type="button"
                 key={option.id}
@@ -123,7 +124,7 @@ export function DetailsStep({
                   setAge(option.id);
                 }}
               >
-                {t(option.labelKey)}
+                {unitsV5Demo() ? <bdi dir="ltr">{GENERATION_AGE_GROUPS[i]}</bdi> : t(option.labelKey)}
               </button>
             ))}
           </div>
@@ -139,6 +140,7 @@ export function DetailsStep({
             value={keys}
             onChange={(event) => {
               setKeys(event.target.value);
+              onTopicChange();
             }}
           />
         </div>

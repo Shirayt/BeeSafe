@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PhoneInvestigationText } from '../../../content/types.ts';
+import type { PhoneView } from '../../../content/types.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import type { Screen } from './collect-context.ts';
 import { CalendarApp } from './CalendarApp.tsx';
@@ -20,12 +20,12 @@ import {
 } from './PhoneScreens.tsx';
 
 export interface PhoneProps {
-  story: PhoneInvestigationText;
+  story: PhoneView;
   /** The language the story is written in */
   storyLang: string;
   screen: Screen;
   go: (screen: Screen) => void;
-  search: { daniPhotoScanned: boolean; onDaniPhotoScanned: () => void };
+  search: { scanned: ReadonlySet<string>; onScanned: (photo: string) => void };
   onHome: () => void;
 }
 

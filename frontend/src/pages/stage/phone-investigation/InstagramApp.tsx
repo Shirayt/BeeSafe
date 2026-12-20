@@ -2,7 +2,6 @@ import { AnimatePresence } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Visual } from './art.tsx';
-import { itemId } from './case-items.ts';
 import { Collectible } from './Collectible.tsx';
 import { AppBar, GoButton, type ScreenProps } from './PhoneScreens.tsx';
 import { StoryViewer } from './StoryViewer.tsx';
@@ -47,11 +46,25 @@ function Avatar({ name, small = false }: { name: string; small?: boolean }) {
 }
 
 export function InstagramApp({ story, go, arg }: ScreenProps & { arg?: string | undefined }) {
-  const { t } = useTranslation();
-  const { status, account, displayName, bio, counts, highlights, posts } = story.instagram;
   const appName = story.apps.find((app) => app.id === 'instagram')?.name ?? '';
-  const index = arg === undefined || arg === '' ? -1 : Number(arg);
-  const post = posts[index];
+  if (!story.instagram) return <AppBar title={appName} go={go} />;
+  return <Feed story={story} instagram={story.instagram} go={go} arg={arg} appName={appName} />;
+}
+
+function Feed({
+  instagram,
+  appName,
+  story,
+  go,
+  arg,
+}: ScreenProps & {
+  instagram: NonNullable<ScreenProps['story']['instagram']>;
+  appName: string;
+  arg?: string | undefined;
+}) {
+  const { t } = useTranslation();
+  const { status, account, displayName, bio, counts, highlights, posts } = instagram;
+  const post = posts.find(({ id }) => id === arg);
   /* The highlight whose stories are shown over the profile */
   const [viewing, setViewing] = useState<number | null>(null);
   const highlight = viewing === null ? undefined : highlights[viewing];
@@ -75,7 +88,7 @@ export function InstagramApp({ story, go, arg }: ScreenProps & { arg?: string | 
           back="instagram"
           go={go}
         />
-        <Collectible id={itemId.instagramPost(index)} className="ig-post">
+        <Collectible id={post.id} className="ig-post">
           <span className="ig-post-head">
             <Avatar name={displayName} small />
             <b dir="ltr">{account.name}</b>
@@ -104,7 +117,7 @@ export function InstagramApp({ story, go, arg }: ScreenProps & { arg?: string | 
     <>
       <AppBar title={appName} subtitle={status} go={go} />
       <div className="ig">
-        <Collectible id={itemId.instagram('account')} className="ig-head">
+        <Collectible id={account.id} className="ig-head">
           <span className="ig-top">
             <Avatar name={displayName} />
             <dl className="ig-counts">
@@ -160,9 +173,9 @@ export function InstagramApp({ story, go, arg }: ScreenProps & { arg?: string | 
           </svg>
         </span>
         <ul className="ig-grid" aria-label={t('phoneInvestigation.phone.igGrid', { name: displayName })}>
-          {posts.map(({ title, visual }, each) => (
-            <li key={title}>
-              <GoButton to={{ app: 'instagram', arg: String(each) }} go={go} label={title}>
+          {posts.map(({ id, title, visual }) => (
+            <li key={id}>
+              <GoButton to={{ app: 'instagram', arg: id }} go={go} label={title}>
                 <Visual name={visual} pictures={story} className="photo-fill" />
               </GoButton>
             </li>

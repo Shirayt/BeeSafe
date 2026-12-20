@@ -24,12 +24,16 @@ export type { ScoreId, ScoresRepository } from './scores.repository.ts';
 export type { StageStateId, StageStateRepository } from './stage-state.repository.ts';
 export type { UnitsRepository } from './units.repository.ts';
 
-/** Every repository, as the services get them */
-export interface Repositories extends EducationRepositories {
+/** Every repository that does not depend on the version of the unit template (the version 5 demo uses only these) */
+export interface SharedRepositories extends EducationRepositories {
   sessions: SessionsRepository;
-  units: UnitsRepository;
   players: PlayersRepository;
   scores: ScoresRepository;
   stageState: StageStateRepository;
   feed: FeedRepository;
+}
+
+/** Every repository, as the services get them */
+export interface Repositories extends SharedRepositories {
+  units: UnitsRepository;
 }

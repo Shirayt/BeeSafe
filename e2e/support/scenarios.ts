@@ -25,15 +25,8 @@ export interface Scenario {
   slow?: true;
   /** A 3D scene drawn with WebGL (stage 2): tagged, so it runs one at a time, and not on GitHub (playwright.config.ts) */
   webgl?: true;
-  /**
-   * The player thanks or saves in the educator feed, which changes what every player sees: tagged, so it runs after
-   * the pages that read the feed and one at a time (playwright.config.ts), and it takes its reactions back
-   */
-  feedReacts?: true;
   /** A screen of another size than the desktop's (a phone) */
   viewport?: { width: number; height: number };
-  /** What to undo through the API after the comparison */
-  tearDown?: (player: TestPlayer) => Promise<void>;
 }
 
 const withProgress = async (player: TestPlayer) => {
@@ -41,46 +34,6 @@ const withProgress = async (player: TestPlayer) => {
   await player.saveScore('stranger', 1, 40);
   await player.saveScore('stranger', 2, 25);
 };
-
-/* The educator feed with its sample posts and nothing done in it. A player who has made no unit has no posts of her own */
-const EDUCATOR_FEED = {
-  path: '/teacher/feed',
-};
-
-/* The before and after bars of the feed are drawn on the frame after the posts, and a screenshot taken before that has no bars */
-/* The dialogs cover the part of the page that is on screen, and a full-page screenshot is taken from wherever the page
-   was scrolled to by the click that opened them, which varies by a few pixels: so every run starts from the top */
-async function scrollToTop(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  });
-}
-
-async function barsDrawn(page: Page): Promise<void> {
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll<HTMLElement>('.gain i')].every((bar) => bar.style.width !== ''),
-  );
-}
-
-/* The teacher dashboard: a sample class, so there is nothing to set up */
-const DASHBOARD = {
-  path: '/teacher/dashboard',
-};
-
-/* The bars of the dashboard (the funnel, the signs, the activity) start at 0 and grow on the frame after the page
-   shows; a screenshot taken before has none. Two frames, and the screenshot then stops the growing */
-async function barsGrown(page: Page): Promise<void> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((done) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            done();
-          });
-        });
-      }),
-  );
-}
 
 /* Stage 1 of a unit in the template, with QueenB chosen */
 const STAGE_1_GENERIC = {
@@ -133,17 +86,17 @@ async function fillBoard(page: Page) {
   await startCase(page);
   /* Noa's public profile photo, and Dani's gift behind Pixo's bell */
   await openApp(page, 'pixo');
-  await collect('pixo/me');
+  await collect('profile');
   await openApp(page, 'pixo', 'notifications');
-  await collect('pixo/notifications/1');
+  await collect('gift');
   /* The basketball post, which links to nothing */
-  await openApp(page, 'instagram', '1');
-  await collect('instagram/post/1');
+  await openApp(page, 'instagram', 'post-2');
+  await collect('post-2');
   /* Dani's message naming Noa's school */
   await openApp(page, 'msgs', 'dani');
-  await collect('msgs/dani/2/1');
-  await page.locator('[data-connect="pixo/me"]').click();
-  await page.locator('[data-connect="msgs/dani/2/1"]').click();
+  await collect('school-msg');
+  await page.locator('[data-connect="profile"]').click();
+  await page.locator('[data-connect="school-msg"]').click();
   /* The explanations are shuffled, and in the test language their text is not known here: each is tried */
   const options = page.locator('.link-option input');
   for (let option = 0; (await page.locator('#links .linked').count()) === 0; option++) {
@@ -417,130 +370,6 @@ export const SCENARIOS: Scenario[] = [
     },
     ready: (page) => page.locator('.rv').first(),
     slow: true,
-  },
-  {
-    name: 'educator-feed',
-    ...EDUCATOR_FEED,
-    act: barsDrawn,
-    ready: (page) => page.locator('#p1 .gain'),
-  },
-  {
-    name: 'educator-feed-filtered',
-    ...EDUCATOR_FEED,
-    /* The first sign (after "all") and the units: the buttons are found by their place, as their text is in the
-       page's language */
-    act: async (page) => {
-      await page.locator('#chips .chip').nth(1).click();
-      await page.locator('#kinds .chip').nth(1).click();
-      await expect(page.locator('#posts .post')).toHaveCount(2);
-      await barsDrawn(page);
-    },
-    ready: (page) => page.locator('#chips .chip[aria-pressed="true"]').nth(0),
-  },
-  {
-    name: 'educator-feed-empty',
-    ...EDUCATOR_FEED,
-    act: async (page) => {
-      await page.locator('#q').fill('zzz');
-      await expect(page.locator('#posts .post')).toHaveCount(0);
-    },
-    ready: (page) => page.locator('#posts .empty'),
-  },
-  {
-    name: 'educator-feed-assign',
-    ...EDUCATOR_FEED,
-    /* The due date is chosen, as the page's own is two weeks from today */
-    act: async (page) => {
-      await page.locator('#p1 .sbtn').click();
-      await scrollToTop(page);
-      await page.locator('#maDue').fill('2026-12-27');
-      /* Back to the first field, where the dialog puts the focus when it opens */
-      await page.locator('#maCls').focus();
-      await barsDrawn(page);
-    },
-    ready: (page) => page.locator('#mAssign.on #maGo'),
-  },
-  {
-    name: 'educator-feed-share',
-    ...EDUCATOR_FEED,
-    act: async (page) => {
-      await page.locator('#share').click();
-      await scrollToTop(page);
-    },
-    ready: (page) => page.locator('#mShare.on #msGo'),
-  },
-  {
-    name: 'educator-feed-reacted',
-    ...EDUCATOR_FEED,
-    setUp: async (player) => {
-      await player.react('p1', 'thanks', true);
-      await player.react('p3', 'save', true);
-    },
-    tearDown: async (player) => {
-      await player.react('p1', 'thanks', false);
-      await player.react('p3', 'save', false);
-    },
-    feedReacts: true,
-    act: barsDrawn,
-    ready: (page) => page.locator('#p1 .ty[aria-pressed="true"]'),
-  },
-  {
-    name: 'dashboard',
-    ...DASHBOARD,
-    act: barsGrown,
-    ready: (page) => page.locator('#rows tr').first(),
-  },
-  {
-    name: 'dashboard-filtered',
-    ...DASHBOARD,
-    /* The stuck students (the second chip), sorted by name, with one selected: the bar of the selected shows */
-    act: async (page) => {
-      await page.locator('#filters .chip').nth(1).click();
-      await page.locator('[data-sort="name"]').click();
-      await page.locator('#rows .ck').first().check();
-      await scrollToTop(page);
-      await barsGrown(page);
-    },
-    ready: (page) => page.locator('#bulk.on'),
-  },
-  {
-    name: 'dashboard-drawer',
-    ...DASHBOARD,
-    act: async (page) => {
-      await page.locator('#rows [data-open="0"]').click();
-      await expect(page.locator('#dx')).toBeFocused();
-      await scrollToTop(page);
-      await barsGrown(page);
-    },
-    ready: (page) => page.locator('#drawer.on .tl'),
-  },
-  {
-    name: 'dashboard-cheer',
-    ...DASHBOARD,
-    act: async (page) => {
-      await page.locator('#rows [data-cheer="0"]').click();
-      await expect(page.locator('#msg')).toBeFocused();
-      await scrollToTop(page);
-      await barsGrown(page);
-    },
-    ready: (page) => page.locator('#modal.on #msend'),
-  },
-  {
-    name: 'dashboard-lesson',
-    ...DASHBOARD,
-    /* The lesson on the weakest sign: after it is prepared, with its parts */
-    act: async (page) => {
-      await page.locator('#signs .mini').first().click();
-      await page.locator('#lbody .take').waitFor({ timeout: 10_000 });
-      await expect(page.locator('#lclose')).toBeFocused();
-      /* The focus on "close" can scroll the lesson down to its buttons: every run starts from the top */
-      await page.locator('#lesson .card').evaluate((card) => {
-        card.scrollTop = 0;
-      });
-      await scrollToTop(page);
-      await barsGrown(page);
-    },
-    ready: (page) => page.locator('#lesson.on #lbody .board'),
   },
   { name: 'stage-1-generic-brief', ...STAGE_1_GENERIC, ready: (page) => page.locator('#brief .qbb svg') },
   {

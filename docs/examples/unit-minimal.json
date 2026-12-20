@@ -1,0 +1,209 @@
+{
+  "templateVersion": 5,
+  "lang": "en",
+  "title": "The missing parcel",
+  "summary": "Sam waits for a parcel and gets a message asking for money.",
+  "s1": {
+    "brief": {
+      "title": "The case of the missing parcel",
+      "from": "Sam's mom",
+      "text": "Sam ordered shoes, and today messages arrived asking for more money. Can you find out what happened?"
+    },
+    "items": [
+      {
+        "id": "note-order",
+        "app": "notes",
+        "type": "note",
+        "clue": true,
+        "text": "Ordered shoes online, delivery in 3 days."
+      },
+      {
+        "id": "mail-pay",
+        "app": "mail",
+        "type": "email",
+        "clue": true,
+        "from": "delivery-help@mail.example",
+        "subject": "Parcel held",
+        "text": "Your parcel is held. Pay 5 now to release it."
+      },
+      {
+        "id": "call-miss",
+        "app": "calls",
+        "type": "call",
+        "clue": true,
+        "from": "Unknown number",
+        "direction": "missed"
+      },
+      {
+        "id": "search-fee",
+        "app": "browser",
+        "type": "search",
+        "clue": true,
+        "text": "delivery fee parcel held"
+      },
+      {
+        "id": "note-card",
+        "app": "notes",
+        "type": "note",
+        "clue": true,
+        "text": "Mom's card is in the drawer."
+      }
+    ],
+    "connections": [
+      {
+        "id": "c1",
+        "a": "note-order",
+        "b": "mail-pay",
+        "answer": "The sender knew about the order, so it could be a trick.",
+        "wrong": [
+          "Shops always ask for more money after an order.",
+          "The parcel was lost because Sam waited too long.",
+          "Nothing is strange here, since orders often go wrong."
+        ]
+      },
+      {
+        "id": "c2",
+        "a": "mail-pay",
+        "b": "call-miss",
+        "answer": "Two messages pushing Sam to hurry is pressure.",
+        "wrong": [
+          "Calls from numbers you do not know are from friends.",
+          "Emails that mention an order are always safe to open.",
+          "Sam should have answered the call at once."
+        ]
+      },
+      {
+        "id": "c3",
+        "a": "call-miss",
+        "b": "search-fee",
+        "answer": "Sam is checking the claim before paying, which is wise.",
+        "wrong": [
+          "Searching the web is dangerous and should be avoided.",
+          "Sam should never look anything up on his own.",
+          "The missed call proves that the fee is real."
+        ]
+      },
+      {
+        "id": "c4",
+        "a": "search-fee",
+        "b": "note-card",
+        "answer": "Paying with mom's card without asking would be risky.",
+        "wrong": [
+          "Cards are always safe to use on any site online.",
+          "Sam should pay quickly so the parcel is not lost.",
+          "Mom will not mind if Sam just uses her card."
+        ]
+      }
+    ],
+    "lesson": "A message that rushes you to pay is a warning sign."
+  },
+  "s2": {
+    "messages": [
+      {
+        "from": "Delivery",
+        "text": "Pay 5 now or your parcel is returned!",
+        "flag": true,
+        "sign": "Pressure",
+        "why": "It rushes you to pay."
+      },
+      {
+        "from": "Unknown",
+        "text": "Click this link to enter your card number.",
+        "flag": true,
+        "sign": "Asks for details",
+        "why": "A real company would not ask for it in a message."
+      },
+      {
+        "from": "Stranger",
+        "text": "You won a prize! Send your address.",
+        "flag": true,
+        "sign": "Too good to be true",
+        "why": "Prizes you did not enter are tricks."
+      },
+      {
+        "from": "Mom",
+        "text": "Dinner is at six.",
+        "flag": false,
+        "why": "A normal message from someone you know."
+      },
+      {
+        "from": "Teacher",
+        "text": "Homework is on page 12.",
+        "flag": false,
+        "why": "A normal school message."
+      },
+      {
+        "from": "Friend",
+        "text": "Want to play after school?",
+        "flag": false,
+        "why": "A friend asking to play."
+      }
+    ]
+  },
+  "s3": {
+    "warnings": [
+      {
+        "id": "pay-now",
+        "text": "Your parcel is held. Pay now!",
+        "sign": "Pressure",
+        "why": "It rushes you to pay.",
+        "reply": "I will ask an adult."
+      },
+      {
+        "id": "card-photo",
+        "text": "Send me your card photo.",
+        "sign": "Asks for details",
+        "why": "No one safe asks for that.",
+        "reply": "No, I will not send it."
+      }
+    ]
+  },
+  "s4": {
+    "friend": "Sam",
+    "scenario": "Sam got a message asking for delivery money. What helps him?",
+    "helpful": [
+      {
+        "text": "Ask an adult",
+        "why": "This keeps Sam safe."
+      },
+      {
+        "text": "Do not click",
+        "why": "This keeps Sam safe."
+      },
+      {
+        "text": "Check the shop",
+        "why": "This keeps Sam safe."
+      },
+      {
+        "text": "Show the message",
+        "why": "This keeps Sam safe."
+      },
+      {
+        "text": "Block the sender",
+        "why": "This keeps Sam safe."
+      },
+      {
+        "text": "Wait and think",
+        "why": "This keeps Sam safe."
+      }
+    ],
+    "harmful": [
+      {
+        "text": "Pay at once",
+        "why": "This could cost money."
+      },
+      {
+        "text": "Click the link",
+        "why": "This could cost money."
+      },
+      {
+        "text": "Send the card",
+        "why": "This could cost money."
+      },
+      {
+        "text": "Keep it secret",
+        "why": "This could cost money."
+      }
+    ]
+  }
+}

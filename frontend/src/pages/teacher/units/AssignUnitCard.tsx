@@ -1,0 +1,95 @@
+import type { ClassUnit, TeacherClassView } from '@beesafe/shared';
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useAssignClassUnit } from '../../../api/class-assignments.ts';
+import { Button } from '../../../components/Button.tsx';
+import { Card } from '../../../components/Card.tsx';
+import { ClassProgress } from './ClassProgress.tsx';
+
+/** Assigning a ready-made unit to one class, what it was assigned, and its students' progress */
+export function AssignUnitCard({ classroom, units }: { classroom: TeacherClassView; units: ClassUnit[] }) {
+  const { t } = useTranslation();
+  const pickerId = useId();
+  const [unitId, setUnitId] = useState('');
+  const assign = useAssignClassUnit(classroom.id);
+  const selected = units.some((unit) => unit.id === unitId) ? unitId : '';
+  const assignedTitle = units.find((unit) => unit.id === assign.variables?.unitId)?.title;
+  const confirmation = assign.data?.outcome;
+  return (
+    <Card as="section" aria-labelledby={pickerId + '-class'}>
+      <h2 id={pickerId + '-class'} className="tw:text-[28px]">
+        <bdi>{classroom.name}</bdi>
+      </h2>
+      <form
+        className="tw:mt-4 tw:flex tw:flex-wrap tw:items-end tw:gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (selected && !assign.isPending) assign.mutate({ unitId: selected });
+        }}
+      >
+        <div className="tw:flex tw:flex-[1_1_240px] tw:flex-col tw:gap-1">
+          <label htmlFor={pickerId} className="tw:text-[15px] tw:font-semibold">
+            {t('classAssignments.pick')}
+          </label>
+          <select
+            id={pickerId}
+            className="tw:min-h-12 tw:rounded-[12px] tw:border-[1.5px] tw:border-line tw:bg-bg tw:px-3"
+            value={selected}
+            disabled={assign.isPending || units.length === 0}
+            onChange={(event) => {
+              setUnitId(event.target.value);
+              assign.reset();
+            }}
+          >
+            <option value="">
+              {t(units.length === 0 ? 'classAssignments.noUnits' : 'classAssignments.choose')}
+            </option>
+            {units.map((unit) => (
+              <option key={unit.id} value={unit.id}>
+                {unit.title}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Button type="submit" disabled={!selected || assign.isPending}>
+          {t(assign.isPending ? 'classAssignments.assigning' : 'classAssignments.assign')}
+        </Button>
+      </form>
+      <div role="status" className="tw:mt-3">
+        {confirmation === 'assigned' && t('classAssignments.assigned', { unit: assignedTitle })}
+        {confirmation === 'already_assigned' &&
+          t('classAssignments.alreadyAssigned', { unit: assignedTitle })}
+      </div>
+      {assign.isError && (
+        <div className="tw:flex tw:flex-col tw:items-start tw:gap-2">
+          <p role="alert" className="tw:m-0">
+            {t('classAssignments.assignFailed')}
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              assign.mutate(assign.variables);
+            }}
+          >
+            {t('classAssignments.retry')}
+          </Button>
+        </div>
+      )}
+      <div className="tw:mt-4 tw:border-0 tw:border-t tw:border-rule tw:pt-4">
+        <h3 className="tw:text-[18px]">{t('classAssignments.assignedUnits')}</h3>
+        {classroom.assignments.length === 0 ? (
+          <p>{t('classAssignments.empty')}</p>
+        ) : (
+          <ul>
+            {classroom.assignments.map((item) => (
+              <li key={item.id}>
+                <bdi>{item.unit.title}</bdi>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {classroom.assignments.length > 0 && <ClassProgress classroom={classroom} />}
+    </Card>
+  );
+}

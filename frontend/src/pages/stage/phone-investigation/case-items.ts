@@ -1,89 +1,31 @@
 import type { TFunction } from 'i18next';
-import type {
-  CaseAppId,
-  CaseProfileId,
-  CaseThread,
-  CaseVisual,
-  PhoneInvestigationText,
-} from '../../../content/types.ts';
+import type { CaseAppId, CaseThread, CaseVisual, PhoneView } from '../../../content/types.ts';
 
 /** Something in Noa's phone that can be put on the board */
 export interface CaseItem {
-  /** Stable: built from where the item is in the story, so a saved board finds it again */
+  /** The item's id in the case: the same in every language, and what a saved board holds */
   id: string;
-  /** Its key in the story's pairs; '' for a distractor, which links to nothing */
-  key: string;
   /** What its card shows: the item's texts, one per line, as the screen shows them */
   text: string;
   /** The day it is from: its own, or the first date in its text */
   date: string;
   /** Where it was found: the app, and the thread, note, profile or photo */
   source: string;
+  /** Where in the phone it is: its app, and the part of the app when it is in one */
+  place: ItemPlace;
   visual?: CaseVisual | undefined;
 }
-
-/**
- * The ID of each item, from where it is: a thread and the place of the message in it, a note and its entry…
- * The screens show each item by its ID, and the list of items (caseItems) builds the same ones
- */
-export const itemId = {
-  threadRow: (thread: string) => `msgs/list/${thread}`,
-  message: (thread: string, day: number, message: number) =>
-    `msgs/${thread}/${String(day)}/${String(message)}`,
-  /** The message not sent, in the box for writing under a chat */
-  draft: (thread: string) => `msgs/${thread}/draft`,
-  myProfile: () => 'pixo/me',
-  profileLink: (profile: CaseProfileId) => `pixo/link/${profile}`,
-  /** A notification behind the bell in Pixo */
-  pixoNotification: (index: number) => `pixo/notifications/${String(index)}`,
-  profile: (profile: CaseProfileId, part: 'photo' | 'account' | 'about' | 'posts') =>
-    `pixo/${profile}/${part}`,
-  instagram: (part: 'account') => `instagram/${part}`,
-  instagramPost: (index: number) => `instagram/post/${String(index)}`,
-  /** An email's row in the inbox */
-  mailRow: (index: number) => `mail/list/${String(index)}`,
-  /** An email opened */
-  mail: (index: number) => `mail/${String(index)}`,
-  /** A call in the call history (its place in the story's calls) */
-  call: (index: number) => `calls/${String(index)}`,
-  /** A photo in the gallery's grid */
-  shot: (photo: number) => `gallery/${String(photo)}`,
-  /** A photo opened, and its details */
-  photo: (photo: number, part: 'picture' | 'details') => `gallery/${String(photo)}/${part}`,
-  searchResult: (result: 'match' | 'noMatch') => `search/${result}`,
-  noteRow: (note: string) => `notes/list/${note}`,
-  noteEntry: (note: string, entry: number) => `notes/${note}/${String(entry)}`,
-  search: (index: number) => `web/${String(index)}`,
-  screenTime: (part: 'average' | 'chart' | 'mostUsed') => `time/${part}`,
-  setting: (section: number, row: number) => `settings/${String(section)}/${String(row)}`,
-};
 
 /** Where an item is from, for the icon of its card: one of the phone's apps */
 export type EvidenceKind = CaseAppId;
 
-/** The kind of the item `id`, from the first part of its ID (the app's); undefined for an ID that is not an item's */
-export function kindOf(id: string, apps: readonly { id: CaseAppId }[]): EvidenceKind | undefined {
-  const head = id.slice(0, id.indexOf('/'));
-  return apps.find((app) => app.id === head)?.id;
-}
-
 /** A part of an app that is a place of its own, with its own name: Pixo's notifications, behind its bell */
 export type AppSection = 'notifications';
-/* The parts of apps, by the first two parts of an item's ID (itemId) */
-const SECTIONS: Readonly<Record<string, AppSection>> = { 'pixo/notifications': 'notifications' };
 
-/** Where an item is in the phone: its app, and the part of the app when it is in one (SECTIONS) */
+/** Where an item is in the phone: its app, and the part of the app when it is in one */
 export interface ItemPlace {
   app: EvidenceKind;
   section?: AppSection;
-}
-
-/** The place of the item `id`, from its ID; undefined for an ID that is not an item's */
-export function placeOf(id: string, apps: readonly { id: CaseAppId }[]): ItemPlace | undefined {
-  const app = kindOf(id, apps);
-  if (!app) return undefined;
-  const section = SECTIONS[id.split('/', 2).join('/')];
-  return section ? { app, section } : { app };
 }
 
 /** The hours under the screen time chart */
@@ -97,135 +39,125 @@ const lines = (...parts: readonly (string | number | false | undefined)[]) =>
 
 /** A chat's profile photo, when it has one the story shows (Dani's, or one it describes); its initial otherwise */
 export const threadPhoto = (
-  story: Pick<PhoneInvestigationText, 'images'>,
+  story: Pick<PhoneView, 'images'>,
   { photo }: CaseThread,
-): CaseVisual | undefined =>
-  photo === 'dani' || (photo !== undefined && Object.hasOwn(story.images, photo)) ? photo : undefined;
+): CaseVisual | undefined => (photo !== undefined && Object.hasOwn(story.images, photo) ? photo : undefined);
 
 /**
- * Every item that can be put on the board, by ID. What the story gives a key (one of the keys of its pairs) is
- * evidence; what it marks `collectible` without a key is a distractor, collected and placed the same way, that links
- * to nothing. The rest of the phone is ordinary life, shown but not collected. A card's text is the item's texts, one
- * per line
+ * Every item that can be put on the board, by id: each clue of the story. A clue in a link of the story's pairs is
+ * evidence; any other is a distractor, collected and placed the same way, that links to nothing. The rest of the
+ * phone is ordinary life, shown but not collected. A card's text is the item's texts, one per line
  */
-export function caseItems(story: PhoneInvestigationText, t: TFunction): ReadonlyMap<string, CaseItem> {
+export function caseItems(story: PhoneView, t: TFunction): ReadonlyMap<string, CaseItem> {
   const items = new Map<string, CaseItem>();
   const appName = (id: CaseAppId) => story.apps.find((app) => app.id === id)?.name ?? '';
   const add = (
-    id: string,
-    source: string,
+    { id, clue }: { id: string; clue?: true | undefined },
+    place: ItemPlace,
+    detail: string | undefined,
     text: string,
-    {
-      key,
-      collectible,
-      date,
-      visual,
-    }: {
-      key: string | undefined;
-      collectible?: boolean | undefined;
-      date?: string;
-      visual?: CaseVisual | undefined;
-    },
+    { date, visual }: { date?: string; visual?: CaseVisual | undefined } = {},
   ) => {
-    if (!key && !collectible) return;
-    items.set(id, { id, key: key ?? '', text, date: date ?? DATE.exec(text)?.[0] ?? '', source, visual });
+    if (clue !== true) return;
+    const name = appName(place.app);
+    items.set(id, {
+      id,
+      text,
+      date: date ?? DATE.exec(text)?.[0] ?? '',
+      source: detail ? `${name} · ${detail}` : name,
+      place,
+      visual,
+    });
   };
-  const inApp = (app: CaseAppId, detail?: string) => (detail ? `${appName(app)} · ${detail}` : appName(app));
 
   for (const thread of story.threads) {
-    thread.days.forEach(({ date, messages }, day) => {
-      messages.forEach(({ text, time, key, collectible }, message) => {
-        add(itemId.message(thread.id, day, message), inApp('msgs', thread.name), lines(text, time), {
-          key,
-          collectible,
-          date,
-        });
-      });
-    });
+    for (const { date, messages } of thread.days)
+      for (const message of messages)
+        add(message, { app: 'msgs' }, thread.name, lines(message.text, message.time), { date });
     if (thread.draft) {
-      const { text, date, time, key, collectible } = thread.draft;
+      const { text, date, time } = thread.draft;
       add(
-        itemId.draft(thread.id),
-        inApp('msgs', thread.name),
+        thread.draft,
+        { app: 'msgs' },
+        thread.name,
         lines(t('phoneInvestigation.phone.draft'), text, time),
-        { key, collectible, date },
+        { date },
       );
     }
   }
 
-  const { myProfile } = story;
-  add(itemId.myProfile(), inApp('pixo'), lines(myProfile.name, myProfile.detail), {
-    key: myProfile.key,
-    visual: myProfile.visual,
-  });
-  for (const [id, profile] of Object.entries(story.profiles) as [
-    CaseProfileId,
-    PhoneInvestigationText['profiles'][CaseProfileId],
-  ][]) {
+  const { myProfile, instagram, screenTime } = story;
+  if (myProfile)
+    add(myProfile, { app: 'pixo' }, undefined, lines(myProfile.name, myProfile.detail), {
+      visual: myProfile.visual,
+    });
+  for (const profile of story.profiles) {
     const { name } = profile;
+    add(profile, { app: 'pixo' }, name, t('phoneInvestigation.phone.profilePhotoOf', { name }), {
+      visual: profile.visual,
+    });
+  }
+  for (const notification of story.pixoNotifications) {
+    const { text, detail, time, visual } = notification;
     add(
-      itemId.profile(id, 'photo'),
-      inApp('pixo', name),
-      t('phoneInvestigation.phone.profilePhotoOf', { name }),
-      { key: profile.photoKey, visual: profile.visual },
+      notification,
+      { app: 'pixo', section: 'notifications' },
+      t('phoneInvestigation.phone.pixoNotifications'),
+      lines(text, detail, time),
+      { visual },
     );
   }
-  story.pixoNotifications.forEach(({ text, detail, time, key, collectible, visual }, index) => {
-    add(
-      itemId.pixoNotification(index),
-      inApp('pixo', t('phoneInvestigation.phone.pixoNotifications')),
-      lines(text, detail, time),
-      { key, collectible, visual },
-    );
-  });
 
-  story.instagram.posts.forEach(({ title, detail, visual, key, collectible }, index) => {
-    add(itemId.instagramPost(index), inApp('instagram'), lines(title, detail), { key, collectible, visual });
-  });
-
-  story.records.mail.forEach(({ subject, date, time, body, key, collectible, from }, index) => {
-    add(itemId.mail(index), inApp('mail', from), lines(subject, `${date} ${time}`, ...body), {
-      key,
-      collectible,
-      date,
+  if (instagram) {
+    const { account } = instagram;
+    add(account, { app: 'instagram' }, undefined, lines(account.name, account.detail), {
+      visual: account.visual,
     });
-  });
+    for (const post of instagram.posts)
+      add(post, { app: 'instagram' }, undefined, lines(post.title, post.detail), { visual: post.visual });
+  }
 
-  story.records.calls.forEach((call, index) => {
+  for (const mail of story.records.mail)
+    add(mail, { app: 'mail' }, mail.from, lines(mail.subject, `${mail.date} ${mail.time}`, ...mail.body), {
+      date: mail.date,
+    });
+
+  for (const call of story.records.calls) {
     const thread = story.threads.find(({ id }) => id === call.thread);
     add(
-      itemId.call(index),
-      inApp('calls', thread?.name),
+      call,
+      { app: 'calls' },
+      thread?.name,
       lines(t(`phoneInvestigation.phone.call.${call.kind}`), `${call.date} ${call.time}`),
-      {
-        key: call.key,
-        collectible: call.collectible,
-        date: call.date,
-        visual: thread && threadPhoto(story, thread),
-      },
+      { date: call.date, visual: thread && threadPhoto(story, thread) },
     );
-  });
+  }
 
-  const { match } = story.danisPhotoMatches;
-  add(itemId.searchResult('match'), inApp('search'), lines(match.source, match.text), {
-    key: match.key,
-    visual: 'dani',
-  });
-
-  for (const note of story.notes)
-    note.entries.forEach(({ date, text, key, collectible }, entry) => {
-      add(itemId.noteEntry(note.id, entry), inApp('notes', note.name), lines(date, text), {
-        key,
-        collectible,
-      });
+  for (const photo of story.photos)
+    add(photo, { app: 'gallery' }, undefined, lines(photo.title, photo.date, photo.place), {
+      date: photo.date,
+      visual: photo.art,
     });
 
-  add(
-    itemId.screenTime('chart'),
-    inApp('time'),
-    lines(t('phoneInvestigation.phone.useByHour'), ...CHART_HOURS),
-    { key: story.screenTime.key },
-  );
+  for (const { matches } of story.imageSearch)
+    for (const match of matches)
+      add(match, { app: 'search' }, undefined, lines(match.source, match.text), { visual: match.visual });
+
+  for (const note of story.notes)
+    for (const entry of note.entries) add(entry, { app: 'notes' }, note.name, lines(entry.date, entry.text));
+
+  for (const entry of story.webHistory)
+    add(entry, { app: 'web' }, undefined, lines(entry.query, entry.site, entry.time), {
+      visual: entry.visual,
+    });
+
+  if (screenTime)
+    add(
+      screenTime,
+      { app: 'time' },
+      undefined,
+      lines(t('phoneInvestigation.phone.useByHour'), ...CHART_HOURS),
+    );
 
   return items;
 }

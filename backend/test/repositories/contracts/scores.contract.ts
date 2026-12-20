@@ -43,6 +43,18 @@ export function scoresRepositoryContract(setUp: SetUp): void {
       expect(await scores.listByPlayer(PLAYER_1)).toHaveLength(2);
     });
 
+    test('lists the scores of several players in one call, and of no one else', async () => {
+      const { scores } = await setUp();
+      const first = await scores.saveBest({ ...key, bestXp: 10 });
+      const second = await scores.saveBest({ ...key, playerId: PLAYER_2, unitId: 'share', bestXp: 40 });
+      expect(await scores.listByPlayers([PLAYER_1, PLAYER_2])).toEqual(
+        expect.arrayContaining([first, second]),
+      );
+      expect(await scores.listByPlayers([PLAYER_1, PLAYER_2])).toHaveLength(2);
+      expect(await scores.listByPlayers([PLAYER_2])).toEqual([second]);
+      expect(await scores.listByPlayers([])).toEqual([]);
+    });
+
     test('deleteByUnit deletes the player’s scores in that unit only, and says how many', async () => {
       const { scores } = await setUp();
       await scores.saveBest({ ...key, bestXp: 10 });

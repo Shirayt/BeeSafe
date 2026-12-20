@@ -158,30 +158,22 @@ test('stage 1 in Arabic: Layan and Adam, the same evidence links solve the case,
   };
 
   await open('pixo');
-  await page.locator('[data-collect="pixo/me"]').click();
+  await page.locator('[data-collect="profile"]').click();
   await open('pixo', 'notifications');
-  await page.locator('[data-collect="pixo/notifications/1"]').click();
-  await open('instagram', '0');
-  await page.locator('[data-collect="instagram/post/0"]').click();
+  await page.locator('[data-collect="gift"]').click();
+  await open('instagram', 'birthday');
+  await page.locator('[data-collect="birthday"]').click();
   await open('msgs', 'dani');
   await expect(page.locator('#view')).toContainText('آدم');
   await expect(page.locator('#view')).toContainText('مدرسة "التاج"');
-  for (const key of ['msgs/dani/3/2', 'msgs/dani/2/0', 'msgs/dani/2/1'])
+  for (const key of ['guilt', 'birthday-msg', 'school-msg'])
     await page.locator(`[data-collect="${key}"]`).click();
   await expect(page.locator('#cards .evidence')).toHaveCount(6);
 
-  await link('pixo/me', 'msgs/dani/2/1', 'ربما عرف آدم في أي مدرسة تدرس ليان من صورة ملفها الشخصي.');
-  await link(
-    'instagram/post/0',
-    'msgs/dani/2/0',
-    'ربما عرف آدم تاريخ عيد ميلاد ليان من المنشور العام على Instagram.',
-  );
+  await link('profile', 'school-msg', 'ربما عرف آدم في أي مدرسة تدرس ليان من صورة ملفها الشخصي.');
+  await link('birthday', 'birthday-msg', 'ربما عرف آدم تاريخ عيد ميلاد ليان من المنشور العام على Instagram.');
   await expect(page.locator('#reveal')).toHaveCount(0);
-  await link(
-    'pixo/notifications/1',
-    'msgs/dani/3/2',
-    'يستخدم آدم الهدية ليجعل ليان تشعر بأنها مدينة له بشيء، وليضغط عليها.',
-  );
+  await link('gift', 'guilt', 'يستخدم آدم الهدية ليجعل ليان تشعر بأنها مدينة له بشيء، وليضغط عليها.');
   await expect(page.locator('#reveal')).toBeVisible();
   await expect(page.locator('#xpEnd')).toHaveText('140 XP');
   expect(await page.locator('main').innerText()).not.toMatch(/[֐-׿]/);
@@ -230,6 +222,7 @@ test('in Arabic the teacher sees the server’s units translated, with the same 
   request,
 }) => {
   await newPlayer(page, request, 'teacher');
+  const v5 = test.info().project.name === 'v5-shared-specs';
   const { units } = (await (await page.request.get('/api/units?lang=ar')).json()) as {
     units: { unit: { id: string; lang: string; title: string } }[];
   };
@@ -238,6 +231,7 @@ test('in Arabic the teacher sees the server’s units translated, with the same 
     ['bully', 'ar'],
     ['share', 'ar'],
     ['feed', 'ar'],
+    ...(v5 ? [] : [['missing-package', 'ar']]),
   ]);
   await page.goto('/?lang=ar');
   await expect(page).toHaveTitle('BeeSafe · مساري');
@@ -250,24 +244,5 @@ test('in Arabic the teacher sees the server’s units translated, with the same 
   await page.goto('/units/bully/stages/4');
   await expect(page.getByRole('button', { name: 'الطيران مع QueenB' })).toBeVisible();
   await expect(page.locator('main')).toContainText('مازن');
-  expect(await page.locator('main').innerText()).not.toMatch(HEBREW);
-});
-
-test('the educator feed in Arabic: the posts, their tags and what suits the class', async ({
-  page,
-  request,
-}) => {
-  await newPlayer(page, request, 'teacher');
-  await page.goto('/teacher/feed?lang=ar');
-  const fit = page.locator('#fit');
-  await expect(fit.getByRole('heading', { level: 2 })).toContainText('انتحال الهوية');
-  await expect(fit.getByRole('heading', { level: 3 })).toHaveText([
-    'من يكتب حقًا؟',
-    'الحساب الثاني',
-    'الرمز الذي لا نرسله لأحد',
-  ]);
-  await page.locator('#chips').getByRole('button', { name: 'التنمّر' }).click();
-  await expect(page.locator('article.post:visible')).toHaveCount(1);
-  await expect(page.locator('article.post:visible')).toContainText('كلمات تجرح');
   expect(await page.locator('main').innerText()).not.toMatch(HEBREW);
 });

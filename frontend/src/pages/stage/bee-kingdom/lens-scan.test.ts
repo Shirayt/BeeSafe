@@ -10,7 +10,7 @@ const message = (fields: Partial<KingdomMessage>): KingdomMessage => ({
   why: 'כי',
   ...fields,
 });
-const lens = { warningSigns: beeKingdom.warningSigns, impersonationSign: beeKingdom.impersonationSign };
+const lens = { impersonationSign: beeKingdom.impersonationSign };
 const marked = (parts: { text: string; marked: boolean }[]) =>
   parts.filter((p) => p.marked).map((p) => p.text);
 
@@ -40,41 +40,56 @@ describe('the text in parts', () => {
   });
 });
 
-describe('the content’s messages', () => {
-  test('are scanned for the warning signs', () => {
-    const scan = scanMessage(message({ text: 'שיהיה סוד בינינו, טוב?' }), { ...lens, ownMessages: false });
-    expect(marked(scan.parts)).toEqual(['סוד', 'בינינו']);
-    expect(scan.signs).toEqual(['בקשת סודיות']);
-  });
-
-  test('a red flag that pretends to be someone else shows it first; a safe one that does not pretend, nothing', () => {
-    const pretending = message({ text: 'שלחי לי את הקוד', realSender: 'חשבון חדש' });
-    expect(scanMessage(pretending, { ...lens, ownMessages: false }).signs).toEqual([
-      'התחזות',
-      'בקשת קוד או סיסמה',
-    ]);
-    const real = message({ text: 'האימון מחר', flag: false, realSender: 'המאמנת' });
-    expect(scanMessage(real, { ...lens, ownMessages: false }).signs).toEqual([]);
-  });
-});
-
-describe('a unit’s own messages', () => {
-  test('show their own sign and mark their own words, even with symbols in them', () => {
+describe('a message', () => {
+  test('shows its own sign and marks its own words, even with symbols in them', () => {
     const own = message({ text: 'תשלחי (עכשיו) תמונה', sign: 'לחץ', words: '(עכשיו)' });
-    const scan = scanMessage(own, { ...lens, ownMessages: true });
+    const scan = scanMessage(own, lens);
     expect(marked(scan.parts)).toEqual(['(עכשיו)']);
     expect(scan.signs).toEqual(['לחץ']);
   });
 
-  test('are not scanned for the content’s signs, and a safe one shows none', () => {
+  test('marks every phrase of its marks, each with its sign, in the order of the sign and then the marks', () => {
+    const several = message({
+      text: 'שיהיה סוד בינינו, ושלחי לי את הסיסמה',
+      sign: 'בקשת סודיות',
+      words: 'סוד בינינו',
+      marks: [{ sign: 'בקשת קוד או סיסמה', words: 'הסיסמה' }],
+    });
+    const scan = scanMessage(several, lens);
+    expect(marked(scan.parts)).toEqual(['סוד בינינו', 'הסיסמה']);
+    expect(scan.signs).toEqual(['בקשת סודיות', 'בקשת קוד או סיסמה']);
+  });
+
+  test('a safe message shows no sign of its own, but can mark phrases (a grey case)', () => {
     const safe = message({ text: 'זה סוד', flag: false, sign: 'לא אמור להופיע', words: 'סוד' });
-    expect(scanMessage(safe, { ...lens, ownMessages: true })).toEqual({
-      parts: [{ text: 'זה סוד', marked: false }],
+    expect(scanMessage(safe, lens)).toEqual({ parts: [{ text: 'זה סוד', marked: false }], signs: [] });
+    const grey = message({ text: 'הקוד הגיע בנפרד', flag: false, marks: [{ sign: 'קוד', words: 'הקוד' }] });
+    const scan = scanMessage(grey, lens);
+    expect(marked(scan.parts)).toEqual(['הקוד']);
+    expect(scan.signs).toEqual(['קוד']);
+  });
+
+  test('is not scanned for anything it does not say: a red flag without a sign or words names nothing', () => {
+    expect(scanMessage(message({ text: 'בואי סוד' }), lens)).toEqual({
+      parts: [{ text: 'בואי סוד', marked: false }],
       signs: [],
     });
   });
 
-  test('a red flag without a sign or words names nothing', () => {
-    expect(scanMessage(message({ text: 'בואי' }), { ...lens, ownMessages: true }).signs).toEqual([]);
+  test('a red flag that pretends to be someone else shows it first; a safe one that does not pretend, nothing', () => {
+    const pretending = message({
+      text: 'שלחי לי את הקוד',
+      sign: 'קוד',
+      words: 'הקוד',
+      realSender: 'חשבון חדש',
+    });
+    expect(scanMessage(pretending, lens).signs).toEqual(['התחזות', 'קוד']);
+    const real = message({ text: 'האימון מחר', flag: false, realSender: 'המאמנת' });
+    expect(scanMessage(real, lens).signs).toEqual([]);
+  });
+
+  test('a red flag that only pretends shows the impersonation sign once', () => {
+    const only = message({ text: 'בואי', sign: 'התחזות', realSender: 'חשבון חדש' });
+    expect(scanMessage(only, lens).signs).toEqual(['התחזות']);
   });
 });

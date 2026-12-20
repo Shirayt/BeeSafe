@@ -1,8 +1,13 @@
-/* What the time machine plays for a unit: the content's three screens for a rich unit, or
-   the unit's own warning signs and tricky messages among the ordinary messages of `otherUnits` for a unit in the
-   template */
-import { isRichUnit, LIMITS, SCREENS, type StoredUnit } from '@beesafe/shared';
+import {
+  PICTURES,
+  type PictureId,
+  type TimeMachine,
+  LIMITS_V5,
+  SCREENS,
+  type StoredUnit,
+} from '@beesafe/shared';
 import type {
+  CaseVisual,
   TimeMachineLevel,
   TimeMachineMessage,
   TimeMachineStory,
@@ -12,48 +17,104 @@ import type {
 export interface TimeMachinePlan {
   levels: readonly TimeMachineLevel[];
   story: TimeMachineStory;
+  captions: readonly string[];
   /** The sentence at the end of the game */
   lesson: string;
 }
 
 type Screen = (typeof SCREENS)[number];
 
-export function planFor(unit: StoredUnit, content: TimeMachineText): TimeMachinePlan {
-  const own = isRichUnit(unit) ? undefined : unit.s3;
-  if (!own) {
-    return {
-      levels: content.levels,
-      story: {
-        alerts: content.openingAlerts,
-        plea: content.plea,
-        thanks: content.thanks,
-        afterReplay: content.afterReplay,
-      },
-      lesson: content.end.key,
-    };
-  }
+function visual(id: PictureId): CaseVisual {
+  return PICTURES[id].source;
+}
 
+function scriptedLevels(own: TimeMachine, content: TimeMachineText): TimeMachineLevel[] {
+  return (own.script ?? []).map((screen) => {
+    const base = content.levels[SCREENS.indexOf(screen.screen)];
+    if (!base) throw new Error('Unknown Time Machine screen');
+    const { type, title, min, dwell, sub } = base;
+    const fallback =
+      screen.screen === 'chat'
+        ? (own.chatName ?? content.otherUnits.chatName)
+        : screen.screen === 'group'
+          ? (own.groupName ?? content.otherUnits.groupName)
+          : base.name;
+    const msgs = screen.messages.map((line): TimeMachineMessage => {
+      const warning = line.kind === 'warning' ? own.warnings.find((w) => w.id === line.ref) : undefined;
+      const tricky = line.kind === 'tricky' ? own.tricky?.find((w) => w.id === line.ref) : undefined;
+      const entry = warning ?? tricky;
+      const from = line.from ?? entry?.from;
+      const app = line.app ?? entry?.app;
+      const t = entry?.text ?? line.text;
+      if (!t) throw new Error('Unresolved Time Machine message');
+      const common = {
+        t,
+        ...(from && { from }),
+        ...(app && { app }),
+        ...(line.picture && { img: visual(line.picture) }),
+      };
+      if (warning)
+        return { ...common, f: warning.id, label: warning.sign, why: warning.why, me: warning.reply };
+      if (tricky) return { ...common, d: 1, dwhy: tricky.why };
+      return common;
+    });
+    return {
+      type,
+      title,
+      min,
+      dwell,
+      day: screen.day,
+      name: screen.name ?? fallback,
+      sub: screen.sub ?? sub,
+      ...(screen.picture && { avatar: visual(screen.picture) }),
+      msgs,
+    };
+  });
+}
+
+export function planFor(unit: StoredUnit, content: TimeMachineText, sidecar?: TimeMachine): TimeMachinePlan {
+  const own = sidecar ?? ('s3' in unit ? unit.s3 : undefined);
+  if (!own) throw new Error('Missing Time Machine stage');
+  return buildTimeMachinePlan(own, content);
+}
+
+export function buildTimeMachinePlan(
+  own: TimeMachine | Extract<StoredUnit, { s3: unknown }>['s3'],
+  content: TimeMachineText,
+): TimeMachinePlan {
   const other = content.otherUnits;
+  const story = {
+    alerts: (own.story && 'alerts' in own.story ? own.story.alerts : undefined) ?? other.story.alerts,
+    plea: own.story?.plea ?? content.plea,
+    thanks: own.story?.thanks ?? content.thanks,
+    afterReplay: own.story?.afterReplay ?? other.story.afterReplay,
+  };
+  const ending = {
+    story,
+    captions: own.story?.captions ?? other.story.captions,
+    lesson: own.lesson ?? other.lesson,
+  };
+  if ('script' in own && own.script.length) return { levels: scriptedLevels(own, content), ...ending };
   const { from, app } = other.defaults;
   const screenOf = (screen: Screen | undefined, fallback: number): number =>
     SCREENS.indexOf(screen ?? SCREENS[Math.min(fallback, SCREENS.length - 1)] ?? 'alerts');
 
   /* The unit's warning signs, with the screen each is on. Without one: the first in the chat, the second in the
      group, and the rest in the notifications */
-  const signs = own.warnings.slice(0, LIMITS.warnings[1]).map((warning, i) => ({
+  const signs = own.warnings.slice(0, LIMITS_V5.warnings.use).map((warning, i) => ({
     at: screenOf(warning.screen, i),
     message: {
       t: warning.text,
       from: warning.from ?? from,
       app: warning.app ?? app,
-      f: `f${String(i)}`,
+      f: 'id' in warning && typeof warning.id === 'string' ? warning.id : `f${String(i)}`,
       label: warning.sign,
       why: warning.why,
       me: warning.reply,
     } satisfies TimeMachineMessage,
   }));
   /* The tricky messages: without a screen, one after the other on each screen in turn */
-  const tricky = (own.tricky ?? []).slice(0, LIMITS.tricky[1]).map((message, i) => ({
+  const tricky = (own.tricky ?? []).slice(0, LIMITS_V5.tricky.use).map((message, i) => ({
     at: screenOf(message.screen, i % SCREENS.length),
     message: {
       t: message.text,
@@ -91,14 +152,5 @@ export function planFor(unit: StoredUnit, content: TimeMachineText): TimeMachine
     },
     { ...alerts, msgs: [...other.alerts.before, ...onScreen(2), ...other.alerts.after] },
   ];
-  return {
-    levels,
-    story: {
-      alerts: other.story.alerts,
-      plea: own.story?.plea ?? content.plea,
-      thanks: own.story?.thanks ?? content.thanks,
-      afterReplay: own.story?.afterReplay ?? other.story.afterReplay,
-    },
-    lesson: own.lesson ?? other.lesson,
-  };
+  return { levels, ...ending };
 }

@@ -6,8 +6,6 @@ export interface TestPlayer {
   /** Changes the player through the API, as the app would */
   update: (changes: UpdatePlayerRequest) => Promise<void>;
   saveScore: (unitId: string, stage: number, xp: number) => Promise<void>;
-  /** The player thanks or saves a post of the educator feed, or takes it back */
-  react: (postId: string, kind: 'thanks' | 'save', on: boolean) => Promise<void>;
   /** A unit of the player's own, a copy of a ready-made one under another title: what a teacher has made */
   makeUnit: (copyOf: string, title: string) => Promise<string>;
   /** What a stage keeps in a unit beyond its score (stage 2's worlds) */
@@ -52,10 +50,6 @@ export async function newPlayer(
     saveScore: async (unitId, stage, xp) => {
       ok(await request.put(`/api/me/scores/${unitId}/${String(stage)}`, { headers, data: { xp } }));
     },
-    react: async (postId, kind, on) => {
-      const path = `/api/feed/posts/${postId}/${kind}`;
-      ok(await (on ? request.put(path, { headers }) : request.delete(path, { headers })));
-    },
     makeUnit: async (copyOf, title) => {
       const found = await request.get(`/api/units/${copyOf}`, { headers });
       ok(found);
@@ -66,8 +60,10 @@ export async function newPlayer(
       ok(created);
       return ((await created.json()) as { unit: { unit: { id: string } } }).unit.unit.id;
     },
+    /* The version 5 build marks its saves (docs/phone-catalog.md, section 20, B8), and its configs say so */
     saveStageState: async (unitId, key, value) => {
-      ok(await request.put(`/api/me/units/${unitId}/state/${key}`, { headers, data: { value } }));
+      const data = { value, ...(process.env.BEESAFE_UNITS_V5 === '1' && { units: 'v5' }) };
+      ok(await request.put(`/api/me/units/${unitId}/state/${key}`, { headers, data }));
     },
   };
 }

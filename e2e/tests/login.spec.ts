@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test';
 import { credentialsFor, newPlayer } from '../support/player.ts';
 
 test('a signed-out visitor and a student cannot open teacher pages', async ({ page, request }) => {
-  await page.goto('/teacher/feed');
+  await page.goto('/teacher/create-unit');
   await expect(page).toHaveURL('/login');
   await newPlayer(page, request);
-  for (const path of ['/teacher/dashboard', '/teacher/create-unit', '/teacher/feed']) {
+  for (const path of ['/teacher/dashboard', '/teacher/create-unit']) {
     await page.goto(path);
     await expect(page).toHaveURL('/');
   }

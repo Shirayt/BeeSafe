@@ -7,6 +7,7 @@ import { UNREVIEWED_DANGER_PHRASES } from '../../content/he/safety-words-unrevie
 import { ARABIC } from '../../i18n/languages.ts';
 import { renderApp } from '../../test/render.tsx';
 import { server } from '../../test/server.ts';
+import { phoneCaseOf } from '../../test/phone-cases.ts';
 import { mockStudentApi } from '../../test/student-api.ts';
 
 afterEach(() => {
@@ -35,6 +36,9 @@ const chat = () => screen.getByRole('dialog', { name: "צ'אט עם QueenB" });
 const say = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
   await user.type(within(chat()).getByRole('textbox', { name: 'הודעה ל־QueenB' }), `${text}{Enter}`);
 };
+
+/* The hints of stage 1 are the stage's own, in the data the server sends with the unit */
+const strangerHints = phoneCaseOf('stranger', 'he').hints ?? [];
 
 test('on the map the bee is a button with a name, and it opens a chat with a label, her welcome and her questions', async () => {
   const user = userEvent.setup();
@@ -66,9 +70,9 @@ test('in a stage the chat says where she is, and the question for a hint gets th
   expect(within(chat()).getByText(queenb.welcome.inStage)).toBeInTheDocument();
   const ask = queenb.suggestedQuestions.inStage[0] ?? '';
   await user.click(within(chat()).getByRole('button', { name: ask }));
-  expect(await within(chat()).findByText(queenb.hints[1][0] ?? '')).toBeInTheDocument();
+  expect(await within(chat()).findByText(strangerHints[0] ?? '')).toBeInTheDocument();
   await user.click(within(chat()).getByRole('button', { name: ask }));
-  expect(await within(chat()).findByText(queenb.hints[1][1] ?? '')).toBeInTheDocument();
+  expect(await within(chat()).findByText(strangerHints[1] ?? '')).toBeInTheDocument();
 });
 
 test('a message about being hurt or afraid gets the safety reply, with 1201, 105 and a way to tell an adult', async () => {
@@ -292,7 +296,7 @@ test('after a while without a touch, in a stage with a game on, she gives a hint
     vi.advanceTimersByTime(2000);
   });
   expect(screen.getByText('רמז מ־QueenB')).toBeInTheDocument();
-  expect(screen.getByText(queenb.hints[1][0] ?? '')).toBeInTheDocument();
+  expect(screen.getByText(strangerHints[0] ?? '')).toBeInTheDocument();
   game.remove();
 });
 

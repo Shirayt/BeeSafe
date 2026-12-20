@@ -1,0 +1,93 @@
+/**
+ * What the phone says when a case does not, per language of the content. These are not interface texts: they stand in
+ * for the case's own words (an app's name, QueenB's question, the title of the end), so they sit with the builder.
+ */
+import { phoneBackground } from './background.ts';
+import type { PhoneViewDefaults } from './build-phone-view.ts';
+
+export const PHONE_VIEW_DEFAULTS: Record<'he' | 'ar', PhoneViewDefaults> = {
+  he: {
+    phone: {
+      clock: '09:41',
+      today: '2026-12-10',
+      temperature: '20°',
+      weather: 'שמשי',
+      weekdayNames: ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'יום שבת'],
+      weekdays: ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'],
+      months: [
+        'ינואר',
+        'פברואר',
+        'מרץ',
+        'אפריל',
+        'מאי',
+        'יוני',
+        'יולי',
+        'אוגוסט',
+        'ספטמבר',
+        'אוקטובר',
+        'נובמבר',
+        'דצמבר',
+      ],
+    },
+    background: (today) => phoneBackground('he', today),
+    appNames: {
+      messages: 'הודעות',
+      instagram: 'אינסטגרם',
+      pixo: 'פיקסו',
+      gallery: 'גלריה',
+      notes: 'פתקים',
+      mail: 'דואר',
+      calls: 'שיחות',
+      browser: 'דפדפן',
+      'image-search': 'חיפוש תמונה',
+      'screen-time': 'זמן מסך',
+      calendar: 'לוח שנה',
+      settings: 'הגדרות',
+    },
+    otherPair: 'יש עוד פריט בטלפון שיכול להתחבר למה שאספת. נסו למצוא אותו.',
+    noPair: 'נסי לחבר שני פריטים ולחשוב מה הם מלמדים יחד.',
+    endTitle: 'התיק נסגר',
+  },
+  ar: {
+    phone: {
+      clock: '09:41',
+      today: '2026-12-10',
+      temperature: '20°',
+      weather: 'مشمس',
+      weekdayNames: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+      weekdays: ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'],
+      months: [
+        'كانون الثاني',
+        'شباط',
+        'آذار',
+        'نيسان',
+        'أيار',
+        'حزيران',
+        'تموز',
+        'آب',
+        'أيلول',
+        'تشرين الأول',
+        'تشرين الثاني',
+        'كانون الأول',
+      ],
+    },
+    background: (today) => phoneBackground('ar', today),
+    appNames: {
+      messages: 'الرسائل',
+      instagram: 'Instagram',
+      pixo: 'Pixo',
+      gallery: 'المعرض',
+      notes: 'الملاحظات',
+      mail: 'البريد',
+      calls: 'المكالمات',
+      browser: 'المتصفح',
+      'image-search': 'البحث بالصورة',
+      'screen-time': 'وقت الشاشة',
+      calendar: 'التقويم',
+      settings: 'الإعدادات',
+    },
+    otherPair: 'هناك عنصر آخر في الهاتف يمكن ربطه بما جمعتموه. حاولوا العثور عليه.',
+    noPair: 'جرّبي أن تربطي بين عنصرين وفكّري ماذا يعلّماننا معًا.',
+    endTitle: 'أُغلق الملف',
+  },
+};

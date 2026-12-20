@@ -18,7 +18,6 @@ const MAKING_MS = 8000;
 interface Sent {
   unitPosts: number;
   unit?: { title?: string; id?: unknown; demo?: unknown };
-  post?: Record<string, unknown>;
 }
 
 /** The API the page saves through: what it was sent is in `sent` */
@@ -31,10 +30,6 @@ function mockTeacherApi() {
       sent.unitPosts++;
       sent.unit = body.unit;
       return HttpResponse.json({ unit: unitView({ ...body.unit, id: 'u-new' }, true) }, { status: 201 });
-    }),
-    http.post('/api/feed/posts', async ({ request }) => {
-      sent.post = (await request.json()) as Record<string, unknown>;
-      return HttpResponse.json({ post: {} }, { status: 201 });
     }),
   );
   return { api, sent };
@@ -61,7 +56,7 @@ test('shows the teacher header with the page marked, and the topics that have a 
   renderApp('/teacher/create-unit');
   expect(await screen.findByRole('heading', { name: 'יחידה חדשה' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'יצירת יחידה' })).toHaveAttribute('aria-current', 'page');
-  expect(screen.getByRole('link', { name: 'הכיתות שלי' })).not.toHaveAttribute('aria-current');
+  expect(screen.getByRole('link', { name: 'הכיתה שלי' })).not.toHaveAttribute('aria-current');
   expect(screen.getByRole('button', { name: 'בריונות ברשת' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'דימוי עצמי ופילטרים' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'הונאות וקישורים חשודים' })).not.toBeInTheDocument();
@@ -80,7 +75,7 @@ test('a topic is needed, and a topic with no ready-made unit says which ones the
   expect(screen.getByLabelText('על מה היחידה?')).toHaveAttribute('aria-invalid', 'true');
 });
 
-test('from a topic to an assigned unit: review, approve every stage, assign, save and share', async () => {
+test('from a topic to an assigned unit: review, approve every stage, assign and save', async () => {
   const { sent } = mockTeacherApi();
   const user = userEvent.setup();
   renderApp('/teacher/create-unit');
@@ -107,24 +102,15 @@ test('from a topic to an assigned unit: review, approve every stage, assign, sav
   expect(
     await screen.findByRole('heading', { name: '"המילים שלי" הוקצתה ל־60 תלמידים' }),
   ).toBeInTheDocument();
-  expect(
-    screen.getByText(/שתי כיתות · תאריך יעד 24\.12 · היחידה פורסמה גם בפיד אנשי החינוך/),
-  ).toBeInTheDocument();
+  expect(screen.getByText(/שתי כיתות · תאריך יעד 24\.12/)).toBeInTheDocument();
   expect(sent.unit?.title).toBe('המילים שלי');
   /* The sample's own fields are not sent: the unit is a new one */
   expect(sent.unit).not.toHaveProperty('id');
   expect(sent.unit).not.toHaveProperty('demo');
-  expect(sent.post).toEqual({
-    unitId: 'u-new',
-    classes: 2,
-    authorName: "המחנכת של ח'2",
-    authorRole: 'חטיבת ביניים',
-    grade: "ח'",
-  });
 }, 30_000);
 
-test('a class is needed, and a unit not shared is not published', async () => {
-  const { sent } = mockTeacherApi();
+test('a class is needed', async () => {
+  mockTeacherApi();
   const user = userEvent.setup();
   renderApp('/teacher/create-unit');
   await makeUnit(user);
@@ -135,11 +121,8 @@ test('a class is needed, and a unit not shared is not published', async () => {
   expect(screen.getByText('צריך לבחור לפחות כיתה אחת')).toBeInTheDocument();
   await user.click(screen.getByRole('checkbox', { name: /ח'2/ }));
   expect(screen.queryByText('צריך לבחור לפחות כיתה אחת')).not.toBeInTheDocument();
-  await user.click(screen.getByRole('checkbox', { name: /לשתף בפיד/ }));
   await user.click(screen.getByRole('button', { name: 'הקצאת היחידה' }));
   expect(await screen.findByRole('heading', { name: /הוקצתה ל־29 תלמידים/ })).toBeInTheDocument();
-  expect(screen.queryByText(/פורסמה גם בפיד/)).not.toBeInTheDocument();
-  expect(sent.post).toBeUndefined();
 }, 30_000);
 
 test('a unit that does not fit the template is not assigned: the page says where, and marks the field', async () => {
@@ -189,15 +172,15 @@ test('turning a message into a red flag asks for its sign, and the page takes th
   expect(document.activeElement).toHaveAttribute('aria-invalid', 'true');
 }, 30_000);
 
-test('a unit that could not be saved says so and can be assigned again without a second copy', async () => {
-  const { sent } = mockTeacherApi();
+test('a unit that could not be saved says so and can be assigned again', async () => {
+  mockTeacherApi();
   let posts = 0;
   server.use(
-    http.post('/api/feed/posts', () => {
+    http.post('/api/units', () => {
       posts++;
       return posts === 1
         ? new HttpResponse(null, { status: 500 })
-        : HttpResponse.json({ post: {} }, { status: 201 });
+        : HttpResponse.json({ unit: unitView({ ...bully, id: 'u-new' }, true) }, { status: 201 });
     }),
   );
   const user = userEvent.setup();
@@ -209,10 +192,6 @@ test('a unit that could not be saved says so and can be assigned again without a
   expect(await screen.findByText('לא הצלחנו לשמור. כדאי לנסות שוב.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'הקצאת היחידה' })).toBeEnabled();
   await user.click(screen.getByRole('button', { name: 'הקצאת היחידה' }));
-  await waitFor(() => {
-    expect(posts).toBe(2);
-  });
   expect(await screen.findByRole('heading', { name: /הוקצתה/ })).toBeInTheDocument();
-  /* The first try saved the unit and only sharing failed: the second try shares it, it does not save it again */
-  expect(sent.unitPosts).toBe(1);
+  expect(posts).toBe(2);
 }, 30_000);

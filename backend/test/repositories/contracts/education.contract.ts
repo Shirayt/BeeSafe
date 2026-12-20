@@ -3,21 +3,50 @@ import { DuplicateAssignmentError, DuplicateMembershipError } from '../../../src
 import { ClassAssignmentsService } from '../../../src/services/class-assignments.service.ts';
 import { PLAYER_1, PLAYER_2, type SetUp } from './setup.ts';
 
+/* Owns the fixture's classes. A player of its own, since the tests change the accounts of the other two */
+const OWNER = 'a02da1ba-09fd-4da3-99e1-f84cd2de0009';
+
 export function educationContract(setUp: SetUp) {
   async function fixture() {
     const repos = await setUp();
-    for (const id of [PLAYER_1, PLAYER_2]) await repos.players.findOrCreate(id);
+    for (const id of [PLAYER_1, PLAYER_2, OWNER]) await repos.players.findOrCreate(id);
+    /** Makes the player a teacher, as an owner must be */
+    const teacher = (playerId: string) =>
+      repos.accounts.save({
+        playerId,
+        authUserId: playerId,
+        displayName: 'Teacher',
+        role: 'teacher',
+        isActive: true,
+        addressForm: null,
+      });
+    await teacher(OWNER);
     const org = await repos.organizations.create({ name: 'QueenB', type: 'program' });
-    const make = (name: string) => repos.classes.create({ organizationId: org.id, name, academicYear: null });
+    const make = (name: string, ownerId = OWNER) =>
+      repos.classes.create({ organizationId: org.id, name, academicYear: null, ownerId });
     const a = await make('A');
     const b = await make('B');
     const batch = { unitId: 'stranger', assignedBy: PLAYER_1, dueAt: null };
-    return { ...repos, org, a, b, batch };
+    return { ...repos, org, a, b, batch, teacher, make };
   }
   describe('accounts and education', () => {
     test('class progress counts zero scores and omits inactive students and assignments', async () => {
       const repos = await fixture();
-      const { a, b, batch, org, accounts, assignments, memberships, organizations, players, scores } = repos;
+      const {
+        batch,
+        org,
+        accounts,
+        assignments,
+        memberships,
+        organizations,
+        players,
+        scores,
+        make,
+        teacher,
+      } = repos;
+      await teacher(PLAYER_1);
+      const a = await make('Progress', PLAYER_1);
+      const b = await make('Elsewhere');
       const disabled = 'a02da1ba-09fd-4da3-99e1-f84cd2de0001';
       const departed = 'a02da1ba-09fd-4da3-99e1-f84cd2de0002';
       const outsider = 'a02da1ba-09fd-4da3-99e1-f84cd2de0003';
@@ -53,12 +82,18 @@ export function educationContract(setUp: SetUp) {
       await scores.saveBest({ playerId: PLAYER_2, unitId: 'bully', stage: 4, bestXp: 90 });
       await scores.saveBest({ playerId: PLAYER_1, unitId: 'stranger', stage: 1, bestXp: 90 });
       await scores.saveBest({ playerId: PLAYER_2, unitId: 'feed', stage: 1, bestXp: 90 });
+      await players.update(PLAYER_2, { lastVisit: '2026-12-18' });
       const result = await service.progress(PLAYER_1, a.id);
       expect(result.units).toHaveLength(2);
+      /* The teacher owns the class and has a membership row in it, and is not among the students */
+      const student = { name: 'Student', lastVisit: '2026-12-18' };
       expect(result.units).toEqual(
         expect.arrayContaining([
-          { unitId: 'stranger', students: [{ name: 'Student', stagesCompleted: 4, done: true }] },
-          { unitId: 'bully', students: [{ name: 'Student', stagesCompleted: 1, done: false }] },
+          {
+            unitId: 'stranger',
+            students: [{ ...student, stagesCompleted: 4, stages: [1, 2, 3, 4], done: true }],
+          },
+          { unitId: 'bully', students: [{ ...student, stagesCompleted: 1, stages: [4], done: false }] },
         ]),
       );
       await expect(service.progress(outsider, a.id)).rejects.toMatchObject({
@@ -74,6 +109,38 @@ export function educationContract(setUp: SetUp) {
         code: 'class_not_found',
         status: 404,
       });
+    });
+    test('the roster has each current member once, with her account and her last visit', async () => {
+      const { accounts, memberships, players, a, b } = await fixture();
+      await accounts.save({
+        playerId: PLAYER_1,
+        authUserId: PLAYER_1,
+        displayName: 'Visited',
+        role: 'student',
+        isActive: true,
+        addressForm: null,
+      });
+      await players.update(PLAYER_1, { lastVisit: '2026-12-01' });
+      await memberships.join(a.id, PLAYER_1);
+      await memberships.join(a.id, PLAYER_2);
+      await memberships.join(b.id, OWNER);
+      await memberships.join(a.id, OWNER);
+      await memberships.leave(a.id, OWNER);
+      const roster = await memberships.listRoster(a.id);
+      expect(roster).toHaveLength(2);
+      expect(roster).toEqual(
+        expect.arrayContaining([
+          {
+            playerId: PLAYER_1,
+            displayName: 'Visited',
+            role: 'student',
+            isActive: true,
+            lastVisit: '2026-12-01',
+          },
+          { playerId: PLAYER_2, displayName: null, role: null, isActive: false, lastVisit: null },
+        ]),
+      );
+      expect(await memberships.listRoster('abc')).toEqual([]);
     });
     test('malformed IDs behave like absent records and leave active memberships intact', async () => {
       const { accounts, organizations, classes, memberships, assignments, a } = await fixture();
@@ -201,11 +268,50 @@ export function educationContract(setUp: SetUp) {
       expect(await identities.findByDigest(identity.identifierDigest)).toEqual(created);
       expect(await players.findById(PLAYER_1)).toEqual(player);
     });
+    test('classes are listed by their owner, archived ones too', async () => {
+      const { classes, a, b, make, teacher } = await fixture();
+      await teacher(PLAYER_1);
+      const mine = await make('Mine', PLAYER_1);
+      await classes.archive(b.id);
+      expect(mine.ownerId).toBe(PLAYER_1);
+      expect((await classes.find(a.id))?.ownerId).toBe(OWNER);
+      expect((await classes.listByOwner(OWNER)).map(({ name }) => name).sort()).toEqual(['A', 'B']);
+      expect(await classes.listByOwner(PLAYER_1)).toEqual([mine]);
+      expect(await classes.listByOwner(PLAYER_2)).toEqual([]);
+      expect(await classes.listByOwner('abc')).toEqual([]);
+    });
+    test('only a teacher can own a class', async () => {
+      const { accounts, classes, make } = await fixture();
+      /* A player without a role, then a student, then nobody */
+      await expect(make('No role', PLAYER_1)).rejects.toThrow();
+      await accounts.save({
+        playerId: PLAYER_1,
+        authUserId: PLAYER_1,
+        displayName: 'Student',
+        role: 'student',
+        isActive: true,
+        addressForm: null,
+      });
+      await expect(make('Student', PLAYER_1)).rejects.toThrow();
+      await expect(make('Nobody', 'a02da1ba-09fd-4da3-99e1-f84cd2de0008')).rejects.toThrow();
+      expect(await classes.listByOwner(PLAYER_1)).toEqual([]);
+    });
+    test('an owner stays a teacher while she owns a class, and can still be disabled', async () => {
+      const { accounts, teacher } = await fixture();
+      const owner = await teacher(OWNER);
+      await expect(accounts.save({ ...owner, role: 'student' })).rejects.toThrow();
+      await expect(accounts.save({ ...owner, role: null, isActive: false })).rejects.toThrow();
+      expect((await accounts.find(OWNER))?.role).toBe('teacher');
+      expect((await accounts.save({ ...owner, isActive: false })).isActive).toBe(false);
+      /* A teacher who owns none can change role */
+      const other = await teacher(PLAYER_2);
+      expect((await accounts.save({ ...other, role: 'student' })).role).toBe('student');
+    });
     test('active memberships are unique and can be ended and renewed', async () => {
       const { organizations, org, classes, memberships, a, b } = await fixture();
       await expect(organizations.create({ name: '  ', type: 'program' })).rejects.toThrow();
       await expect(
-        classes.create({ organizationId: org.id, name: '\t', academicYear: null }),
+        classes.create({ organizationId: org.id, name: '\t', academicYear: null, ownerId: OWNER }),
       ).rejects.toThrow();
       expect(await organizations.find(org.id)).toEqual(org);
       expect(await classes.find(a.id)).toEqual(a);
@@ -277,6 +383,7 @@ export function educationContract(setUp: SetUp) {
         organizationId: activeOrganization.id,
         name: 'C',
         academicYear: null,
+        ownerId: OWNER,
       });
       await memberships.join(activeClass.id, PLAYER_1);
       await assignments.createMany({ ...batch, classIds: [activeClass.id] });

@@ -2,7 +2,9 @@
  * Writes the content that comes with the app into the database: the ready-made units and the sample posts of the
  * educator feed. The server runs it when it starts, so the files in backend/content/ stay the place to change
  * them, and a change shows without touching the database. It only adds and updates: a ready-made unit that left
- * the files stays in the database, so the progress saved in it is not deleted.
+ * the files stays in the database, so the progress saved in it is not deleted. A unit the content withholds (a
+ * unit still being built, left out in production) is not deleted either: its row is set to `draft`, which the units
+ * repository does not show, so it cannot be listed, opened or assigned. Synced as shown again, it is `approved`.
  *
  * Each unit and its content are written in one statement. A unit's translations are more rows of
  * unit_translations, written after every unit, and they never change the unit's row: its original language and
@@ -15,13 +17,14 @@ import { json, type Db } from './db.ts';
 
 export async function syncReadyContent(
   db: Db,
-  { units, unitTranslations, feedPosts }: ReadyContent,
+  { units, unitTranslations, feedPosts, withheldUnitIds }: ReadyContent,
 ): Promise<void> {
   for (const [position, { unit }] of units.entries()) {
     await db.query(
       `with unit as (
          insert into units (id, source, status, original_lang, position) values ($1, 'ready', 'approved', $2, $3)
-         on conflict (id) do update set original_lang = excluded.original_lang, position = excluded.position
+         on conflict (id) do update
+           set original_lang = excluded.original_lang, position = excluded.position, status = 'approved'
          returning id
        )
        insert into unit_translations (unit_id, lang, template_version, content, status)
@@ -32,6 +35,11 @@ export async function syncReadyContent(
       [unit.id, unit.lang, position, unit.templateVersion, json(unit)],
     );
   }
+  if (withheldUnitIds.length)
+    await db.query(
+      `update units set status = 'draft' where source = 'ready' and status <> 'draft' and id = any($1::text[])`,
+      [withheldUnitIds],
+    );
   for (const { unit } of unitTranslations) {
     await db.query(
       `insert into unit_translations (unit_id, lang, template_version, content, status)

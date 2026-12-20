@@ -32,9 +32,21 @@ function EventRow({ event, withDay = false }: { event: CaseCalendarEvent; withDa
 }
 
 export function CalendarApp({ story, go }: ScreenProps) {
-  const { t } = useTranslation();
-  const { today, weekdays, months, events } = story.calendar;
   const appName = story.apps.find((app) => app.id === 'calendar')?.name ?? '';
+  if (!story.calendar) return <AppBar title={appName} go={go} />;
+  return <Month story={story} calendar={story.calendar} go={go} appName={appName} />;
+}
+
+function Month({
+  calendar,
+  appName,
+  go,
+}: Pick<ScreenProps, 'story' | 'go'> & {
+  calendar: NonNullable<ScreenProps['story']['calendar']>;
+  appName: string;
+}) {
+  const { t } = useTranslation();
+  const { today, weekdays, months, events } = calendar;
   const [shown, setShown] = useState({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) });
   const [chosen, setChosen] = useState(today);
   const { year, month } = shown;
