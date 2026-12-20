@@ -4,6 +4,14 @@ import { PGlite } from '@electric-sql/pglite';
 import type { Db } from '../../src/repositories/postgres/db.ts';
 
 const MIGRATIONS = new URL('../../../supabase/migrations/', import.meta.url);
+const INITIAL_MIGRATION = '20261216120000_initial_tables.sql';
+
+// These migrations run against Supabase's managed storage schema, which PGlite does not provide.
+const SUPABASE_STORAGE_MIGRATIONS: ReadonlySet<string> = new Set([
+  '20261214212554_create_phone_images_bucket.sql',
+  '20261214225752_temp_allow_upload_phone_images.sql',
+  '20261214225914_drop_temp_upload_phone_images.sql',
+]);
 
 export const migrationSql = (name: string): Promise<string> => readFile(new URL(name, MIGRATIONS), 'utf8');
 
@@ -15,13 +23,32 @@ export async function migratedDatabase(
   afterInitial?: (pg: PGlite) => Promise<void>,
   { stopBefore }: { stopBefore?: string } = {},
 ): Promise<PGlite> {
-  const pg = new PGlite();
-  for (const name of (await readdir(MIGRATIONS)).filter((file) => file.endsWith('.sql')).sort()) {
-    if (name === stopBefore) break;
-    await pg.exec(await migrationSql(name));
-    if (name === '20261216120000_initial_tables.sql') await afterInitial?.(pg);
+  const migrations = (await readdir(MIGRATIONS))
+    .filter((name) => name.endsWith('.sql') && !SUPABASE_STORAGE_MIGRATIONS.has(name))
+    .sort();
+  if (!migrations.includes(INITIAL_MIGRATION)) {
+    throw new Error(`Missing initial PGlite migration: ${INITIAL_MIGRATION}`);
   }
-  return pg;
+  const [firstMigration] = migrations;
+  if (firstMigration !== undefined && firstMigration !== INITIAL_MIGRATION) {
+    throw new Error(`Unexpected migration before the initial PGlite schema: ${firstMigration}`);
+  }
+  if (stopBefore !== undefined && !migrations.includes(stopBefore)) {
+    throw new Error(`Unknown PGlite migration stop point: ${stopBefore}`);
+  }
+
+  const pg = new PGlite();
+  try {
+    for (const name of migrations) {
+      if (name === stopBefore) break;
+      await pg.exec(await migrationSql(name));
+      if (name === INITIAL_MIGRATION) await afterInitial?.(pg);
+    }
+    return pg;
+  } catch (error) {
+    await pg.close();
+    throw error;
+  }
 }
 
 /** PGlite as the repositories' Db */
