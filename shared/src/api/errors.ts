@@ -31,7 +31,10 @@ export type ErrorCode =
   | 'invalid_unit'
   | 'post_not_found'
   | 'not_your_unit'
-  | 'invalid_date';
+  | 'invalid_date'
+  | 'chat_disabled'
+  | 'chat_rate_limited'
+  | 'chat_unavailable';
 
 /** One problem with a request, at its place: `body.title`, `params.stage`. The details of `invalid_request` */
 export interface RequestIssue {

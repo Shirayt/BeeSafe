@@ -1,4 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { PhoneFeedText } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.ar;
 
 /* Stage 1 for the unit "feed", in Arabic: Nour's phone (Noy in Hebrew) and her feed. The clues, the keys, the lock
    code and the numbers are the same as in ../he/phone-feed.ts. Names: Noy → نور, Adi → ريم, Ori → يوسف,
@@ -468,8 +472,7 @@ export const phoneFeed: PhoneFeedText = {
       { label: 'عيد الميلاد', text: '22 آب' },
       { label: 'Pixo', text: '214 متابِعًا' },
     ],
-    mission:
-      'الأدلة مخبأة في الهاتف. في الموجز يوجد زر "خلف الكواليس" يستحق التجربة. تحتاجين إلى 6 أدلة على الأقل للانتقال إلى إصلاح الموجز.',
+    mission: guides.games.evidence.feed.mission,
   },
   end: {
     title: 'ما نراه في الموجز ليس كل الحقيقة',

@@ -1,4 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { PhoneInvestigationText } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.ar;
 
 /* Stage 1 for the unit "stranger", in Arabic: Layan's phone (Noa in Hebrew) and the links that can be found. The
    keys, the evidence, the distractors, the images and the dates are the same as in ../he/phone-investigation.ts;
@@ -615,11 +619,7 @@ export const phoneInvestigation: PhoneInvestigationText = {
     message: [
       'تعرّفت ليان على شخص عبر الإنترنت، ومؤخرًا تبدو قلقة. وافقت على أن نفحص هاتفها. هل تستطيعون المساعدة؟',
     ],
-    steps: [
-      'تفقّدوا التطبيقات في الهاتف.',
-      'اسحبوا الأدلة إلى لوحة التحقيق.',
-      'اربطوا بين دليلين واختاروا التفسير الصحيح.',
-    ],
+    steps: guides.games.evidence.rich.steps,
   },
   end: { title: 'حُلّ ملف التحقيق!' },
 };

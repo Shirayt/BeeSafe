@@ -50,6 +50,9 @@ const envSchema = z
       .regex(/^[0-9a-f]{64}$/)
       .optional(),
     LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+    /* The chat with QueenB (POST /api/queenb/chat). Off until it is ready: while off it answers 503 and the client
+       keeps to her ready-made answers. true or false */
+    QUEENB_CHAT_ENABLED: z.stringbool().default(false),
   })
   .refine((env) => env.DATA_STORE !== 'supabase' || env.DATABASE_URL !== undefined, {
     error: 'DATA_STORE=supabase needs DATABASE_URL, the connection string from Supabase',

@@ -17,6 +17,7 @@ import { classAssignmentsRouter } from './routes/class-assignments.routes.ts';
 import { feedRouter } from './routes/feed.routes.ts';
 import { healthRouter } from './routes/health.routes.ts';
 import { meRouter } from './routes/me.routes.ts';
+import { queenbRouter } from './routes/queenb.routes.ts';
 import { unitsRouter } from './routes/units.routes.ts';
 
 /** The largest JSON body the API reads. A unit, the largest thing it is sent, is about 20 kB */
@@ -72,6 +73,7 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
   app.use('/api', container.controllers.auth.authenticate, checkOrigin(config.CLIENT_ORIGIN));
   app.use('/api/units', unitsRouter(container.controllers.units));
   app.use('/api/me', meRouter(container.controllers.me));
+  app.use('/api/queenb', queenbRouter(container.controllers.queenb));
   app.use('/api/feed', requireTeacher, feedRouter(container.controllers.feed));
   app.use(
     '/api/teacher/classes',

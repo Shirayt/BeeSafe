@@ -13,7 +13,15 @@ test('every setting has a default, safe for running on this computer', () => {
     DATA_FILE: DEFAULT_DATA_FILE,
     TRUST_PROXY_HOPS: 0,
     LOG_LEVEL: 'info',
+    QUEENB_CHAT_ENABLED: false,
   });
+});
+
+test('QUEENB_CHAT_ENABLED is off unless set to true, and takes only a yes or a no', () => {
+  expect(loadConfig({ QUEENB_CHAT_ENABLED: 'true' }).QUEENB_CHAT_ENABLED).toBe(true);
+  expect(loadConfig({ QUEENB_CHAT_ENABLED: 'false' }).QUEENB_CHAT_ENABLED).toBe(false);
+  expect(loadConfig({ QUEENB_CHAT_ENABLED: '' }).QUEENB_CHAT_ENABLED).toBe(false);
+  expect(() => loadConfig({ QUEENB_CHAT_ENABLED: 'maybe' })).toThrow(/QUEENB_CHAT_ENABLED/);
 });
 
 test('reads the settings from the environment, as text', () => {

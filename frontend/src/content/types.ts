@@ -1,14 +1,8 @@
-import type { BeeSlot, StageNumber } from '@beesafe/shared';
+import type { BeeSlot, StageGuide, StageNumber } from '@beesafe/shared';
 import type { Expression } from '../queenb/drawing.ts';
 
-/** What people see about a stage. Its number is its place in the list; the rest is in @beesafe/shared STAGES */
-export interface StageText {
-  name: string;
-  /** The kind of game, as the map shows it */
-  game: string;
-  /** What the stage teaches */
-  goal: string;
-}
+/** What people see about a stage (@beesafe/shared GAME_GUIDES). Its number is its place in the list */
+export type StageText = StageGuide;
 
 /** One step of QueenB's first-visit onboarding on the map */
 export interface OnboardingStep {

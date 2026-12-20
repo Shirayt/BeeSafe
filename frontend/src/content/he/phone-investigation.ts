@@ -1,4 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { PhoneInvestigationText } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.he;
 
 /* Stage 1 for the unit "stranger": everything written in Noa's phone and the links that can be found. The game
    itself, with its drawings and icons, is in pages/stage/phone-investigation/.
@@ -618,11 +622,7 @@ export const phoneInvestigation: PhoneInvestigationText = {
     message: [
       'נועה הכירה מישהו באינטרנט, ולאחרונה היא נראית מוטרדת. היא הסכימה שנבדוק את הטלפון שלה. תוכלו לעזור?',
     ],
-    steps: [
-      'חקרו את האפליקציות בטלפון.',
-      'גררו ראיות אל לוח החקירה.',
-      'חברו שתי ראיות ובחרו את ההסבר הנכון.',
-    ],
+    steps: guides.games.evidence.rich.steps,
   },
   end: { title: 'תיק החקירה פוענח!' },
 };

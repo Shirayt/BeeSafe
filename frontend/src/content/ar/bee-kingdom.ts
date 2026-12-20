@@ -1,4 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { BeeKingdomText } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.ar;
 
 /* The texts of stage 2, The Bee Kingdom, in Arabic. The messages are in the same order, with the same flags, as
    in ../he/bee-kingdom.ts, and the lens marks the same warning signs in each (warningSigns: Arabic words) */
@@ -377,16 +381,13 @@ export const beeKingdom: BeeKingdomText = {
   /* ===== The brief and the end ===== */
   brief: {
     tag: 'مملكة النحلة',
-    title: 'النحلة تنطلق في رحلة',
-    text: 'نحلة QueenB تطير عبر مملكة الزهور. في الطريق تقابلها شخصيات، وكل واحدة تحمل رسالة. لا تثقي بمظهرها. الرسالة وحدها هي ما يحدّد.',
+    title: guides.games.sort.brief.title,
+    text: guides.games.sort.brief.text,
   },
   end: { key: 'لا تثقي بالمظهر. الرسالة وحدها هي ما يحدّد.' },
 
   /* ===== Another unit ===== */
   otherUnits: {
-    cityIntro: {
-      title: 'المدينة',
-      text: 'في المدينة تصل الرسائل من اتجاهات كثيرة. مرّري العدسة على كل رسالة قبل أن تقرّري. التلفريك والمصعد ينقلانكِ بين الأسطح.',
-    },
+    cityIntro: guides.games.sort.template.cityIntro,
   },
 };

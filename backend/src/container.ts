@@ -11,6 +11,7 @@ import { ClassAssignmentsController } from './controllers/class-assignments.cont
 import { ClassAssignmentsService } from './services/class-assignments.service.ts';
 import { FeedController } from './controllers/feed.controller.ts';
 import { MeController } from './controllers/me.controller.ts';
+import { QueenbController } from './controllers/queenb.controller.ts';
 import { UnitsController } from './controllers/units.controller.ts';
 import { loadReadyContent } from './content/ready-content.ts';
 import type { Logger } from './logger.ts';
@@ -19,12 +20,17 @@ import { FileStore } from './repositories/local/file-store.ts';
 import { MemoryStore } from './repositories/local/memory-store.ts';
 import { createPostgresRepositories } from './repositories/postgres/create-postgres-repositories.ts';
 import { postgresDb } from './repositories/postgres/db.ts';
+import { ChatLimits } from './queenb/chat-limits.ts';
+import { GameContextBuilder } from './queenb/context/game-context-builder.ts';
+import type { ChatProvider } from './queenb/chat-provider.ts';
+import { FakeChatProvider } from './queenb/fake-chat-provider.ts';
 import { syncReadyContent } from './repositories/postgres/sync-ready-content.ts';
 import type { Repositories } from './repositories/repositories.ts';
 import { AuthService } from './services/auth.service.ts';
 import { FeedService } from './services/feed.service.ts';
 import { PlayersService } from './services/players.service.ts';
 import { ProgressService } from './services/progress.service.ts';
+import { QueenbChatService } from './services/queenb-chat.service.ts';
 import { UnitsService } from './services/units.service.ts';
 
 export interface Container {
@@ -35,6 +41,7 @@ export interface Container {
     me: MeController;
     feed: FeedController;
     classAssignments: ClassAssignmentsController;
+    queenb: QueenbController;
   };
 }
 
@@ -43,6 +50,10 @@ export interface ContainerOptions {
   now?: () => Date;
   /** Checks passwords in place of Supabase. Refused unless NODE_ENV is `test` */
   testProvider?: AuthProvider;
+  /** Writes QueenB's replies. The fake one by default: no AI service is called yet */
+  chatProvider?: ChatProvider;
+  /** The chat's limits, in place of the default ones */
+  chatLimits?: ChatLimits;
 }
 
 export async function createContainer(
@@ -55,9 +66,14 @@ export async function createContainer(
     | 'SUPABASE_PUBLISHABLE_KEY'
     | 'LOGIN_ID_HMAC_KEY'
   > &
-    Partial<Pick<Config, 'NODE_ENV'>>,
+    Partial<Pick<Config, 'NODE_ENV' | 'QUEENB_CHAT_ENABLED'>>,
   logger: Logger,
-  { now = () => new Date(), testProvider }: ContainerOptions = {},
+  {
+    now = () => new Date(),
+    testProvider,
+    chatProvider = new FakeChatProvider(),
+    chatLimits = new ChatLimits(),
+  }: ContainerOptions = {},
 ): Promise<Container> {
   const { DATA_STORE, DATA_FILE, DATABASE_URL, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, LOGIN_ID_HMAC_KEY } =
     config;
@@ -96,6 +112,15 @@ export async function createContainer(
   const playersService = new PlayersService({ players, units, now });
   const progress = new ProgressService({ ...repositories, units });
   const feed = new FeedService({ ...repositories, units, postTranslations: content.postTranslations });
+  const queenbChat = new QueenbChatService({
+    provider: chatProvider,
+    limits: chatLimits,
+    context: new GameContextBuilder({ units, players: playersService, progress }),
+    enabled: config.QUEENB_CHAT_ENABLED ?? false,
+    now,
+  });
+  if (config.QUEENB_CHAT_ENABLED)
+    logger.info({ chatProvider: chatProvider.name }, 'The chat with QueenB is on');
   return {
     repositories,
     controllers: {
@@ -104,6 +129,7 @@ export async function createContainer(
       me: new MeController(playersService, progress),
       feed: new FeedController(feed),
       classAssignments: new ClassAssignmentsController(new ClassAssignmentsService(repositories)),
+      queenb: new QueenbController(queenbChat),
     },
   };
 }

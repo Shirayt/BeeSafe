@@ -19,6 +19,16 @@ export { at, example, fieldAt, fields, type FieldFilter, type SchemaField } from
 
 export { games, MATCHING_GROUPS, SCREENS, unitSchema, VERSION, type MatchingGroup } from './unit/schema.ts';
 export type { Unit } from './unit/unit.generated.ts';
+export { FIELD_VISIBILITY, type FieldVisibility } from './unit/visibility.ts';
+export {
+  GAME_GUIDES,
+  gameGuidesFor,
+  type GameGuides,
+  type GameInstructions,
+  type HowToPlayStep,
+  type StageGuide,
+  type TitledGuide,
+} from './content/game-guides.ts';
 export { LIMITS } from './unit/limits.ts';
 export { migrations } from './unit/migrations.ts';
 export { upgrade, withoutUnknownFields } from './unit/upgrade.ts';
@@ -98,6 +108,15 @@ export type {
   StageStateView,
 } from './api/progress.ts';
 export type { FeedPostView, FeedQuery, FeedResponse, PostResponse, PublishPostRequest } from './api/feed.ts';
+export {
+  CHAT_SPEAKERS,
+  QUEENB_CHAT_LIMITS,
+  type ChatPlace,
+  type ChatSpeaker,
+  type ChatTurn,
+  type QueenbChatRequest,
+  type QueenbChatResponse,
+} from './api/queenb.ts';
 
 export type {
   ClassUnit,

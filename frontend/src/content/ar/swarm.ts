@@ -1,4 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { SwarmText } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.ar;
 
 /* The texts of stage 4, Bee Squad, in Arabic. The active unit's actions are in its s4; here is only what completes
    them. {friend} is replaced by the friend's name (s4.friend) */
@@ -31,16 +35,7 @@ export const swarm: SwarmText = {
     tag: 'سرب المساعدة',
     title: 'معًا نحن أقوى',
     text: 'المساعدة عمل جماعي. كل خطوة جيدة تضمّ نحلات أخرى إلى السرب، وكل من تنضم تُحدث فرقًا.',
-    howToPlay: [
-      {
-        title: '1. اجمعي المساعدة',
-        text: 'المسي الفقاعات التي تساعد {friend}. الفقاعات التي لا تساعد يمكن إطلاق العسل عليها؛ وإذا لمستِها، تغادر نحلات السرب. كل الفقاعات تبدو متشابهة، لذلك نقرأ أولًا.',
-      },
-      {
-        title: '2. صلي إلى {friend}',
-        text: 'في النهاية نطير إليها مع السرب. كلما كان السرب أكبر، كانت الدائرة حولها أقوى.',
-      },
-    ],
+    howToPlay: guides.games.swarm.rich.howToPlay,
   },
   end: { key: 'المساعدة عمل جماعي. لسنا مضطرين لحلّ كل شيء وحدنا، فقط ألّا نتركها وحدها.' },
   reachFriend: { title: '{friend} تحتاج إليكِ', text: 'طيري إليها مع السرب الذي جمعتِه.' },
@@ -48,16 +43,7 @@ export const swarm: SwarmText = {
   /* ===== Another unit ===== */
   /* The friend may be a boy or a girl, so these texts do not address them as either */
   otherUnits: {
-    howToPlay: [
-      {
-        title: '1. اجمعي المساعدة',
-        text: 'المسي الفقاعات التي تساعد {friend}. الفقاعات التي لا تساعد يمكن إطلاق العسل عليها؛ وإذا لمستِها، تغادر نحلات السرب. كل الفقاعات تبدو متشابهة، لذلك نقرأ أولًا.',
-      },
-      {
-        title: '2. صلي إلى {friend}',
-        text: 'في النهاية نطير إلى {friend} مع السرب. كلما كان السرب أكبر، كانت دائرة المساعدة أقوى.',
-      },
-    ],
+    howToPlay: guides.games.swarm.template.howToPlay,
     reachFriend: { title: '{friend} بانتظارك', text: 'طيري إلى {friend} مع السرب الذي جمعتِه.' },
     lesson: 'المساعدة عمل جماعي. لسنا مضطرين لحلّ كل شيء وحدنا، فقط ألّا نترك أحدًا وحده.',
   },

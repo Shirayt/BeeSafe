@@ -1,4 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { SwarmText } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.he;
 
 /* The texts of stage 4, Bee Squad. The game itself is in
    pages/stage/swarm. The active unit's actions are in its s4; here is only what completes them */
@@ -34,16 +38,7 @@ export const swarm: SwarmText = {
     tag: 'נחיל העזרה',
     title: 'יחד זה חזק יותר',
     text: 'עזרה היא עבודת צוות. כל פעולה טובה מצרפת עוד דבורים לנחיל, וכל מי שמצטרפת עושה הבדל.',
-    howToPlay: [
-      {
-        title: '1. לאסוף עזרה',
-        text: 'נגעי בבועות שעוזרות ל{friend}. לבועות שלא עוזרות אפשר לירות דבש; אם נוגעים בהן, דבורים עוזבות את הנחיל. כל הבועות נראות אותו דבר, אז קודם קוראים.',
-      },
-      {
-        title: '2. להגיע אל {friend}',
-        text: 'בסוף עפים אליה עם הנחיל. ככל שהנחיל גדול יותר, המעגל סביבה חזק יותר.',
-      },
-    ],
+    howToPlay: guides.games.swarm.rich.howToPlay,
   },
   end: { key: 'עזרה היא עבודת צוות. לא צריך לפתור הכול לבד, רק לא להשאיר אותה לבד.' },
   /* The line when the time to collect is over and QueenB flies to the friend */
@@ -53,16 +48,7 @@ export const swarm: SwarmText = {
   /* A unit in the template brings its own actions and friend in s4. The friend may be a boy or a girl, so these
      texts do not address them as either. lesson = the unit's s4.lesson, and without it this one */
   otherUnits: {
-    howToPlay: [
-      {
-        title: '1. לאסוף עזרה',
-        text: 'נגעי בבועות שעוזרות ל{friend}. לבועות שלא עוזרות אפשר לירות דבש; אם נוגעים בהן, דבורים עוזבות את הנחיל. כל הבועות נראות אותו דבר, אז קודם קוראים.',
-      },
-      {
-        title: '2. להגיע אל {friend}',
-        text: 'בסוף עפים אל {friend} עם הנחיל. ככל שהנחיל גדול יותר, המעגל של העזרה חזק יותר.',
-      },
-    ],
+    howToPlay: guides.games.swarm.template.howToPlay,
     reachFriend: { title: '{friend} מחכה לך', text: 'עופי אל {friend} עם הנחיל שאספת.' },
     lesson: 'עזרה היא עבודת צוות. לא צריך לפתור הכול לבד, רק לא להשאיר אף אחד לבד.',
   },

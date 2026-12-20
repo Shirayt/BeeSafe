@@ -1,4 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { PhoneFeedText } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.he;
 
 /* Stage 1 for the unit "feed": Noy's phone and her feed. The game itself,
    with its drawings, is in pages/stage/phone-feed/.
@@ -469,8 +473,7 @@ export const phoneFeed: PhoneFeedText = {
       { label: 'יום הולדת', text: '22 באוגוסט' },
       { label: 'פיקסו', text: '214 עוקבים' },
     ],
-    mission:
-      'ראיות מסתתרות בטלפון. בפיד יש כפתור "מאחורי הקלעים" ששווה לנסות. צריך לפחות 6 כדי לעבור לתיקון הפיד.',
+    mission: guides.games.evidence.feed.mission,
   },
   end: {
     title: 'מה שרואים בפיד הוא לא כל האמת',

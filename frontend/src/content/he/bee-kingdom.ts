@@ -1,4 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { BeeKingdomText } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.he;
 
 /* The texts of stage 2, The Bee Kingdom. The game itself is in
    pages/stage/bee-kingdom */
@@ -379,8 +383,8 @@ export const beeKingdom: BeeKingdomText = {
   /* ===== The brief and the end ===== */
   brief: {
     tag: 'ממלכת הדבורה',
-    title: 'הדבורה יוצאת למסע',
-    text: 'הדבורה של QueenB עפה דרך ממלכת הפרחים. בדרך פוגשות אותה דמויות, וכל אחת מביאה הודעה. אל תסמכי על איך שהן נראות. רק ההודעה קובעת.',
+    title: guides.games.sort.brief.title,
+    text: guides.games.sort.brief.text,
   },
   /* key = the sentence to remember, at the end. Another unit has its s2.lesson, and without it this one */
   end: { key: 'אל תסמכי על איך שזה נראה. רק ההודעה קובעת.' },
@@ -390,9 +394,6 @@ export const beeKingdom: BeeKingdomText = {
      cityIntro = the city's opening when no account in the unit pretends (realFrom), instead of the one about
      accounts that pretend */
   otherUnits: {
-    cityIntro: {
-      title: 'העיר',
-      text: 'בעיר מגיעות הודעות מהרבה כיוונים. העבירי את העדשה על כל הודעה לפני שמחליטים. רכבל ומעלית יעבירו אותך בין הגגות.',
-    },
+    cityIntro: guides.games.sort.template.cityIntro,
   },
 };

@@ -1,13 +1,14 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { TimeMachineText } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.he;
 
 /* The texts of stage 3, the time machine, and the messages of the week. The game
    itself is in pages/stage/time-machine. The first level is a private chat, the second a group, the third the
    notifications of several apps (shira's game: PR #5) */
 export const timeMachine: TimeMachineText = {
-  brief: {
-    title: 'לעצור בזמן',
-    text: 'QueenB קיבלה השבוע המון הודעות, ובין הרגילות מסתתרים סימני אזהרה. כשמופיע סימן כזה, עצרי את הזמן עם ✋. בסוף תשלחי את הסימנים לעבר, ו־QueenB תלמד לזהות אותם.',
-  },
+  brief: guides.games['time-machine'].brief,
   end: {
     key: 'פרטים, תמונה, סיסמה, קישור, מתנה תמורת משהו, סוד, מעבר, פגישה או איום: אלה הסימנים. כשרואים אחד, עוצרים ומספרים.',
   },

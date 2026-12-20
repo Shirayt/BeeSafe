@@ -1,14 +1,15 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { TimeMachineText } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.ar;
 
 /* The texts of stage 3, the time machine, in Arabic. The levels, the days, the times, the warning signs (f) and the
    decoys (d) are the same as in ../he/time-machine.ts. Names: Noa → ليان, Talia → سارة, Michal → ملك.
    The microphone listens in Arabic (speechLang) for the stop words, written without diacritics as the browser's
    recognition writes them */
 export const timeMachine: TimeMachineText = {
-  brief: {
-    title: 'التوقف في الوقت المناسب',
-    text: 'وصلت QueenB هذا الأسبوع رسائل كثيرة، وبين الرسائل العادية تختبئ علامات تحذير. عندما تظهر علامة كهذه، أوقفي الزمن بـ ✋. في النهاية سترسلين العلامات إلى الماضي، وستتعلّم QueenB أن تتعرّف عليها.',
-  },
+  brief: guides.games['time-machine'].brief,
   end: {
     key: 'التفاصيل الشخصية، الصورة، كلمة المرور، الرابط، الهدية مقابل شيء، السر، الانتقال إلى مكان آخر، اللقاء أو التهديد: هذه هي العلامات. عندما نرى واحدة، نتوقف ونخبر شخصًا بالغًا.',
   },
