@@ -9,6 +9,7 @@
  * 5. the version 5 server (UNITS_V5) on that database, with the same local accounts as `npm run dev:login`.
  * Run: npm run dev:login:rehearsal --workspace @beesafe/backend [-- --empty-assignments]
  */
+import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { loadReadyContent } from '../src/content/ready-content.ts';
 import { loadReadyContentV5 } from '../src/content/ready-content-v5.ts';
@@ -93,7 +94,7 @@ export async function prepareRehearsal() {
   return { db, saved, result, idMap };
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file:///${process.argv[1].replaceAll('\\', '/')}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { db, result } = await prepareRehearsal();
   console.log(
     `Rehearsal: converted ${String(result.written)} translations and ${String(result.boards.converted)} saved boards, reset ${String(result.boards.reset)}`,

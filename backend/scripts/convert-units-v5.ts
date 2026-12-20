@@ -31,6 +31,7 @@
  * Git: the before-images are the live content and the students' boards. <decisions.json> is an object by "unit/player":
  * { "stranger/<player id>": "reset" }. Without it, no board may lose anything.
  */
+import { pathToFileURL } from 'node:url';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadReadyContent, type ReadyContent } from '../src/content/ready-content.ts';
@@ -527,7 +528,7 @@ async function main(args: string[]): Promise<void> {
   }
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file:///${process.argv[1].replaceAll('\\', '/')}`).href)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   main(process.argv.slice(2)).catch((error: unknown) => {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;

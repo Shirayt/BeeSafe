@@ -20,6 +20,7 @@
  *   <data.json> is a LocalData file, an export of the stage_state table as a list of rows (Supabase: player_id,
  *   unit_id, key, value), or an object holding that list as "stageState" or "stage_state".
  */
+import { pathToFileURL } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isRecord, type JsonValue } from '@beesafe/shared';
 
@@ -237,5 +238,4 @@ function main(args: string[]): void {
   );
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file:///${process.argv[1].replaceAll('\\', '/')}`).href)
-  main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));
