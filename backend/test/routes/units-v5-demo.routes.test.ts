@@ -73,6 +73,7 @@ describe('the ready-made units', () => {
       name: 'Class',
       organizationId: org.id,
       academicYear: null,
+      ownerId: ids.teacher,
     });
     await repositories.memberships.join(classroom.id, ids.student);
     await repositories.assignments.createMany({
@@ -268,6 +269,7 @@ describe('a teacher previews their draft', () => {
       name: 'Class',
       organizationId: org.id,
       academicYear: null,
+      ownerId: ids.teacher,
     });
     await repositories.memberships.join(classroom.id, ids.teacher);
     const classes = (await teacher.get('/api/teacher/classes?lang=ar').expect(200)).body as {
@@ -281,5 +283,30 @@ describe('a teacher previews their draft', () => {
       .post(`/api/teacher/classes/${classroom.id}/assignments`)
       .send({ unitId: 'feed' });
     expect([200, 201]).toContain(assigned.status);
+  });
+
+  test('another teacher, even a member of the class, cannot see or use its classes, progress or assignments', async () => {
+    const { teacher, otherTeacher, student, repositories, ids } = await setUp();
+    const org = await repositories.organizations.create({ name: 'Demo', type: 'program' });
+    const classroom = await repositories.classes.create({
+      name: 'Class',
+      organizationId: org.id,
+      academicYear: null,
+      ownerId: ids.teacher,
+    });
+    await repositories.memberships.join(classroom.id, ids.teacher);
+    await repositories.memberships.join(classroom.id, ids.student);
+    await teacher.post(`/api/teacher/classes/${classroom.id}/assignments`).send({ unitId: 'feed' });
+    await teacher.get(`/api/teacher/classes/${classroom.id}/progress`).expect(200);
+    const hidden = (await otherTeacher.get('/api/teacher/classes').expect(200)).body as {
+      classes: unknown[];
+    };
+    expect(hidden.classes).toEqual([]);
+    await otherTeacher.get(`/api/teacher/classes/${classroom.id}/progress`).expect(404);
+    await otherTeacher
+      .post(`/api/teacher/classes/${classroom.id}/assignments`)
+      .send({ unitId: 'bully' })
+      .expect(404);
+    await student.get(`/api/teacher/classes/${classroom.id}/progress`).expect(403);
   });
 });

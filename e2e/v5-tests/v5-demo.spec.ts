@@ -57,3 +57,21 @@ test('Noa’s phone still opens with its brief in the demo, for a student', asyn
   await page.goto('/units/stranger/stages/1');
   await expect(page.getByRole('button', { name: 'בואו נתחיל בחקירה!' })).toBeVisible();
 });
+
+test('the four ready-made units, feed included, open the same phone investigation with their own content', async ({
+  page,
+  request,
+}) => {
+  const player = await newPlayer(page, request, 'student');
+  await player.update({ beeChosen: true });
+  const titles = new Set<string>();
+  for (const id of READY) {
+    await page.goto(`/units/${id}/stages/1`);
+    await expect(
+      page.getByRole('button', { name: /בואו נתחיל|רמה מאתגרת|פתחי את הטלפון/ }).first(),
+    ).toBeVisible();
+    titles.add(await page.getByRole('heading', { level: 1 }).innerText());
+  }
+  /* Four units, four titles, one page */
+  expect(titles.size).toBe(4);
+});

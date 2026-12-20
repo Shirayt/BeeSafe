@@ -11,14 +11,24 @@ const CLIENT_URL = `http://localhost:${String(CLIENT_PORT)}`;
 const CI = Boolean(process.env.CI);
 
 export default defineConfig({
-  testDir: './v5-tests',
   fullyParallel: false,
   workers: 1,
   forbidOnly: CI,
   retries: CI ? 2 : 0,
   reporter: CI ? 'github' : 'list',
   use: { baseURL: CLIENT_URL, locale: 'he-IL', trace: 'on-first-retry' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'v5', testDir: './v5-tests', use: { ...devices['Desktop Chrome'] } },
+    /* The live app's own specs for what the demo shares with it: the teacher's class pages, assigning units and
+       following progress, Arabic, sign-in, the map and the unit-creation page, and the student feed investigation */
+    {
+      name: 'v5-shared-specs',
+      testDir: './tests',
+      testMatch:
+        /(dashboard|class-assignments|arabic|login|app|create-unit|phone-feed|phone-generic|phone-investigation|map-and-closet|certificate)\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
   webServer: [
     {
       command: 'npm run dev:login:v5 --workspace @beesafe/backend -- --empty-assignments',
