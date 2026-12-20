@@ -23,6 +23,33 @@ export function postgresDb(url: string): Db & { close: () => Promise<void> } {
   };
 }
 
+/**
+ * A database that runs a function inside one transaction, on one connection. `Db.query` may send each query on a
+ * different pooled connection, so a `begin` sent through it would not hold: offline tools that must lock, check and
+ * write together use this instead. The transaction commits when `run` resolves and rolls back when it throws
+ */
+export interface TransactionalDb {
+  transaction<T>(run: (tx: Db) => Promise<T>): Promise<T>;
+}
+
+/** Supabase, or any Postgres, at `url`, for transactions. One connection, so nothing else shares the pool */
+export function postgresTransactionalDb(url: string): TransactionalDb & { close: () => Promise<void> } {
+  const sql = postgres(url, { prepare: false, max: 1, onnotice: () => undefined });
+  return {
+    async transaction<T>(run: (tx: Db) => Promise<T>): Promise<T> {
+      const result = await sql.begin(async (tx) =>
+        run({
+          async query<Row extends object>(text: string, params: readonly unknown[] = []) {
+            return (await tx.unsafe(text, params as postgres.ParameterOrJSON<never>[])) as unknown as Row[];
+          },
+        }),
+      );
+      return result as T;
+    },
+    close: () => sql.end({ timeout: 5 }),
+  };
+}
+
 /** A timestamptz column as ISO 8601 in UTC with milliseconds (2026-12-16T08:00:00.000Z), as the types have it */
 export const iso = (column: string): string =>
   `to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;

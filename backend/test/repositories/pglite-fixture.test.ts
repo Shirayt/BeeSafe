@@ -18,7 +18,8 @@ test('the fixture calls the hook once after the initial schema and before the la
   } finally {
     await pg.close();
   }
-});
+  /* It builds a whole database inside the test, which takes longer than the default when every suite runs at once */
+}, 30_000);
 
 test('the fixture rejects an unknown stop point before opening a database', async () => {
   await expect(migratedDatabase(undefined, { stopBefore: 'missing.sql' })).rejects.toThrow(
