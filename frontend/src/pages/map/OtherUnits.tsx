@@ -1,4 +1,4 @@
-import { STAGE_COUNT, type ScoreView, type UnitView } from '@beesafe/shared';
+import { STAGE_COUNT, type ScoreView, type UnitViewV5 } from '@beesafe/shared';
 import { useTranslation } from 'react-i18next';
 import { useUpdateMe } from '../../api/me.ts';
 import { useUnitContent } from '../../content/unit-content.ts';
@@ -10,7 +10,7 @@ function UnitButton({
   index,
   scores,
 }: {
-  view: UnitView;
+  view: UnitViewV5;
   index: number;
   scores: readonly ScoreView[];
 }) {
@@ -55,7 +55,7 @@ export function OtherUnits({
   scores,
   hidden,
 }: {
-  units: readonly UnitView[];
+  units: readonly UnitViewV5[];
   currentId: string;
   scores: readonly ScoreView[];
   hidden: boolean;

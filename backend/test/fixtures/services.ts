@@ -1,10 +1,10 @@
 // The services as the container builds them, on a memory store and a clock the test sets.
-import { createLocalRepositories } from '../../src/repositories/local/create-local-repositories.ts';
+import { createLocalRepositories } from '../../legacy/repositories/local/create-local-repositories.ts';
 import { MemoryStore } from '../../src/repositories/local/memory-store.ts';
 import { FeedService } from '../../src/services/feed.service.ts';
 import { PlayersService } from '../../src/services/players.service.ts';
 import { ProgressService } from '../../src/services/progress.service.ts';
-import { UnitsService } from '../../src/services/units.service.ts';
+import { UnitsService } from '../../legacy/services/units.service.ts';
 import { content } from './content.ts';
 
 /** Two players, as the client makes their IDs */

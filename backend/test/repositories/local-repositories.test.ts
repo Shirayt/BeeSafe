@@ -1,7 +1,7 @@
 // The local repositories, on both stores: every contract, plus what only these implementations do.
 import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
-import { createLocalRepositories } from '../../src/repositories/local/create-local-repositories.ts';
+import { createLocalRepositories } from '../../legacy/repositories/local/create-local-repositories.ts';
 import { FileStore } from '../../src/repositories/local/file-store.ts';
 import { emptyData } from '../../src/repositories/local/local-data.ts';
 import { MemoryStore } from '../../src/repositories/local/memory-store.ts';

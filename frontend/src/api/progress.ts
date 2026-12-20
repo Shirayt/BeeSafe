@@ -13,7 +13,6 @@ import type {
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { request, segment } from './http.ts';
 import { queryKeys } from './query-keys.ts';
-import { unitsV5Demo } from './units-mode.ts';
 
 export const listScores = async (signal?: AbortSignal): Promise<ScoreView[]> =>
   (await request<ScoresResponse>('GET', '/me/scores', { signal })).scores;
@@ -46,7 +45,7 @@ export const saveStageState = async ({
   (
     await request<StageStateResponse>('PUT', `/me/units/${segment(unitId)}/state/${segment(key)}`, {
       /* The version 5 build says so, from a constant of the build: a tab still running another build never sends it */
-      body: { value, ...(unitsV5Demo() && { units: 'v5' as const }) } satisfies SaveStageStateRequest,
+      body: { value, units: 'v5' } satisfies SaveStageStateRequest,
     })
   ).state;
 

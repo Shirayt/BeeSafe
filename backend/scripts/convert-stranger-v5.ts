@@ -24,14 +24,10 @@ import {
   type PhoneThread,
   type PictureId,
 } from '@beesafe/shared';
-import { phoneInvestigation as arabic } from '../../frontend/src/content/stranger-v5/legacy/ar.ts';
-import { phoneInvestigation as hebrew } from '../../frontend/src/content/stranger-v5/legacy/he.ts';
-import type {
-  CaseAppId,
-  CaseVisual,
-  PhoneInvestigationText,
-} from '../../frontend/src/content/stranger-v5/legacy/types.ts';
-import { itemId } from '../../frontend/src/content/stranger-v5/legacy/item-ids.ts';
+import { phoneInvestigation as arabic } from '../legacy/story/ar.ts';
+import { phoneInvestigation as hebrew } from '../legacy/story/he.ts';
+import type { CaseAppId, CaseVisual, PhoneInvestigationText } from '../legacy/story/types.ts';
+import { itemId } from '../legacy/story/item-ids.ts';
 
 /**
  * What the old content has that the v5 case does not keep, because the game never reads it:
@@ -485,11 +481,11 @@ export function convertStrangerCase(story: PhoneInvestigationText): Converted {
 /** Where the converted files are, from the repository's root: the cases the server sends with the unit, the
     descriptions the game reads for any unit's pictures, and the ids of saved boards for the cutover */
 export const STRANGER_PATHS = {
-  he: 'backend/content/he/phone-cases/stranger.json',
-  ar: 'backend/content/ar/phone-cases/stranger.json',
+  he: 'backend/legacy/data/he/phone-cases/stranger.json',
+  ar: 'backend/legacy/data/ar/phone-cases/stranger.json',
   altsHe: 'frontend/src/content/phone-view/picture-alts.he.json',
   altsAr: 'frontend/src/content/phone-view/picture-alts.ar.json',
-  savedBoardIds: 'frontend/src/content/stranger-v5/saved-board-ids.json',
+  savedBoardIds: 'backend/legacy/story/saved-board-ids.json',
 } as const;
 
 /** The converted stories, each as the file it is written to (STRANGER_PATHS) */

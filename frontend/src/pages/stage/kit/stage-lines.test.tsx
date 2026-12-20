@@ -6,22 +6,10 @@ import { beeKingdomOf } from '../../../test/bee-kingdoms.ts';
 import { phoneCaseOf } from '../../../test/phone-cases.ts';
 import { swarmOfReady } from '../../../test/swarms.ts';
 import { timeMachineOf } from '../../../test/time-machines.ts';
-import { unit } from '../../../test/fixtures.ts';
 import { renderWithProviders } from '../../../test/render.tsx';
 import { mockStudentApi } from '../../../test/student-api.ts';
 import { QueenBOpening } from './QueenBLines.tsx';
-import { StageLinesContext, stageLinesOf } from './stage-lines.ts';
-
-const NONE = {};
-
-test('a stage’s lines come from the data the server sent for it, then from the unit’s own stage', () => {
-  const sent = { opening: 'פתיחה מהשרת', hints: ['רמז מהשרת'] };
-  expect(stageLinesOf(1, unit({ id: 'a' }), { phoneCase: sent as never })).toBe(sent);
-  expect(stageLinesOf(4, unit({ id: 'a' }), { swarm: sent as never })).toBe(sent);
-  const own = unit({ id: 'b', s2: { hints: ['רמז של היחידה'] } });
-  expect(stageLinesOf(2, own, NONE)).toEqual(expect.objectContaining({ hints: ['רמז של היחידה'] }));
-  expect(stageLinesOf(3, unit({ id: 'c' }), NONE)).toBeUndefined();
-});
+import { StageLinesContext } from './stage-lines.ts';
 
 test('QueenB opens a stage with its own line, or with the general one for the stage when it has none', async () => {
   mockStudentApi();

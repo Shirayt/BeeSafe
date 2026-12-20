@@ -1,10 +1,11 @@
+import { assignableFromRepository } from '../../legacy/services/assignable-units.ts';
 // The Postgres repositories, on PGlite with the tables of supabase/migrations/: every contract, plus what only
 // these implementations do.
 import { describe, expect, test, vi } from 'vitest';
-import { createPostgresRepositories } from '../../src/repositories/postgres/create-postgres-repositories.ts';
-import { syncReadyContent } from '../../src/repositories/postgres/sync-ready-content.ts';
+import { createPostgresRepositories } from '../../legacy/repositories/postgres/create-postgres-repositories.ts';
+import { syncReadyContent } from '../../legacy/repositories/postgres/sync-ready-content.ts';
 import { ClassAssignmentsService } from '../../src/services/class-assignments.service.ts';
-import { loadReadyContent } from '../../src/content/ready-content.ts';
+import { loadReadyContent } from '../../legacy/content/ready-content.ts';
 import { content, newUnit } from '../fixtures/content.ts';
 import { emptyTables, migratedDatabase, pgliteDb } from '../fixtures/pglite.ts';
 import { educationContract } from './contracts/education.contract.ts';
@@ -95,7 +96,7 @@ test('class progress takes the same number of queries for one student and for a 
     await memberships.join(classroom.id, playerId);
     await scores.saveBest({ playerId, unitId: 'stranger', stage: 1, bestXp: 10 });
   };
-  const service = new ClassAssignmentsService(counted);
+  const service = new ClassAssignmentsService(counted, assignableFromRepository(counted.units));
   const measure = async () => {
     queries = 0;
     const result = await service.progress(PLAYER_1, classroom.id);

@@ -33,6 +33,14 @@ export interface UnitRow {
   unit: JsonRecord;
   createdBy: string;
   createdAt: string;
+  document?:
+    | {
+        updatedAt: string;
+        revision: string;
+        source: 'teacher' | 'ai';
+        status: 'draft' | 'review' | 'approved';
+      }
+    | undefined;
 }
 
 export interface LocalData extends z.infer<z.ZodObject<typeof educationFields>> {
@@ -68,6 +76,14 @@ const unitRowSchema = z.strictObject({
   unit: z.record(z.string(), z.unknown()),
   createdBy: z.string(),
   createdAt: dateTime,
+  document: z
+    .strictObject({
+      updatedAt: dateTime,
+      revision: z.string(),
+      source: z.enum(['teacher', 'ai']),
+      status: z.enum(['draft', 'review', 'approved']),
+    })
+    .optional(),
 }) satisfies z.ZodType<UnitRow>;
 
 const legacySchema = z.strictObject({

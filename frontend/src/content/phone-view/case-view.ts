@@ -1,6 +1,6 @@
 /**
  * The view the phone shows for a unit's phone case, in the language the unit comes in. The case arrives with the unit from
- * the server (UnitView.phoneCase); what the case leaves to the game (an app's name, QueenB's question, the date on the
+ * the server (unit.s1); what the case leaves to the game (an app's name, QueenB's question, the date on the
  * phone) and the description a screen reader says for each picture are the game's, per language.
  */
 import type { PhoneCase } from '@beesafe/shared';

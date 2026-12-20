@@ -8,9 +8,9 @@ import type {
   SaveStageStateRequest,
   ScoreView,
   StageStateView,
-  UnitView,
   UpdatePlayerRequest,
 } from '@beesafe/shared';
+import type { UnitView } from '@beesafe/shared/legacy';
 import { http, HttpResponse } from 'msw';
 import { applyChanges } from '../api/me.ts';
 import { player as makePlayer, unitView } from './fixtures.ts';
@@ -19,6 +19,7 @@ import { swarmOfReady } from './swarms.ts';
 import { timeMachineOf } from './time-machines.ts';
 import { phoneCaseOf } from './phone-cases.ts';
 import { server } from './server.ts';
+import defaultUnit from '../../../backend/content/he/v5-units/stranger.json';
 
 export interface StudentApiOptions {
   player?: Partial<Player>;
@@ -65,14 +66,22 @@ export const TEMPLATE_STAGES = {
     chatName: 'אורי',
     warnings: [
       {
+        id: 'f0',
         screen: 'chat',
         text: 'שלחי תמונה שלך',
         sign: 'בקשת תמונה',
         why: 'לא שולחים תמונות',
         reply: 'לא שולחת.',
       },
-      { screen: 'group', text: 'מי רוצה להיפגש?', sign: 'פגישה', why: 'לא נפגשים עם זרים', reply: 'לא באה.' },
-      { text: 'קישור למתנה', sign: 'קישור', why: 'קישור לא מוכר מסוכן', reply: 'לא לוחצת.' },
+      {
+        id: 'f1',
+        screen: 'group',
+        text: 'מי רוצה להיפגש?',
+        sign: 'פגישה',
+        why: 'לא נפגשים עם זרים',
+        reply: 'לא באה.',
+      },
+      { id: 'f2', text: 'קישור למתנה', sign: 'קישור', why: 'קישור לא מוכר מסוכן', reply: 'לא לוחצת.' },
     ],
     tricky: [{ screen: 'chat', text: 'מה שלומך?', why: 'שאלה רגילה' }],
     story: { plea: 'עזרי לי עם בריונים', thanks: 'תודה על העזרה' },
@@ -134,7 +143,8 @@ export function mockStudentApi({
     stageState: { ...stageState },
     changes: [] as string[],
   };
-  const find = (id: string | readonly string[] | undefined) => units.find((view) => view.unit.id === id);
+  const views = units.map(gameUnitView);
+  const find = (id: string | readonly string[] | undefined) => views.find((view) => view.unit.id === id);
   const stateView = (key: string, value: JsonValue | undefined): StageStateView | null =>
     value === undefined
       ? null
@@ -188,7 +198,7 @@ export function mockStudentApi({
       state.stageState[`${unitId}/${key}`] = value;
       return HttpResponse.json({ state: stateView(key, value) });
     }),
-    http.get('/api/units', () => HttpResponse.json({ units })),
+    http.get('/api/units', () => HttpResponse.json({ units: views })),
     http.get('/api/units/:unitId', ({ params }) => {
       const view = find(params.unitId);
       return view
@@ -197,4 +207,15 @@ export function mockStudentApi({
     }),
   );
   return state;
+}
+
+/** Give lightweight UI fixtures the complete unit document that the route receives. */
+export function gameUnitView({ unit, phoneCase, beeKingdom, timeMachine, swarm, ...view }: UnitView) {
+  const stages = {
+    s1: phoneCase ?? defaultUnit.s1,
+    s2: beeKingdom ?? ('s2' in unit ? unit.s2 : defaultUnit.s2),
+    s3: timeMachine ?? ('s3' in unit ? unit.s3 : defaultUnit.s3),
+    s4: swarm ?? unit.s4 ?? defaultUnit.s4,
+  };
+  return { ...view, unit: { ...unit, ...stages, templateVersion: 5 } };
 }

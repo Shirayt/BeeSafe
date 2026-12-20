@@ -1,14 +1,7 @@
-/**
- * Where version 5 units are kept (Step 9c of docs/phone-catalog.md). Built beside the live `UnitsRepository` and not part
- * of `Repositories`: production still serves version 4, and nothing reads or writes through this until the coordinated
- * cutover, when it takes the place of the version 4 one. So there is no union of the two versions anywhere.
- *
- * The same rules as every repository (repositories.ts): async, a missing record is `null`, what comes back is a copy, and
- * the ID, the dates and the unit's source and status are the repository's and the service's, never the author's.
- */
+/** Storage contract for teacher-authored units and their revision checks. */
 import type { UnitV5 } from '@beesafe/shared';
 
-/** Who made a unit. A ready-made one (`ready`) is written by the content sync, never through here */
+/** Who made a unit. Reviewed catalog units use separate storage */
 export type UnitSourceV5 = 'teacher' | 'ai';
 export type UnitStatusV5 = 'draft' | 'review' | 'approved';
 

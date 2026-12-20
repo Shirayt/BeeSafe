@@ -8,8 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { ARABIC, DEFAULT_LANG, PSEUDO_LANG } from '../i18n/languages.ts';
 import { pseudoLocalize } from '../i18n/pseudo.ts';
 import { queenb } from './he/queenb.ts';
-import { phoneFeed } from './he/phone-feed.ts';
-import { phoneGeneric } from './he/phone-generic.ts';
 import { beeKingdom } from './he/bee-kingdom.ts';
 import { swarm } from './he/swarm.ts';
 import { timeMachine } from './he/time-machine.ts';
@@ -23,8 +21,6 @@ const CONTENT: Record<string, Partial<ContentSections>> & { [DEFAULT_LANG]: Cont
   [DEFAULT_LANG]: {
     stages,
     queenb,
-    phoneGeneric,
-    phoneFeed,
     beeKingdom,
     timeMachine,
     swarm,

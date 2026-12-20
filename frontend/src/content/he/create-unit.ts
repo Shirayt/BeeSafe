@@ -1,11 +1,10 @@
 import type { CreateUnitText } from '../types.ts';
 
-/* The topics suggested on the unit creation page, and the author of a shared unit */
 export const createUnit: CreateUnitText = {
   topics: [
-    { label: 'בריונות ברשת', unitId: 'bully', words: /בריונ|חרם|החרמ|הצק|מציק|לעג|עלבו|קלל|פוגע/ },
-    { label: 'שיתוף תמונות', unitId: 'share', words: /שיתו|תמונ|פרטיות|פרטים אישיים|מידע אישי|מיקום|סיסמ/ },
-    { label: 'דימוי עצמי ופילטרים', unitId: 'feed', words: /דימוי|פילטר|פיד|השווא|לייק|אלגורית/ },
+    { label: 'בריונות ברשת' },
+    { label: 'שיתוף תמונות' },
+    { label: 'דימוי עצמי ופילטרים' },
     { label: 'הונאות וקישורים חשודים' },
   ],
 };

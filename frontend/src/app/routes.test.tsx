@@ -5,7 +5,7 @@ import { expect, test } from 'vitest';
 import { unitView } from '../test/fixtures.ts';
 import { renderApp } from '../test/render.tsx';
 import { server } from '../test/server.ts';
-import { mockStudentApi } from '../test/student-api.ts';
+import { gameUnitView, mockStudentApi } from '../test/student-api.ts';
 
 const titleIs = async (title: string) => {
   await waitFor(() => {
@@ -43,10 +43,10 @@ test('a stage loads its unit and shows it in the stage header', async () => {
     http.get('/api/units/bully', () =>
       /* A rich unit comes with its Bee Kingdom, as the server sends it */
       HttpResponse.json({
-        unit: {
+        unit: gameUnitView({
           ...unitView({ id: 'bully', title: 'בריונות', rich: true }),
           beeKingdom: beeKingdomOf('stranger', 'he'),
-        },
+        }),
       }),
     ),
   );

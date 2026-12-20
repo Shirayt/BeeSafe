@@ -12,7 +12,6 @@ import { beeKingdomOf } from '../test/bee-kingdoms.ts';
 import { kingdomPlanFor } from '../pages/stage/bee-kingdom/kingdom-messages.ts';
 import { scanMessage } from '../pages/stage/bee-kingdom/lens-scan.ts';
 import type { KingdomMessage } from './types.ts';
-import { unitIdForTopic } from '../pages/teacher/create-unit/create-unit.ts';
 import { ARABIC } from '../i18n/languages.ts';
 import { phoneViewOf } from '../test/phone-cases.ts';
 import * as ar from './ar/index.ts';
@@ -23,8 +22,6 @@ import type { ContentSections } from './types.ts';
 const SECTIONS = [
   'stages',
   'queenb',
-  'phoneGeneric',
-  'phoneFeed',
   'beeKingdom',
   'timeMachine',
   'swarm',
@@ -173,13 +170,6 @@ test('every Arabic question QueenB suggests has an answer, as in Hebrew', () => 
   const { suggestedQuestions } = ar.queenb;
   for (const question of Object.values(suggestedQuestions).flat())
     expect(replyTo(question, context(ar.queenb)).text, question).not.toBe(ar.queenb.noAnswer);
-});
-
-test('each suggested topic leads to its own ready-made unit, in Arabic as in Hebrew', () => {
-  for (const { label, unitId } of ar.createUnit.topics)
-    expect(unitIdForTopic(label, ar.createUnit.topics), label).toBe(unitId ?? null);
-  for (const { label, unitId } of he.createUnit.topics)
-    expect(unitIdForTopic(label, he.createUnit.topics), label).toBe(unitId ?? null);
 });
 
 test('the microphone listens in Arabic for words written as the browser writes them, without diacritics', () => {

@@ -3,16 +3,15 @@ import { join } from 'node:path';
 import {
   DEFAULT_UNIT_ID,
   DEFAULT_LANG,
-  parseRichUnit,
-  parseUnit,
   problemsOfBeeKingdom,
   problemsOfPhoneCase,
   problemsOfSwarm,
   type Swarm,
   type PhoneCase,
 } from '@beesafe/shared';
+import { parseRichUnit, parseUnit } from '@beesafe/shared/legacy';
 import { expect, test } from 'vitest';
-import { ContentError, loadReadyContent } from '../../src/content/ready-content.ts';
+import { ContentError, loadReadyContent } from '../../legacy/content/ready-content.ts';
 import { content, newUnit } from '../fixtures/content.ts';
 import { temporaryFolder } from '../fixtures/temporary-folder.ts';
 
@@ -164,10 +163,10 @@ test('stops on a post tag that is not a topic ID', async () => {
 
 /* Phone cases (stage 1): one file per unit in a language's phone-cases folder, named by the unit's ID */
 const hebrewCase = JSON.parse(
-  await readFile(new URL('../../content/he/phone-cases/stranger.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../../legacy/data/he/phone-cases/stranger.json', import.meta.url), 'utf8'),
 ) as PhoneCase;
 const arabicCase = JSON.parse(
-  await readFile(new URL('../../content/ar/phone-cases/stranger.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../../legacy/data/ar/phone-cases/stranger.json', import.meta.url), 'utf8'),
 ) as PhoneCase;
 
 async function writeCases(dir: string, lang: string, cases: Record<string, unknown>): Promise<void> {

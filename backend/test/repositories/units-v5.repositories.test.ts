@@ -1,16 +1,19 @@
 // Step 9c.2 of docs/phone-catalog.md: version 5 units saved and read back, on storage of their own (memory, and PGlite with
 // the real migrations). Nothing here touches the live version 4 repositories, and a test checks they are unaffected.
+import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
-import { loadReadyContent } from '../../src/content/ready-content.ts';
+import { loadReadyContent } from '../../legacy/content/ready-content.ts';
+import { FileStore } from '../../src/repositories/local/file-store.ts';
 import { LocalUnitsV5Repository } from '../../src/repositories/local/local-units-v5.repository.ts';
-import { createPostgresRepositories } from '../../src/repositories/postgres/create-postgres-repositories.ts';
+import { createPostgresRepositories } from '../../legacy/repositories/postgres/create-postgres-repositories.ts';
 import { PostgresUnitsV5Repository } from '../../src/repositories/postgres/postgres-units-v5.repository.ts';
-import { syncReadyContent } from '../../src/repositories/postgres/sync-ready-content.ts';
+import { syncReadyContent } from '../../legacy/repositories/postgres/sync-ready-content.ts';
 import { content } from '../fixtures/content.ts';
 import { emptyTables, migratedDatabase, pgliteDb } from '../fixtures/pglite.ts';
 import { unitsV5RepositoryContract } from './contracts/units-v5.contract.ts';
 import { PLAYER_1, PLAYER_2 } from './contracts/setup.ts';
 import { draftV5 } from '../fixtures/units-v5.ts';
+import { temporaryFolder } from '../fixtures/temporary-folder.ts';
 
 const pg = await migratedDatabase();
 const db = pgliteDb(pg);
@@ -26,6 +29,18 @@ const postgres = async () => {
 
 describe('on memory', () => {
   unitsV5RepositoryContract(() => Promise.resolve(new LocalUnitsV5Repository()));
+});
+
+test('a local draft survives reopening the file and keeps its edit revision', async () => {
+  const file = join(await temporaryFolder(), 'units.json');
+  const open = async () => new LocalUnitsV5Repository({}, await FileStore.open(file));
+  const created = await (await open()).create({ unit: draftV5(), createdBy: PLAYER_1, source: 'teacher' });
+
+  const reopened = await open();
+  expect(await reopened.findById(created.unit.id)).toEqual(created);
+  const published = await reopened.publish(created.unit.id, { revision: created.revision });
+  expect(published?.status).toBe('approved');
+  expect(await (await open()).findById(created.unit.id)).toEqual(published);
 });
 
 describe('on Postgres', () => {

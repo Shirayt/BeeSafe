@@ -13,9 +13,9 @@ import {
   type Targets,
   v4Baseline,
 } from '../../scripts/convert-units-v5.ts';
-import { loadReadyContent } from '../../src/content/ready-content.ts';
+import { loadReadyContent } from '../../legacy/content/ready-content.ts';
 import { loadReadyContentV5 } from '../../src/content/ready-content-v5.ts';
-import { syncReadyContent } from '../../src/repositories/postgres/sync-ready-content.ts';
+import { syncReadyContent } from '../../legacy/repositories/postgres/sync-ready-content.ts';
 import { emptyTables, migratedDatabase, pgliteDb, pgliteTransactionalDb } from '../fixtures/pglite.ts';
 
 const pg = await migratedDatabase();
@@ -24,10 +24,7 @@ const tx = pgliteTransactionalDb(pg);
 const v4 = await loadReadyContent(undefined, undefined, { hideDevUnits: true });
 const v5 = await loadReadyContentV5();
 const idMap = JSON.parse(
-  readFileSync(
-    new URL('../../../frontend/src/content/stranger-v5/saved-board-ids.json', import.meta.url),
-    'utf8',
-  ),
+  readFileSync(new URL('../../legacy/story/saved-board-ids.json', import.meta.url), 'utf8'),
 ) as Record<string, string>;
 const targets: Targets = {
   units: v5.units,

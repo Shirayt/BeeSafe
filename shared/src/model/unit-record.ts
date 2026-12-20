@@ -2,9 +2,6 @@
 import type { RichUnit } from '../unit/parse-unit.ts';
 import type { Unit } from '../unit/unit.generated.ts';
 
-/** The ready-made unit a player is shown until they choose another (`Player.currentUnitId` null) */
-export const DEFAULT_UNIT_ID = 'stranger';
-
 /** A unit with its ID: every stored unit has one. A ready-made unit can be rich (check `rich` first) */
 export type StoredUnit = (Unit | RichUnit) & { id: string };
 

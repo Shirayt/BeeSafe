@@ -6,10 +6,10 @@ import { beeKingdom as hebrewText } from '../he/bee-kingdom.ts';
 import { forLevel, kingdomPlanFor } from '../../pages/stage/bee-kingdom/kingdom-messages.ts';
 import { scanMessage } from '../../pages/stage/bee-kingdom/lens-scan.ts';
 import { beeKingdomOf } from '../../test/bee-kingdoms.ts';
-import { beeKingdom as oldArabic } from './legacy/kingdom.ar.ts';
-import { beeKingdom as oldHebrew } from './legacy/kingdom.he.ts';
-import { oldLens } from './legacy/kingdom-scan.ts';
-import type { BeeKingdomText } from './legacy/kingdom-types.ts';
+import { beeKingdom as oldArabic } from '../../../../backend/legacy/story/kingdom.ar.ts';
+import { beeKingdom as oldHebrew } from '../../../../backend/legacy/story/kingdom.he.ts';
+import { oldLens } from '../../../../backend/legacy/story/kingdom-scan.ts';
+import type { BeeKingdomText } from '../../../../backend/legacy/story/kingdom-types.ts';
 
 const WORLDS = [0, 1, 2, 3] as const;
 const unmarked = (parts: { text: string; marked: boolean }[]) =>

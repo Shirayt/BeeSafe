@@ -1,11 +1,4 @@
-import {
-  isRichUnit,
-  STAGE_COUNT,
-  type StageNumber,
-  type StageStateKey,
-  type StoredUnit,
-} from '@beesafe/shared';
-import { unitsV5Demo } from '../../api/units-mode.ts';
+import { STAGE_COUNT, type StageNumber, type StageStateKey } from '@beesafe/shared';
 
 const STAGE_PAGES = {
   1: 'phone-investigation',
@@ -14,8 +7,9 @@ const STAGE_PAGES = {
   4: 'swarm',
 } as const satisfies Record<StageNumber, string>;
 
-type GamePage = (typeof STAGE_PAGES)[StageNumber];
-export type StagePageId = GamePage | 'phone-feed' | 'phone-generic';
+export type StagePageId = (typeof STAGE_PAGES)[StageNumber];
+
+export const stagePageFor = (stage: StageNumber): StagePageId => STAGE_PAGES[stage];
 
 /** What a stage page saves beyond XP, under its key (/me/units/:unitId/state/:key); the stage route loads it with
     the unit, so the page does not wait for it after its code */
@@ -25,15 +19,6 @@ const PAGE_STATE: Partial<Record<StagePageId, StageStateKey>> = {
 };
 
 export const stageStateKeyOf = (page: StagePageId): StageStateKey | undefined => PAGE_STATE[page];
-
-export const stagePageV5 = (stage: StageNumber): GamePage => STAGE_PAGES[stage];
-
-/** The page that plays stage `stage` of `unit` */
-export function stagePageFor(stage: StageNumber, unit: StoredUnit): StagePageId {
-  if (unitsV5Demo() || stage !== 1 || isRichUnit(unit)) return stagePageV5(stage);
-  // Only v4 still serves these two phone games.
-  return unit.id === 'feed' ? 'phone-feed' : 'phone-generic';
-}
 
 /** The address of a stage's page */
 export const stagePath = (unitId: string, stage: StageNumber): string =>

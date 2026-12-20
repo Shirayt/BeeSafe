@@ -12,7 +12,7 @@ import { UnlockDialog } from '../kit/UnlockDialog.tsx';
 import { useStageXp } from '../kit/use-stage-xp.ts';
 import type { StagePageProps } from '../stage-page-props.ts';
 import { dayNameOf } from './day-name.ts';
-import { planFor } from './levels.ts';
+import { buildTimeMachinePlan } from './levels.ts';
 import { FuturePhoto, SignComb, TimeDial, TimeTape } from './MachineParts.tsx';
 import { Screen } from './scene/Screen.tsx';
 import page from './time-machine.css?inline';
@@ -44,7 +44,7 @@ export function TimeMachinePage({ unit, stage, timeMachine }: StagePageProps) {
   const { xp, add: addXp, set: setXp, reset: resetXp } = useStageXp();
   const { saveXp, unlocked, closeUnlocked } = useStageProgress(unit.id, stage);
 
-  const plan = useMemo(() => planFor(unit, content, timeMachine), [unit, content, timeMachine]);
+  const plan = useMemo(() => buildTimeMachinePlan(timeMachine, content), [content, timeMachine]);
   const dayName = useCallback(
     (day: number) => dayNameOf(contentLang, day, (other) => t('timeMachine.room.dayNumber', { day: other })),
     [contentLang, t],

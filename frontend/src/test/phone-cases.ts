@@ -4,10 +4,10 @@
  */
 import type { PhoneCase } from '@beesafe/shared';
 import { viewOfCase } from '../content/phone-view/case-view.ts';
-import arabicMissingPackage from '../../../backend/content/ar/phone-cases/missing-package.json';
-import arabicStranger from '../../../backend/content/ar/phone-cases/stranger.json';
-import hebrewMissingPackage from '../../../backend/content/he/phone-cases/missing-package.json';
-import hebrewStranger from '../../../backend/content/he/phone-cases/stranger.json';
+import arabicMissingPackage from '../../../backend/legacy/data/ar/phone-cases/missing-package.json';
+import arabicStranger from '../../../backend/legacy/data/ar/phone-cases/stranger.json';
+import hebrewMissingPackage from '../../../backend/legacy/data/he/phone-cases/missing-package.json';
+import hebrewStranger from '../../../backend/legacy/data/he/phone-cases/stranger.json';
 import type { PhoneView } from '../content/types.ts';
 
 type Lang = 'he' | 'ar';

@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import type { BeeKingdom, PhoneCase, Swarm, TimeMachine, UnitV5 } from '@beesafe/shared';
 
-const CONTENT = new URL('../content/', import.meta.url);
+const CONTENT = new URL('../legacy/data/', import.meta.url);
 
 export const STRANGER_ID = 'stranger';
 export const LANGUAGES = ['he', 'ar'] as const;
@@ -85,7 +85,7 @@ export const fileText = (value: unknown): string => `${JSON.stringify(value, nul
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   for (const lang of LANGUAGES) {
-    const target = new URL(strangerV5Path(lang), CONTENT);
+    const target = new URL(strangerV5Path(lang), new URL('../content/', import.meta.url));
     const config = (await resolveConfig(fileURLToPath(target))) ?? {};
     writeFileSync(target, await format(fileText(assembleStranger(lang)), { ...config, parser: 'json' }));
     console.log(`Wrote ${strangerV5Path(lang)}`);

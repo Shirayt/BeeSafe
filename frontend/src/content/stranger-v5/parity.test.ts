@@ -3,10 +3,10 @@
 // step 7); buildPhoneView's own behaviour is tested in phone-view/build-phone-view.test.ts, with cases that are not Noa's.
 import { problemsOfPhoneCase } from '@beesafe/shared';
 import { describe, expect, test } from 'vitest';
-import type { PhoneInvestigationText } from './legacy/types.ts';
+import type { PhoneInvestigationText } from '../../../../backend/legacy/story/types.ts';
 import { phoneCaseOf, phoneViewOf } from '../../test/phone-cases.ts';
-import { phoneInvestigation as arabic } from './legacy/ar.ts';
-import { phoneInvestigation as hebrew } from './legacy/he.ts';
+import { phoneInvestigation as arabic } from '../../../../backend/legacy/story/ar.ts';
+import { phoneInvestigation as hebrew } from '../../../../backend/legacy/story/he.ts';
 
 /* The old story in the shape the screens read now: profiles in a list, the image search as a list of what it finds, a
    photo searchable by its flag, and Dani's picture by its file instead of its name */

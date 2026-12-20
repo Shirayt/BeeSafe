@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 /* Where the dev server sends /api. The browser calls the dev server's own origin, so it needs no CORS */
 const API_PROXY_TARGET = process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3000';
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   // Tailwind for the regular screens (src/styles/tailwind.css)
   plugins: [
     react(),
@@ -39,8 +39,6 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: { sourcemap: true },
-  /* The version 5 demo (vite build --mode v5demo, npm run dev:v5): src/api/units-mode.ts reads it */
-  ...(mode === 'v5demo' && { define: { 'import.meta.env.VITE_UNITS_V5_DEMO': '"1"' } }),
   test: {
     restoreMocks: true,
     unstubGlobals: true,
@@ -65,4 +63,4 @@ export default defineConfig(({ mode }) => ({
       },
     ],
   },
-}));
+});

@@ -80,7 +80,7 @@ test('the first visit: QueenB is dressed, and the map remembers her on the next 
 
 test('a stage’s saved XP shows on the map, and the next stage opens', async ({ page, request }) => {
   const player = await newPlayer(page, request);
-  await player.update({ beeChosen: true });
+  await player.update({ beeChosen: true, currentUnitId: 'stranger' });
   await player.saveScore('stranger', 1, 40);
   await page.goto('/');
   await expect(page.getByText('+40 XP')).toBeVisible();

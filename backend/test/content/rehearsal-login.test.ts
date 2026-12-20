@@ -33,5 +33,5 @@ test('it refuses a database from the environment, and production', () => {
   );
   expect(() => rehearsalConfig({ DATA_STORE: 'supabase' })).toThrow('makes its own database');
   expect(() => rehearsalConfig({ NODE_ENV: 'production' })).toThrow('makes its own database');
-  expect(rehearsalConfig({})).toMatchObject({ UNITS_V5: true, DATA_STORE: 'supabase' });
+  expect(rehearsalConfig({})).toMatchObject({ DATA_STORE: 'supabase' });
 });

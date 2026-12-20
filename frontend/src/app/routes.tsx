@@ -81,11 +81,11 @@ export function createRoutes(queryClient: QueryClient, i18n: I18n): RouteObject[
             /* The cached unit when there is one (units do not change once saved), else the API's; then what its
                stage page saved, if it saves something. The player and the scores, for QueenB, load with them */
             const loadUnit = async () => {
-              const { unit } = await queryClient.query({
+              await queryClient.query({
                 ...unitQuery(unitId, lang()),
                 staleTime: session.role === 'student' ? 0 : 'static',
               });
-              const key = stageStateKeyOf(stagePageFor(stage, unit));
+              const key = stageStateKeyOf(stagePageFor(stage));
               if (key) await queryClient.query(stageStateQuery(unitId, key)).catch(ignore);
             };
             await Promise.all([loadUnit(), loadPlayer()]);

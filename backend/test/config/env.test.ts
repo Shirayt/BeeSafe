@@ -13,8 +13,6 @@ test('every setting has a default, safe for running on this computer', () => {
     DATA_FILE: DEFAULT_DATA_FILE,
     TRUST_PROXY_HOPS: 0,
     LOG_LEVEL: 'info',
-    UNITS_V5_DEMO: false,
-    UNITS_V5: false,
     GENERATION_PROVIDER: 'mock',
   });
 });
@@ -25,7 +23,8 @@ test('reads the settings from the environment, as text', () => {
       NODE_ENV: 'production',
       PORT: '8080',
       CLIENT_ORIGIN: 'https://beesafe.example',
-      DATA_STORE: 'memory',
+      DATA_STORE: 'supabase',
+      DATABASE_URL: 'postgres://db.example/beesafe',
       DATA_FILE: 'data/other.json',
       LOG_LEVEL: 'warn',
     }),
@@ -33,7 +32,8 @@ test('reads the settings from the environment, as text', () => {
     NODE_ENV: 'production',
     PORT: 8080,
     CLIENT_ORIGIN: 'https://beesafe.example',
-    DATA_STORE: 'memory',
+    DATA_STORE: 'supabase',
+    DATABASE_URL: 'postgres://db.example/beesafe',
     DATA_FILE: resolve('data/other.json'),
     LOG_LEVEL: 'warn',
   });

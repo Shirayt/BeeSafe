@@ -3,10 +3,9 @@ import { lazy, useMemo, type ComponentType, type LazyExoticComponent } from 'rea
 import { useParams } from 'react-router';
 import { unitQuery } from '../../api/units.ts';
 import { useContentLang } from '../../i18n/content-lang.ts';
-import { unitsV5Demo } from '../../api/units-mode.ts';
 import { useUnitContent } from '../../content/unit-content.ts';
 import { stagesOfUnitV5 } from '../../content/unit-v5.ts';
-import { StageLinesContext, stageLinesOf } from './kit/stage-lines.ts';
+import { StageLinesContext } from './kit/stage-lines.ts';
 import { useBuddyStagePlace } from '../../queenb/buddy/use-buddy.ts';
 import { parseStageNumber, stagePageFor, type StagePageId } from './stage-pages.ts';
 import type { StagePageProps } from './stage-page-props.ts';
@@ -15,12 +14,6 @@ import type { StagePageProps } from './stage-page-props.ts';
 const STAGE_PAGES: Record<StagePageId, LazyExoticComponent<ComponentType<StagePageProps>>> = {
   'phone-investigation': lazy(async () => ({
     default: (await import('./phone-investigation/PhoneInvestigationPage.tsx')).PhoneInvestigationPage,
-  })),
-  'phone-feed': lazy(async () => ({
-    default: (await import('./phone-feed/PhoneFeedPage.tsx')).PhoneFeedPage,
-  })),
-  'phone-generic': lazy(async () => ({
-    default: (await import('./phone-generic/PhoneGenericPage.tsx')).PhoneGenericPage,
   })),
   'bee-kingdom': lazy(async () => ({
     default: (await import('./bee-kingdom/BeeKingdomPage.tsx')).BeeKingdomPage,
@@ -50,11 +43,14 @@ export function StageRoute() {
   const unit = useUnitContent(data);
   // The game and QueenB must read the same stage data.
   const { stages, stageLines } = useMemo(() => {
-    const stages = unitsV5Demo() ? stagesOfUnitV5(unit) : data;
-    return { stages, stageLines: stageLinesOf(stage, unit, stages) };
-  }, [stage, unit, data]);
+    const stages = stagesOfUnitV5(unit);
+    return {
+      stages,
+      stageLines: [stages.phoneCase, stages.beeKingdom, stages.timeMachine, stages.swarm][stage - 1],
+    };
+  }, [stage, unit]);
   useBuddyStagePlace(stage, stageLines, stage !== TIME_MACHINE_STAGE);
-  const StagePage = STAGE_PAGES[stagePageFor(stage, unit)];
+  const StagePage = STAGE_PAGES[stagePageFor(stage)];
   const { phoneCase, beeKingdom, timeMachine, swarm } = stages;
   return (
     <StageLinesContext value={stageLines}>

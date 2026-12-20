@@ -2,13 +2,9 @@ import {
   DEFAULT_UNIT_ID,
   type GenerateUnitRequest,
   type GenerateUnitResponse,
-  type CreateUnitRequest,
   type ListUnitsQuery,
-  type ListUnitsResponse,
   type PublishUnitRequest,
   type UnitQuery,
-  type UnitResponse,
-  type UnitView,
   type UnitViewV5,
   type UpdateUnitRequest,
   type ValidateUnitRequest,
@@ -18,9 +14,9 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { isApiError, request, segment } from './http.ts';
 import { queryKeys } from './query-keys.ts';
 
-export const listUnits = async (lang: string, signal?: AbortSignal): Promise<UnitView[]> =>
+export const listUnits = async (lang: string, signal?: AbortSignal): Promise<UnitViewV5[]> =>
   (
-    await request<ListUnitsResponse>(
+    await request<{ units: UnitViewV5[] }>(
       'GET',
       `/units?${new URLSearchParams({ lang } satisfies ListUnitsQuery).toString()}`,
       { signal },
@@ -28,17 +24,14 @@ export const listUnits = async (lang: string, signal?: AbortSignal): Promise<Uni
   ).units;
 
 /** One unit; a ready-made one in `lang` when it has a translation, else in the language it was written in */
-export const getUnit = async (unitId: string, lang: string, signal?: AbortSignal): Promise<UnitView> =>
+export const getUnit = async (unitId: string, lang: string, signal?: AbortSignal): Promise<UnitViewV5> =>
   (
-    await request<UnitResponse>(
+    await request<{ unit: UnitViewV5 }>(
       'GET',
       `/units/${segment(unitId)}?${new URLSearchParams({ lang } satisfies UnitQuery).toString()}`,
       { signal },
     )
   ).unit;
-
-export const createUnit = async (unit: CreateUnitRequest['unit']): Promise<UnitView> =>
-  (await request<UnitResponse>('POST', '/units', { body: { unit } satisfies CreateUnitRequest })).unit;
 
 /** The units the map shows, in `lang` */
 export const unitsQuery = (lang: string) =>
@@ -71,23 +64,6 @@ export const currentUnitQuery = (currentUnitId: string | null, lang: string) =>
       }
     },
   });
-
-export function useCreateUnit() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: createUnit,
-    /* The new unit is cached as it is; the lists it joins are fetched again */
-    onSuccess: (created) => {
-      queryClient.setQueryData(queryKeys.units.detail(created.unit.id, created.unit.lang), created);
-      return queryClient.invalidateQueries({ queryKey: queryKeys.units.lists });
-    },
-  });
-}
-
-/*
- * The version 5 demo's units (docs/phone-catalog.md, step 9d): the same paths, with a whole version 5 document in `unit`.
- * Only a server started with UNITS_V5_DEMO answers these.
- */
 
 /** Generates an unsaved draft for teacher review. */
 export const generateUnitV5 = async (
