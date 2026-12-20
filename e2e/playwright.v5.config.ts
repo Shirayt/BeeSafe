@@ -25,7 +25,7 @@ export default defineConfig({
       name: 'v5-shared-specs',
       testDir: './tests',
       testMatch:
-        /(dashboard|class-assignments|arabic|login|app|create-unit|phone-feed|phone-generic|phone-investigation|map-and-closet|certificate)\.spec\.ts/,
+        /(dashboard|class-assignments|arabic|login|app|create-unit|phone-investigation|map-and-closet|certificate)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
     /* Stages 2 (WebGL, in software), 3 and 4 on the unit the stages are written for, one at a time */

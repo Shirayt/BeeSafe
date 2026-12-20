@@ -10,6 +10,7 @@ test('a teacher makes a unit, approves every stage, assigns it and plays it from
   page,
   request,
 }) => {
+  test.skip(test.info().project.name === 'v5-shared-specs', 'The legacy assignment simulation is v4 only');
   const player = await newPlayer(page, request, 'teacher');
   await player.update({ beeChosen: true });
   await page.goto('/teacher/create-unit');

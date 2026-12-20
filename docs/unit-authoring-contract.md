@@ -227,7 +227,7 @@ Errors (`ErrorBody`):
 | 401/403 | `session_required`, `teacher_required` | Not signed in, or a student.                                                                                                                                                                                           |
 | 429     | `generation_rate_limited`              | Ten drafts an hour per teacher, one at a time per teacher, four at once on the server. `details`: `{ reason: 'hourly_limit' \| 'one_at_a_time' \| 'busy', retryAfterSeconds }`.                                        |
 | 502     | `generation_failed`                    | After three attempts there is still no valid draft. `details`: `{ attempts, reason: 'malformed' \| 'invalid' \| 'policy' \| 'provider', problems, policy }` (codes and places, never texts). **No draft is returned.** |
-| 504     | `generation_timeout`                   | Every attempt took too long (60 seconds each). Try again.                                                                                                                                                              |
+| 504     | `generation_timeout`                   | The generation deadline expired (45 seconds per attempt, 90 seconds total). Try again.                                                                                                                                 |
 
 Page behaviour: disable the button while a request is pending (generation takes seconds with a real provider). On 502 and 504 keep the teacher's input and offer to try again. Never save the draft without the teacher pressing Save. Show `advice` as hints, as the editor does for a draft the teacher wrote.
 
@@ -237,7 +237,7 @@ Page behaviour: disable the button while a request is pending (generation takes 
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /units/:unitId/translations` | Owner only. Check the draft and compare it with the original using `translationProblemsV5`. Check the original revision and, for edits, the translation revision. |
 
-**Demo integration target.** Use the isolated v5 environment for saving and owner preview. Production continues to serve v4. The editor should use `checkDraftV5` or the validation endpoint. Keep the revision outside the unit JSON. Disable Save during a pending request. On `409 unit_changed`, preserve the local edits and offer to reload before trying again. Never automatically overwrite the newer draft. See the [demo plan](phone-catalog.md#12-demo-plan).
+**Demo editor.** Use the isolated v5 environment for saving and owner preview. Production continues to serve v4. The editor should use `checkDraftV5` or the validation endpoint. Keep the revision outside the unit JSON. Disable Save during a pending request. On `409 unit_changed`, preserve the local edits and offer to reload before trying again. Never automatically overwrite the newer draft. See the [demo plan](phone-catalog.md#12-demo-plan).
 
 ## 10. What a page can rely on
 
@@ -245,3 +245,9 @@ Page behaviour: disable the button while a request is pending (generation takes 
 - Nothing in the unit is the name of a character, a unit, or a special case: the games decide only from the data above.
 - A text longer than its limit, a list shorter than its minimum, or a field the template does not have is always an error, never silently cut or ignored. The one place the game uses fewer than a list holds is stated above (the first 20, 6, 10 and 8).
 - The page does not write `id`, `n`, `demo` or `mine`.
+
+### Connecting a model in the v5 demo
+
+The demo defaults to the deterministic mock. To bind a server-side SDK, pass `generation: { provider: new ModelProvider(model, send), moderator }` to `createV5DemoContainer`. The server owns the SDK credentials and model choice. The browser sends neither. Implement `ModelTransport` in `backend/src/generation/model-provider.ts` with the SDK's JSON output mode, abort signal, maximum output tokens, completion status and actual token counts. A failed or truncated response cannot become a draft. The generation service requires a moderator for this adapter and still validates the resulting JSON.
+
+No vendor, credential or billing integration ships with this skeleton. Before enabling a paid provider, set a spending limit, evaluate both languages and review moderation. Keep the teacher's explicit save step.

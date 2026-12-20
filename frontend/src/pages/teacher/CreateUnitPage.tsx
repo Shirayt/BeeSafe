@@ -1,3 +1,5 @@
+import { unitsV5Demo } from '../../api/units-mode.ts';
+import { DraftFlowV5 } from './create-unit/DraftFlowV5.tsx';
 import { STAGES, type Unit } from '@beesafe/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -51,11 +53,12 @@ export function CreateUnitPage() {
   /* A new unit starts the whole flow again: a new key forgets everything it held */
   const [run, setRun] = useState(0);
   usePageStyles(SHEETS);
+  const Flow = unitsV5Demo() ? DraftFlowV5 : CreateUnitFlow;
   return (
     <>
       <title>{t('createUnit.pageTitle')}</title>
       <TeacherHeader />
-      <CreateUnitFlow
+      <Flow
         key={run}
         onNew={() => {
           setRun((previous) => previous + 1);

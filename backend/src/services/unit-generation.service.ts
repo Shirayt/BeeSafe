@@ -21,6 +21,7 @@ import {
   type UnitV5,
 } from '@beesafe/shared';
 import { AppError } from '../errors/app-error.ts';
+import { ModelProvider } from '../generation/model-provider.ts';
 import { GenerationLimits } from '../generation/limits.ts';
 import { policyProblems, textsOf, type Moderator } from '../generation/policy.ts';
 import { correctionMessage, requestMessage, systemPrompt } from '../generation/prompt.ts';
@@ -101,6 +102,8 @@ export class UnitGenerationService {
   readonly #clock: () => number;
 
   constructor(options: UnitGenerationOptions) {
+    if (options.provider instanceof ModelProvider && !options.moderator)
+      throw new Error('Model generation requires a moderator');
     this.#provider = options.provider;
     this.#limits = options.limits ?? new GenerationLimits();
     this.#maxAttempts = options.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;

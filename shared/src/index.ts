@@ -1,3 +1,4 @@
+export { FIXED_STRINGS_V5 } from './unit/translation.ts';
 // The public entry point of @beesafe/shared: what the client and the server may use. Anything not exported here
 // is internal to the package.
 

@@ -1,5 +1,7 @@
 import {
   DEFAULT_UNIT_ID,
+  type GenerateUnitRequest,
+  type GenerateUnitResponse,
   type CreateUnitRequest,
   type ListUnitsQuery,
   type ListUnitsResponse,
@@ -86,7 +88,17 @@ export function useCreateUnit() {
  * Only a server started with UNITS_V5_DEMO answers these.
  */
 
-/** Checks a version 5 draft on the server. Saves nothing */
+/** Generates an unsaved draft for teacher review. */
+export const generateUnitV5 = async (
+  body: GenerateUnitRequest,
+  signal?: AbortSignal,
+): Promise<GenerateUnitResponse> => request('POST', '/units/generate', { body, signal });
+
+export const myDraftsV5 = async (signal: AbortSignal): Promise<UnitViewV5[]> => {
+  const { units } = await request<{ units: UnitViewV5[] }>('GET', '/units', { signal });
+  return units.filter((u) => u.mine && u.status === 'draft' && u.revision);
+};
+
 export const validateUnitV5 = async (unit: unknown): Promise<ValidateUnitResponse> =>
   request<ValidateUnitResponse>('POST', '/units/validate', { body: { unit } satisfies ValidateUnitRequest });
 

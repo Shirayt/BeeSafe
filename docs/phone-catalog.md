@@ -1,8 +1,6 @@
 # One phone investigation for every unit
 
-**Current priority: the demo.** Follow [section 12](#12-demo-plan) for the remaining work and [section 13](#13-demo-acceptance-check) for the walkthrough. See [section 15](#15-replacing-v4) for the production switch and legacy cleanup.
-
-**Before integrating the teacher dashboard**, follow [section 16](#16-integrating-class-ownership-and-the-teacher-dashboard). Class ownership can ship on v4. The v5 data conversion is a separate release.
+**Current priority** is the [database release plan](#19-database-release-plan). Release class ownership on v4 first. Switch the four existing units and saved boards to v5 in a separate coordinated release. Sections 12 and 13 cover the isolated demo.
 
 Every unit plays the same phone game: the student explores the phone, collects clues onto the board, and connects two clues by choosing the right explanation. A unit supplies only its content, as a validated phone case in `s1`. Adding a new topic is a content operation, with no code change.
 
@@ -682,16 +680,11 @@ Nothing here was run against the live database except read-only queries (`begin 
 
 ### C. Create-unit frontend, for the teammate
 
-The create-unit page still posts a v4 unit and its assign step is simulated. Requests, in order:
-
-- Build the unit as v5 JSON (`docs/examples/unit-minimal.json`), check it with `POST /api/units/validate` (`checkDraftV5`), save with `POST /api/units`, and edit with `PUT /api/units/:id {unit, revision}` (409 `unit_changed` means reload).
-- Use `createUnitV5`, `updateUnitV5` and `validateUnitV5` in `frontend/src/api/units.ts`, and `unitsV5Demo()` to choose the flow. The v4 flow stays until cutover.
-- Assign with `POST /api/teacher/classes/:classId/assignments`, which now checks ownership. Replace the simulated step only after the unit is published, because the assignment accepts ready-made units today.
-- Do not add game code for a new unit: preview it at `/units/:id/stages/1` to `4`.
+The v5 demo editor generates an unsaved draft from the existing topic form. Teachers review each stage, validate, save privately, preview the four games and reopen drafts for revision-checked edits. A conflict preserves the local text until the teacher explicitly reloads. Restarting the demo server clears drafts. The v4 build retains its original form and simulated assignment. Real assignments remain limited to ready units on the class page.
 
 ### D. v5 browser results
 
-`npm run test:e2e:v5` has three projects: `v5` (the demo's own), `v5-shared-specs` (the live app's specs for what the demo shares: class pages, assigning, progress, Arabic, login, map, certificate) and `v5-stages` (stages 2 to 4, WebGL in software, one at a time). The live app's phone-feed, phone-generic and create-unit specs are v4-only and are not run in v5.
+`npm run test:e2e:v5` has three projects: `v5` (the demo's own), `v5-shared-specs` (the live app's specs for what the demo shares: class pages, assigning, progress, Arabic, login, map, certificate) and `v5-stages` (stages 2 to 4, WebGL in software, one at a time). The live app's phone-feed, phone-generic and simulated assignment tests are v4-only and are not run in v5.
 
 ## 18. Step 10a: AI generation infrastructure (demo, no paid provider)
 
@@ -719,3 +712,42 @@ The create-unit page still posts a v4 unit and its assign step is simulated. Req
 - _Rated by a person_ (`rating-sheet.md`, written for every run, 1 to 5): educational accuracy, logical connections between clues, quality of wrong explanations, age appropriateness, consistency across the four games, and the quality of the Hebrew or Arabic. A native reader rates each language, and a second reader rates the same drafts to check they agree.
 - _Output:_ `report.json`, `report.md`, `rating-sheet.md` and `drafts/<case>.json`. `--compare a/report.json b/report.json` prints candidates side by side. Runs go to `eval-runs/`, which git ignores.
 - _The mock's result is the baseline, and it shows its limits:_ 100% valid on the first answer (it is a template), the same sentences repeated, and a weak wrong explanation in a quarter of its options. A model that does worse on validity and better on these measures is the better one.
+
+## 19. Database release plan
+
+This is the current execution order. Sections 15–17 give the detailed checks and historical rehearsal results. Keep the two releases independent so a failed unit conversion never requires undoing class ownership. Hold paid generation until the database work is verified.
+
+The last read-only Supabase check found one class with one active teacher, no ownership columns, four approved ready units (`stranger`, `bully`, `share`, `feed`), eight v4 translations (Hebrew and Arabic), no other units and three `stranger` case rows. Treat these as a baseline. Recount on the target before each release. Keep `missing-package` out of production.
+
+### 1. Preserve the integration and establish the database baseline
+
+- [ ] Review and checkpoint the combined PR #32, editor, provider skeleton and PR #33 changes. Record the deployed revision and retain a runnable rollback build for each release. Confirm who controls Supabase and automatic deployments before merging anything.
+- [ ] Compare the remote migration ledger and actual schema with a fresh local reconstruction. The initial tables use local version `20261216120000` and remote version `20261216203410`. Account for the three earlier storage migrations and verify the private auth tables. Follow section 17 before renaming files or repairing history. Never replay existing tables or run a blind database push.
+- [ ] Restore a backup into a restricted disposable database. Verify the restore, migration history, permissions, class memberships, assignments, unit IDs and translations, scores and saved state. Keep exports and credentials outside Git. The synthetic PGlite rehearsal alone does not establish restore readiness.
+
+### 2. Release A — Malka’s class ownership migration on v4
+
+- [ ] On the restored copy, run the exact guard from `20261219120000_class_ownership.sql` across all classes, including archived ones. Resolve any class with zero or multiple active teachers before proceeding. Apply the migration once and verify the owner IDs, generated role, both constraints and index.
+- [ ] Test a new class, its owner’s dashboard, assignment and progress. A different teacher must see no class or progress and cannot assign. Verify the four v4 units and student progress still work.
+- [ ] For production, freeze writes and deploys, verify a fresh backup, repeat the guard, apply only the reviewed migration and deploy the ownership-aware v4 build immediately. Old writers cannot insert classes with the new required owner. Repeat the checks before reopening writes. Follow section 17 for rollback.
+- [ ] Record this verified ownership-aware v4 release as the rollback target for release B.
+
+### 3. Build persistent v5 storage and the offline conversion
+
+- [ ] Keep the memory demo isolated. Wire a production v5 container to PostgreSQL for accounts, classes, progress and units. The existing `PostgresUnitsV5Repository` selects teacher and AI documents only. Add a ready-unit read path for approved v5 translations, with tests for both languages and missing or invalid records. Confirm teacher drafts survive restart, stay private, and reject stale edits. Keep assignments restricted to eligible ready units.
+- [ ] Separate v5 content updates from server startup. Disable the old v4 ready-content sync for the new release and stop all old instances before conversion. Prove that restarting the new server cannot overwrite a migrated row. The existing JSON and version columns can hold v5.
+- [ ] Build a dry-run and transactional apply tool. Compare current translation payloads with the reviewed v4 originals and investigate content drift. Validate all eight replacement documents with `parseUnitV5` and each language pair with `translationProblemsV5`. Require editorial approval of redesigned investigations. Match rows by unit ID and language, preserve metadata and references, and refuse missing, duplicate, unexpected or changed input. Handle newly discovered teacher or AI units separately before proceeding.
+- [ ] Run `backend/scripts/migrate-saved-boards.ts` on a restricted export of `stage_state`. It converts an export only. Implement the database write step keyed by player, unit and state key. Compare original values before writing. Review all mapping exceptions, including dropped links or cards and malformed boards. Block on unresolved losses. Verify each board with the real game reader in both languages. Never reset other saved state by default.
+- [ ] In one transaction, lock and recheck the affected rows, update the eight translation payloads and versions in place, and write only changed case boards. Verify expected keys and counts before commit. A repeat run must be a no-op on identical v5 data and stop on mixed or divergent data. Keep a protected before-image of every changed row.
+
+### 4. Rehearse release B on the restored database
+
+- [ ] Run the complete conversion twice and inject a failure midway to prove rollback. Compare IDs, owners, assignments, players, XP, wardrobe, scores, non-case state and private sessions with the baseline. Verify the three previously observed boards individually if still present.
+- [ ] Start the production-style v5 build against the copy. Open all four stages of all four units in both languages. Test the redesigned feed investigation, resume a saved board, complete an assignment, check the teacher dashboard and confirm another teacher is denied. Create, edit, reload and preview a new private draft after a server restart.
+- [ ] Run the full repository checks and browser suites. Rehearse reverting the changed rows and restarting the ownership-aware v4 release. Record the results, duration and release owner. Stop if restoration, content review or any required check fails.
+
+### 5. Release B — coordinated v5 switch and cleanup
+
+- [ ] Freeze writes, pause deployments and stop old sync jobs. Capture and verify a fresh backup and inventory. Rerun dry-run against that snapshot. Apply the rehearsed transaction, then deploy the matching v5 backend and frontend together. Check both languages, board restoration, assignments, progress and a restart before reopening writes.
+- [ ] On failure before reopening, roll back the transaction or restore the exact changed rows under the freeze and redeploy release A. Keep class ownership intact. After reopening, preserve new writes and fix forward. If restoration is unavoidable, reconcile post-backup writes on a new copy before switching over.
+- [ ] Once stable, follow section 15D to remove v4 runtime code, `rich`, legacy stage routes, duplicate stories and demo switches. Keep rollback artifacts outside the runtime. Recheck the production build and restart. Track teacher publishing, teacher translations and paid AI as separate work.

@@ -222,6 +222,7 @@ test('in Arabic the teacher sees the server’s units translated, with the same 
   request,
 }) => {
   await newPlayer(page, request, 'teacher');
+  const v5 = test.info().project.name === 'v5-shared-specs';
   const { units } = (await (await page.request.get('/api/units?lang=ar')).json()) as {
     units: { unit: { id: string; lang: string; title: string } }[];
   };
@@ -230,7 +231,7 @@ test('in Arabic the teacher sees the server’s units translated, with the same 
     ['bully', 'ar'],
     ['share', 'ar'],
     ['feed', 'ar'],
-    ['missing-package', 'ar'],
+    ...(v5 ? [] : [['missing-package', 'ar']]),
   ]);
   await page.goto('/?lang=ar');
   await expect(page).toHaveTitle('BeeSafe · مساري');
