@@ -56,6 +56,13 @@ export interface UnitsV5Repository {
    * was): nothing is written then
    */
   update(id: string, change: UnitChangeV5): Promise<UnitRecordV5 | null>;
+  /**
+   * Publishes a draft (section 20 of docs/phone-catalog.md): the unit and its translation become `approved`, and it gets a
+   * new revision, so a page still editing the draft is refused. Only if the unit is still a draft with exactly this
+   * revision, checked in the same step as the write, so a publish and an edit can never both succeed. `null` otherwise,
+   * and nothing is written
+   */
+  publish(id: string, expected: { revision: string }): Promise<UnitRecordV5 | null>;
   /** The units a player made, in the order they were saved */
   listByCreator(playerId: string): Promise<UnitRecordV5[]>;
   /** A saved unit by its ID, in the language it was written in. It holds no rule about who may see it */

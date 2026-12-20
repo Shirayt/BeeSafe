@@ -87,6 +87,33 @@ describe('on Postgres', () => {
     expect((await units.findById(created.unit.id))?.status).toBe('approved');
   });
 
+  test('publishing approves the unit row and its translation together, and never a ready-made unit', async () => {
+    const units = await postgres();
+    const created = await units.create({ unit: draftV5(), createdBy: PLAYER_1, source: 'teacher' });
+    await new Promise((resolve) => setTimeout(resolve, 3));
+    await units.publish(created.unit.id, { revision: created.revision });
+    expect(
+      await db.query(
+        `select u.status as unit, t.status as translation from units u join unit_translations t on t.unit_id = u.id
+         where u.id = $1`,
+        [created.unit.id],
+      ),
+    ).toEqual([{ unit: 'approved', translation: 'approved' }]);
+    const ready = await db.query(`select u.status, t.status as t, t.updated_at::text as at from units u
+      join unit_translations t on t.unit_id = u.id where u.id = 'stranger' order by t.lang`);
+    const revision = (
+      await db.query<{ r: string }>(
+        `select to_char(updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as r
+         from unit_translations where unit_id = 'stranger' limit 1`,
+      )
+    )[0]?.r;
+    expect(await units.publish('stranger', { revision: revision ?? '' })).toBeNull();
+    expect(
+      await db.query(`select u.status, t.status as t, t.updated_at::text as at from units u
+      join unit_translations t on t.unit_id = u.id where u.id = 'stranger' order by t.lang`),
+    ).toEqual(ready);
+  });
+
   test('an edit never reaches a ready-made unit, or a unit of version 4', async () => {
     const units = await postgres();
     expect(

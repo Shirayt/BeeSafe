@@ -5,6 +5,9 @@
  */
 import { defineConfig, devices } from '@playwright/test';
 
+/* The tests' own saves are marked as the version 5 build's (support/player.ts): the workers inherit this */
+process.env.BEESAFE_UNITS_V5 = '1';
+
 const SERVER_PORT = 3101;
 const CLIENT_PORT = 5175;
 const CLIENT_URL = `http://localhost:${String(CLIENT_PORT)}`;

@@ -172,5 +172,81 @@ export function unitsV5RepositoryContract(setUp: () => Promise<UnitsV5Repository
         expect(await units.listByCreator('0b1f6a1e-5c3d-4e2a-9f10-6a7b8c9d0e99')).toEqual([]);
       });
     });
+
+    /* Section 20 of docs/phone-catalog.md: a teacher publishes a draft so it can be assigned to their classes */
+    describe('publishing', () => {
+      const saved = async (units: UnitsV5Repository) =>
+        units.create({ unit: draftV5(), createdBy: PLAYER_1, source: 'teacher' });
+      /* PGlite's clock ticks in milliseconds: the revision is a time, so a write is always in a later one */
+      const tick = () => new Promise((resolve) => setTimeout(resolve, 3));
+
+      test('a draft becomes approved with a new revision, and keeps its content, owner, source and creation time', async () => {
+        const units = await setUp();
+        const created = await saved(units);
+        await tick();
+        const published = await units.publish(created.unit.id, { revision: created.revision });
+        expect(published).toEqual({
+          ...created,
+          status: 'approved',
+          updatedAt: expect.stringMatching(ISO_DATE_TIME) as unknown,
+          revision: expect.any(String) as unknown,
+        });
+        expect(published?.revision).not.toBe(created.revision);
+        expect(await units.findById(created.unit.id)).toEqual(published);
+      });
+
+      test('from a revision that is no longer current, or a unit already published or not there, nothing is written', async () => {
+        const units = await setUp();
+        const created = await saved(units);
+        await tick();
+        const edited = await units.update(created.unit.id, {
+          unit: draftV5('bully', 'he', 'נערך'),
+          expected: { revision: created.revision, status: 'draft' },
+        });
+        expect(await units.publish(created.unit.id, { revision: created.revision })).toBeNull();
+        expect(await units.findById(created.unit.id)).toEqual(edited);
+        if (!edited) throw new Error('not edited');
+        await tick();
+        const published = await units.publish(created.unit.id, { revision: edited.revision });
+        expect(published?.status).toBe('approved');
+        if (!published) throw new Error('not published');
+        expect(await units.publish(created.unit.id, { revision: published.revision })).toBeNull();
+        expect(await units.publish('no-such-unit', { revision: created.revision })).toBeNull();
+        expect(await units.publish('stranger', { revision: created.revision })).toBeNull();
+      });
+
+      test('a published unit is read-only: an edit from any revision writes nothing', async () => {
+        const units = await setUp();
+        const created = await saved(units);
+        await tick();
+        const published = await units.publish(created.unit.id, { revision: created.revision });
+        if (!published) throw new Error('not published');
+        for (const expected of [
+          { revision: created.revision, status: 'draft' as const },
+          { revision: published.revision, status: 'draft' as const },
+        ])
+          expect(
+            await units.update(created.unit.id, { unit: draftV5('bully', 'he', 'אחרי'), expected }),
+          ).toBeNull();
+        expect(await units.findById(created.unit.id)).toEqual(published);
+      });
+
+      test('an edit and a publish from the same revision at the same time: exactly one succeeds', async () => {
+        const units = await setUp();
+        const created = await saved(units);
+        await tick();
+        const [edited, published] = await Promise.all([
+          units.update(created.unit.id, {
+            unit: draftV5('bully', 'he', 'במקביל'),
+            expected: { revision: created.revision, status: 'draft' },
+          }),
+          units.publish(created.unit.id, { revision: created.revision }),
+        ]);
+        expect([edited, published].filter((result) => result !== null)).toHaveLength(1);
+        const now = await units.findById(created.unit.id);
+        if (published) expect(now).toEqual({ ...published });
+        else expect(now).toEqual(edited);
+      });
+    });
   });
 }

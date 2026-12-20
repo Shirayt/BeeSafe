@@ -13,6 +13,7 @@ import {
   type ListUnitsQuery,
   type LoginRequest,
   type PublishPostRequest,
+  type PublishUnitRequest,
   type RecordVisitRequest,
   type SaveScoreRequest,
   type SaveStageStateRequest,
@@ -75,6 +76,11 @@ export const updateUnitBody = z.object({
   unit: z.unknown().refine((value) => value !== undefined, 'Required'),
   revision: z.string().min(1).max(100),
 });
+
+/* Publishing a version 5 unit (POST /api/units/:unitId/publish): the revision the page holds */
+export const publishUnitBody = z.strictObject({
+  revision: z.string().min(1).max(100),
+}) satisfies z.ZodType<PublishUnitRequest>;
 
 export const createUnitBody = z.object({ unit: z.record(z.string(), z.unknown()) });
 

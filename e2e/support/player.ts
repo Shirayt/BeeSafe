@@ -60,8 +60,10 @@ export async function newPlayer(
       ok(created);
       return ((await created.json()) as { unit: { unit: { id: string } } }).unit.unit.id;
     },
+    /* The version 5 build marks its saves (docs/phone-catalog.md, section 20, B8), and its configs say so */
     saveStageState: async (unitId, key, value) => {
-      ok(await request.put(`/api/me/units/${unitId}/state/${key}`, { headers, data: { value } }));
+      const data = { value, ...(process.env.BEESAFE_UNITS_V5 === '1' && { units: 'v5' }) };
+      ok(await request.put(`/api/me/units/${unitId}/state/${key}`, { headers, data }));
     },
   };
 }

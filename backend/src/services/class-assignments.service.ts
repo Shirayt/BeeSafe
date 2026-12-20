@@ -25,7 +25,8 @@ export const assignableFromRepository = (units: UnitsRepository): AssignableUnit
       .filter(({ createdBy }) => createdBy === null)
       .map(({ unit }) => ({ id: unit.id, title: unit.title })),
   titleOf: async (unitId, lang) => (await units.findById(unitId, lang))?.unit.title ?? null,
-  isReady: async (unitId) => (await units.findById(unitId))?.createdBy === null,
+  /* The live app assigns ready-made units only */
+  isAssignable: async (_teacherId, unitId) => (await units.findById(unitId))?.createdBy === null,
 });
 
 /** Lists a teacher's assignable classes and assigns one ready-made unit to a class. */
@@ -97,11 +98,11 @@ export class ClassAssignmentsService {
     };
   }
 
-  /** Assign a ready-made unit once, to a class the teacher owns. */
+  /** Assign a unit the teacher may assign (ready-made, or on version 5 their own published one) once, to a class they own. */
   async assign(teacherId: string, classId: string, unitId: string): Promise<AssignClassUnitResponse> {
     await requireOwnedClass(this.#repos, teacherId, classId);
-    if (!(await this.#units.isReady(unitId)))
-      throw new NotFoundError('unit_not_found', 'Ready-made unit not found');
+    if (!(await this.#units.isAssignable(teacherId, unitId)))
+      throw new NotFoundError('unit_not_found', 'Unit not found');
     try {
       await this.#repos.assignments.createMany({
         classIds: [classId],

@@ -13,8 +13,15 @@ export class LocalUnitsV5Repository implements UnitsV5Repository {
   /* The revision of every edit, counted: opaque to everyone else */
   #edits = 0;
   readonly #options: LocalOptions;
+  readonly #onCreated: (id: string) => void;
 
-  constructor(options: Partial<LocalOptions> = {}) {
+  /** `onCreated` hears each new unit's ID: the memory store's assignments check against it, as Postgres's foreign key does */
+  constructor({ onCreated, ...options }: Partial<LocalOptions> & { onCreated?: (id: string) => void } = {}) {
+    this.#onCreated =
+      onCreated ??
+      (() => {
+        /* Nobody listens */
+      });
     this.#options = {
       now: () => new Date(),
       newId: randomUUID,
@@ -38,6 +45,7 @@ export class LocalUnitsV5Repository implements UnitsV5Repository {
       status: 'draft',
     };
     this.#rows.set(id, structuredClone(record));
+    this.#onCreated(id);
     return Promise.resolve(structuredClone(record));
   }
 
@@ -53,6 +61,19 @@ export class LocalUnitsV5Repository implements UnitsV5Repository {
     };
     this.#rows.set(id, structuredClone(changed));
     return Promise.resolve(structuredClone(changed));
+  }
+
+  publish(id: string, expected: { revision: string }): Promise<UnitRecordV5 | null> {
+    const row = this.#rows.get(id);
+    if (row?.revision !== expected.revision || row.status !== 'draft') return Promise.resolve(null);
+    const published: UnitRecordV5 = {
+      ...row,
+      status: 'approved',
+      updatedAt: timestamp(this.#options),
+      revision: this.#nextRevision(),
+    };
+    this.#rows.set(id, structuredClone(published));
+    return Promise.resolve(structuredClone(published));
   }
 
   listByCreator(playerId: string): Promise<UnitRecordV5[]> {

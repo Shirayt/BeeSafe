@@ -79,16 +79,17 @@ export async function createV5DemoContainer(
   const warn = (message: string): void => {
     logger.warn(message);
   };
-  const repositories = createLocalSharedRepositories(
-    new MemoryStore(),
-    new Set(ready.units.map(({ id }) => id)),
-    ready.feedPosts,
-    { now, warn },
-  );
+  /* The units a class can be assigned must exist, as Postgres's foreign key requires: the ready-made ones, and each one a
+     teacher saves here (published units are assigned too, section 20 of docs/phone-catalog.md) */
+  const unitIds = new Set(ready.units.map(({ id }) => id));
+  const repositories = createLocalSharedRepositories(new MemoryStore(), unitIds, ready.feedPosts, {
+    now,
+    warn,
+  });
   return assemble({
     ready,
     repositories,
-    savedUnits: new LocalUnitsV5Repository({ now, warn }),
+    savedUnits: new LocalUnitsV5Repository({ now, warn, onCreated: (id) => unitIds.add(id) }),
     provider,
     hmacKey: config.LOGIN_ID_HMAC_KEY,
     production: false,
@@ -117,7 +118,6 @@ export async function createV5Container(
 ): Promise<ContainerV5> {
   if (!given && (config.DATA_STORE !== 'supabase' || !config.DATABASE_URL))
     throw new Error('UNITS_V5 keeps its data in Postgres: it needs DATA_STORE=supabase and DATABASE_URL');
-  const provider = resolveAuthProvider(config, testProvider);
   const warn = (message: string): void => {
     logger.warn(message);
   };
@@ -131,10 +131,21 @@ export async function createV5Container(
     feedPosts: files.feedPosts,
     postTranslations: files.postTranslations,
   };
-  if (!ready.units.length)
-    logger.warn(
-      'UNITS_V5: no ready-made version 5 unit in the database. Run the conversion (convert-units-v5.ts)',
-    );
+  /* Every reviewed document must be there: a unit or a translation left out (not converted, not approved, broken) would
+     vanish from the classes it is assigned to while the server runs. In production it does not start; elsewhere it
+     says which */
+  const missing = [
+    ...files.units.filter(({ id }) => !fromDb.units.some((unit) => unit.id === id)),
+    ...files.translations.filter(
+      ({ id, lang }) => !fromDb.translations.some((unit) => unit.id === id && unit.lang === lang),
+    ),
+  ].map(({ id, lang }) => `${id}/${lang}`);
+  if (missing.length) {
+    const message = `UNITS_V5: ${String(missing.length)} of the ${String(files.units.length + files.translations.length)} reviewed version 5 documents are not ready in the database (${missing.join(', ')}). Run the conversion (convert-units-v5.ts)`;
+    if (config.NODE_ENV === 'production') throw new Error(message);
+    logger.warn(message);
+  }
+  const provider = resolveAuthProvider(config, testProvider);
   logger.info(
     `UNITS_V5: ${String(ready.units.length)} ready-made version 5 units (${String(ready.translations.length)} translations), from the database`,
   );

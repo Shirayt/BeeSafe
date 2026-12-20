@@ -146,6 +146,7 @@ export type {
   CreateUnitRequest,
   UnitViewV5,
   UpdateUnitRequest,
+  PublishUnitRequest,
   ValidateUnitRequest,
   ValidateUnitResponse,
   ListUnitsQuery,

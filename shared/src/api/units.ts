@@ -92,6 +92,14 @@ export interface UnitViewV5 {
   assignment?: UnitAssignmentSummary;
 }
 
+/**
+ * POST /api/units/:unitId/publish on the version 5 server: the teacher publishes their draft, from the revision their page
+ * holds, so it can be assigned to their classes. It answers with the unit, now `approved` and read-only
+ */
+export interface PublishUnitRequest {
+  revision: string;
+}
+
 /** PUT /api/units/:unitId in the version 5 demo: the whole new document, and the revision it was edited from */
 export interface UpdateUnitRequest {
   unit: unknown;

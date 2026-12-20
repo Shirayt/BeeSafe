@@ -9,9 +9,11 @@
     "playwright.config.ts",
     "playwright.screens.config.ts",
     "playwright.v5.config.ts",
+    "playwright.rehearsal.config.ts",
     "support",
     "tests",
     "screens",
-    "v5-tests"
+    "v5-tests",
+    "rehearsal-tests"
   ]
 }

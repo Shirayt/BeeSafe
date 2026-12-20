@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import type { UnitViewV5, UserRole } from '@beesafe/shared';
 import request from 'supertest';
 import { beforeEach, describe, expect, test } from 'vitest';
-import { applyConversion, planConversion } from '../scripts/convert-units-v5.ts';
+import { applyConversion, planConversion, v4Baseline } from '../scripts/convert-units-v5.ts';
 import { createApp } from '../src/app.ts';
 import { sessionDigest } from '../src/auth/digests.ts';
 import { loadConfig } from '../src/config/env.ts';
@@ -33,7 +33,7 @@ const translations = () =>
   );
 
 async function convert() {
-  const targets = { units: v5.units, translations: v5.translations, idMaps: {} };
+  const targets = { units: v5.units, translations: v5.translations, idMaps: {}, baseline: v4Baseline(v4) };
   const { plan } = await planConversion(db, targets, 'db.test');
   await applyConversion(pgliteTransactionalDb(pg), plan, targets);
 }
@@ -114,6 +114,38 @@ describe('before the conversion', () => {
     expect(JSON.stringify(lines)).toMatch(/not version 5 yet/);
     expect(JSON.stringify(lines)).toMatch(/Run the conversion/);
     expect(await translations()).toEqual(before);
+  });
+});
+
+describe('in production, every reviewed document must be ready', () => {
+  const production = () =>
+    createV5Container({ NODE_ENV: 'production', LOGIN_ID_HMAC_KEY: 'k'.repeat(64) }, memoryLogger().logger, {
+      db,
+    });
+
+  test('before the conversion it does not start, and names the eight documents', async () => {
+    await expect(production()).rejects.toThrow(/8 of the 8 reviewed version 5 documents are not ready/);
+  });
+
+  test('one translation left out (no longer approved) is enough to stop it, and it says which', async () => {
+    await convert();
+    await db.query(`update unit_translations set status = 'draft' where unit_id = 'bully' and lang = 'ar'`);
+    await expect(production()).rejects.toThrow(/1 of the 8 .*\(bully\/ar\)/);
+  });
+
+  test('after the whole conversion nothing is missing, so nothing is said', async () => {
+    await convert();
+    const { logger, lines } = memoryLogger();
+    await createV5Container({}, logger, { db });
+    expect(JSON.stringify(lines)).not.toMatch(/not ready in the database/);
+  });
+
+  test('outside production it starts, and warns with the same list', async () => {
+    await convert();
+    await db.query(`update unit_translations set status = 'draft' where unit_id = 'share' and lang = 'he'`);
+    const { logger, lines } = memoryLogger();
+    await createV5Container({}, logger, { db });
+    expect(JSON.stringify(lines)).toMatch(/not ready in the database \(.*share\/he/);
   });
 });
 

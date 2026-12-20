@@ -6,6 +6,7 @@ import {
   generateUnitBody,
   langQuery,
   listUnitsQuery,
+  publishUnitBody,
   unitParams,
   updateUnitBody,
   validateUnitBody,
@@ -62,6 +63,14 @@ export class UnitsV5Controller implements UnitsHandlers {
     const { params, body } = parseRequest(req, { params: unitParams, body: updateUnitBody });
     res.json({
       unit: await this.#units.update(unitViewerOf(res), params.unitId, body.unit, body.revision),
+    } satisfies UnitV5Response);
+  };
+
+  /** POST /api/units/:unitId/publish: the teacher's draft becomes approved and read-only, and can be assigned */
+  publish: RequestHandler = async (req, res) => {
+    const { params, body } = parseRequest(req, { params: unitParams, body: publishUnitBody });
+    res.json({
+      unit: await this.#units.publish(unitViewerOf(res), params.unitId, body.revision),
     } satisfies UnitV5Response);
   };
 

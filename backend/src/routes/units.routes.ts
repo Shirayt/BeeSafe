@@ -18,6 +18,8 @@ export interface UnitsHandlers {
   update?: RequestHandler;
   /** Only the version 5 demo writes drafts with the AI */
   generate?: RequestHandler;
+  /** Only the version 5 server publishes a teacher's draft */
+  publish?: RequestHandler;
 }
 
 /**
@@ -40,6 +42,7 @@ export const unitsRouter = (units: UnitsHandlers): Router => {
     .get('/:unitId', units.get);
   /* A small request: the general JSON parser reads it, after the session and the role are known */
   if (units.generate) router.post('/generate', requireTeacher, units.generate);
+  if (units.publish) router.post('/:unitId/publish', requireTeacher, units.publish);
   if (units.update)
     router.put('/:unitId', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.update);
   return router;

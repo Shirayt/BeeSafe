@@ -15,6 +15,8 @@ export interface UnitViewerV5 {
  * - A teacher reads and edits only the units they made. Another teacher's unit, a ready-made one and one that does not
  *   exist are the same answer (404), so the answer does not say which IDs exist.
  * - A student reads a unit only when it is published (`approved`) and they are assigned it. A draft is never theirs.
+ * - A teacher publishes a draft they made, so it can be assigned to their own classes (section 20 of
+ *   docs/phone-catalog.md). From then on it is read-only: the same check as an edit, in the same step as the write.
  * - Only a draft can be edited. A published unit has assignments and saved progress, so changing it needs revisions, which
  *   do not exist yet: it is refused (409 `unit_published`), not changed.
  */
@@ -91,6 +93,24 @@ export class UnitsV5Service {
     /* It changed between the read above and the write: the same answer as a stale revision */
     if (!updated) throw new ConflictError('unit_changed', 'The unit was changed after you opened it');
     return updated;
+  }
+
+  /**
+   * Publishes a draft the teacher made, from the revision their page holds. Another teacher's unit, or none, is 404; a unit
+   * already published is 409 `unit_published`; a draft saved since the page read it (another tab) is 409 `unit_changed`.
+   * The draft was checked against the template when it was saved, and its content does not change here
+   */
+  async publish(viewer: UnitViewerV5, unitId: string, revision: string): Promise<UnitRecordV5> {
+    requireTeacher(viewer);
+    const record = await this.#units.findById(unitId);
+    if (record?.createdBy !== viewer.playerId) throw notFound();
+    if (record.status !== 'draft') throw new ConflictError('unit_published', 'The unit is already published');
+    if (record.revision !== revision)
+      throw new ConflictError('unit_changed', 'The unit was changed after you opened it');
+    const published = await this.#units.publish(unitId, { revision });
+    /* Edited or published between the read above and the write */
+    if (!published) throw new ConflictError('unit_changed', 'The unit was changed after you opened it');
+    return published;
   }
 
   async #mayRead(viewer: UnitViewerV5, record: UnitRecordV5): Promise<boolean> {

@@ -11,6 +11,7 @@ import {
   planConversion,
   revertConversion,
   type Targets,
+  v4Baseline,
 } from '../../scripts/convert-units-v5.ts';
 import { loadReadyContent } from '../../src/content/ready-content.ts';
 import { loadReadyContentV5 } from '../../src/content/ready-content-v5.ts';
@@ -28,7 +29,12 @@ const idMap = JSON.parse(
     'utf8',
   ),
 ) as Record<string, string>;
-const targets: Targets = { units: v5.units, translations: v5.translations, idMaps: { stranger: idMap } };
+const targets: Targets = {
+  units: v5.units,
+  translations: v5.translations,
+  idMaps: { stranger: idMap },
+  baseline: v4Baseline(v4),
+};
 const HOST = 'db.test';
 
 const stranger = v5.units.find(({ id }) => id === 'stranger');
@@ -255,13 +261,16 @@ describe('B6: boards move with the documents', () => {
 
 describe('a save of the same content is still a change: boards are compared by revision too', () => {
   const decided = { [`stranger/${LOST}`]: 'keep' } as const;
-  /* What the app's save does (postgres-stage-state.repository.ts): the value, and updated_at = now() */
-  const saveAgain = (player: string) =>
-    db.query(
+  /* What the app's save does (postgres-stage-state.repository.ts): the value, and updated_at = now(). PGlite's clock ticks
+     in milliseconds, not microseconds as Postgres's does, so it waits for the next one first: a save is always later */
+  const saveAgain = async (player: string) => {
+    await tick();
+    await db.query(
       `update stage_state set value = value, updated_at = now() where player_id = $1 and key = 'case'`,
       [player],
     );
-
+  };
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 3));
   test.each([WHOLE, ALREADY, LOST])(
     'a board saved again after the plan, unchanged, stops the apply: nothing is written (%s)',
     async (player) => {
@@ -282,6 +291,7 @@ describe('a save of the same content is still a change: boards are compared by r
       `update stage_state set value = '{"version":1,"cards":[],"links":[]}' where player_id = $1`,
       [WHOLE],
     );
+    await tick();
     await db.query(
       `update stage_state set value = $2::text::jsonb, updated_at = now() where player_id = $1`,
       [WHOLE, JSON.stringify(boards[WHOLE])],
@@ -306,6 +316,7 @@ describe('a save of the same content is still a change: boards are compared by r
     await seedBoards();
     const { plan, before: images } = await planConversion(db, targets, HOST, decided);
     await applyConversion(tx, plan, targets);
+    await tick();
     await db.query(
       `update unit_translations set updated_at = now() where unit_id = 'stranger' and lang = 'ar'`,
     );

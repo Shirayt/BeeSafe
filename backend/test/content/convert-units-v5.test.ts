@@ -5,9 +5,13 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   applyConversion,
   ConversionStopped,
+  databaseIdentity,
   planConversion,
+  requireTarget,
   revertConversion,
+  targetName,
   type Targets,
+  v4Baseline,
 } from '../../scripts/convert-units-v5.ts';
 import { loadReadyContent } from '../../src/content/ready-content.ts';
 import { loadReadyContentV5 } from '../../src/content/ready-content-v5.ts';
@@ -28,7 +32,12 @@ const idMap = JSON.parse(
     'utf8',
   ),
 ) as Record<string, string>;
-const targets: Targets = { units: v5.units, translations: v5.translations, idMaps: { stranger: idMap } };
+const targets: Targets = {
+  units: v5.units,
+  translations: v5.translations,
+  idMaps: { stranger: idMap },
+  baseline: v4Baseline(v4),
+};
 const HOST = 'db.test';
 
 const rows = () =>
@@ -238,5 +247,94 @@ describe('reading ready-made version 5 units', () => {
     const read = await loadReadyUnitsV5(db, vi.fn());
     expect(read.units.map(({ id }) => id)).not.toContain('bully');
     expect(read.translations.map(({ id, lang }) => `${id}/${lang}`)).not.toContain('share/ar');
+  });
+});
+
+describe('only the reviewed version 4 documents are converted', () => {
+  test('a row already changed when the plan is made stops it, and says which', async () => {
+    await db.query(
+      `update unit_translations set content = jsonb_set(content, '{title}', '"נערך במסד הנתונים"')
+       where unit_id = 'bully' and lang = 'ar'`,
+    );
+    const { plan } = await planConversion(db, targets, HOST);
+    expect(plan.problems).toEqual([
+      'The translation bully/ar is not the reviewed version 4 document of backend/content: compare them before converting',
+    ]);
+    const before = await snapshot();
+    await expect(applyConversion(tx, plan, targets)).rejects.toThrow('The plan has problems');
+    expect(await snapshot()).toEqual(before);
+  });
+
+  test('a row of another version than 4 stops it', async () => {
+    await db.query(
+      `update unit_translations set template_version = 3 where unit_id = 'share' and lang = 'he'`,
+    );
+    const { plan } = await planConversion(db, targets, HOST);
+    expect(plan.problems).toEqual(['The translation share/he is version 3, not 4']);
+  });
+
+  test('a row changed between the plan and the apply stops the apply too', async () => {
+    const { plan } = await planConversion(db, targets, HOST);
+    await db.query(
+      `update unit_translations set content = jsonb_set(content, '{title}', '"אחר כך"')
+       where unit_id = 'feed' and lang = 'he'`,
+    );
+    await expect(applyConversion(tx, plan, targets)).rejects.toThrow(ConversionStopped);
+  });
+});
+
+describe('the database a plan is for', () => {
+  const pooler = (ref: string, password = 'secret') =>
+    new URL(`postgresql://postgres.${ref}:${password}@aws-0-eu-central-1.pooler.supabase.com:6543/postgres`);
+
+  test('two projects on the same pooler host are two databases, and the password is never in it', () => {
+    expect(databaseIdentity(pooler('liveproject'))).toBe(
+      'postgres://postgres.liveproject@aws-0-eu-central-1.pooler.supabase.com:6543/postgres',
+    );
+    expect(databaseIdentity(pooler('liveproject'))).not.toBe(databaseIdentity(pooler('copyproject')));
+    expect(databaseIdentity(pooler('liveproject', 'other'))).toBe(databaseIdentity(pooler('liveproject')));
+    expect(databaseIdentity(pooler('liveproject'))).not.toContain('secret');
+  });
+
+  test('another port or database on the same host is another database', () => {
+    const base = 'postgres://postgres:pw@db.example.com';
+    const identities = new Set(
+      [`${base}/postgres`, `${base}:5433/postgres`, `${base}/other`].map((url) =>
+        databaseIdentity(new URL(url)),
+      ),
+    );
+    expect(identities.size).toBe(3);
+    expect(databaseIdentity(new URL(`${base}/postgres`))).toBe(
+      databaseIdentity(new URL(`${base}:5432/postgres`)),
+    );
+  });
+
+  test('--target is the project ref on Supabase, and the host elsewhere', () => {
+    expect(targetName(pooler('liveproject'))).toBe('liveproject');
+    expect(targetName(new URL('postgres://postgres:pw@db.liveproject.supabase.co:5432/postgres'))).toBe(
+      'liveproject',
+    );
+    expect(targetName(new URL('postgres://postgres:pw@localhost:5432/postgres'))).toBe('localhost');
+  });
+
+  test('apply and revert refuse another project on the same host, or the wrong --target', () => {
+    const live = pooler('liveproject');
+    const recorded = databaseIdentity(live);
+    expect(() => {
+      requireTarget(['apply', 'plan.json', '--target', 'liveproject'], live, recorded);
+    }).not.toThrow();
+    expect(() => {
+      requireTarget(['apply', 'plan.json', '--target', 'copyproject'], pooler('copyproject'), recorded);
+    }).toThrow('make a new plan on this database');
+    expect(() => {
+      requireTarget(
+        ['apply', 'plan.json', '--target', 'aws-0-eu-central-1.pooler.supabase.com'],
+        live,
+        recorded,
+      );
+    }).toThrow('--target must name the database');
+    expect(() => {
+      requireTarget(['apply', 'plan.json'], live, recorded);
+    }).toThrow('--target must name the database');
   });
 });

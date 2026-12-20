@@ -33,6 +33,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { loadReadyContent, type ReadyContent } from '../src/content/ready-content.ts';
 import { loadReadyContentV5, type ReadyUnitV5 } from '../src/content/ready-content-v5.ts';
 import {
   applyBoards,
@@ -105,6 +106,8 @@ interface CurrentRow {
   templateVersion: number;
   fingerprint: string;
   isTarget: boolean;
+  /** Whether it holds exactly the reviewed version 4 document: what the live server's content sync writes */
+  isBaseline: boolean;
   updatedAt: string;
   content: unknown;
 }
@@ -115,7 +118,16 @@ export interface Targets {
   units: ReadyUnitV5[];
   translations: ReadyUnitV5[];
   idMaps: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  /** The reviewed version 4 documents by "unit/lang" (v4Baseline): only a row that holds exactly one is converted */
+  baseline: Readonly<Record<string, unknown>>;
 }
+
+/**
+ * The version 4 documents of `content` by "unit/lang", as the live server's content sync writes them
+ * (sync-ready-content.ts): load the content as production does, without the units still being built
+ */
+export const v4Baseline = ({ units, unitTranslations }: ReadyContent): Record<string, unknown> =>
+  Object.fromEntries([...units, ...unitTranslations].map(({ unit }) => [`${unit.id}/${unit.lang}`, unit]));
 
 const all = ({ units, translations }: Targets): ReadyUnitV5[] => [...units, ...translations];
 const key = (unitId: string, lang: string): string => `${unitId}/${lang}`;
@@ -126,6 +138,7 @@ const CURRENT = `select u.id as "unitId", t.lang, u.source, u.status as "unitSta
          t.status as "translationStatus", t.template_version as "templateVersion",
          md5(t.content::text) as fingerprint,
          coalesce(t.content = ($2::text::jsonb -> (u.id || '/' || t.lang)), false) as "isTarget",
+         coalesce(t.content = ($3::text::jsonb -> (u.id || '/' || t.lang)), false) as "isBaseline",
          to_char(t.updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as "updatedAt",
          t.content
   from units u
@@ -140,6 +153,7 @@ async function readCurrent(db: Db, targets: Targets, lock: boolean): Promise<Cur
   return db.query<CurrentRow>(lock ? `${CURRENT} for update of t` : CURRENT, [
     targets.units.map(({ id }) => id),
     documentsByKey(targets),
+    json(targets.baseline),
   ]);
 }
 
@@ -171,6 +185,16 @@ function assess(rows: CurrentRow[], targets: Targets): { planned: PlannedRow[]; 
     else if (row.templateVersion === 5) {
       problems.push(
         `The translation ${name} is already version 5, with content other than the reviewed document`,
+      );
+      continue;
+    } else if (row.templateVersion !== 4) {
+      problems.push(`The translation ${name} is version ${String(row.templateVersion)}, not 4`);
+      continue;
+    } else if (!row.isBaseline) {
+      /* Drift already there when the plan is made: the row is not what the reviewed files say, so converting it would
+         overwrite something nobody reviewed. Either it was changed in the database, or the live server runs other files */
+      problems.push(
+        `The translation ${name} is not the reviewed version 4 document of backend/content: compare them before converting`,
       );
       continue;
     } else action = 'convert';
@@ -396,12 +420,36 @@ function databaseUrl(): URL {
   return new URL(url);
 }
 
-function requireTarget(args: string[], url: URL, recorded: string): void {
+/**
+ * Which database a URL names, without its password: protocol, user, host, port and database. The host alone is not enough:
+ * on Supabase's shared pooler many projects have the same host, and the user (`postgres.<project ref>`) says which one.
+ * A plan and a before-image record it, and apply and revert run only where it is the same
+ */
+export function databaseIdentity(url: URL): string {
+  const protocol = url.protocol === 'postgresql:' ? 'postgres:' : url.protocol;
+  const database = url.pathname.length > 1 ? url.pathname : '/postgres';
+  return `${protocol}//${decodeURIComponent(url.username)}@${url.hostname.toLowerCase()}:${url.port || '5432'}${database}`;
+}
+
+/**
+ * What a person types after --target to say which database they mean: the Supabase project ref (from the pooler's user
+ * `postgres.<ref>`, or the direct host `db.<ref>.supabase.co`), or the host for any other database
+ */
+export function targetName(url: URL): string {
+  const fromUser = /^[^.]+\.([a-z0-9]+)$/.exec(decodeURIComponent(url.username))?.[1];
+  const fromHost = /^db\.([a-z0-9]+)\.supabase\.co$/.exec(url.hostname.toLowerCase())?.[1];
+  return fromUser ?? fromHost ?? url.hostname.toLowerCase();
+}
+
+/** Refuses unless --target names this database and the file was made on exactly this database */
+export function requireTarget(args: string[], url: URL, recorded: string): void {
   const given = optionValue(args, '--target');
-  if (given !== url.hostname)
-    throw new ConversionStopped(`--target must be the host of DATABASE_URL (${url.hostname})`);
-  if (recorded !== url.hostname)
-    throw new ConversionStopped(`The file was made on ${recorded}, not on ${url.hostname}`);
+  if (given !== targetName(url))
+    throw new ConversionStopped(`--target must name the database of DATABASE_URL: ${targetName(url)}`);
+  if (recorded !== databaseIdentity(url))
+    throw new ConversionStopped(
+      `The file was made on ${recorded}, not on ${databaseIdentity(url)}: make a new plan on this database`,
+    );
 }
 
 const readFile = (path: string | URL): unknown => JSON.parse(readFileSync(path, 'utf8'));
@@ -421,7 +469,7 @@ async function main(args: string[]): Promise<void> {
   const [command, path] = args;
   if (!command || !path || !['plan', 'apply', 'revert'].includes(command)) {
     console.error(
-      'Usage: convert-units-v5.ts plan <out-dir> | apply <plan.json> --target <host> | revert <before.json> --target <host>',
+      'Usage: convert-units-v5.ts plan <out-dir> | apply <plan.json> --target <project ref or host> | revert <before.json> --target <project ref or host>',
     );
     process.exitCode = 1;
     return;
@@ -432,13 +480,15 @@ async function main(args: string[]): Promise<void> {
     units: content.units,
     translations: content.translations,
     idMaps: { stranger: readFile(SAVED_BOARD_IDS) as Record<string, string> },
+    /* As production loads them (container.ts) */
+    baseline: v4Baseline(await loadReadyContent(undefined, undefined, { hideDevUnits: true })),
   };
   if (command === 'plan') {
     const db = postgresDb(url.href);
     try {
       const decisionsFile = optionValue(args, '--decisions');
       const decisions = decisionsFile ? (readFile(decisionsFile) as BoardDecisions) : {};
-      const { plan, before } = await planConversion(db, targets, url.hostname, decisions);
+      const { plan, before } = await planConversion(db, targets, databaseIdentity(url), decisions);
       mkdirSync(path, { recursive: true });
       writeFileSync(join(path, 'plan.json'), `${JSON.stringify(plan, null, 2)}\n`);
       writeFileSync(join(path, 'before.json'), `${JSON.stringify(before, null, 2)}\n`);
@@ -446,7 +496,7 @@ async function main(args: string[]): Promise<void> {
       const boards = (action: PlannedBoard['action']) =>
         plan.boards.filter((board) => board.action === action).length;
       console.log(
-        `${url.hostname}: ${String(counts('convert'))} translations to convert, ${String(counts('done'))} already converted; saved boards: ${String(boards('convert'))} to convert, ${String(boards('done'))} already converted, ${String(boards('keep'))} kept, ${String(boards('reset'))} reset; ${String(plan.problems.length)} problems`,
+        `${databaseIdentity(url)}: ${String(counts('convert'))} translations to convert, ${String(counts('done'))} already converted; saved boards: ${String(boards('convert'))} to convert, ${String(boards('done'))} already converted, ${String(boards('keep'))} kept, ${String(boards('reset'))} reset; ${String(plan.problems.length)} problems`,
       );
       for (const problem of plan.problems) console.log(`  ${problem}`);
       if (plan.problems.length) process.exitCode = 2;
@@ -462,14 +512,14 @@ async function main(args: string[]): Promise<void> {
       requireTarget(args, url, plan.target);
       const { written, boards } = await applyConversion(db, plan, targets);
       console.log(
-        `${url.hostname}: wrote ${String(written)} translations, converted ${String(boards.converted)} saved boards, reset ${String(boards.reset)}`,
+        `${databaseIdentity(url)}: wrote ${String(written)} translations, converted ${String(boards.converted)} saved boards, reset ${String(boards.reset)}`,
       );
     } else {
       const before = readFile(path) as Snapshot;
       requireTarget(args, url, before.target);
       const { restored, boards } = await revertConversion(db, before, targets);
       console.log(
-        `${url.hostname}: restored ${String(restored)} translations and ${String(boards)} saved boards`,
+        `${databaseIdentity(url)}: restored ${String(restored)} translations and ${String(boards)} saved boards`,
       );
     }
   } finally {

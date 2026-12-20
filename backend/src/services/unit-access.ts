@@ -23,10 +23,13 @@ export interface UnitLookup {
 
 /** What the class dashboard needs of the units: the ready-made ones it can assign, and a unit's title */
 export interface AssignableUnits {
-  /** The ready-made units, titled in `lang` when they have it */
+  /**
+   * The units the teacher may assign: the ready-made ones, titled in `lang` when they have it, and on the version 5 server
+   * also the ones the teacher made and published, in their own language (section 20 of docs/phone-catalog.md)
+   */
   readyUnits(teacherId: string, lang?: string): Promise<{ id: string; title: string }[]>;
   /** The title of a unit in `lang`, or null when there is no such unit */
   titleOf(unitId: string, lang?: string): Promise<string | null>;
-  /** Whether the unit is a ready-made one, which is the only kind a class is assigned */
-  isReady(unitId: string): Promise<boolean>;
+  /** Whether the teacher may assign the unit: one of `readyUnits` */
+  isAssignable(teacherId: string, unitId: string): Promise<boolean>;
 }

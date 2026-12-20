@@ -43,9 +43,12 @@ export class UnitsV5Catalog implements UnitAccess, UnitLookup, AssignableUnits {
   async list(viewer: UnitViewer, lang?: string): Promise<UnitViewV5[]> {
     if (viewer.role === 'student') {
       const assigned = await this.activeStudentUnits(viewer.playerId);
-      return [...assigned]
-        .map(([id, assignment]) => this.#readyView(id, lang, assignment))
-        .filter((view) => view !== null);
+      const views = await Promise.all(
+        [...assigned].map(async ([id, assignment]) =>
+          this.#ready.has(id) ? this.#readyView(id, lang, assignment) : this.#publishedView(id, assignment),
+        ),
+      );
+      return views.filter((view) => view !== null);
     }
     const ready = [...this.#ready.keys()]
       .map((id) => this.#readyView(id, lang))
@@ -64,7 +67,16 @@ export class UnitsV5Catalog implements UnitAccess, UnitLookup, AssignableUnits {
       }
       return this.#viewOf(unitId, lang);
     }
-    return ownView(await this.#units.get(viewer, unitId), viewer.playerId);
+    /* UnitsV5Service decides who may read it: its owner, or a student assigned it once it is published */
+    const view = ownView(await this.#units.get(viewer, unitId), viewer.playerId);
+    if (viewer.role !== 'student') return view;
+    const assignment = (await this.activeStudentUnits(viewer.playerId)).get(unitId);
+    return { ...view, ...(assignment && { assignment }) };
+  }
+
+  /** Publishes the teacher's draft, from the revision their page holds (UnitsV5Service.publish) */
+  async publish(viewer: UnitViewer, unitId: string, revision: string): Promise<UnitViewV5> {
+    return ownView(await this.#units.publish(viewer, unitId, revision), viewer.playerId);
   }
 
   async create(viewer: UnitViewer, draft: unknown): Promise<UnitViewV5> {
@@ -107,21 +119,30 @@ export class UnitsV5Catalog implements UnitAccess, UnitLookup, AssignableUnits {
     return { unit: record.unit, createdBy: record.createdBy };
   }
 
-  readyUnits(_teacherId: string, lang?: string) {
-    return Promise.resolve(
-      [...this.#ready.keys()]
-        .map((id) => this.#readyIn(id, lang))
-        .filter((unit) => unit !== null)
-        .map(({ id, title }) => ({ id, title })),
-    );
+  /** The ready-made units, then the teacher's own published ones in the order they were made */
+  async readyUnits(teacherId: string, lang?: string) {
+    const ready = [...this.#ready.keys()]
+      .map((id) => this.#readyIn(id, lang))
+      .filter((unit) => unit !== null)
+      .map(({ id, title }) => ({ id, title }));
+    const own = (await this.#units.listMine({ playerId: teacherId, role: 'teacher' }))
+      .filter(({ status }) => status === 'approved')
+      .map(({ unit }) => ({ id: unit.id, title: unit.title }));
+    return [...ready, ...own];
   }
 
-  titleOf(unitId: string, lang?: string) {
-    return Promise.resolve(this.#readyIn(unitId, lang)?.title ?? null);
+  /** A ready-made unit's title in `lang`, or a saved unit's in its own language */
+  async titleOf(unitId: string, lang?: string) {
+    const ready = this.#readyIn(unitId, lang);
+    if (ready) return ready.title;
+    return (await this.#units.find(unitId))?.unit.title ?? null;
   }
 
-  isReady(unitId: string) {
-    return Promise.resolve(this.#ready.has(unitId));
+  /** A ready-made unit, or one the teacher made and published */
+  async isAssignable(teacherId: string, unitId: string) {
+    if (this.#ready.has(unitId)) return true;
+    const record = await this.#units.find(unitId);
+    return record?.createdBy === teacherId && record.status === 'approved';
   }
 
   /* A ready-made unit in `lang` when it has a translation in it, and otherwise as it was written */
@@ -134,6 +155,13 @@ export class UnitsV5Catalog implements UnitAccess, UnitLookup, AssignableUnits {
   #readyView(unitId: string, lang?: string, assignment?: UnitAssignmentSummary): UnitViewV5 | null {
     const unit = this.#readyIn(unitId, lang);
     return unit ? { unit, mine: false, ...(assignment && { assignment }) } : null;
+  }
+
+  /* A teacher's unit a student is assigned: only once it is published, in the language it was written in */
+  async #publishedView(unitId: string, assignment: UnitAssignmentSummary): Promise<UnitViewV5 | null> {
+    const record = await this.#units.find(unitId);
+    if (record?.status !== 'approved') return null;
+    return { unit: record.unit, mine: false, status: record.status, assignment };
   }
 
   #viewOf(unitId: string, lang?: string, assignment?: UnitAssignmentSummary): UnitViewV5 {

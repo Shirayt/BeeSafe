@@ -96,6 +96,25 @@ export class PostgresUnitsV5Repository implements UnitsV5Repository {
     return row ? this.#toRecord(row) : null;
   }
 
+  async publish(id: string, expected: { revision: string }): Promise<UnitRecordV5 | null> {
+    /* One statement: the translation and the unit change together, and only from this draft and revision. A concurrent
+       edit locks the same translation row, so whichever comes second finds another revision or status and changes
+       nothing. The new revision makes a page still editing the draft get 409 */
+    const [row] = await this.#db.query<{ id: string }>(
+      `with translation as (
+         update unit_translations t
+         set status = 'approved', updated_at = clock_timestamp()
+         from units u
+         where u.id = $1 and t.unit_id = u.id and t.lang = u.original_lang
+           and ${KEPT} and u.status = 'draft' and ${REVISION('t.updated_at')} = $2
+         returning t.unit_id
+       )
+       update units set status = 'approved' where id in (select unit_id from translation) returning id`,
+      [id, expected.revision],
+    );
+    return row ? this.findById(row.id) : null;
+  }
+
   async listByCreator(playerId: string): Promise<UnitRecordV5[]> {
     const rows = await this.#db.query<Row>(
       `${SELECT} where u.created_by::text = $1 and ${KEPT} order by u.created_at`,
