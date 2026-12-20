@@ -98,10 +98,18 @@ async function playWeek(signs?: readonly string[]) {
   }
 }
 
+/** Turns the dial of time back, a day at a time, until it reaches the past and the signs are sent */
+async function turnToThePast() {
+  while (screen.queryByRole('button', { name: '◀◀ אחורה' })) {
+    await click('◀◀ אחורה');
+    await tick(700);
+  }
+}
+
 /** From "why send them back" to the end, with the thanks read */
 async function sendToThePast() {
   await click('הבנתי, לגלגל ▸');
-  await click('◀◀ לשלוח לעבר');
+  await turnToThePast();
   for (let waited = 0; !screen.queryByRole('button', { name: 'לסיכום ▸' }); waited += TICK_MS) {
     if (waited > GIVE_UP_AFTER_MS) throw new Error('The replay did not end');
     await tick(TICK_MS);
@@ -225,7 +233,7 @@ test('a whole game: every sign stopped, sent to the past, and the end with 3 sta
 
   await click('הבנתי, לגלגל ▸');
   expect(guide()).toBe('כל סימני האזהרה מוכנים. סובבי את גלגל הזמן אחורה ◀◀');
-  await click('◀◀ לשלוח לעבר');
+  await turnToThePast();
   /* The replay: each sign, and QueenB's own answer to it, on its own side */
   await tick(8000);
   expect(document.querySelector('li[data-mine="true"]')).toBeInTheDocument();
@@ -371,4 +379,52 @@ test('leaving the page in the middle of the game stops it, with no error', async
   /* The run's timers fire into nothing: no error, and nothing is drawn */
   await tick(60_000);
   expect(screen.queryByRole('button', { name: '✋ עצור!' })).not.toBeInTheDocument();
+});
+
+test('the dial of time is a slider at the end: the arrow keys turn it back a day at a time, and the past sends', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  await open();
+  await toTheGame();
+  await playWeek();
+  /* Why the signs go back is a popup over the machine; the dial wakes when it closes */
+  expect(screen.getByRole('dialog', { name: 'למה לשלוח את זה לעבר?' })).toBeInTheDocument();
+  expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+  await click('הבנתי, לגלגל ▸');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  const dial = screen.getByRole('slider', { name: 'גלגל הזמן' });
+  const last = Number(dial.getAttribute('aria-valuemax'));
+  expect(dial).toHaveAttribute('aria-valuenow', String(last));
+  /* Until the first turn a hand shows how; the arrow of the way back stays until the past */
+  expect(document.querySelector('.dial-hand')).toBeInTheDocument();
+  expect(document.querySelector('.dial-way')).toBeInTheDocument();
+  fireEvent.keyDown(dial, { key: 'ArrowLeft' });
+  await tick(0);
+  expect(dial).toHaveAttribute('aria-valuenow', String(last - 1));
+  expect(document.querySelector('.dial-hand')).not.toBeInTheDocument();
+  expect(document.querySelectorAll('.notch[data-gone="true"]')).toHaveLength(1);
+  fireEvent.keyDown(dial, { key: 'ArrowRight' });
+  await tick(0);
+  expect(dial).toHaveAttribute('aria-valuenow', String(last));
+  fireEvent.keyDown(dial, { key: 'Home' });
+  await tick(0);
+  expect(dial).toHaveAttribute('aria-valuetext', 'העבר');
+  await tick(700);
+  expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+  expect(guide()).toBe('סימני האזהרה בדרך לעבר');
+});
+
+test('each step of the tour lights the part of the machine it speaks of: the screen, the stop button, the dial', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  await open();
+  await click('להדליק את המכונה');
+  await click('כן, אני אעזור ▸');
+  const lit = () => [...document.querySelectorAll('[data-spot="true"]')].map((part) => part.className);
+  expect(lit()).toEqual(['bezel']);
+  await click('הבא ▸');
+  expect(lit()).toEqual(['controls']);
+  expect(screen.getByRole('button', { name: '✋ עצור!' })).toBeInTheDocument();
+  await click('הבא ▸');
+  expect(lit()).toEqual(['part dial']);
+  await click('הבנתי, מתחילים ▸');
+  expect(lit()).toEqual([]);
 });

@@ -574,7 +574,7 @@ export interface TimeMachineText {
   whySendBack: { title: string; text: string };
   afterReplay: string;
   photoCaptions: readonly string[];
-  /** The three steps of the tour; `target` is a part of an earlier machine, and is not used */
+  /** The three steps of the tour; `target` names the part of the machine the step lights: #scr the screen, #micw the stop and microphone buttons, #dialw the dial of time */
   tour: readonly { target: string; title: string; text: string }[];
   /** The language the browser's speech recognition listens in, and the words that stop the time */
   speechLang: string;

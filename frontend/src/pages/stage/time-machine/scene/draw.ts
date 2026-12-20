@@ -4,7 +4,7 @@
 import { Container, Graphics, HTMLText, type HTMLTextStyleOptions } from 'pixi.js';
 import { colorOf } from '../time-machine.ts';
 import { ARABIC_FONT_FAMILY, FONT_FAMILY } from './fonts.ts';
-import type { BubbleState, FeedItem, ScreenView } from './view.ts';
+import type { FeedItem, ScreenView } from './view.ts';
 
 export const WIDTH = 360;
 export const HEIGHT = 560;
@@ -12,7 +12,7 @@ export const HEIGHT = 560;
 const INK = 0x141414;
 const QUESTION_MARK = 63;
 const TEXT_PADDING = 4;
-const PHONE = { x: 16, y: 44, w: WIDTH - 32, h: HEIGHT - 60, top: 50 };
+const PHONE = { x: 14, y: 40, w: WIDTH - 28, h: HEIGHT - 52 };
 
 const HTML_ESCAPES: Readonly<Record<string, string>> = {
   '&': '&amp;',
@@ -67,14 +67,6 @@ export interface Animated {
   stripes: Graphics | null;
 }
 
-const BUBBLE: Record<BubbleState, number> = {
-  plain: 0xffffff,
-  live: 0xffffff,
-  flag: 0xffd0e0,
-  caught: 0xff3d7f,
-  nope: 0xffffff,
-};
-
 export function drawScreen(root: Container, view: ScreenView): Animated {
   for (const child of root.removeChildren()) child.destroy({ children: true });
   const animated: Animated = { live: [], stamp: null, dayCard: null, stripes: null };
@@ -94,7 +86,7 @@ export function drawScreen(root: Container, view: ScreenView): Animated {
   if (view.rewinding) {
     const stripes = new Graphics();
     for (let y = -40; y < HEIGHT + 40; y += 28) stripes.rect(0, y, WIDTH, 10);
-    stripes.fill({ color: 0x3ae0ff, alpha: 0.25 });
+    stripes.fill({ color: 0x3ae0ff, alpha: 0.22 });
     root.addChild(stripes);
     animated.stripes = stripes;
   }
@@ -125,42 +117,144 @@ function drawRoom(root: Container, view: ScreenView) {
   root.addChild(g);
 }
 
-function drawPhone(root: Container, view: ScreenView, animated: Animated) {
-  const { x, y, w, h, top } = PHONE;
+/* The phone is drawn as in stage 1 (Deema's phone, phone-investigation.css): a dark bezel with an island, a white
+   status bar and app bar, a lavender chat, and soft bubbles with one sharp corner. Its screen is light in dark mode
+   too, as there. The colours are that file's --phone-* values, as numbers for Pixi */
+const PHONE_COLORS = {
+  bezel: 0x1d1b24,
+  bezelEdge: 0x3b3846,
+  island: 0x0b0b0f,
+  bar: 0xffffff,
+  tint: 0xf6f3ff,
+  rule: 0xece6ff,
+  ink: 0x2d2545,
+  soft: 0x5f5a78,
+  back: 0xfff3cc,
+  mine: 0xffeaa8,
+  group: 0x3fc0b2,
+  dm: 0xffd95a,
+  /* The states of a message: a mint glow while it is on the screen (stage 1's colour for "now"), rose when a sign
+     is caught, soft orange when it went by */
+  glow: 0x3fc0b2,
+  caught: 0xffe3ec,
+  caughtLine: 0xe2457a,
+  missed: 0xfff3e6,
+  missedLine: 0xf5bd8c,
+  shadow: 0x2d2545,
+} as const;
+const PHONE_INK = '#2d2545';
+const PHONE_SOFT = '#5f5a78';
+const BEZEL = 7;
+const STATUS_H = 28;
+const APP_BAR_H = 50;
+const BUBBLE_RADIUS = 16;
+const BUBBLE_CORNER = 5;
+
+/** A rectangle with its own radius in each corner: top-left, top-right, bottom-right, bottom-left */
+function corners(
+  g: Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  [tl, tr, br, bl]: readonly number[],
+) {
+  const [a = 0, b = 0, c = 0, d = 0] = [tl, tr, br, bl];
+  return g
+    .moveTo(x + a, y)
+    .lineTo(x + w - b, y)
+    .arcTo(x + w, y, x + w, y + b, b)
+    .lineTo(x + w, y + h - c)
+    .arcTo(x + w, y + h, x + w - c, y + h, c)
+    .lineTo(x + d, y + h)
+    .arcTo(x, y + h, x, y + h - d, d)
+    .lineTo(x, y + a)
+    .arcTo(x, y, x + a, y, a)
+    .closePath();
+}
+
+/** The fill and the line of a bubble or a notification, by its state */
+function looks(item: FeedItem): { fill: number; line: number | null } {
+  if (item.mine) return { fill: PHONE_COLORS.mine, line: null };
+  switch (item.state) {
+    case 'caught':
+      return { fill: PHONE_COLORS.caught, line: PHONE_COLORS.caughtLine };
+    case 'flag':
+      return { fill: PHONE_COLORS.missed, line: PHONE_COLORS.missedLine };
+    case 'nope':
+      return { fill: PHONE_COLORS.bar, line: PHONE_COLORS.caughtLine };
+    default:
+      return { fill: PHONE_COLORS.bar, line: null };
+  }
+}
+
+/** The phone's frame, status bar and app bar; gives the box of its content, under the app bar */
+function drawPhoneFrame(root: Container, view: ScreenView) {
+  const { x, y, w, h } = PHONE;
+  const sx = x + BEZEL;
+  const sy = y + BEZEL;
+  const sw = w - BEZEL * 2;
+  const sh = h - BEZEL * 2;
   const g = new Graphics();
-  g.roundRect(x, y, w, h, 26).fill(0xfff8e8).stroke({ width: 4, color: INK });
-  g.roundRect(x + 2, y + 2, w - 4, top, 24).fill(view.mode === 'group' ? 0x11d69b : 0x9b6bff);
-  g.rect(x + 2, y + top - 10, w - 4, 12).fill(view.mode === 'group' ? 0x11d69b : 0x9b6bff);
-  g.moveTo(x, y + top + 2)
-    .lineTo(x + w, y + top + 2)
-    .stroke({ width: 3, color: INK });
-  g.circle(x + w - 30, y + top / 2 + 2, 14)
-    .fill(view.mode === 'group' ? 0xfff8e8 : 0xffd93d)
-    .stroke({
-      width: 2,
-      color: INK,
-    });
+  g.roundRect(x, y + 3, w, h, 40).fill({ color: PHONE_COLORS.shadow, alpha: 0.25 });
+  g.roundRect(x, y, w, h, 40).fill(PHONE_COLORS.bezel).stroke({ width: 1.5, color: PHONE_COLORS.bezelEdge });
+  g.roundRect(sx, sy, sw, sh, 33).fill(PHONE_COLORS.tint);
+  corners(g, sx, sy, sw, STATUS_H + APP_BAR_H, [33, 33, 0, 0]).fill(PHONE_COLORS.bar);
+  g.rect(sx, sy + STATUS_H + APP_BAR_H - 1, sw, 1).fill(PHONE_COLORS.rule);
+  /* The island, the signal and the battery */
+  g.roundRect(x + w / 2 - 37, sy + 6, 74, 18, 9).fill(PHONE_COLORS.island);
+  const right = sx + sw - 20;
+  for (let i = 0; i < 3; i++)
+    g.rect(right - 44 + i * 5, sy + 17 - i * 3, 3, 4 + i * 3).fill(PHONE_COLORS.ink);
+  g.roundRect(right - 22, sy + 10, 20, 10, 3).stroke({ width: 1.5, color: PHONE_COLORS.ink });
+  g.rect(right - 20, sy + 12, 13, 6).fill(PHONE_COLORS.ink);
+  g.rect(right - 1, sy + 13, 2, 4).fill(PHONE_COLORS.ink);
+
+  /* The app bar, right to left: the back button, the avatar, the name */
+  const barY = sy + STATUS_H;
+  const backX = sx + sw - 12 - 32;
+  g.roundRect(backX, barY + 9, 32, 32, 10).fill(PHONE_COLORS.back);
+  const avatarX = backX - 8 - 17;
+  g.circle(avatarX, barY + 25, 17).fill(view.mode === 'group' ? PHONE_COLORS.group : PHONE_COLORS.dm);
   root.addChild(g);
 
-  const title = text(view.title, { size: 15, color: '#fff', weight: '700' });
-  title.position.set(x + w - 52 - title.width, y + 10);
-  const sub = text(view.sub, { size: 11, color: '#fff', weight: '500' });
-  sub.position.set(x + w - 52 - sub.width, y + 30);
-  root.addChild(title, sub);
+  const time = text(view.clock.split('·').pop()?.trim() ?? '', { size: 12, color: PHONE_INK, weight: '700' });
+  time.position.set(sx + 22, sy + 6);
+  const back = text('›', { size: 18, color: PHONE_INK, weight: '700', align: 'center' });
+  back.position.set(backX + 16 - back.width / 2, barY + 12);
+  const initial = text(String.fromCodePoint(view.title.codePointAt(0) ?? QUESTION_MARK), {
+    size: 16,
+    color: view.mode === 'group' ? '#fff' : PHONE_INK,
+    weight: '700',
+    align: 'center',
+  });
+  initial.position.set(avatarX - initial.width / 2, barY + 25 - initial.height / 2);
+  const titleRight = avatarX - 17 - 10;
+  const title = text(view.title, { size: 15, color: PHONE_INK, weight: '700' });
+  title.position.set(titleRight - title.width, barY + 5);
+  const sub = text(view.sub, { size: 11, color: PHONE_SOFT, weight: '500' });
+  sub.position.set(titleRight - sub.width, barY + 26);
+  root.addChild(time, back, initial, title, sub);
+  return { left: sx, right: sx + sw, top: barY + APP_BAR_H, bottom: sy + sh };
+}
+
+function drawPhone(root: Container, view: ScreenView, animated: Animated) {
+  const box = drawPhoneFrame(root, view);
+  const width = box.right - box.left;
 
   /* Messages from the bottom up: the newest at the bottom, the oldest drop off the top */
   const list = new Container();
-  const maxWidth = w - 70;
-  let bottom = y + h - 14;
+  const maxWidth = Math.round(width * 0.84);
+  let bottom = box.bottom - 18;
   for (const item of [...view.feed].reverse()) {
     const bubble = drawBubble(item, view.mode === 'group', maxWidth, animated);
     bottom -= bubble.height;
-    if (bottom < y + top + 12) {
+    if (bottom < box.top + 10) {
       bubble.destroy({ children: true });
       break;
     }
     /* RTL: what others write is on the right, what QueenB writes is on the left */
-    bubble.position.set(item.mine ? x + 14 : x + w - 14 - bubble.width, bottom);
+    bubble.position.set(item.mine ? box.left + 12 : box.right - 12 - bubble.width, bottom);
     list.addChild(bubble);
     bottom -= 8;
   }
@@ -169,123 +263,150 @@ function drawPhone(root: Container, view: ScreenView, animated: Animated) {
 
 function drawBubble(item: FeedItem, showSender: boolean, maxWidth: number, animated: Animated): Container {
   const c = new Container();
-  const caught = item.state === 'caught';
-  const color = caught ? '#fff' : INK;
   const lines: HTMLText[] = [];
   if (showSender && item.msg.from && !item.mine)
-    lines.push(
-      text(item.msg.from, { size: 11, weight: '700', color: caught ? '#fff' : colorOf(item.msg.from) }),
-    );
-  lines.push(text(item.msg.t, { size: 14, width: maxWidth - 20, color }));
-  let height = 6;
-  const width = Math.max(...lines.map((l) => l.width)) + 20;
+    lines.push(text(item.msg.from, { size: 11, weight: '700', color: colorOf(item.msg.from) }));
+  lines.push(text(item.msg.t, { size: 14, width: maxWidth - 24, color: PHONE_INK, weight: '500' }));
+  let height = 7;
+  const width = Math.max(...lines.map((l) => l.width)) + 24;
   for (const line of lines) {
-    line.position.set(width - 10 - line.width, height);
-    height += line.height + 2;
+    line.position.set(width - 12 - line.width, height);
+    height += line.height;
   }
-  height += 4;
+  height += 7;
 
-  const bg = new Graphics();
+  /* The sharp corner is at the top, on the side the bubble comes from */
+  const shape = item.mine
+    ? [BUBBLE_CORNER, BUBBLE_RADIUS, BUBBLE_RADIUS, BUBBLE_RADIUS]
+    : [BUBBLE_RADIUS, BUBBLE_CORNER, BUBBLE_RADIUS, BUBBLE_RADIUS];
   if (item.state === 'live') {
-    const glow = new Graphics().roundRect(-4, -4, width + 8, height + 8, 18).fill(0x3ae0ff);
+    const glow = new Graphics()
+      .roundRect(-4, -4, width + 8, height + 8, BUBBLE_RADIUS + 4)
+      .fill(PHONE_COLORS.glow);
     c.addChild(glow);
     animated.live.push(glow);
   }
-  bg.roundRect(0, 0, width, height, 14)
-    .fill(item.mine ? 0xffe98a : BUBBLE[item.state])
-    .stroke({ width: 2, color: item.state === 'nope' ? 0xff3d5a : INK });
+  const { fill, line } = looks(item);
+  const bg = new Graphics();
+  corners(bg, 0, 1, width, height, shape).fill({ color: PHONE_COLORS.shadow, alpha: 0.07 });
+  corners(bg, 0, 0, width, height, shape).fill(fill);
+  if (line !== null) corners(bg, 0, 0, width, height, shape).stroke({ width: 1.5, color: line });
   c.addChild(bg, ...lines);
-  if (caught) {
-    const flag = text('🚩', { size: 16 });
-    flag.position.set(-8, -10);
+  if (item.state === 'caught') {
+    const flag = text('🚩', { size: 15 });
+    flag.position.set(-9, -11);
     c.addChild(flag);
   }
   return c;
 }
 
-/* Notifications from several apps, like on a lock screen */
+/* Notifications: on the phone, a card for each, the newest on top, as on a lock screen. Before the week, the
+   notifications QueenB got come up over her room the same way */
 function drawAlerts(root: Container, view: ScreenView, animated: Animated) {
   const items: FeedItem[] =
     view.mode === 'notify'
       ? view.feed.slice(-4).reverse()
       : view.alerts.map((t, i) => ({ id: i, msg: { t }, state: 'plain' as const }));
-  let top = 70;
+  const box =
+    view.mode === 'notify'
+      ? drawPhoneFrame(root, view)
+      : { left: 20, right: WIDTH - 20, top: 56, bottom: HEIGHT - 20 };
+  const inset = view.mode === 'notify' ? 10 : 0;
+  const w = box.right - box.left - inset * 2;
+  let top = box.top + 10;
   for (const item of items) {
     const c = new Container();
-    const w = WIDTH - 40;
-    const appName = item.mine ? 'Q' : (item.msg.app ?? '?');
-    const label = item.msg.app || item.msg.from ? `${item.msg.app ?? ''} · ${item.msg.from ?? ''}` : '';
-    const small = text(label, { size: 11, color: '#555', weight: '600' });
-    const body = text(item.msg.t, { size: 14, width: w - 70, color: item.state === 'caught' ? '#fff' : INK });
-    const h = Math.max(48, (label ? small.height : 0) + body.height + 16);
+    /* A message with no app (the notifications in QueenB's room) gets a speech bubble */
+    const appName = item.mine ? 'Q' : (item.msg.app ?? null);
+    const label =
+      item.msg.app || item.msg.from ? [item.msg.app, item.msg.from].filter(Boolean).join(' · ') : '';
+    const small = text(label, { size: 11, color: PHONE_SOFT, weight: '600' });
+    const body = text(item.msg.t, { size: 14, width: w - 66, color: PHONE_INK, weight: '500' });
+    const h = Math.max(52, (label ? small.height : 0) + body.height + 16);
+    if (top + h > box.bottom - 8) {
+      c.destroy({ children: true });
+      break;
+    }
     if (item.state === 'live') {
-      const glow = new Graphics().roundRect(-4, -4, w + 8, h + 8, 18).fill(0x3ae0ff);
+      const glow = new Graphics().roundRect(-4, -4, w + 8, h + 8, 20).fill(PHONE_COLORS.glow);
       c.addChild(glow);
       animated.live.push(glow);
     }
+    const { fill, line } = looks(item);
     const bg = new Graphics()
-      .roundRect(0, 0, w, h, 14)
-      .fill(
-        item.mine
-          ? 0xffe98a
-          : item.state === 'caught'
-            ? 0xff3d7f
-            : item.state === 'flag'
-              ? 0xffd0e0
-              : 0xfffdf6,
-      )
-      .stroke({ width: 2, color: item.state === 'nope' ? 0xff3d5a : INK });
+      .roundRect(0, 1, w, h, 16)
+      .fill({ color: PHONE_COLORS.shadow, alpha: 0.08 })
+      .roundRect(0, 0, w, h, 16)
+      .fill(fill);
+    if (line !== null) bg.roundRect(0, 0, w, h, 16).stroke({ width: 1.5, color: line });
     const icon = new Graphics()
-      .roundRect(w - 40, 10, 30, 30, 8)
-      .fill(item.mine ? 0xffd93d : colorOf(appName))
-      .stroke({ width: 2, color: INK });
-    const letter = text(String.fromCodePoint(appName.codePointAt(0) ?? QUESTION_MARK), {
-      size: 14,
-      color: '#fff',
+      .roundRect(w - 42, 10, 32, 32, 9)
+      .fill(item.mine ? PHONE_COLORS.dm : appName === null ? PHONE_COLORS.rule : colorOf(appName));
+    const glyph = appName === null ? '💬' : String.fromCodePoint(appName.codePointAt(0) ?? QUESTION_MARK);
+    const letter = text(glyph, {
+      size: 15,
+      color: item.mine ? PHONE_INK : '#fff',
       weight: '700',
       align: 'center',
     });
-    letter.position.set(w - 25 - letter.width / 2, 15);
+    letter.position.set(w - 26 - letter.width / 2, 26 - letter.height / 2);
     c.addChild(bg, icon, letter);
     let ty = 8;
     if (label) {
-      small.position.set(w - 50 - small.width, ty);
+      small.position.set(w - 52 - small.width, ty);
       c.addChild(small);
-      ty += small.height + 2;
+      ty += small.height;
     }
-    body.position.set(w - 50 - body.width, ty);
+    body.position.set(w - 52 - body.width, ty);
     c.addChild(body);
-    c.position.set(20, top);
+    if (item.state === 'caught') {
+      const flag = text('🚩', { size: 15 });
+      flag.position.set(-9, -11);
+      c.addChild(flag);
+    }
+    c.position.set(box.left + inset, top);
     root.addChild(c);
-    top += h + 10;
-    if (top > HEIGHT - 60) break;
+    top += h + 8;
   }
 }
 
+/* The card between days: the time small, the day big, and a line of honey under it */
 function drawDayCard(root: Container, card: { clock: string; day: string }): Container {
   const c = new Container();
-  const bg = new Graphics().roundRect(-90, -50, 180, 100, 18).fill(0xfff6e0).stroke({ width: 4, color: INK });
-  const clock = text(card.clock, { size: 16, weight: '600', align: 'center' });
-  const day = text(card.day, { size: 26, weight: '700', align: 'center' });
+  const clock = text(card.clock, { size: 14, weight: '600', align: 'center', color: PHONE_SOFT });
+  const day = text(card.day, { size: 26, weight: '700', align: 'center', color: PHONE_INK });
+  const w = Math.max(180, day.width + 48);
+  const bg = new Graphics()
+    .roundRect(-w / 2, -46, w, 98, 22)
+    .fill({ color: PHONE_COLORS.shadow, alpha: 0.18 })
+    .roundRect(-w / 2, -50, w, 98, 22)
+    .fill(PHONE_COLORS.bar)
+    .roundRect(-22, 34, 44, 5, 3)
+    .fill(PHONE_COLORS.dm);
   clock.position.set(-clock.width / 2, -40);
-  day.position.set(-day.width / 2, -12);
+  day.position.set(-day.width / 2, -18);
   c.addChild(bg, clock, day);
   c.position.set(WIDTH / 2, HEIGHT / 2);
   root.addChild(c);
   return c;
 }
 
+/* The stamp of a sign caught: a rose label, a little tilted */
 function drawStamp(root: Container, value: string): Container {
   const c = new Container();
-  const label = text(value, { size: 30, color: '#fff', weight: '700', align: 'center' });
+  const label = text(value, { size: 28, color: '#fff', weight: '700', align: 'center' });
+  const w = label.width + 40;
+  const h = label.height + 18;
   const bg = new Graphics()
-    .roundRect(-label.width / 2 - 18, -label.height / 2 - 10, label.width + 36, label.height + 20, 14)
-    .fill(0xff3d7f)
-    .stroke({ width: 4, color: INK });
+    .roundRect(-w / 2, -h / 2 + 4, w, h, 18)
+    .fill({ color: PHONE_COLORS.shadow, alpha: 0.25 })
+    .roundRect(-w / 2, -h / 2, w, h, 18)
+    .fill(PHONE_COLORS.caughtLine)
+    .stroke({ width: 3, color: PHONE_COLORS.bar });
   label.position.set(-label.width / 2, -label.height / 2);
   c.addChild(bg, label);
   c.position.set(WIDTH / 2, HEIGHT / 2 - 40);
-  c.rotation = -0.12;
+  c.rotation = -0.08;
   root.addChild(c);
   return c;
 }

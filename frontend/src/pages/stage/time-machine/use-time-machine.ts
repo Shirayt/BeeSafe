@@ -21,6 +21,9 @@ import {
   type TimeMachineResult,
 } from './time-machine.ts';
 
+/** What happened, for a sound: the page decides what each one sounds like */
+export type TimeMachineCue = 'message' | 'caught' | 'wrong' | 'day' | 'rewind' | 'missed' | 'reply';
+
 export type Phase = 'brief' | 'plea' | 'tour' | 'play' | 'whyBack' | 'send' | 'replay' | 'thanks' | 'end';
 
 /** How long a caught sign is explained, with the time stopped */
@@ -62,6 +65,8 @@ export interface TimeMachineOptions {
   tourLength: number;
   /** What the microphone listens for: the language, and the words that stop the time */
   speech: { lang: string; words: readonly string[] };
+  /** Something happened that has a sound */
+  cue?: (what: TimeMachineCue) => void;
 }
 
 export function useTimeMachine({
@@ -72,6 +77,7 @@ export function useTimeMachine({
   dayName,
   tourLength,
   speech,
+  cue,
 }: TimeMachineOptions) {
   const { t } = useTranslation();
   const signs = useMemo(() => signsOf(levels), [levels]);
@@ -86,6 +92,8 @@ export function useTimeMachine({
   const [guide, setGuide] = useState(() => t('timeMachine.guide.waiting'));
   const [tourStep, setTourStep] = useState(0);
   const [caughtCount, setCaughtCount] = useState(0);
+  /* Which of the levels (days) is on the screen: -1 before the first and after the last, for the dial and the tape */
+  const [dayIndex, setDayIndex] = useState(-1);
   /* What is on the screen now, for a screen reader: the canvas has no text of its own */
   const [onScreen, setOnScreen] = useState('');
 
@@ -100,6 +108,14 @@ export function useTimeMachine({
   const currentRef = useRef<{ msg: TimeMachineMessage; id: number } | null>(null);
   const lateRef = useRef<{ msg: WarningMessage; id: number; leftAt: number } | null>(null);
   const advanceRef = useRef<(() => void) | null>(null);
+  /* Read when it is needed, so a run that started earlier plays the page's sounds of now */
+  const cueRef = useRef(cue);
+  useEffect(() => {
+    cueRef.current = cue;
+  }, [cue]);
+  const sound = useCallback((what: TimeMachineCue) => {
+    cueRef.current?.(what);
+  }, []);
 
   const show = useCallback((patch: Partial<ScreenView>) => {
     viewRef.current = { ...viewRef.current, ...patch };
@@ -178,6 +194,7 @@ export function useTimeMachine({
       caughtRef.current.add(verdict.sign.f);
       setCaughtCount(caughtRef.current.size);
       onCatch();
+      sound('caught');
       pausedRef.current = true;
       if (id !== undefined) mark(id, 'caught');
       stamp(t('timeMachine.story.stampCaught'));
@@ -187,6 +204,7 @@ export function useTimeMachine({
       }, EXPLAIN_MS);
     } else if (verdict.kind === 'normal' && currentRef.current) {
       wrongStopsRef.current++;
+      sound('wrong');
       const { id } = currentRef.current;
       mark(id, 'nope');
       setTimeout(() => {
@@ -198,7 +216,7 @@ export function useTimeMachine({
           : t('timeMachine.guide.normalMessage'),
       );
     }
-  }, [mark, onCatch, stamp, t]);
+  }, [mark, onCatch, sound, stamp, t]);
 
   const mic = useStopWords(speech.lang, speech.words, stop);
 
@@ -207,6 +225,7 @@ export function useTimeMachine({
     async (msg: TimeMachineMessage, dwell: number) => {
       while (isPaused()) await sleep(POLL_MS);
       const id = push(msg, 'live');
+      sound('message');
       currentRef.current = { msg, id };
       setOnScreen(msg.from ? `${msg.from}: ${msg.t}` : msg.t);
       const startedAt = Date.now();
@@ -215,7 +234,7 @@ export function useTimeMachine({
       setOnScreen('');
       return id;
     },
-    [push, sleep],
+    [push, sleep, sound],
   );
 
   const levelView = useCallback(
@@ -232,6 +251,8 @@ export function useTimeMachine({
 
   const playLevel = useCallback(
     async (level: TimeMachineLevel) => {
+      setDayIndex(levels.indexOf(level));
+      sound('day');
       show({ dayCard: { clock: clockOf(level.min), day: dayName(level.day), id: nextIdRef.current++ } });
       await sleep(DAY_CARD_MS);
       show({ dayCard: null, ...levelView(level) });
@@ -254,27 +275,32 @@ export function useTimeMachine({
       if (missed.length) {
         setGuide(t('timeMachine.guide.missed', { count: missed.length }));
         show({ rewinding: true });
+        sound('rewind');
         await sleep(REWIND_MS);
         show({ rewinding: false });
         for (const msg of missed) {
           const id = await showMessage(msg, MISSED_DWELL_MS);
           mark(id, 'caught');
+          sound('missed');
           setGuide(t('timeMachine.guide.theSignWas', { label: msg.label, why: msg.why }));
           await sleep(SHOW_MISSED_MS);
         }
       }
       await sleep(BETWEEN_LEVELS_MS);
     },
-    [dayName, levelView, mark, show, showMessage, sleep, t],
+    [dayName, levelView, levels, mark, show, showMessage, sleep, sound, t],
   );
 
   /* The new past: for each sign, QueenB answers it herself */
   const replay = useCallback(async () => {
     setGuide(t('timeMachine.machine.signsToPast'));
     show({ mode: 'room', feed: [], alerts: [], rewinding: true });
+    sound('rewind');
     await sleep(REPLAY_REWIND_MS);
     show({ rewinding: false });
-    for (const level of levels) {
+    for (const [index, level] of levels.entries()) {
+      setDayIndex(index);
+      sound('day');
       show({ dayCard: { clock: clockOf(level.min), day: dayName(level.day), id: nextIdRef.current++ } });
       await sleep(REPLAY_DAY_CARD_MS);
       show({ dayCard: null, ...levelView(level), sub: t('timeMachine.machine.camNewPast') });
@@ -290,10 +316,12 @@ export function useTimeMachine({
           true,
         );
         stamp(t('timeMachine.story.stampSpotted'));
+        sound('reply');
         await sleep(REPLAY_ANSWER_MS);
       }
       await sleep(REPLAY_LEVEL_MS);
     }
+    setDayIndex(-1);
     show({ mode: 'room', feed: [], alerts: [] });
     setGuide(story.afterReplay);
     await sleep(AFTER_REPLAY_MS);
@@ -302,7 +330,21 @@ export function useTimeMachine({
     await waitForClick();
     setPhase('end');
     onEnd(resultOf(caughtRef.current.size, signs.length, wrongStopsRef.current), new Set(caughtRef.current));
-  }, [dayName, levelView, levels, onEnd, push, show, signs.length, sleep, stamp, story, t, waitForClick]);
+  }, [
+    dayName,
+    levelView,
+    levels,
+    onEnd,
+    push,
+    show,
+    signs.length,
+    sleep,
+    sound,
+    stamp,
+    story,
+    t,
+    waitForClick,
+  ]);
 
   const begin = useCallback(
     async (useMic: boolean) => {
@@ -313,6 +355,7 @@ export function useTimeMachine({
       currentRef.current = null;
       lateRef.current = null;
       setCaughtCount(0);
+      setDayIndex(-1);
       try {
         show({ ...emptyView, clock: `${dayName(firstDay)} · ${clockOf(PLEA_MINUTES)}` });
         setPhase('plea');
@@ -329,12 +372,14 @@ export function useTimeMachine({
         setPhase('play');
         setGuide(t('timeMachine.machine.toWeekStart'));
         show({ alerts: [], rewinding: true });
+        sound('rewind');
         await sleep(TO_WEEK_START_MS);
         show({ rewinding: false });
         setGuide(useMic ? t('timeMachine.mic.hintOn') : t('timeMachine.mic.hintOff'));
         if (useMic) mic.start();
         for (const level of levels) await playLevel(level);
         mic.stop();
+        setDayIndex(-1);
         show({ mode: 'room', feed: [], alerts: [] });
         setGuide(
           caughtRef.current.size === signs.length
@@ -363,6 +408,7 @@ export function useTimeMachine({
       show,
       signs.length,
       sleep,
+      sound,
       story,
       t,
       tourLength,
@@ -384,6 +430,7 @@ export function useTimeMachine({
     guide,
     tourStep,
     caughtCount,
+    dayIndex,
     totalSigns: signs.length,
     onScreen,
     mic,
