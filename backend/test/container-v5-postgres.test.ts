@@ -33,7 +33,7 @@ const translations = () =>
   );
 
 async function convert() {
-  const targets = { units: v5.units, translations: v5.translations };
+  const targets = { units: v5.units, translations: v5.translations, idMaps: {} };
   const { plan } = await planConversion(db, targets, 'db.test');
   await applyConversion(pgliteTransactionalDb(pg), plan, targets);
 }

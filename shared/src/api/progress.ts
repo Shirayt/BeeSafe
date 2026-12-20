@@ -36,6 +36,12 @@ export interface StageStateResponse {
 /** PUT /api/me/units/:unitId/state/:key: replaces what the stage saved under the key */
 export interface SaveStageStateRequest {
   value: JsonValue;
+  /**
+   * Which units the app that saves was built for: `v5` from the version 5 client, absent from the live one. A version 5
+   * server refuses a save without it, and the live server one with it (409 `client_outdated`), so a browser tab still
+   * running the other build cannot write a board in the wrong shape (both shapes are board version 1)
+   */
+  units?: 'v5';
 }
 
 /* DELETE /api/me/units/:unitId/progress: deletes the player's scores and stage state in the unit. 204, no body */

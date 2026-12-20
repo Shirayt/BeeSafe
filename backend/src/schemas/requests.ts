@@ -101,7 +101,10 @@ export const saveScoreBody = z.strictObject({
 
 export const saveStageStateBody = z.strictObject({
   value: jsonValue,
-}) satisfies z.ZodType<SaveStageStateRequest>;
+  /* Any marker, or none, reaches the service: one that is not the server's own means a page built for other units, so
+     it is refused with 409 client_outdated, not 400 (docs/phone-catalog.md, section 20, B8) */
+  units: z.unknown().optional(),
+}) satisfies z.ZodType<Omit<SaveStageStateRequest, 'units'> & { units?: unknown }>;
 
 /* ===== The feed ===== */
 

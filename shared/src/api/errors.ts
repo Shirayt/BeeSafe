@@ -37,6 +37,7 @@ export type ErrorCode =
   | 'generation_timeout'
   | 'generation_rate_limited'
   | 'generation_unavailable'
+  | 'client_outdated'
   | 'invalid_date';
 
 /** One problem with a request, at its place: `body.title`, `params.stage`. The details of `invalid_request` */

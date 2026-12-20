@@ -181,7 +181,7 @@ function assemble({
     }),
   });
   const playersService = new PlayersService({ players: repositories.players, units: catalog, now });
-  const progress = new ProgressService({ ...repositories, units: catalog });
+  const progress = new ProgressService({ ...repositories, units: catalog, client: 'v5' });
   const feed = new FeedService({ ...repositories, units: catalog, postTranslations: ready.postTranslations });
   return {
     repositories,

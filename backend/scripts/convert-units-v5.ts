@@ -4,7 +4,10 @@
  *
  * Replaces the ready-made units' version 4 translations with the reviewed version 5 documents in
  * backend/content/<language>/v5-units/, in place: the same rows of unit_translations, matched by unit ID and language.
- * The `units` rows, every other unit, progress, assignments and the feed are not touched.
+ * In the same plan and transaction, the saved case boards of those units move to the new card IDs (convert-boards-v5.ts,
+ * section 20 B6 and B7). A board that would lose a card, or cannot be read, stops the plan until a decision for it is
+ * recorded (`keep` or `reset`) in a decisions file. The `units` rows, every other unit, XP, the other saved state,
+ * assignments and the feed are not touched.
  *
  * Three steps, each its own command:
  * - plan: read only. Checks every row the documents replace, and writes the plan (what will change, with a fingerprint
@@ -21,15 +24,26 @@
  * no key order, so comparing JSON text from two places would not be reliable.
  *
  * Usage (from backend/, with DATABASE_URL in the environment or backend/.env):
- *   node --env-file-if-exists=.env scripts/convert-units-v5.ts plan <out-dir>
+ *   node --env-file-if-exists=.env scripts/convert-units-v5.ts plan <out-dir> [--decisions <decisions.json>]
  *   node --env-file-if-exists=.env scripts/convert-units-v5.ts apply <out-dir>/plan.json --target <database host>
  *   node --env-file-if-exists=.env scripts/convert-units-v5.ts revert <out-dir>/before.json --target <database host>
  * `--target` must be the host of DATABASE_URL, so a write never goes to a database by accident. Keep <out-dir> outside
- * Git: the before-images are the live content.
+ * Git: the before-images are the live content and the students' boards. <decisions.json> is an object by "unit/player":
+ * { "stranger/<player id>": "reset" }. Without it, no board may lose anything.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadReadyContentV5, type ReadyUnitV5 } from '../src/content/ready-content-v5.ts';
+import {
+  applyBoards,
+  assessBoards,
+  boardImages,
+  readBoards,
+  revertBoards,
+  type BoardDecisions,
+  type BoardImage,
+  type PlannedBoard,
+} from './convert-boards-v5.ts';
 import {
   json,
   postgresDb,
@@ -47,6 +61,8 @@ export interface PlannedRow {
   templateVersion: number;
   /** md5 of the current content, as jsonb text */
   fingerprint: string;
+  /** Its revision when the plan was made: updated_at, to the microsecond */
+  updatedAt: string;
 }
 
 export interface ConversionPlan {
@@ -54,6 +70,9 @@ export interface ConversionPlan {
   target: string;
   madeAt: string;
   rows: PlannedRow[];
+  boards: PlannedBoard[];
+  /** The decisions the plan was made with: the apply uses these, and no others */
+  decisions: BoardDecisions;
   /** Why the plan cannot be applied. Empty when it can */
   problems: string[];
 }
@@ -73,6 +92,7 @@ export interface Snapshot {
   target: string;
   takenAt: string;
   rows: BeforeImage[];
+  boards: BoardImage[];
 }
 
 interface CurrentRow {
@@ -89,10 +109,12 @@ interface CurrentRow {
   content: unknown;
 }
 
-/** The documents to write: the originals and their translations, as the content files give them */
+/** The documents to write: the originals and their translations, as the content files give them, and each unit's map of
+    old card IDs to new ones for its saved boards */
 export interface Targets {
   units: ReadyUnitV5[];
   translations: ReadyUnitV5[];
+  idMaps: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 const all = ({ units, translations }: Targets): ReadyUnitV5[] => [...units, ...translations];
@@ -158,6 +180,7 @@ function assess(rows: CurrentRow[], targets: Targets): { planned: PlannedRow[]; 
       action,
       templateVersion: row.templateVersion,
       fingerprint: row.fingerprint,
+      updatedAt: row.updatedAt,
     });
   }
   for (const name of wanted.keys())
@@ -169,18 +192,26 @@ function assess(rows: CurrentRow[], targets: Targets): { planned: PlannedRow[]; 
   return { planned, problems };
 }
 
-/** Read only: the plan, and the before-images of every row it would change */
+/** Read only: the plan, and the before-images of every row and board it would change */
 export async function planConversion(
   db: Db,
   targets: Targets,
   target: string,
+  decisions: BoardDecisions = {},
   now: () => Date = () => new Date(),
 ): Promise<{ plan: ConversionPlan; before: Snapshot }> {
   const rows = await readCurrent(db, targets, false);
   const { planned, problems } = assess(rows, targets);
+  const boards = await readBoards(
+    db,
+    targets.units.map(({ id }) => id),
+    false,
+  );
+  const assessed = assessBoards(boards, targets, decisions);
+  problems.push(...assessed.problems, ...crossCheck(planned, assessed.planned));
   const madeAt = now().toISOString();
   return {
-    plan: { target, madeAt, rows: planned, problems },
+    plan: { target, madeAt, rows: planned, boards: assessed.planned, decisions, problems },
     before: {
       target,
       takenAt: madeAt,
@@ -198,8 +229,21 @@ export async function planConversion(
           updatedAt,
           content,
         })),
+      boards: boardImages(boards, assessed.planned, assessed.values),
     },
   };
+}
+
+/* Documents and boards move together: converted documents with boards still in the old IDs mean something wrote a board
+   after the conversion (an old browser tab), and a person must look */
+function crossCheck(rows: PlannedRow[], boards: PlannedBoard[]): string[] {
+  const converted = rows.length > 0 && rows.every(({ action }) => action === 'done');
+  const pending = boards.filter(({ action }) => action === 'convert' || action === 'reset');
+  return converted && pending.length
+    ? [
+        `The documents are already converted, but ${String(pending.length)} saved boards are not: a person must look first`,
+      ]
+    : [];
 }
 
 export class ConversionStopped extends Error {
@@ -220,7 +264,7 @@ export async function applyConversion(
   db: TransactionalDb,
   plan: ConversionPlan,
   targets: Targets,
-): Promise<{ written: number }> {
+): Promise<{ written: number; boards: { converted: number; reset: number } }> {
   if (plan.problems.length)
     throw new ConversionStopped(`The plan has problems:\n${plan.problems.join('\n')}`);
   return db.transaction(async (tx) => {
@@ -228,13 +272,31 @@ export async function applyConversion(
     const rows = await readCurrent(tx, targets, true);
     const { planned, problems } = assess(rows, targets);
     if (problems.length) throw new ConversionStopped(`The database has changed:\n${problems.join('\n')}`);
-    if (planned.every(({ action }) => action === 'done')) return { written: 0 };
+    if (planned.every(({ action }) => action === 'done')) {
+      /* Nothing to write for the documents: the boards must not need anything either */
+      const boards = assessBoards(
+        await readBoards(
+          tx,
+          targets.units.map(({ id }) => id),
+          true,
+        ),
+        targets,
+        plan.decisions,
+      );
+      const stop = [...boards.problems, ...crossCheck(planned, boards.planned)];
+      if (stop.length) throw new ConversionStopped(`The database has changed:\n${stop.join('\n')}`);
+      return { written: 0, boards: { converted: 0, reset: 0 } };
+    }
     const expected = new Map(plan.rows.map((row) => [key(row.unitId, row.lang), row]));
     if (planned.length !== plan.rows.length)
       throw new ConversionStopped('The database has a different number of translations than the plan');
     for (const row of planned) {
       const before = expected.get(key(row.unitId, row.lang));
-      if (before?.fingerprint !== row.fingerprint || before.templateVersion !== row.templateVersion)
+      if (
+        before?.fingerprint !== row.fingerprint ||
+        before.updatedAt !== row.updatedAt ||
+        before.templateVersion !== row.templateVersion
+      )
         throw new ConversionStopped(
           `The translation ${key(row.unitId, row.lang)} changed since the plan was made`,
         );
@@ -246,53 +308,83 @@ export async function applyConversion(
       if (!document) throw new ConversionStopped(`No document for ${key(row.unitId, row.lang)}`);
       const changed = await tx.query(
         `update unit_translations
-         set content = $3::text::jsonb, template_version = $4, updated_at = clock_timestamp()
-         where unit_id = $1 and lang = $2 and md5(content::text) = $5
+         set content = $3::text::jsonb, template_version = $4, updated_at = now()
+         where unit_id = $1 and lang = $2 and md5(content::text) = $5 and updated_at = $6::timestamptz
          returning unit_id`,
-        [row.unitId, row.lang, json(document), document.templateVersion, row.fingerprint],
+        [row.unitId, row.lang, json(document), document.templateVersion, row.fingerprint, row.updatedAt],
       );
       if (changed.length !== 1)
         throw new ConversionStopped(`The translation ${key(row.unitId, row.lang)} was not written`);
       written += 1;
     }
+    const boards = await applyBoards(
+      tx,
+      targets,
+      plan.boards,
+      plan.decisions,
+      (message) => new ConversionStopped(message),
+    );
     const after = await readCurrent(tx, targets, false);
     const notDone = after.filter((row) => !(row.isTarget && row.templateVersion === 5));
     if (after.length !== documents.size || notDone.length)
       throw new ConversionStopped(
         `After writing, ${String(notDone.length)} translations do not hold their document: rolled back`,
       );
-    return { written };
+    return { written, boards };
   });
 }
 
-/** Puts the before-images back, in one transaction, only over rows that still hold exactly the documents written */
+/**
+ * Puts the before-images back, in one transaction, only over rows and boards still exactly as the conversion left them:
+ * the content it wrote, with the timestamp of its transaction, which every row it wrote shares. A save after it, even
+ * of the same content, moves that timestamp, and the revert refuses
+ */
 export async function revertConversion(
   db: TransactionalDb,
   before: Snapshot,
   targets: Targets,
-): Promise<{ restored: number }> {
+): Promise<{ restored: number; boards: number }> {
   return db.transaction(async (tx) => {
     await bound(tx);
     const rows = await readCurrent(tx, targets, true);
-    for (const image of before.rows) {
-      const row = rows.find((each) => key(each.unitId, each.lang) === key(image.unitId, image.lang));
-      if (!row || !(row.isTarget && row.templateVersion === 5))
+    const written = before.rows.map((image) =>
+      rows.find((each) => key(each.unitId, each.lang) === key(image.unitId, image.lang)),
+    );
+    const writtenAt = written[0]?.updatedAt;
+    before.rows.forEach((image, at) => {
+      const row = written[at];
+      if (!row || !(row.isTarget && row.templateVersion === 5) || row.updatedAt !== writtenAt)
         throw new ConversionStopped(
           `The translation ${key(image.unitId, image.lang)} no longer holds the document the conversion wrote`,
         );
-    }
+    });
     for (const image of before.rows) {
       const changed = await tx.query(
         `update unit_translations
          set content = $3::text::jsonb, template_version = $4, status = $5, updated_at = $6::timestamptz
-         where unit_id = $1 and lang = $2
+         where unit_id = $1 and lang = $2 and updated_at = $7::timestamptz
          returning unit_id`,
-        [image.unitId, image.lang, json(image.content), image.templateVersion, image.status, image.updatedAt],
+        [
+          image.unitId,
+          image.lang,
+          json(image.content),
+          image.templateVersion,
+          image.status,
+          image.updatedAt,
+          writtenAt,
+        ],
       );
       if (changed.length !== 1)
         throw new ConversionStopped(`The translation ${key(image.unitId, image.lang)} was not restored`);
     }
-    return { restored: before.rows.length };
+    const boards = await revertBoards(
+      tx,
+      targets.units.map(({ id }) => id),
+      before.boards,
+      writtenAt,
+      (message) => new ConversionStopped(message),
+    );
+    return { restored: before.rows.length, boards };
   });
 }
 
@@ -305,15 +397,25 @@ function databaseUrl(): URL {
 }
 
 function requireTarget(args: string[], url: URL, recorded: string): void {
-  const at = args.indexOf('--target');
-  const given = at >= 0 ? args[at + 1] : undefined;
+  const given = optionValue(args, '--target');
   if (given !== url.hostname)
     throw new ConversionStopped(`--target must be the host of DATABASE_URL (${url.hostname})`);
   if (recorded !== url.hostname)
     throw new ConversionStopped(`The file was made on ${recorded}, not on ${url.hostname}`);
 }
 
-const readFile = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
+const readFile = (path: string | URL): unknown => JSON.parse(readFileSync(path, 'utf8'));
+
+/** Which v5 item each old card ID of Noa's story became (step 3 of docs/phone-catalog.md) */
+const SAVED_BOARD_IDS = new URL(
+  '../../frontend/src/content/stranger-v5/saved-board-ids.json',
+  import.meta.url,
+);
+
+function optionValue(args: string[], name: string): string | undefined {
+  const at = args.indexOf(name);
+  return at >= 0 ? args[at + 1] : undefined;
+}
 
 async function main(args: string[]): Promise<void> {
   const [command, path] = args;
@@ -326,17 +428,25 @@ async function main(args: string[]): Promise<void> {
   }
   const url = databaseUrl();
   const content = await loadReadyContentV5();
-  const targets = { units: content.units, translations: content.translations };
+  const targets: Targets = {
+    units: content.units,
+    translations: content.translations,
+    idMaps: { stranger: readFile(SAVED_BOARD_IDS) as Record<string, string> },
+  };
   if (command === 'plan') {
     const db = postgresDb(url.href);
     try {
-      const { plan, before } = await planConversion(db, targets, url.hostname);
+      const decisionsFile = optionValue(args, '--decisions');
+      const decisions = decisionsFile ? (readFile(decisionsFile) as BoardDecisions) : {};
+      const { plan, before } = await planConversion(db, targets, url.hostname, decisions);
       mkdirSync(path, { recursive: true });
       writeFileSync(join(path, 'plan.json'), `${JSON.stringify(plan, null, 2)}\n`);
       writeFileSync(join(path, 'before.json'), `${JSON.stringify(before, null, 2)}\n`);
       const counts = (action: RowAction) => plan.rows.filter((row) => row.action === action).length;
+      const boards = (action: PlannedBoard['action']) =>
+        plan.boards.filter((board) => board.action === action).length;
       console.log(
-        `${url.hostname}: ${String(counts('convert'))} to convert, ${String(counts('done'))} already converted, ${String(plan.problems.length)} problems`,
+        `${url.hostname}: ${String(counts('convert'))} translations to convert, ${String(counts('done'))} already converted; saved boards: ${String(boards('convert'))} to convert, ${String(boards('done'))} already converted, ${String(boards('keep'))} kept, ${String(boards('reset'))} reset; ${String(plan.problems.length)} problems`,
       );
       for (const problem of plan.problems) console.log(`  ${problem}`);
       if (plan.problems.length) process.exitCode = 2;
@@ -350,13 +460,17 @@ async function main(args: string[]): Promise<void> {
     if (command === 'apply') {
       const plan = readFile(path) as ConversionPlan;
       requireTarget(args, url, plan.target);
-      const { written } = await applyConversion(db, plan, targets);
-      console.log(`${url.hostname}: wrote ${String(written)} translations`);
+      const { written, boards } = await applyConversion(db, plan, targets);
+      console.log(
+        `${url.hostname}: wrote ${String(written)} translations, converted ${String(boards.converted)} saved boards, reset ${String(boards.reset)}`,
+      );
     } else {
       const before = readFile(path) as Snapshot;
       requireTarget(args, url, before.target);
-      const { restored } = await revertConversion(db, before, targets);
-      console.log(`${url.hostname}: restored ${String(restored)} translations`);
+      const { restored, boards } = await revertConversion(db, before, targets);
+      console.log(
+        `${url.hostname}: restored ${String(restored)} translations and ${String(boards)} saved boards`,
+      );
     }
   } finally {
     await db.close();

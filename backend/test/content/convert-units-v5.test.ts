@@ -1,5 +1,6 @@
 // Section 20 B1 and B5 of docs/phone-catalog.md: the four ready-made units converted from version 4 to the reviewed
 // version 5 documents in the database, and read back as version 5. On PGlite with the real migrations and content.
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   applyConversion,
@@ -20,7 +21,14 @@ const tx = pgliteTransactionalDb(pg);
 /* What production has today: the version 4 ready-made units, without the units still being built */
 const v4 = await loadReadyContent(undefined, undefined, { hideDevUnits: true });
 const v5 = await loadReadyContentV5();
-const targets: Targets = { units: v5.units, translations: v5.translations };
+/** Which v5 item each old card ID of Noa's story became */
+const idMap = JSON.parse(
+  readFileSync(
+    new URL('../../../frontend/src/content/stranger-v5/saved-board-ids.json', import.meta.url),
+    'utf8',
+  ),
+) as Record<string, string>;
+const targets: Targets = { units: v5.units, translations: v5.translations, idMaps: { stranger: idMap } };
 const HOST = 'db.test';
 
 const rows = () =>
@@ -92,7 +100,10 @@ describe('plan', () => {
 describe('apply', () => {
   test('writes every document in place, and the server then reads the four units as version 5', async () => {
     const { plan } = await planConversion(db, targets, HOST);
-    expect(await applyConversion(tx, plan, targets)).toEqual({ written: plan.rows.length });
+    expect(await applyConversion(tx, plan, targets)).toEqual({
+      written: plan.rows.length,
+      boards: { converted: 0, reset: 0 },
+    });
     expect((await rows()).every(({ templateVersion }) => templateVersion === 5)).toBe(true);
     const warn = vi.fn();
     const read = await loadReadyUnitsV5(db, warn);
@@ -106,7 +117,7 @@ describe('apply', () => {
     await db.query(`insert into players (id) values ('00000000-0000-4000-8000-000000000001')`);
     await db.query(
       `insert into stage_state (player_id, unit_id, key, value)
-       values ('00000000-0000-4000-8000-000000000001', 'stranger', 'case', '{"v":1}'::jsonb)`,
+       values ('00000000-0000-4000-8000-000000000001', 'stranger', 'worlds', '{"v":1}'::jsonb)`,
     );
     const others = () =>
       db.query(`select (select json_agg(u order by u.id) from units u) as units,
@@ -122,7 +133,10 @@ describe('apply', () => {
     const { plan } = await planConversion(db, targets, HOST);
     await applyConversion(tx, plan, targets);
     const after = await snapshot();
-    expect(await applyConversion(tx, plan, targets)).toEqual({ written: 0 });
+    expect(await applyConversion(tx, plan, targets)).toEqual({
+      written: 0,
+      boards: { converted: 0, reset: 0 },
+    });
     const { plan: again } = await planConversion(db, targets, HOST);
     expect(again.problems).toEqual([]);
     expect(again.rows.every((row) => row.action === 'done')).toBe(true);
@@ -171,7 +185,7 @@ describe('revert', () => {
     const before = await snapshot();
     const { plan, before: images } = await planConversion(db, targets, HOST);
     await applyConversion(tx, plan, targets);
-    expect(await revertConversion(tx, images, targets)).toEqual({ restored: images.rows.length });
+    expect(await revertConversion(tx, images, targets)).toEqual({ restored: images.rows.length, boards: 0 });
     expect(await snapshot()).toEqual(before);
     const warn = vi.fn();
     expect((await loadReadyUnitsV5(db, warn)).units).toEqual([]);

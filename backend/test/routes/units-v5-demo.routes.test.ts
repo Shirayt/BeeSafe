@@ -255,7 +255,7 @@ describe('a teacher previews their draft', () => {
     await teacher.put(`/api/me/scores/${id}/1`).send({ xp: 40 }).expect(200);
     await teacher
       .put(`/api/me/units/${id}/state/case`)
-      .send({ value: { found: [] } })
+      .send({ value: { found: [] }, units: 'v5' })
       .expect(200);
     await otherTeacher.put(`/api/me/scores/${id}/1`).send({ xp: 40 }).expect(404);
     /* And for a ready-made unit */
