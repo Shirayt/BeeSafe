@@ -818,7 +818,7 @@ Start this checklist after a real backup has been restored and verified on a dis
 
 Goal: when a real model is connected, it is the only thing that changes. Before that, the code, the database, Git and the deployed demo must already run the whole flow with the mock provider: a teacher generates a unit, reviews it, saves it, assigns it, and a student plays all four stages, in Hebrew and Arabic. The team decided to use the current Supabase project (`uzqhvcmexrfgzkeggygg`), not a separate demo project.
 
-This section narrows section 19 for the hackathon. Release A (class ownership) happens in full. Release B is split: generated units are added as new rows with their own IDs, and converting the four existing v4 units and the saved boards waits until after the hackathon unless decision D1 says otherwise.
+This section narrows section 19 for the hackathon. Release A (class ownership) happens in full and first. Then the four existing units are converted to the final generic v5 templates (decision D1), together with the saved boards and the v5 deploy, as release B with the checks of section 19 phase 3 that apply to eight rows and three boards. Generated units are added as new v5 rows with their own IDs.
 
 **Out of scope here:** the QueenB chat (another teammate owns it), and connecting the real provider itself (listed at the end as the next step).
 
@@ -829,27 +829,31 @@ This section narrows section 19 for the hackathon. Release A (class ownership) h
 - Only one server version runs against the database at a time. The old v4 container runs ready-content sync at startup and can overwrite rows.
 - Do not run `data:reset` or `db:seed:demo` against this project.
 
-### Decision needed
+### Decisions
 
-- [ ] **D1. The four existing units in the v5 build.** The v5 build reads v5 documents. Options: (a) keep a v4 read path for the existing units and add generated units as v5; (b) convert the eight translation payloads only, and treat the three `stranger` boards by a documented owner decision (one of them loses all four cards in the current converter); (c) full release B as in section 19. Default for the hackathon: (a), or (b) only with a written owner decision on the boards.
+- [x] **D1. The four existing units move to the final generic v5 templates (decided 2026-12-20).** `stranger`, `bully`, `share` and `feed` are replaced in the database by the eight reviewed documents in `backend/content/<he|ar>/v5-units/` (step 9a). No v4 read path is kept. Rejected: keeping the units in v4 beside generated v5 units (two formats in the runtime), and the full section 19 release B with a restored-copy rehearsal (not possible before 23/12/2026).
+- [ ] **D2. The three saved `stranger` boards.** The current converter keeps the first two (5 of 5 cards with both links, 4 of 4 cards) and drops all four cards of the third. Find whose boards they are (A3). If they are team test accounts, a written decision may reset the third. If a student made it, keep the original and leave that board unconverted until a reviewed mapping exists. No silent reset.
 
 ### A. Protect the database (Adi, before any write)
 
 - [ ] A1. In the Render dashboard, record the service branch, automatic deploy setting, live commit, instance count and the project in `DATABASE_URL`. Record whether Render uses `uzqhvcmexrfgzkeggygg`. Pause automatic deploys until phase D.
 - [ ] A2. Take a manual Supabase backup, or a `pg_dump` of `public` and `private`. Record the time. Keep it outside Git.
-- [ ] A3. Export the three `stranger` rows of `stage_state` to a restricted file outside Git.
+- [ ] A3. Export the three `stranger` rows of `stage_state` to a restricted file outside Git, and record whether each belongs to a team test account or a student (for D2). Export the eight current `unit_translations` rows the same way, as their before-images.
 - [ ] A4. In Supabase, close public sign-up and raise the login rate limit. Confirm the project is not paused.
 
 **Gate 1:** A1 to A4 recorded. Without A2, stop.
 
 ### B. Code (no database writes)
 
-- [ ] B1. A PostgreSQL read path for approved v5 units, with tests for both languages and for missing or invalid records. Follow D1 for the existing units.
+- [ ] B1. A PostgreSQL read path for approved v5 units, with tests for both languages and for missing or invalid records.
 - [ ] B2. Teacher drafts survive a restart, stay private and reject stale edits.
 - [ ] B3. A production v5 container on PostgreSQL with the old ready-content sync off. A test proves a restart cannot overwrite a v5 row.
 - [ ] B4. The provider switch. A server setting chooses the mock or the model provider. The model provider needs a key, a model name and a moderator from server environment variables. If any is missing, the server starts with generation refused, never with a half-configured provider. The mock stays the default.
-- [ ] B5. An importer regression test: a board whose card IDs are all unmapped keeps its original value and blocks.
-- [ ] B6. `npm run check` passes, then the browser flow in both languages at 1280 and 390, against PostgreSQL rather than the memory demo.
+- [ ] B5. The unit conversion tool, with a dry run and a transactional apply. It reads the eight documents, validates each with `parseUnitV5` and each language pair with `translationProblemsV5`, compares the current rows with the reviewed v4 originals (stop on drift), matches rows by unit ID and language, and refuses missing, duplicate or unexpected input. It runs on one transaction-bound connection, locks and rechecks the rows, writes the eight payloads and versions, and keeps a before-image of each. A second run on identical v5 data changes nothing.
+- [ ] B6. The saved-board write step for `backend/scripts/migrate-saved-boards.ts`, in the same transaction as B5. It writes only boards the converter migrated without loss, follows D2 for the rest, and compares each original value before writing. Each written board opens in the real game reader in both languages.
+- [ ] B7. An importer regression test: a board whose card IDs are all unmapped keeps its original value and blocks unless D2 recorded a reset.
+- [ ] B8. A client contract marker on v5 board saves, so a browser tab still running the v4 build cannot save a v4 board after the switch (both formats use board version 1).
+- [ ] B9. `npm run check` passes, then the browser flow in both languages at 1280 and 390, against PostgreSQL rather than the memory demo.
 
 ### C. Migration history and class ownership (Adi runs, with reviewed commands)
 
@@ -862,34 +866,44 @@ This section narrows section 19 for the hackathon. Release A (class ownership) h
 - [ ] C4. Apply the ownership migration and deploy the ownership-aware build in the same window. Create no class in between.
 - [ ] C5. Verify section 17 step 6: owners, constraints, index, ledger entry, private-schema privileges. The owner sees the class page and another teacher sees nothing.
 
+### C2. Convert the four units (after C5)
+
+- [ ] C6. Run the B5 and B6 dry runs read-only against the live database. Review the report: eight translations, the three boards and what D2 says for each. Stop on any other difference.
+- [ ] C7. Freeze writes and stop the ownership-aware v4 instance, because its startup sync rewrites v4 content. Take a fresh backup.
+- [ ] C8. Apply the conversion in one transaction and verify the expected keys and counts before commit. Deploy the v5 build immediately after.
+- [ ] C9. Check all four units in both languages, the converted boards, assignments, progress and a server restart before reopening writes.
+
+**Gate 3:** C9 passes. Otherwise restore the before-images and redeploy the ownership-aware v4 build (see rollback).
+
 ### D. Git
 
 - [ ] G1. Tag the current `main` as the rollback point before anything from this section merges.
 - [ ] G2. Open a pull request from `codex/integrate-teacher-v5`. Malka reviews the ownership parts and Shira the Time Machine parts. No one approves their own work.
-- [ ] G3. Merge only with automatic deploys paused (A1), so the merge cannot deploy before C4.
+- [ ] G3. Merge only with automatic deploys paused (A1), so the merge cannot deploy before C4 or C8. The ownership-aware v4 build used in C4 is pinned separately (section 19, release A).
 
 ### E. Deployed demo, still with the mock
 
 - [ ] E1. Stop the old instance before starting the new build. One instance only, because the generation limits live in one server's memory.
 - [ ] E2. Record the deployed commit and the environment variables set (names only, never values).
 - [ ] E3. Run the full flow on the deployed site with the mock in Hebrew and Arabic at 1280 and 390: generate, review, save, preview, assign, and a student plays all four stages.
-- [ ] E4. Confirm the four existing units still open, and the three saved `stranger` boards open without being rewritten.
+- [ ] E4. Confirm the four converted units open in both languages, and each saved `stranger` board is in the state D2 recorded.
 
-**Gate 3, ready for the provider:** E3 and E4 pass on the deployed site.
+**Gate 4, ready for the provider:** E3 and E4 pass on the deployed site.
 
 ### Rollback
 
 - Ownership failed before the build served traffic: section 17 step 8, undo SQL and ledger repair.
-- After the build served traffic: fix forward. Restore the A2 backup only after reconciling the writes made since it was taken.
-- After the hackathon, continue with section 19 release B for the existing units and boards.
+- Conversion failed before writes reopened: roll back the open transaction, or restore the eight translation rows and the changed boards from their before-images if current values still match the expected after-images. Redeploy the ownership-aware v4 build. Class ownership stays.
+- After writes reopened: fix forward. Restore the A2 or C7 backup only after reconciling the writes made since it was taken.
+- After the hackathon, follow section 15D to remove the v4 runtime code.
 
-### Next step after gate 3: connecting the real provider
+### Next step after gate 4: connecting the real provider
 
 Not part of this section, listed so nothing is forgotten: choose the provider and model with a spend cap, write its transport, choose and build the first moderator (the service refuses a real provider without one), run the evaluation set (`topics-2026-12`) with native readers rating each language, set the key in Render, and approve one generated unit in advance as the demo fallback. To turn generation off at any point, remove the key: the service refuses and the mock or the fallback unit is used.
 
-| Owner  | Items                                 |
-| ------ | ------------------------------------- |
-| Adi    | D1 with the team, A, C, G1, G3, E1–E2 |
-| Claude | B1–B6, commands for C                 |
-| Malka  | Review of the ownership parts in G2   |
-| Shira  | Review of the Time Machine parts, E3  |
+| Owner  | Items                                     |
+| ------ | ----------------------------------------- |
+| Adi    | D2 with the team, A, C, C2, G1, G3, E1–E2 |
+| Claude | B1–B9, commands for C and C2              |
+| Malka  | Review of the ownership parts in G2       |
+| Shira  | Review of the Time Machine parts, E3      |
