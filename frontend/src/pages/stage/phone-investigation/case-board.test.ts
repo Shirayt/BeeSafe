@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { phoneInvestigation as story } from '../../../content/he/phone-investigation.ts';
+import { phoneViewOf } from '../../../test/phone-cases.ts';
 import { createI18n } from '../../../i18n/i18n.ts';
 import {
   boardValue,
@@ -14,18 +14,20 @@ import {
   withLink,
   withoutCard,
 } from './case-board.ts';
-import { caseItems, itemId } from './case-items.ts';
+import { caseItems } from './case-items.ts';
+
+const story = phoneViewOf('stranger', 'he');
 
 const items = caseItems(story, createI18n({ lng: 'he' }).t);
 const { pairs } = story;
 
 /* Noa's public profile photo and Dani's message naming her school: the second pair */
-const PROFILE = itemId.myProfile();
-const KNOW = itemId.message('dani', 2, 1);
-const BIRTHDAY = itemId.instagramPost(0);
-const BIRTHDAY_MESSAGE = itemId.message('dani', 2, 0);
+const PROFILE = 'profile';
+const KNOW = 'school-msg';
+const BIRTHDAY = 'birthday';
+const BIRTHDAY_MESSAGE = 'birthday-msg';
 /* Dani's first message: ordinary, so not an item */
-const ORDINARY = itemId.message('dani', 0, 0);
+const ORDINARY = 'msg-dani-1';
 
 test('two items make a pair in either order; an ordinary item makes none', () => {
   const first = pairs[1];
@@ -87,7 +89,7 @@ test('nothing saved, or a board of another shape, is an empty board', () => {
 test('QueenB asks about a pair half on the board, until its link is found', () => {
   expect(guidingQuestion(EMPTY_BOARD, items, story)).toBe(story.hints.noPair);
   const half = withCard(EMPTY_BOARD, PROFILE);
-  expect(guidingQuestion(half, items, story)).toBe(story.hints.byPair.profile);
+  expect(guidingQuestion(half, items, story)).toBe(story.hints.byPair['profile-school-msg']);
   const linked = withLink(withCard(half, KNOW), { a: PROFILE, b: KNOW });
   expect(guidingQuestion(linked, items, story)).toBe(story.hints.noPair);
   /* A pair without its own question */
@@ -125,8 +127,7 @@ test('a board saved before the Stars app left the phone loads without its cards'
 test('any three links solve the case, whichever pairs they are', () => {
   const link = (pair: number) => {
     const { a, b } = pairs[pair] ?? { a: '', b: '' };
-    const ids = [...items.values()];
-    return { a: ids.find(({ key }) => key === a)?.id ?? '', b: ids.find(({ key }) => key === b)?.id ?? '' };
+    return { a, b };
   };
   expect(LINKS_TO_WIN).toBe(3);
   expect(isCaseSolved([link(0), link(1)])).toBe(false);

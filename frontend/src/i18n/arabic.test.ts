@@ -120,7 +120,7 @@ describe('Arabic texts', () => {
     const withHebrew = flatten(ar)
       .filter(([, text]) => HEBREW_LETTER.test(text))
       .map(([key]) => key);
-    expect(withHebrew).toEqual(['login.he']);
+    expect(withHebrew).toEqual(['login.he', 'teacherShell.lang.he']);
   });
 
   test('the same tags as Hebrew', () => {

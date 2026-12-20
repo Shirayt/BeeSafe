@@ -1,7 +1,7 @@
 import type { Player, UpdatePlayerRequest } from '@beesafe/shared';
 import { AppError, UnprocessableError } from '../errors/app-error.ts';
 import type { PlayersRepository } from '../repositories/players.repository.ts';
-import type { UnitsService, UnitViewer } from './units.service.ts';
+import type { UnitAccess, UnitViewer } from './unit-access.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -10,10 +10,10 @@ const dayNumber = (date: string): number => Date.parse(`${date}T00:00:00Z`) / DA
 
 export class PlayersService {
   readonly #players: PlayersRepository;
-  readonly #units: UnitsService;
+  readonly #units: UnitAccess;
   readonly #now: () => Date;
 
-  constructor({ players, units, now }: { players: PlayersRepository; units: UnitsService; now: () => Date }) {
+  constructor({ players, units, now }: { players: PlayersRepository; units: UnitAccess; now: () => Date }) {
     this.#players = players;
     this.#units = units;
     this.#now = now;

@@ -1,0 +1,1277 @@
+{
+  "opening": "هيا نتفحّص الهاتف معًا. كل تلميح مهم!",
+  "hints": [
+    "جرّبي أن تفتحي تطبيقًا آخر في الهاتف. أحيانًا يكون التلميح خلف ضغطة أخرى داخل التطبيق.",
+    "ماذا عرف آدم عن ليان؟ ومن أين استطاع أن يعرف ذلك؟",
+    "ماذا طلب؟ وماذا طلب أن يُخفى؟"
+  ],
+  "brief": {
+    "tag": "ملف تحقيق 01",
+    "title": "هاتف ليان",
+    "from": "رسالة من سارة",
+    "text": "تعرّفت ليان على شخص عبر الإنترنت، ومؤخرًا تبدو قلقة. وافقت على أن نفحص هاتفها. هل تستطيعون المساعدة؟",
+    "steps": [
+      "تفقّدوا التطبيقات في الهاتف.",
+      "اسحبوا الأدلة إلى لوحة التحقيق.",
+      "اربطوا بين دليلين واختاروا التفسير الصحيح."
+    ]
+  },
+  "phone": {
+    "clock": "21:47",
+    "today": "2026-12-01",
+    "home": {
+      "dateText": "الثلاثاء · 1.12",
+      "temperature": "18°",
+      "weather": "غائم جزئيًا"
+    },
+    "apps": [
+      {
+        "app": "messages",
+        "name": "الرسائل",
+        "badge": 3
+      },
+      {
+        "app": "pixo",
+        "name": "Pixo"
+      },
+      {
+        "app": "gallery",
+        "name": "المعرض"
+      },
+      {
+        "app": "image-search",
+        "name": "البحث بالصورة"
+      },
+      {
+        "app": "notes",
+        "name": "الملاحظات"
+      },
+      {
+        "app": "browser",
+        "name": "المتصفح"
+      },
+      {
+        "app": "screen-time",
+        "name": "وقت الشاشة"
+      },
+      {
+        "app": "settings",
+        "name": "الإعدادات"
+      },
+      {
+        "app": "instagram",
+        "name": "Instagram"
+      },
+      {
+        "app": "mail",
+        "name": "البريد"
+      },
+      {
+        "app": "calls",
+        "name": "المكالمات"
+      },
+      {
+        "app": "calendar",
+        "name": "التقويم"
+      }
+    ],
+    "weekdays": ["ح", "ن", "ث", "ر", "خ", "ج", "س"],
+    "months": [
+      "كانون الثاني",
+      "شباط",
+      "آذار",
+      "نيسان",
+      "أيار",
+      "حزيران",
+      "تموز",
+      "آب",
+      "أيلول",
+      "تشرين الأول",
+      "تشرين الثاني",
+      "كانون الأول"
+    ]
+  },
+  "threads": [
+    {
+      "id": "dani",
+      "name": "آدم",
+      "kind": "private",
+      "initial": "آ",
+      "color": "var(--avatar)",
+      "picture": "gamer-headset",
+      "status": "متصل الآن",
+      "unread": 2,
+      "lastText": "لماذا لا تردّين؟",
+      "lastTime": "21:40"
+    },
+    {
+      "id": "talia",
+      "name": "سارة",
+      "kind": "private",
+      "initial": "س",
+      "color": "#FFD95A",
+      "unread": 1,
+      "lastText": "أظن أن هناك شيئًا ليس على ما يرام. أحتاج إلى مساعدتك.",
+      "lastTime": "01.12"
+    },
+    {
+      "id": "mom",
+      "name": "أمي",
+      "kind": "private",
+      "initial": "أ",
+      "color": "#E4DBFF",
+      "lastText": "رأيت ضوءًا في غرفتك في الليل",
+      "lastTime": "08:10"
+    },
+    {
+      "id": "class",
+      "name": "أفضل صف · ثامن 2",
+      "kind": "group",
+      "initial": "ث2",
+      "color": "#CFF5EE",
+      "lastText": "لين: أنا!!",
+      "lastTime": "15:20"
+    },
+    {
+      "id": "yoav",
+      "name": "عمر (أخي)",
+      "kind": "private",
+      "initial": "ع",
+      "color": "#A2EADF",
+      "picture": "boy-bike",
+      "lastText": "والسماعات!",
+      "lastTime": "الاثنين"
+    }
+  ],
+  "notebooks": [
+    {
+      "id": "diary",
+      "name": "مذكراتي",
+      "preview": "16.11 – اليوم"
+    },
+    {
+      "id": "hw",
+      "name": "الواجبات",
+      "preview": "رياضيات ص 42"
+    },
+    {
+      "id": "shop",
+      "name": "للشراء",
+      "preview": "دفتر، أقلام رصاص"
+    }
+  ],
+  "items": [
+    {
+      "id": "msg-dani-1",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "مرحبًا! رأيتك في اللعبة، أنتِ ماهرة جدًا!",
+      "date": "16.11",
+      "time": "19:02"
+    },
+    {
+      "id": "msg-dani-2",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "شكرًا! 😊",
+      "mine": true,
+      "date": "16.11",
+      "time": "19:05"
+    },
+    {
+      "id": "msg-dani-3",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "هل نلعب مرة أخرى غدًا؟",
+      "date": "16.11",
+      "time": "19:06"
+    },
+    {
+      "id": "msg-dani-4",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "أكيد، بكل سرور!",
+      "mine": true,
+      "date": "16.11",
+      "time": "19:08"
+    },
+    {
+      "id": "msg-dani-5",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "أرسلت لكِ 100 نجمة هدية على Pixo 🎁",
+      "date": "18.11",
+      "time": "17:30"
+    },
+    {
+      "id": "msg-dani-6",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "واو، شكرًا!!",
+      "mine": true,
+      "date": "18.11",
+      "time": "17:34"
+    },
+    {
+      "id": "birthday-msg",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "رأيت أن عيد ميلادك في 14 آذار، كل عام وأنتِ بخير ولو متأخرًا!",
+      "date": "20.11",
+      "time": "18:00",
+      "clue": true
+    },
+    {
+      "id": "school-msg",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "كيف كان يومك في مدرسة \"التاج\"؟",
+      "date": "20.11",
+      "time": "18:05",
+      "clue": true
+    },
+    {
+      "id": "msg-dani-9",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "لحظة، كيف عرفت أين أدرس؟",
+      "mine": true,
+      "date": "20.11",
+      "time": "18:12"
+    },
+    {
+      "id": "msg-dani-10",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "لا شيء، مجرد تخمين 😅",
+      "date": "20.11",
+      "time": "18:13"
+    },
+    {
+      "id": "msg-dani-11",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "هل يمكن أن ترسلي لي صورة لكِ؟",
+      "date": "25.11",
+      "time": "20:10"
+    },
+    {
+      "id": "msg-dani-12",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "أفضّل ألّا أرسل.",
+      "mine": true,
+      "date": "25.11",
+      "time": "20:14"
+    },
+    {
+      "id": "guilt",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "بعد أن أعطيتك هدية، ظننت أنكِ تثقين بي.",
+      "date": "25.11",
+      "time": "20:15",
+      "clue": true
+    },
+    {
+      "id": "secret",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "فقط لا تخبري أحدًا عنّا. أهلك لن يفهموا.",
+      "date": "26.11",
+      "time": "00:37",
+      "clue": true
+    },
+    {
+      "id": "move",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "لننتقل إلى تطبيق آخر، الرسائل هناك تُحذف وحدها.",
+      "date": "29.11",
+      "time": "21:44",
+      "clue": true
+    },
+    {
+      "id": "msg-dani-16",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "لا أعرف...",
+      "mine": true,
+      "date": "29.11",
+      "time": "21:46"
+    },
+    {
+      "id": "msg-dani-17",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "هل أنتِ مستيقظة؟",
+      "date": "30.11",
+      "time": "21:35"
+    },
+    {
+      "id": "msg-dani-18",
+      "app": "messages",
+      "type": "message",
+      "threadId": "dani",
+      "text": "لماذا لا تردّين؟",
+      "date": "30.11",
+      "time": "21:40"
+    },
+    {
+      "id": "msg-talia-1",
+      "app": "messages",
+      "type": "message",
+      "threadId": "talia",
+      "text": "نذهب غدًا لنأكل البوظة بعد المدرسة؟",
+      "date": "24.11",
+      "time": "16:02"
+    },
+    {
+      "id": "msg-talia-2",
+      "app": "messages",
+      "type": "message",
+      "threadId": "talia",
+      "text": "لا رغبة لي",
+      "mine": true,
+      "date": "24.11",
+      "time": "17:40"
+    },
+    {
+      "id": "msg-talia-3",
+      "app": "messages",
+      "type": "message",
+      "threadId": "talia",
+      "text": "لم تعودي تتكلمين معي أبدًا. هل حدث شيء؟",
+      "dayLabel": "أمس",
+      "time": "20:15"
+    },
+    {
+      "id": "msg-talia-4",
+      "app": "messages",
+      "type": "message",
+      "threadId": "talia",
+      "text": "لا، فقط مشغولة",
+      "mine": true,
+      "dayLabel": "أمس",
+      "time": "22:58"
+    },
+    {
+      "id": "help",
+      "app": "messages",
+      "type": "message",
+      "threadId": "talia",
+      "text": "أظن أن هناك شيئًا ليس على ما يرام. أحتاج إلى مساعدتك.",
+      "mine": true,
+      "date": "01.12",
+      "time": "09:10",
+      "clue": true
+    },
+    {
+      "id": "msg-mom-1",
+      "app": "messages",
+      "type": "message",
+      "threadId": "mom",
+      "text": "هل اشتريتِ الخبز في الطريق؟",
+      "dayLabel": "أمس",
+      "time": "17:20"
+    },
+    {
+      "id": "msg-mom-2",
+      "app": "messages",
+      "type": "message",
+      "threadId": "mom",
+      "text": "نعم",
+      "mine": true,
+      "dayLabel": "أمس",
+      "time": "17:31"
+    },
+    {
+      "id": "msg-mom-3",
+      "app": "messages",
+      "type": "message",
+      "threadId": "mom",
+      "text": "لا تنسي الحصة في الخامسة",
+      "dayLabel": "أمس",
+      "time": "17:32"
+    },
+    {
+      "id": "msg-mom-4",
+      "app": "messages",
+      "type": "message",
+      "threadId": "mom",
+      "text": "ليان، رأيت ضوءًا في غرفتك في منتصف الليل. هل كل شيء بخير؟",
+      "dayLabel": "اليوم",
+      "time": "08:10",
+      "clue": true
+    },
+    {
+      "id": "msg-mom-5",
+      "app": "messages",
+      "type": "message",
+      "threadId": "mom",
+      "text": "نعم يا أمي، كنت أقرأ فقط",
+      "mine": true,
+      "dayLabel": "اليوم",
+      "time": "08:12"
+    },
+    {
+      "id": "draft",
+      "app": "messages",
+      "type": "draft",
+      "threadId": "mom",
+      "text": "أمي، أريد أن أخبرك بشيء لكنني أخاف أن تغضبي مني. تعرّفت على شخص في لعبة، وفي البداية كان الحديث معه ممتعًا جدًا، لكنني الآن لم أعد متأكدة مما يجب أن أفعله.",
+      "date": "30.11",
+      "time": "23:10",
+      "clue": true
+    },
+    {
+      "id": "msg-class-1",
+      "app": "messages",
+      "type": "message",
+      "threadId": "class",
+      "from": "ميار",
+      "text": "هل يعرف أحد ماذا نحضر غدًا لحصة الفنون؟",
+      "date": "19.11",
+      "time": "16:21"
+    },
+    {
+      "id": "msg-class-2",
+      "app": "messages",
+      "type": "message",
+      "threadId": "class",
+      "from": "كريم",
+      "text": "ألوان غواش وفرشاة",
+      "date": "19.11",
+      "time": "16:22"
+    },
+    {
+      "id": "msg-class-3",
+      "app": "messages",
+      "type": "message",
+      "threadId": "class",
+      "from": "سارة",
+      "text": "ومنشفة قديمة 😅",
+      "date": "19.11",
+      "time": "16:23"
+    },
+    {
+      "id": "msg-class-4",
+      "app": "messages",
+      "type": "message",
+      "threadId": "class",
+      "from": "جنى",
+      "text": "غدًا بوظة بعد المدرسة، من تأتي؟",
+      "dayLabel": "اليوم",
+      "time": "15:12"
+    },
+    {
+      "id": "msg-class-5",
+      "app": "messages",
+      "type": "message",
+      "threadId": "class",
+      "from": "لين",
+      "text": "أنا!!",
+      "dayLabel": "اليوم",
+      "time": "15:20"
+    },
+    {
+      "id": "msg-yoav-1",
+      "app": "messages",
+      "type": "message",
+      "threadId": "yoav",
+      "text": "أعيدي لي الشاحن",
+      "dayLabel": "الاثنين",
+      "time": "18:40"
+    },
+    {
+      "id": "msg-yoav-2",
+      "app": "messages",
+      "type": "message",
+      "threadId": "yoav",
+      "text": "والسماعات!",
+      "dayLabel": "الاثنين",
+      "time": "18:41"
+    },
+    {
+      "id": "profile",
+      "app": "pixo",
+      "type": "profile",
+      "from": "ليان 🌸",
+      "mine": true,
+      "title": "ليان، 13",
+      "bio": "كرة السلة · الرسم · الغروب على البحر",
+      "detail": "صورة ملف شخصي عامة · 📍 مدرسة التاج · 12.11",
+      "picture": "school-uniform",
+      "daysOnApp": 312,
+      "friends": 64,
+      "postCount": 5,
+      "clue": true
+    },
+    {
+      "id": "pixo-talia",
+      "app": "pixo",
+      "type": "profile",
+      "from": "سارة",
+      "title": "سارة، 13",
+      "bio": "أحب الموسيقى · الصديقات · التصوير",
+      "about": "أحب قضاء الوقت مع صديقاتي",
+      "latest": "بوظة مع الصديقات 🍦",
+      "daysOnApp": 240,
+      "friends": 38,
+      "postCount": 1
+    },
+    {
+      "id": "dani-photo",
+      "app": "pixo",
+      "type": "profile",
+      "from": "آدم",
+      "title": "آدم، 15",
+      "bio": "لاعب ألعاب · أحب الموسيقى · تل أبيب",
+      "about": "أبحث عن أصدقاء ألعب معهم كل مساء",
+      "latest": "لا توجد منشورات بعد",
+      "picture": "gamer-headset",
+      "daysOnApp": 17,
+      "friends": 3,
+      "postCount": 0,
+      "clue": true
+    },
+    {
+      "id": "pixo-note-1",
+      "app": "pixo",
+      "type": "notification",
+      "initial": "ل",
+      "text": "أعجبت لين بصورتك",
+      "date": "20.11"
+    },
+    {
+      "id": "gift",
+      "app": "pixo",
+      "type": "notification",
+      "initial": "آ",
+      "text": "أرسل لكِ آدم هدية!",
+      "detail": "حصلتِ على 100 نجمة ⭐",
+      "picture": "gamer-headset",
+      "date": "18.11",
+      "clue": true
+    },
+    {
+      "id": "pixo-note-3",
+      "app": "pixo",
+      "type": "notification",
+      "initial": "س",
+      "text": "قبلت سارة طلب الصداقة منكِ",
+      "date": "15.11"
+    },
+    {
+      "id": "ig-profile",
+      "app": "instagram",
+      "type": "profile",
+      "from": "layan_13",
+      "mine": true,
+      "title": "ليان 🌸",
+      "status": "ليان · حساب عام",
+      "detail": "حساب عام",
+      "bio": "🏀 كرة السلة · 🎨 الرسم\nمغرمة بالغروب 🌅",
+      "followers": 214,
+      "following": 187,
+      "postCount": 3
+    },
+    {
+      "id": "story-1-1",
+      "app": "instagram",
+      "type": "story",
+      "highlight": "البحر",
+      "picture": "sunset-beach",
+      "date": "12.11",
+      "text": "غروب على البحر 🌅"
+    },
+    {
+      "id": "story-2-1",
+      "app": "instagram",
+      "type": "story",
+      "highlight": "الدراسة",
+      "picture": "homework",
+      "date": "19.11",
+      "text": "يوم دراسي 📚"
+    },
+    {
+      "id": "story-3-1",
+      "app": "instagram",
+      "type": "story",
+      "highlight": "رسوماتي",
+      "picture": "drawing-sunset-sea",
+      "date": "17.11",
+      "text": "رسمة جديدة 🎨"
+    },
+    {
+      "id": "birthday",
+      "app": "instagram",
+      "type": "post",
+      "text": "أخيرًا صار عمري 13! 🎂",
+      "detail": "14.03 · منشور عام",
+      "picture": "birthday-cake",
+      "likes": "48",
+      "date": "14.03",
+      "clue": true
+    },
+    {
+      "id": "comment-birthday-1",
+      "app": "instagram",
+      "type": "comment",
+      "postId": "birthday",
+      "from": "sara_13",
+      "text": "كل عام وأنتِ بخير يا ليان!! 💛"
+    },
+    {
+      "id": "comment-birthday-2",
+      "app": "instagram",
+      "type": "comment",
+      "postId": "birthday",
+      "from": "jana.k",
+      "text": "عقبال 120 سنة 🎉"
+    },
+    {
+      "id": "post-2",
+      "app": "instagram",
+      "type": "post",
+      "text": "تدريب كرة سلة اليوم!",
+      "detail": "19.11 · منشور عام",
+      "picture": "basketball",
+      "likes": "31",
+      "date": "19.11",
+      "clue": true
+    },
+    {
+      "id": "comment-post-2-1",
+      "app": "instagram",
+      "type": "comment",
+      "postId": "post-2",
+      "from": "leen.m",
+      "text": "بطلة 🏀"
+    },
+    {
+      "id": "post-3",
+      "app": "instagram",
+      "type": "post",
+      "text": "غروب جميل",
+      "picture": "sunset-beach",
+      "likes": "27",
+      "clue": true
+    },
+    {
+      "id": "comment-post-3-1",
+      "app": "instagram",
+      "type": "comment",
+      "postId": "post-3",
+      "from": "sara_13",
+      "text": "ما أجمل الألوان 😍"
+    },
+    {
+      "id": "photo-1",
+      "app": "gallery",
+      "type": "photo",
+      "text": "غروب على البحر",
+      "picture": "sunset-beach",
+      "date": "12.11",
+      "location": "شاطئ البحر",
+      "searchable": true
+    },
+    {
+      "id": "photo-2",
+      "app": "gallery",
+      "type": "photo",
+      "text": "غروب من النافذة",
+      "picture": "sunset-window",
+      "date": "14.11",
+      "location": "في البيت"
+    },
+    {
+      "id": "photo-3",
+      "app": "gallery",
+      "type": "photo",
+      "text": "بيتزا",
+      "picture": "pizza",
+      "date": "15.11",
+      "location": "مطعم بيتزا في المركز"
+    },
+    {
+      "id": "photo-4",
+      "app": "gallery",
+      "type": "photo",
+      "text": "رسمتي",
+      "picture": "drawing-sunset-sea",
+      "date": "17.11",
+      "location": "في البيت",
+      "searchable": true
+    },
+    {
+      "id": "photo-5",
+      "app": "gallery",
+      "type": "photo",
+      "text": "جبال",
+      "picture": "mountains-view",
+      "date": "02.11",
+      "location": "الرحلة السنوية"
+    },
+    {
+      "id": "photo-6",
+      "app": "gallery",
+      "type": "photo",
+      "text": "القمر",
+      "picture": "moon",
+      "date": "19.11",
+      "location": "الشرفة"
+    },
+    {
+      "id": "photo-7",
+      "app": "gallery",
+      "type": "photo",
+      "text": "جدّي في الحديقة",
+      "picture": "grandpa",
+      "date": "20.11",
+      "location": "الحديقة",
+      "searchable": true
+    },
+    {
+      "id": "photo-8",
+      "app": "gallery",
+      "type": "photo",
+      "text": "أخي على الدراجة",
+      "picture": "boy-bike",
+      "date": "22.11",
+      "location": "المنتزه"
+    },
+    {
+      "id": "photo-9",
+      "app": "gallery",
+      "type": "photo",
+      "text": "كعكة",
+      "picture": "birthday-cake",
+      "date": "14.03",
+      "location": "عيد ميلادي",
+      "sharedWith": "سارة"
+    },
+    {
+      "id": "photo-10",
+      "app": "gallery",
+      "type": "photo",
+      "text": "دفتر",
+      "picture": "homework",
+      "date": "25.11",
+      "location": "الصف"
+    },
+    {
+      "id": "photo-11",
+      "app": "gallery",
+      "type": "photo",
+      "text": "كرة",
+      "picture": "basketball",
+      "date": "28.11",
+      "location": "الملعب"
+    },
+    {
+      "id": "photo-12",
+      "app": "gallery",
+      "type": "photo",
+      "text": "نزهة مع أبي",
+      "picture": "dad-picnic",
+      "date": "05.11",
+      "location": "المنتزه"
+    },
+    {
+      "id": "photo-13",
+      "app": "gallery",
+      "type": "photo",
+      "text": "يوم على الشاطئ",
+      "picture": "beach-sandcastle",
+      "date": "08.11",
+      "location": "شاطئ البحر"
+    },
+    {
+      "id": "photo-14",
+      "app": "gallery",
+      "type": "photo",
+      "text": "قطتنا",
+      "picture": "cat",
+      "date": "29.11",
+      "location": "في البيت"
+    },
+    {
+      "id": "photo-15",
+      "app": "gallery",
+      "type": "photo",
+      "text": "بوابة مدرسة عمر",
+      "picture": "school-gate",
+      "date": "01.11",
+      "location": "مدرسة عمر"
+    },
+    {
+      "id": "photo-16",
+      "app": "gallery",
+      "type": "photo",
+      "text": "المنظر من النافذة",
+      "picture": "window-street-sign",
+      "date": "10.11",
+      "location": "غرفتي"
+    },
+    {
+      "id": "photo-17",
+      "app": "gallery",
+      "type": "photo",
+      "text": "قرية من الأعلى",
+      "picture": "village-aerial",
+      "date": "03.11",
+      "location": "صورة من الإنترنت"
+    },
+    {
+      "id": "photo-18",
+      "app": "gallery",
+      "type": "photo",
+      "text": "شارع هادئ",
+      "picture": "village-street",
+      "date": "03.11",
+      "location": "صورة من الإنترنت"
+    },
+    {
+      "id": "photo-19",
+      "app": "gallery",
+      "type": "photo",
+      "text": "مدينة بين الجبال",
+      "picture": "mountain-town",
+      "date": "04.11",
+      "location": "صورة من الإنترنت"
+    },
+    {
+      "id": "photo-20",
+      "app": "gallery",
+      "type": "photo",
+      "text": "زقاق ملوّن",
+      "picture": "alley-scooter",
+      "date": "04.11",
+      "location": "صورة من الإنترنت"
+    },
+    {
+      "id": "note-diary-1",
+      "app": "notes",
+      "type": "note",
+      "notebookId": "diary",
+      "text": "تعرّفت على شخص في اللعبة. إنه لطيف ومضحك جدًا",
+      "date": "16.11",
+      "clue": true
+    },
+    {
+      "id": "note-diary-2",
+      "app": "notes",
+      "type": "note",
+      "notebookId": "diary",
+      "text": "تدريب كرة سلة رائع. سجّلت ثلاث مرات!",
+      "date": "19.11"
+    },
+    {
+      "id": "note-diary-3",
+      "app": "notes",
+      "type": "note",
+      "notebookId": "diary",
+      "text": "أن أعيد لسارة الكتاب الذي أعارتني إياه.",
+      "date": "28.11"
+    },
+    {
+      "id": "note-diary-4",
+      "app": "notes",
+      "type": "note",
+      "notebookId": "diary",
+      "text": "سارة غاضبة مني. لا رغبة لي في الشرح",
+      "date": "30.11"
+    },
+    {
+      "id": "note-hw-1",
+      "app": "notes",
+      "type": "note",
+      "notebookId": "hw",
+      "text": "رياضيات ص 42، التمارين 1–8"
+    },
+    {
+      "id": "note-hw-2",
+      "app": "notes",
+      "type": "note",
+      "notebookId": "hw",
+      "text": "إحضار قميص أبيض يوم الخميس"
+    },
+    {
+      "id": "note-shop-1",
+      "app": "notes",
+      "type": "note",
+      "notebookId": "shop",
+      "text": "دفتر مربعات"
+    },
+    {
+      "id": "note-shop-2",
+      "app": "notes",
+      "type": "note",
+      "notebookId": "shop",
+      "text": "أقلام رصاص"
+    },
+    {
+      "id": "note-shop-3",
+      "app": "notes",
+      "type": "note",
+      "notebookId": "shop",
+      "text": "هدية لسارة؟"
+    },
+    {
+      "id": "mail-1",
+      "app": "mail",
+      "type": "email",
+      "from": "سكرتارية المدرسة",
+      "subject": "تحديث من المدرسة",
+      "text": "مرحبًا بالطالبات والطلاب،\nيوم الخميس القادم سنخرج في رحلة للطبقة كلها. يُستحسن إحضار قبعة وقارورة ماء ووجبة خفيفة.\nمع التحية، سكرتارية المدرسة",
+      "date": "25.11",
+      "time": "08:30",
+      "clue": true
+    },
+    {
+      "id": "mail-2",
+      "app": "mail",
+      "type": "email",
+      "from": "المكتبة البلدية",
+      "subject": "تذكير من المكتبة",
+      "text": "مرحبًا ليان،\nالكتب التي طلبتِها بانتظارك عند مكتب الإعارة حتى يوم الأحد.\nيسعدنا أن نراكِ، طاقم المكتبة",
+      "date": "28.11",
+      "time": "16:05"
+    },
+    {
+      "id": "mail-3",
+      "app": "mail",
+      "type": "email",
+      "from": "Pixo",
+      "subject": "نشرة الألعاب: فعالية الشتاء تبدأ",
+      "text": "فعالية الشتاء تبدأ هذا الأسبوع!\nالعبوا كل يوم واحصلوا على جوائز مميزة.\nفريق Pixo",
+      "date": "30.11",
+      "time": "12:00",
+      "unread": true
+    },
+    {
+      "id": "call-1",
+      "app": "calls",
+      "type": "call",
+      "from": "سارة",
+      "threadId": "talia",
+      "direction": "outgoing",
+      "date": "30.11",
+      "time": "22:00"
+    },
+    {
+      "id": "call-2",
+      "app": "calls",
+      "type": "call",
+      "from": "أمي",
+      "threadId": "mom",
+      "direction": "incoming",
+      "date": "30.11",
+      "time": "18:00"
+    },
+    {
+      "id": "call-3",
+      "app": "calls",
+      "type": "call",
+      "from": "عمر (أخي)",
+      "threadId": "yoav",
+      "direction": "missed",
+      "date": "29.11",
+      "time": "19:15"
+    },
+    {
+      "id": "call-4",
+      "app": "calls",
+      "type": "call",
+      "from": "أمي",
+      "threadId": "mom",
+      "direction": "outgoing",
+      "date": "28.11",
+      "time": "16:40"
+    },
+    {
+      "id": "call-5",
+      "app": "calls",
+      "type": "call",
+      "from": "سارة",
+      "threadId": "talia",
+      "direction": "incoming",
+      "date": "27.11",
+      "time": "20:05"
+    },
+    {
+      "id": "call-6",
+      "app": "calls",
+      "type": "call",
+      "from": "أمي",
+      "threadId": "mom",
+      "direction": "missed",
+      "date": "26.11",
+      "time": "13:10",
+      "clue": true
+    },
+    {
+      "id": "call-7",
+      "app": "calls",
+      "type": "call",
+      "from": "عمر (أخي)",
+      "threadId": "yoav",
+      "direction": "outgoing",
+      "date": "24.11",
+      "time": "17:25"
+    },
+    {
+      "id": "search-1",
+      "app": "browser",
+      "type": "search",
+      "text": "كيف أحذف سجل الدردشة",
+      "time": "00:52"
+    },
+    {
+      "id": "search-2",
+      "app": "browser",
+      "type": "search",
+      "text": "هل يجوز أن أخفي سرًّا عن أهلي",
+      "time": "00:55"
+    },
+    {
+      "id": "search-3",
+      "app": "browser",
+      "type": "search",
+      "text": "وصفة كعك بالشوكولاتة",
+      "time": "17:10"
+    },
+    {
+      "id": "search-4",
+      "app": "browser",
+      "type": "search",
+      "text": "تمرين قسمة الكسور",
+      "time": "16:22"
+    },
+    {
+      "id": "search-5",
+      "app": "browser",
+      "type": "search",
+      "text": "أغانٍ جديدة 2026",
+      "time": "21:05"
+    },
+    {
+      "id": "search-6",
+      "app": "browser",
+      "type": "search",
+      "text": "كيف أصل إلى المسبح البلدي",
+      "time": "11:30"
+    },
+    {
+      "id": "stolen",
+      "app": "image-search",
+      "type": "match",
+      "of": "dani-photo",
+      "site": "JuniorAudio · موقع الشركة",
+      "source": "Junior Headset | Summer Campaign",
+      "headline": "وُجدت صورة مطابقة واحدة",
+      "text": "وُجدت صورة مطابقة في إعلان لشركة سماعات.",
+      "picture": "gamer-headset",
+      "clue": true
+    },
+    {
+      "id": "screen-time",
+      "app": "screen-time",
+      "type": "usage",
+      "dailyAverage": "6 س 12 د",
+      "change": "ارتفاع بنسبة 140% عن الشهر الماضي",
+      "hours": [
+        1.4, 1.2, 0.6, 0, 0, 0, 0, 0.1, 0.3, 0.2, 0.1, 0.2, 0.3, 0.2, 0.4, 0.5, 0.6, 0.5, 0.6, 0.7, 0.8, 0.9,
+        1, 1.1
+      ],
+      "nightHours": 3,
+      "mostUsed": "Pixo · 3 س في اليوم"
+    },
+    {
+      "id": "event-1",
+      "app": "calendar",
+      "type": "event",
+      "text": "رحلة الطبقة",
+      "isoDate": "2026-11-26",
+      "time": "08:00",
+      "color": "#3FC0B2"
+    },
+    {
+      "id": "event-2",
+      "app": "calendar",
+      "type": "event",
+      "text": "امتحان رياضيات",
+      "isoDate": "2026-12-03",
+      "time": "08:30",
+      "color": "#E0675A"
+    },
+    {
+      "id": "event-3",
+      "app": "calendar",
+      "type": "event",
+      "text": "تدريب كرة السلة",
+      "isoDate": "2026-12-07",
+      "time": "17:00",
+      "color": "#F2A93B"
+    },
+    {
+      "id": "event-4",
+      "app": "calendar",
+      "type": "event",
+      "text": "إعادة كتاب إلى المكتبة",
+      "isoDate": "2026-12-10",
+      "color": "#459FE4"
+    },
+    {
+      "id": "event-5",
+      "app": "calendar",
+      "type": "event",
+      "text": "لقاء مع سارة",
+      "isoDate": "2026-12-14",
+      "time": "16:00",
+      "color": "#8863D9"
+    },
+    {
+      "id": "event-6",
+      "app": "calendar",
+      "type": "event",
+      "text": "حصة رسم",
+      "isoDate": "2026-12-21",
+      "time": "17:30",
+      "color": "#D65391"
+    },
+    {
+      "id": "setting-1",
+      "app": "settings",
+      "type": "setting",
+      "section": "الخصوصية",
+      "text": "حساب خاص",
+      "detail": "الأصدقاء فقط يرون المنشورات",
+      "isOn": true
+    },
+    {
+      "id": "setting-2",
+      "app": "settings",
+      "type": "setting",
+      "section": "الخصوصية",
+      "text": "من يمكنه مراسلتي",
+      "detail": "الجميع"
+    },
+    {
+      "id": "setting-3",
+      "app": "settings",
+      "type": "setting",
+      "section": "عام",
+      "text": "الوضع الليلي",
+      "detail": "من 22:00",
+      "isOn": true
+    },
+    {
+      "id": "setting-4",
+      "app": "settings",
+      "type": "setting",
+      "section": "عام",
+      "text": "الإشعارات",
+      "detail": "كلها مفعّلة",
+      "isOn": true
+    }
+  ],
+  "connections": [
+    {
+      "id": "gift-guilt",
+      "a": "gift",
+      "b": "guilt",
+      "answer": "يستخدم آدم الهدية ليجعل ليان تشعر بأنها مدينة له بشيء، وليضغط عليها.",
+      "wrong": [
+        "الهدية تثبت أن آدم صديق حقيقي.",
+        "آدم يطلب من ليان أن تعيد له النجوم.",
+        "ليان طلبت من آدم أن يرسل لها هدية."
+      ],
+      "question": "هل هناك علاقة بين الهدية وبين ما كتبه آدم بعدها؟"
+    },
+    {
+      "id": "profile-school-msg",
+      "a": "profile",
+      "b": "school-msg",
+      "answer": "ربما عرف آدم في أي مدرسة تدرس ليان من صورة ملفها الشخصي.",
+      "wrong": [
+        "ليان أخبرت آدم في أي مدرسة تدرس.",
+        "آدم يدرس في مدرسة ليان نفسها.",
+        "سارة أخبرت آدم أين تدرس ليان."
+      ],
+      "question": "كيف استطاع آدم أن يعرف في أي مدرسة تدرس ليان؟"
+    },
+    {
+      "id": "dani-photo-stolen",
+      "a": "dani-photo",
+      "b": "stolen",
+      "answer": "صورة الملف الشخصي لآدم موجودة أيضًا في مكان آخر على الإنترنت، لذلك لا تثبت هويته الحقيقية.",
+      "wrong": [
+        "آدم هو العارض الذي يظهر في الإعلان.",
+        "الإعلان يثبت أن عمر آدم 15 سنة.",
+        "آدم يعمل في شركة السماعات."
+      ],
+      "question": "هل يمكن أن نعرف بالتأكيد من يظهر في صورة الملف الشخصي؟"
+    },
+    {
+      "id": "birthday-birthday-msg",
+      "a": "birthday",
+      "b": "birthday-msg",
+      "answer": "ربما عرف آدم تاريخ عيد ميلاد ليان من المنشور العام على Instagram.",
+      "wrong": [
+        "آدم وليان وُلدا في اليوم نفسه.",
+        "ليان أخبرت آدم عن عيد ميلادها في رسالة.",
+        "سارة دعت آدم إلى عيد الميلاد."
+      ],
+      "question": "هل ذكر أحد عيد الميلاد في مكان آخر؟"
+    },
+    {
+      "id": "draft-help",
+      "a": "draft",
+      "b": "help",
+      "answer": "تدرك ليان أن شيئًا في هذه العلاقة يجعلها تشعر بعدم الارتياح، وتحاول طلب المساعدة.",
+      "wrong": [
+        "ليان أرسلت المسودة إلى أمها.",
+        "سارة طلبت من ليان المساعدة في الواجبات.",
+        "ليان قررت ألّا تخبر أحدًا."
+      ],
+      "question": "هل حاولت ليان طلب المساعدة من شخص آخر أيضًا؟"
+    },
+    {
+      "id": "secret-move",
+      "a": "secret",
+      "b": "move",
+      "answer": "يحاول آدم إخفاء علاقته بليان، وأن يصعّب على الآخرين معرفة ما يحدث بينهما.",
+      "wrong": [
+        "آدم يريد الانتقال إلى تطبيق فيه ألعاب أفضل.",
+        "أهل ليان يعرفون بالعلاقة من قبل.",
+        "آدم يحاول مساعدة ليان على حماية خصوصيتها."
+      ],
+      "question": "هل هناك رسالة أخرى تحاول إخفاء العلاقة؟"
+    }
+  ],
+  "lesson": "ليس كل من يلطف معنا على الإنترنت هو بالضرورة من يدّعي أنه هو. الهدايا والضغط وطلبات حفظ الأسرار قد تكون علامات تحذير.\nإذا جعلنا شيء نشعر بعدم الارتياح، يحق لنا أن نوقف المحادثة ونلجأ إلى شخص بالغ نثق به.",
+  "endTitle": "حُلّ ملف التحقيق!",
+  "fallbackHints": {
+    "otherPair": "هناك عنصر آخر في الهاتف يمكن ربطه بما جمعتموه. حاولوا العثور عليه.",
+    "noPair": "جرّبي أن تربطي بين عنصرين وفكّري ماذا يعلّماننا معًا."
+  }
+}

@@ -1,6 +1,6 @@
 import type { StageScore } from '@beesafe/shared';
 import type { ScoreId, ScoresRepository } from '../scores.repository.ts';
-import { iso, type Db } from './db.ts';
+import { iso, isUuid, json, type Db } from './db.ts';
 
 const SCORE = `
   player_id::text  as "playerId",
@@ -18,6 +18,15 @@ export class PostgresScoresRepository implements ScoresRepository {
 
   listByPlayer(playerId: string): Promise<StageScore[]> {
     return this.#db.query<StageScore>(`select ${SCORE} from stage_scores where player_id = $1`, [playerId]);
+  }
+
+  listByPlayers(playerIds: readonly string[]): Promise<StageScore[]> {
+    /* One parameter, the IDs as JSON, so any number of players is one query. An ID that is not a UUID is no player */
+    return this.#db.query<StageScore>(
+      `select ${SCORE} from stage_scores
+       where player_id in (select value::uuid from jsonb_array_elements_text($1::text::jsonb))`,
+      [json(playerIds.filter(isUuid))],
+    );
   }
 
   async find({ playerId, unitId, stage }: ScoreId): Promise<StageScore | null> {

@@ -43,10 +43,19 @@ describe('list', () => {
   test('a student lists only an active assignment, with its class and deadline', async () => {
     const { units, repositories } = await setUpServices();
     const organization = await repositories.organizations.create({ name: 'School', type: 'school' });
+    await repositories.accounts.save({
+      playerId: OTHER,
+      authUserId: OTHER,
+      displayName: 'Teacher',
+      role: 'teacher',
+      isActive: true,
+      addressForm: null,
+    });
     const classroom = await repositories.classes.create({
       organizationId: organization.id,
       name: 'A',
       academicYear: null,
+      ownerId: OTHER,
     });
     await repositories.memberships.join(classroom.id, ME);
     await repositories.assignments.createMany({

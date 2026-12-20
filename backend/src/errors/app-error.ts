@@ -56,6 +56,15 @@ export class ForbiddenError extends AppError {
   }
 }
 
+/** 409: the request is fine, but the thing it changes is no longer as the client last saw it (or is not open to change) */
+export class ConflictError extends AppError {
+  override name = 'ConflictError';
+
+  constructor(code: ErrorCode, message: string) {
+    super(409, code, message);
+  }
+}
+
 /** 422: the request is in the right shape, but what it holds cannot be used, such as a unit that does not fit the template */
 export class UnprocessableError extends AppError {
   override name = 'UnprocessableError';

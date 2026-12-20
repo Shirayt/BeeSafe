@@ -135,7 +135,7 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
 
   /* Detect in the active language and keep the reviewed default-language phrases as a fallback. */
   const words = safetyWordsFrom(lines, contentFor('queenb', DEFAULT_LANG).data);
-  const hints = place.kind === 'stage' ? hintsFor(place.unit, place.stage, lines) : undefined;
+  const hints = place.kind === 'stage' ? hintsFor(place.lines, place.stage, lines) : undefined;
   const where =
     stage !== null
       ? t('buddy.where.stage', { n: stage, name: stages[stage - 1]?.name ?? '' })

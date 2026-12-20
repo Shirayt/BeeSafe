@@ -10,6 +10,8 @@ export interface ScoreId {
 export interface ScoresRepository {
   /** Every score of the player, in every unit, in no particular order */
   listByPlayer(playerId: string): Promise<StageScore[]>;
+  /** Every score of all these players, read in one go however many there are, in no particular order */
+  listByPlayers(playerIds: readonly string[]): Promise<StageScore[]>;
   find(key: ScoreId): Promise<StageScore | null>;
   /**
    * Saves the XP as the score of this player, unit and stage, unless the score saved is as high or higher, and

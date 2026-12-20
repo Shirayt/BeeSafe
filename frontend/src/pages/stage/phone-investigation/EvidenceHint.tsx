@@ -1,7 +1,7 @@
 import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PhoneInvestigationText } from '../../../content/types.ts';
+import type { PhoneView } from '../../../content/types.ts';
 import { APP_COLORS, APP_ICONS } from './app-icons.tsx';
 import type { AppSection, EvidenceKind, ItemPlace } from './case-items.ts';
 import type { EvidenceHint } from './evidence-hints.ts';
@@ -31,7 +31,7 @@ const SECTION_BADGE: Record<AppSection, ReactNode> = {
   ),
 };
 
-function Place({ place, story }: { place: ItemPlace; story: Pick<PhoneInvestigationText, 'apps'> }) {
+function Place({ place, story }: { place: ItemPlace; story: Pick<PhoneView, 'apps'> }) {
   const { t } = useTranslation();
   const appName = story.apps.find(({ id }) => id === place.app)?.name ?? '';
   return (
@@ -53,13 +53,7 @@ const isMouse = (event: PointerEvent) => event.pointerType === 'mouse';
  * open until pressed again, Escape or a press outside it. Pressing it never picks the card. Every card has one, so it
  * tells nothing before it is opened; it can be opened again and again, with no cost
  */
-export function EvidenceHintButton({
-  hint,
-  story,
-}: {
-  hint: EvidenceHint;
-  story: Pick<PhoneInvestigationText, 'apps'>;
-}) {
+export function EvidenceHintButton({ hint, story }: { hint: EvidenceHint; story: Pick<PhoneView, 'apps'> }) {
   const { t } = useTranslation();
   const tipId = useId();
   /* Shown while the mouse is over it, or kept open by a press */

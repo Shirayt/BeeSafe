@@ -3,7 +3,8 @@
  * with its unit) and what happened in it (a right or a wrong line, the end, a question to say), and the bee listens:
  * she never watches the page itself.
  */
-import type { StageNumber, StoredUnit } from '@beesafe/shared';
+import type { StageNumber } from '@beesafe/shared';
+import type { StageLines } from '../../pages/stage/kit/stage-lines.ts';
 import type { Expression } from '../drawing.ts';
 
 export type BuddyPlace =
@@ -12,7 +13,8 @@ export type BuddyPlace =
   | {
       kind: 'stage';
       stage: StageNumber;
-      unit: StoredUnit;
+      /** The stage's own QueenB lines (its `opening` and `hints`), if its data has any */
+      lines: StageLines | undefined;
       /** She gives a hint after a while without a touch (not in the time machine, which has its own pace) */
       idleHint: boolean;
     };

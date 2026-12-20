@@ -35,6 +35,8 @@ test('two demo runs reuse credentials, identities and memberships without resett
       ['private.login_identities', 2],
     ] as const)
       expect(await db.query(`select count(*)::int as n from ${table}`)).toEqual([{ n: count }]);
+    const teacher = await repos.identities.findByDigest(identityDigest('000000001', key));
+    expect(await db.query('select owner_id from classes')).toEqual([{ owner_id: teacher?.playerId }]);
     for (const user of users.values()) {
       const identity = await repos.identities.findByDigest(identityDigest(user.idNumber, key));
       if (!identity) throw new Error('Missing identity');
@@ -46,6 +48,13 @@ test('two demo runs reuse credentials, identities and memberships without resett
       });
       expect(user.idNumber).toMatch(/^00000000[12]$/);
     }
+    /* A demo class that another teacher owns is not taken over */
+    const otherTeacher = 'f3054f4a-2243-414e-a4d5-dd607d3be809';
+    await db.query("insert into players(id,role) values ($1,'teacher')", [otherTeacher]);
+    await db.query('update classes set owner_id=$1', [otherTeacher]);
+    await expect(seedDemo(db, second, key, ensure)).rejects.toThrow('changed or archived');
+    expect(await db.query('select owner_id from classes')).toEqual([{ owner_id: otherTeacher }]);
+    await db.query('update classes set owner_id=$1', [teacher?.playerId]);
     await db.query('update players set is_active=false');
     await expect(seedDemo(db, second, key, ensure)).rejects.toThrow('conflict');
     expect(await db.query('select id from players where is_active')).toEqual([]);

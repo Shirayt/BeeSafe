@@ -24,6 +24,14 @@ export class LocalScoresRepository implements ScoresRepository {
     return structuredClone(scores);
   }
 
+  async listByPlayers(playerIds: readonly string[]): Promise<StageScore[]> {
+    const wanted = new Set(playerIds);
+    const scores = await this.#store.read((data) =>
+      data.stageScores.filter((score) => wanted.has(score.playerId)),
+    );
+    return structuredClone(scores);
+  }
+
   async find(key: ScoreId): Promise<StageScore | null> {
     const score = await this.#store.read((data) => data.stageScores.find(isScore(key)));
     return score ? structuredClone(score) : null;

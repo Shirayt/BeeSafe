@@ -79,7 +79,13 @@ export class MeController {
   /** PUT /api/me/units/:unitId/state/:key */
   saveState: RequestHandler = async (req, res) => {
     const { params, body } = parseRequest(req, { params: stageStateParams, body: saveStageStateBody });
-    const state = await this.#progress.saveState(unitViewerOf(res), params.unitId, params.key, body.value);
+    const state = await this.#progress.saveState(
+      unitViewerOf(res),
+      params.unitId,
+      params.key,
+      body.value,
+      body.units,
+    );
     res.json({ state } satisfies StageStateResponse);
   };
 }

@@ -272,6 +272,21 @@
   --bg: light-dark(#f6f3ff, #17142a); /* page background: lavender-50 */
   --pink-strong: #7354d1; /* lavender-600: fills behind white text (5.4:1) */
   --blue-strong: #1c8379; /* teal-600: fills behind white text (4.6:1) */
+
+  /* Honey, the warm surfaces of the games (stage 1's soft honeycomb, the time machine) */
+  --honey: var(--yel);
+  --honey-deep: #e2a224;
+  --honey-ink: light-dark(#6b4a0c, #ffe7a3); /* text on honey surfaces (7:1) */
+  --honey-soft: light-dark(#fff1c4, #3b3221);
+  --honey-line: light-dark(#f0d48a, #6b5a2c);
+  --surface-warm: light-dark(#fff7e3, #29233d);
+  --comb-empty: light-dark(#fffdf6, #231f36);
+  --honey-wood: #5a3d0a; /* the dark brown of the time machine's bezel and tape, the same in dark mode */
+  --machine-screen: #2a2148; /* the time machine's screen, behind its Pixi canvas (draw.ts) */
+  --rain-sky: light-dark(
+    #9bb2d6,
+    #4a5a82
+  ); /* the sky of the time machine's photo from the future, before it clears */
 }
 
 .header-account {

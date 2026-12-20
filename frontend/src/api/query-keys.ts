@@ -27,9 +27,4 @@ export const queryKeys = {
     unit: (unitId: string) => ['me', 'units', unitId] as const,
     stageState: (unitId: string, key: string) => ['me', 'units', unitId, 'state', key] as const,
   },
-  feed: {
-    all: ['feed'] as const,
-    /* The sample posts' texts are in `lang` */
-    list: (lang: string) => ['feed', lang] as const,
-  },
 };

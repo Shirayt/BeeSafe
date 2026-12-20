@@ -5,5 +5,15 @@
     "lib": ["ES2023", "DOM"],
     "types": ["node"]
   },
-  "include": ["playwright.config.ts", "playwright.screens.config.ts", "support", "tests", "screens"]
+  "include": [
+    "playwright.config.ts",
+    "playwright.screens.config.ts",
+    "playwright.v5.config.ts",
+    "playwright.rehearsal.config.ts",
+    "support",
+    "tests",
+    "screens",
+    "v5-tests",
+    "rehearsal-tests"
+  ]
 }

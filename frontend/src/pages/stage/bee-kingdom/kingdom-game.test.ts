@@ -2,15 +2,13 @@ import { describe, expect, test } from 'vitest';
 import { beeKingdom } from '../../../content/he/bee-kingdom.ts';
 import type { KingdomMessage } from '../../../content/types.ts';
 import { landOn, onlyCreature, standAt, touchFromSide } from '../../../test/kingdom-moves.ts';
-import { READY_UNITS } from '../../../test/student-api.ts';
+import { beeKingdomOf } from '../../../test/bee-kingdoms.ts';
 import { BOSS_HP, ORB_STEPS, ZAP_STRIKE } from './cloud-boss.ts';
 import { Cell, KingdomGame, type Creature, type KingdomEvent } from './kingdom-game.ts';
 import { kingdomPlanFor } from './kingdom-messages.ts';
 import { FALL_Y, TILE, WORLDS, type WorldIndex } from './worlds.ts';
 
-const stranger = READY_UNITS.find((view) => view.unit.id === 'stranger')?.unit;
-if (!stranger) throw new Error('No unit stranger');
-const PLAN = kingdomPlanFor(stranger, beeKingdom);
+const PLAN = kingdomPlanFor(beeKingdomOf('stranger', 'he'), beeKingdom);
 
 interface GameOptions {
   world?: WorldIndex;

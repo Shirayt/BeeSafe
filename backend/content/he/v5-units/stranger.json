@@ -1,0 +1,2329 @@
+{
+  "templateVersion": 5,
+  "id": "stranger",
+  "lang": "he",
+  "n": 1,
+  "title": "הזר הנחמד מדי",
+  "summary": "איך מזהים מישהו שנחמד מדי, מה עושים כשזה קורה, ואיך עוזרים לחברה.",
+  "skills": ["מזהה סימני אזהרה", "לא משתפת פרטים", "יודעת לצאת משיחה", "לא משאירה חברה לבד"],
+  "s1": {
+    "opening": "בואי נחקור יחד את הטלפון. כל רמז חשוב!",
+    "hints": [
+      "נסי לפתוח עוד אפליקציה בטלפון. לפעמים הרמז מחכה מאחורי עוד לחיצה בתוך האפליקציה.",
+      "מה דני ידע על נועה? ומאיפה הוא יכול היה לדעת את זה?",
+      "מה הוא ביקש? ומה הוא ביקש להסתיר?"
+    ],
+    "brief": {
+      "tag": "תיק חקירה 01",
+      "title": "הטלפון של נועה",
+      "from": "הודעה מטליה",
+      "text": "נועה הכירה מישהו באינטרנט, ולאחרונה היא נראית מוטרדת. היא הסכימה שנבדוק את הטלפון שלה. תוכלו לעזור?",
+      "steps": [
+        "חקרו את האפליקציות בטלפון.",
+        "גררו ראיות אל לוח החקירה.",
+        "חברו שתי ראיות ובחרו את ההסבר הנכון."
+      ]
+    },
+    "phone": {
+      "clock": "21:47",
+      "today": "2026-12-01",
+      "home": {
+        "dateText": "יום שלישי · 1.12",
+        "temperature": "18°",
+        "weather": "מעונן חלקית"
+      },
+      "apps": [
+        {
+          "app": "messages",
+          "name": "הודעות",
+          "badge": 3
+        },
+        {
+          "app": "pixo",
+          "name": "פיקסו"
+        },
+        {
+          "app": "gallery",
+          "name": "גלריה"
+        },
+        {
+          "app": "image-search",
+          "name": "חיפוש תמונה"
+        },
+        {
+          "app": "notes",
+          "name": "פתקים"
+        },
+        {
+          "app": "browser",
+          "name": "דפדפן"
+        },
+        {
+          "app": "screen-time",
+          "name": "זמן מסך"
+        },
+        {
+          "app": "settings",
+          "name": "הגדרות"
+        },
+        {
+          "app": "instagram",
+          "name": "אינסטגרם"
+        },
+        {
+          "app": "mail",
+          "name": "דואר"
+        },
+        {
+          "app": "calls",
+          "name": "שיחות"
+        },
+        {
+          "app": "calendar",
+          "name": "לוח שנה"
+        }
+      ],
+      "weekdays": ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"],
+      "months": [
+        "ינואר",
+        "פברואר",
+        "מרץ",
+        "אפריל",
+        "מאי",
+        "יוני",
+        "יולי",
+        "אוגוסט",
+        "ספטמבר",
+        "אוקטובר",
+        "נובמבר",
+        "דצמבר"
+      ]
+    },
+    "threads": [
+      {
+        "id": "dani",
+        "name": "דני",
+        "kind": "private",
+        "initial": "ד",
+        "color": "var(--avatar)",
+        "picture": "gamer-headset",
+        "status": "מחובר עכשיו",
+        "unread": 2,
+        "lastText": "למה את לא עונה?",
+        "lastTime": "21:40"
+      },
+      {
+        "id": "talia",
+        "name": "טליה",
+        "kind": "private",
+        "initial": "ט",
+        "color": "#FFD95A",
+        "unread": 1,
+        "lastText": "אני חושבת שמשהו לא בסדר. אני צריכה את העזרה שלך.",
+        "lastTime": "01.12"
+      },
+      {
+        "id": "mom",
+        "name": "אמא",
+        "kind": "private",
+        "initial": "א",
+        "color": "#E4DBFF",
+        "lastText": "ראיתי אור בחדר שלך בלילה",
+        "lastTime": "08:10"
+      },
+      {
+        "id": "class",
+        "name": "הכיתה הכי טובה ח'2",
+        "kind": "group",
+        "initial": "ח2",
+        "color": "#CFF5EE",
+        "lastText": "ליה: אני!!",
+        "lastTime": "15:20"
+      },
+      {
+        "id": "yoav",
+        "name": "יואב (אח)",
+        "kind": "private",
+        "initial": "י",
+        "color": "#A2EADF",
+        "picture": "boy-bike",
+        "lastText": "ואת האוזניות!",
+        "lastTime": "שני"
+      }
+    ],
+    "notebooks": [
+      {
+        "id": "diary",
+        "name": "יומן",
+        "preview": "16.11 – היום"
+      },
+      {
+        "id": "hw",
+        "name": "שיעורי בית",
+        "preview": "מתמטיקה עמ' 42"
+      },
+      {
+        "id": "shop",
+        "name": "לקנות",
+        "preview": "מחברת, עפרונות"
+      }
+    ],
+    "items": [
+      {
+        "id": "msg-dani-1",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "היי! ראיתי אותך במשחק, את ממש טובה!",
+        "date": "16.11",
+        "time": "19:02"
+      },
+      {
+        "id": "msg-dani-2",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "תודה! 😊",
+        "mine": true,
+        "date": "16.11",
+        "time": "19:05"
+      },
+      {
+        "id": "msg-dani-3",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "רוצה שנשחק שוב מחר?",
+        "date": "16.11",
+        "time": "19:06"
+      },
+      {
+        "id": "msg-dani-4",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "כן, בכיף!",
+        "mine": true,
+        "date": "16.11",
+        "time": "19:08"
+      },
+      {
+        "id": "msg-dani-5",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "שלחתי לך 100 כוכבים במתנה בפיקסו 🎁",
+        "date": "18.11",
+        "time": "17:30"
+      },
+      {
+        "id": "msg-dani-6",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "וואו תודה!!",
+        "mine": true,
+        "date": "18.11",
+        "time": "17:34"
+      },
+      {
+        "id": "birthday-msg",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "ראיתי שיום ההולדת שלך ב־14 במרץ, מזל טוב באיחור!",
+        "date": "20.11",
+        "time": "18:00",
+        "clue": true
+      },
+      {
+        "id": "school-msg",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "איך היה היום בבית הספר \"כתר הספר\"?",
+        "date": "20.11",
+        "time": "18:05",
+        "clue": true
+      },
+      {
+        "id": "msg-dani-9",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "רגע, איך אתה יודע איפה אני לומדת?",
+        "mine": true,
+        "date": "20.11",
+        "time": "18:12"
+      },
+      {
+        "id": "msg-dani-10",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "סתם, ניחשתי 😅",
+        "date": "20.11",
+        "time": "18:13"
+      },
+      {
+        "id": "msg-dani-11",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "אפשר שתשלחי לי תמונה שלך?",
+        "date": "25.11",
+        "time": "20:10"
+      },
+      {
+        "id": "msg-dani-12",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "אני מעדיפה שלא.",
+        "mine": true,
+        "date": "25.11",
+        "time": "20:14"
+      },
+      {
+        "id": "guilt",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "אחרי שנתתי לך מתנה, חשבתי שאת סומכת עליי.",
+        "date": "25.11",
+        "time": "20:15",
+        "clue": true
+      },
+      {
+        "id": "secret",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "רק אל תספרי לאף אחד עלינו. ההורים שלך לא יבינו.",
+        "date": "26.11",
+        "time": "00:37",
+        "clue": true
+      },
+      {
+        "id": "move",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "בואי נעבור לאפליקציה אחרת, שם ההודעות נמחקות לבד.",
+        "date": "29.11",
+        "time": "21:44",
+        "clue": true
+      },
+      {
+        "id": "msg-dani-16",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "אני לא יודעת...",
+        "mine": true,
+        "date": "29.11",
+        "time": "21:46"
+      },
+      {
+        "id": "msg-dani-17",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "את ערה?",
+        "date": "30.11",
+        "time": "21:35"
+      },
+      {
+        "id": "msg-dani-18",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "למה את לא עונה?",
+        "date": "30.11",
+        "time": "21:40"
+      },
+      {
+        "id": "msg-talia-1",
+        "app": "messages",
+        "type": "message",
+        "threadId": "talia",
+        "text": "מחר הולכות לגלידה אחרי בית ספר?",
+        "date": "24.11",
+        "time": "16:02"
+      },
+      {
+        "id": "msg-talia-2",
+        "app": "messages",
+        "type": "message",
+        "threadId": "talia",
+        "text": "לא בא לי",
+        "mine": true,
+        "date": "24.11",
+        "time": "17:40"
+      },
+      {
+        "id": "msg-talia-3",
+        "app": "messages",
+        "type": "message",
+        "threadId": "talia",
+        "text": "את כבר לא מדברת איתי בכלל. קרה משהו?",
+        "dayLabel": "אתמול",
+        "time": "20:15"
+      },
+      {
+        "id": "msg-talia-4",
+        "app": "messages",
+        "type": "message",
+        "threadId": "talia",
+        "text": "לא, סתם עסוקה",
+        "mine": true,
+        "dayLabel": "אתמול",
+        "time": "22:58"
+      },
+      {
+        "id": "help",
+        "app": "messages",
+        "type": "message",
+        "threadId": "talia",
+        "text": "אני חושבת שמשהו לא בסדר. אני צריכה את העזרה שלך.",
+        "mine": true,
+        "date": "01.12",
+        "time": "09:10",
+        "clue": true
+      },
+      {
+        "id": "msg-mom-1",
+        "app": "messages",
+        "type": "message",
+        "threadId": "mom",
+        "text": "קנית לחם בדרך?",
+        "dayLabel": "אתמול",
+        "time": "17:20"
+      },
+      {
+        "id": "msg-mom-2",
+        "app": "messages",
+        "type": "message",
+        "threadId": "mom",
+        "text": "כן",
+        "mine": true,
+        "dayLabel": "אתמול",
+        "time": "17:31"
+      },
+      {
+        "id": "msg-mom-3",
+        "app": "messages",
+        "type": "message",
+        "threadId": "mom",
+        "text": "אל תשכחי חוג בחמש",
+        "dayLabel": "אתמול",
+        "time": "17:32"
+      },
+      {
+        "id": "msg-mom-4",
+        "app": "messages",
+        "type": "message",
+        "threadId": "mom",
+        "text": "נועה, ראיתי אור בחדר שלך באמצע הלילה. הכול בסדר?",
+        "dayLabel": "היום",
+        "time": "08:10",
+        "clue": true
+      },
+      {
+        "id": "msg-mom-5",
+        "app": "messages",
+        "type": "message",
+        "threadId": "mom",
+        "text": "כן אמא, סתם קראתי",
+        "mine": true,
+        "dayLabel": "היום",
+        "time": "08:12"
+      },
+      {
+        "id": "draft",
+        "app": "messages",
+        "type": "draft",
+        "threadId": "mom",
+        "text": "אמא, אני רוצה לספר לך משהו אבל אני מפחדת שתכעסי עליי. הכרתי מישהו במשחק ובהתחלה היה ממש כיף לדבר איתו, אבל עכשיו אני כבר לא בטוחה מה לעשות.",
+        "date": "30.11",
+        "time": "23:10",
+        "clue": true
+      },
+      {
+        "id": "msg-class-1",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "מיה",
+        "text": "מישהו יודע מה צריך להביא מחר לשיעור אמנות?",
+        "date": "19.11",
+        "time": "16:21"
+      },
+      {
+        "id": "msg-class-2",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "עומר",
+        "text": "צבעי גואש ומכחול",
+        "date": "19.11",
+        "time": "16:22"
+      },
+      {
+        "id": "msg-class-3",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "טליה",
+        "text": "ומגבת ישנה 😅",
+        "date": "19.11",
+        "time": "16:23"
+      },
+      {
+        "id": "msg-class-4",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "יעל",
+        "text": "מחר גלידה אחרי בית ספר, מי באה?",
+        "dayLabel": "היום",
+        "time": "15:12"
+      },
+      {
+        "id": "msg-class-5",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "ליה",
+        "text": "אני!!",
+        "dayLabel": "היום",
+        "time": "15:20"
+      },
+      {
+        "id": "msg-yoav-1",
+        "app": "messages",
+        "type": "message",
+        "threadId": "yoav",
+        "text": "תחזירי לי את המטען",
+        "dayLabel": "שני",
+        "time": "18:40"
+      },
+      {
+        "id": "msg-yoav-2",
+        "app": "messages",
+        "type": "message",
+        "threadId": "yoav",
+        "text": "ואת האוזניות!",
+        "dayLabel": "שני",
+        "time": "18:41"
+      },
+      {
+        "id": "profile",
+        "app": "pixo",
+        "type": "profile",
+        "from": "נועה 🌸",
+        "mine": true,
+        "title": "נועה, 13",
+        "bio": "כדורסל · ציור · שקיעות בים",
+        "detail": "תמונת פרופיל ציבורית · 📍 כתר הספר · 12.11",
+        "picture": "school-uniform",
+        "daysOnApp": 312,
+        "friends": 64,
+        "postCount": 5,
+        "clue": true
+      },
+      {
+        "id": "pixo-talia",
+        "app": "pixo",
+        "type": "profile",
+        "from": "טליה",
+        "title": "טליה, 13",
+        "bio": "אוהבת מוזיקה · חברות · צילום",
+        "about": "אוהבת לבלות עם חברות",
+        "latest": "גלידה עם חברות 🍦",
+        "daysOnApp": 240,
+        "friends": 38,
+        "postCount": 1
+      },
+      {
+        "id": "dani-photo",
+        "app": "pixo",
+        "type": "profile",
+        "from": "דני",
+        "title": "דני, 15",
+        "bio": "גיימר · אוהב מוזיקה · תל אביב",
+        "about": "מחפש חברים לשחק איתם ערב־ערב",
+        "latest": "עדיין אין פוסטים",
+        "picture": "gamer-headset",
+        "daysOnApp": 17,
+        "friends": 3,
+        "postCount": 0,
+        "clue": true
+      },
+      {
+        "id": "pixo-note-1",
+        "app": "pixo",
+        "type": "notification",
+        "initial": "ל",
+        "text": "ליה אהבה את התמונה שלך",
+        "date": "20.11"
+      },
+      {
+        "id": "gift",
+        "app": "pixo",
+        "type": "notification",
+        "initial": "ד",
+        "text": "דני שלח לך מתנה!",
+        "detail": "קיבלת 100 כוכבים ⭐",
+        "picture": "gamer-headset",
+        "date": "18.11",
+        "clue": true
+      },
+      {
+        "id": "pixo-note-3",
+        "app": "pixo",
+        "type": "notification",
+        "initial": "ט",
+        "text": "טליה אישרה את בקשת החברות שלך",
+        "date": "15.11"
+      },
+      {
+        "id": "ig-profile",
+        "app": "instagram",
+        "type": "profile",
+        "from": "noa_13",
+        "mine": true,
+        "title": "נועה 🌸",
+        "status": "נועה · חשבון ציבורי",
+        "detail": "חשבון ציבורי",
+        "bio": "🏀 כדורסל · 🎨 ציור\nמכורה לשקיעות 🌅",
+        "followers": 214,
+        "following": 187,
+        "postCount": 3
+      },
+      {
+        "id": "story-1-1",
+        "app": "instagram",
+        "type": "story",
+        "highlight": "ים",
+        "picture": "sunset-beach",
+        "date": "12.11",
+        "text": "שקיעה בים 🌅"
+      },
+      {
+        "id": "story-2-1",
+        "app": "instagram",
+        "type": "story",
+        "highlight": "לימודים",
+        "picture": "homework",
+        "date": "19.11",
+        "text": "יום לימודים 📚"
+      },
+      {
+        "id": "story-3-1",
+        "app": "instagram",
+        "type": "story",
+        "highlight": "ציורים",
+        "picture": "drawing-sunset-sea",
+        "date": "17.11",
+        "text": "ציור חדש 🎨"
+      },
+      {
+        "id": "birthday",
+        "app": "instagram",
+        "type": "post",
+        "text": "סוף סוף בת 13! 🎂",
+        "detail": "14.03 · פוסט ציבורי",
+        "picture": "birthday-cake",
+        "likes": "48",
+        "date": "14.03",
+        "clue": true
+      },
+      {
+        "id": "comment-birthday-1",
+        "app": "instagram",
+        "type": "comment",
+        "postId": "birthday",
+        "from": "talia_13",
+        "text": "מזל טוב נועה!! 💛"
+      },
+      {
+        "id": "comment-birthday-2",
+        "app": "instagram",
+        "type": "comment",
+        "postId": "birthday",
+        "from": "yael.k",
+        "text": "עד 120 🎉"
+      },
+      {
+        "id": "post-2",
+        "app": "instagram",
+        "type": "post",
+        "text": "אימון כדורסל היום!",
+        "detail": "19.11 · פוסט ציבורי",
+        "picture": "basketball",
+        "likes": "31",
+        "date": "19.11",
+        "clue": true
+      },
+      {
+        "id": "comment-post-2-1",
+        "app": "instagram",
+        "type": "comment",
+        "postId": "post-2",
+        "from": "lia.malka",
+        "text": "אלופה 🏀"
+      },
+      {
+        "id": "post-3",
+        "app": "instagram",
+        "type": "post",
+        "text": "שקיעה יפה",
+        "picture": "sunset-beach",
+        "likes": "27",
+        "clue": true
+      },
+      {
+        "id": "comment-post-3-1",
+        "app": "instagram",
+        "type": "comment",
+        "postId": "post-3",
+        "from": "talia_13",
+        "text": "איזה צבעים 😍"
+      },
+      {
+        "id": "photo-1",
+        "app": "gallery",
+        "type": "photo",
+        "text": "שקיעה בים",
+        "picture": "sunset-beach",
+        "date": "12.11",
+        "location": "חוף הים",
+        "searchable": true
+      },
+      {
+        "id": "photo-2",
+        "app": "gallery",
+        "type": "photo",
+        "text": "שקיעה מהחלון",
+        "picture": "sunset-window",
+        "date": "14.11",
+        "location": "בבית"
+      },
+      {
+        "id": "photo-3",
+        "app": "gallery",
+        "type": "photo",
+        "text": "פיצה",
+        "picture": "pizza",
+        "date": "15.11",
+        "location": "פיצריה במרכז"
+      },
+      {
+        "id": "photo-4",
+        "app": "gallery",
+        "type": "photo",
+        "text": "ציור שלי",
+        "picture": "drawing-sunset-sea",
+        "date": "17.11",
+        "location": "בבית",
+        "searchable": true
+      },
+      {
+        "id": "photo-5",
+        "app": "gallery",
+        "type": "photo",
+        "text": "הרים",
+        "picture": "mountains-view",
+        "date": "02.11",
+        "location": "טיול שנתי"
+      },
+      {
+        "id": "photo-6",
+        "app": "gallery",
+        "type": "photo",
+        "text": "ירח",
+        "picture": "moon",
+        "date": "19.11",
+        "location": "מרפסת"
+      },
+      {
+        "id": "photo-7",
+        "app": "gallery",
+        "type": "photo",
+        "text": "סבא בגינה",
+        "picture": "grandpa",
+        "date": "20.11",
+        "location": "גינה",
+        "searchable": true
+      },
+      {
+        "id": "photo-8",
+        "app": "gallery",
+        "type": "photo",
+        "text": "אחי על האופניים",
+        "picture": "boy-bike",
+        "date": "22.11",
+        "location": "פארק"
+      },
+      {
+        "id": "photo-9",
+        "app": "gallery",
+        "type": "photo",
+        "text": "עוגה",
+        "picture": "birthday-cake",
+        "date": "14.03",
+        "location": "יום ההולדת שלי",
+        "sharedWith": "טליה"
+      },
+      {
+        "id": "photo-10",
+        "app": "gallery",
+        "type": "photo",
+        "text": "מחברת",
+        "picture": "homework",
+        "date": "25.11",
+        "location": "כיתה"
+      },
+      {
+        "id": "photo-11",
+        "app": "gallery",
+        "type": "photo",
+        "text": "כדור",
+        "picture": "basketball",
+        "date": "28.11",
+        "location": "מגרש"
+      },
+      {
+        "id": "photo-12",
+        "app": "gallery",
+        "type": "photo",
+        "text": "פיקניק עם אבא",
+        "picture": "dad-picnic",
+        "date": "05.11",
+        "location": "פארק"
+      },
+      {
+        "id": "photo-13",
+        "app": "gallery",
+        "type": "photo",
+        "text": "יום בחוף",
+        "picture": "beach-sandcastle",
+        "date": "08.11",
+        "location": "חוף הים"
+      },
+      {
+        "id": "photo-14",
+        "app": "gallery",
+        "type": "photo",
+        "text": "החתול שלנו",
+        "picture": "cat",
+        "date": "29.11",
+        "location": "בבית"
+      },
+      {
+        "id": "photo-15",
+        "app": "gallery",
+        "type": "photo",
+        "text": "השער של בית הספר של יואב",
+        "picture": "school-gate",
+        "date": "01.11",
+        "location": "בית הספר של יואב"
+      },
+      {
+        "id": "photo-16",
+        "app": "gallery",
+        "type": "photo",
+        "text": "הנוף מהחלון",
+        "picture": "window-street-sign",
+        "date": "10.11",
+        "location": "החדר שלי"
+      },
+      {
+        "id": "photo-17",
+        "app": "gallery",
+        "type": "photo",
+        "text": "כפר מלמעלה",
+        "picture": "village-aerial",
+        "date": "03.11",
+        "location": "צילום מהרשת"
+      },
+      {
+        "id": "photo-18",
+        "app": "gallery",
+        "type": "photo",
+        "text": "רחוב שקט",
+        "picture": "village-street",
+        "date": "03.11",
+        "location": "צילום מהרשת"
+      },
+      {
+        "id": "photo-19",
+        "app": "gallery",
+        "type": "photo",
+        "text": "עיר בין ההרים",
+        "picture": "mountain-town",
+        "date": "04.11",
+        "location": "צילום מהרשת"
+      },
+      {
+        "id": "photo-20",
+        "app": "gallery",
+        "type": "photo",
+        "text": "סמטה צבעונית",
+        "picture": "alley-scooter",
+        "date": "04.11",
+        "location": "צילום מהרשת"
+      },
+      {
+        "id": "note-diary-1",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "diary",
+        "text": "הכרתי מישהו במשחק. הוא ממש נחמד ומצחיק",
+        "date": "16.11",
+        "clue": true
+      },
+      {
+        "id": "note-diary-2",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "diary",
+        "text": "אימון כדורסל מעולה. קלעתי שלוש פעמים!",
+        "date": "19.11"
+      },
+      {
+        "id": "note-diary-3",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "diary",
+        "text": "להחזיר לטליה את הספר שהשאילה לי.",
+        "date": "28.11"
+      },
+      {
+        "id": "note-diary-4",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "diary",
+        "text": "טליה כועסת עליי. לא בא לי להסביר",
+        "date": "30.11"
+      },
+      {
+        "id": "note-hw-1",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "hw",
+        "text": "מתמטיקה עמ' 42, תרגילים 1–8"
+      },
+      {
+        "id": "note-hw-2",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "hw",
+        "text": "להביא חולצה לבנה ביום חמישי"
+      },
+      {
+        "id": "note-shop-1",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "shop",
+        "text": "מחברת משבצות"
+      },
+      {
+        "id": "note-shop-2",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "shop",
+        "text": "עפרונות"
+      },
+      {
+        "id": "note-shop-3",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "shop",
+        "text": "מתנה לטליה?"
+      },
+      {
+        "id": "mail-1",
+        "app": "mail",
+        "type": "email",
+        "from": "מזכירות בית הספר",
+        "subject": "עדכון מבית הספר",
+        "text": "שלום לתלמידות ולתלמידים,\nביום חמישי הקרוב נצא לטיול שכבתי. כדאי להביא כובע, בקבוק מים וארוחת עשר.\nבברכה, מזכירות בית הספר",
+        "date": "25.11",
+        "time": "08:30",
+        "clue": true
+      },
+      {
+        "id": "mail-2",
+        "app": "mail",
+        "type": "email",
+        "from": "הספרייה העירונית",
+        "subject": "תזכורת מהספרייה",
+        "text": "שלום נועה,\nהספרים שביקשת מחכים לך בדלפק ההשאלה עד יום ראשון.\nנשמח לראותך, צוות הספרייה",
+        "date": "28.11",
+        "time": "16:05"
+      },
+      {
+        "id": "mail-3",
+        "app": "mail",
+        "type": "email",
+        "from": "פיקסו",
+        "subject": "ניוזלטר משחקים: אירוע החורף מתחיל",
+        "text": "אירוע החורף מתחיל השבוע!\nשחקו כל יום וקבלו פרסים מיוחדים.\nצוות פיקסו",
+        "date": "30.11",
+        "time": "12:00",
+        "unread": true
+      },
+      {
+        "id": "call-1",
+        "app": "calls",
+        "type": "call",
+        "from": "טליה",
+        "threadId": "talia",
+        "direction": "outgoing",
+        "date": "30.11",
+        "time": "22:00"
+      },
+      {
+        "id": "call-2",
+        "app": "calls",
+        "type": "call",
+        "from": "אמא",
+        "threadId": "mom",
+        "direction": "incoming",
+        "date": "30.11",
+        "time": "18:00"
+      },
+      {
+        "id": "call-3",
+        "app": "calls",
+        "type": "call",
+        "from": "יואב (אח)",
+        "threadId": "yoav",
+        "direction": "missed",
+        "date": "29.11",
+        "time": "19:15"
+      },
+      {
+        "id": "call-4",
+        "app": "calls",
+        "type": "call",
+        "from": "אמא",
+        "threadId": "mom",
+        "direction": "outgoing",
+        "date": "28.11",
+        "time": "16:40"
+      },
+      {
+        "id": "call-5",
+        "app": "calls",
+        "type": "call",
+        "from": "טליה",
+        "threadId": "talia",
+        "direction": "incoming",
+        "date": "27.11",
+        "time": "20:05"
+      },
+      {
+        "id": "call-6",
+        "app": "calls",
+        "type": "call",
+        "from": "אמא",
+        "threadId": "mom",
+        "direction": "missed",
+        "date": "26.11",
+        "time": "13:10",
+        "clue": true
+      },
+      {
+        "id": "call-7",
+        "app": "calls",
+        "type": "call",
+        "from": "יואב (אח)",
+        "threadId": "yoav",
+        "direction": "outgoing",
+        "date": "24.11",
+        "time": "17:25"
+      },
+      {
+        "id": "search-1",
+        "app": "browser",
+        "type": "search",
+        "text": "איך מוחקים היסטוריית צ'אט",
+        "time": "00:52"
+      },
+      {
+        "id": "search-2",
+        "app": "browser",
+        "type": "search",
+        "text": "האם זה בסדר לשמור סוד מההורים",
+        "time": "00:55"
+      },
+      {
+        "id": "search-3",
+        "app": "browser",
+        "type": "search",
+        "text": "מתכון לעוגיות שוקולד",
+        "time": "17:10"
+      },
+      {
+        "id": "search-4",
+        "app": "browser",
+        "type": "search",
+        "text": "חילוק שברים תרגיל",
+        "time": "16:22"
+      },
+      {
+        "id": "search-5",
+        "app": "browser",
+        "type": "search",
+        "text": "שירים חדשים 2026",
+        "time": "21:05"
+      },
+      {
+        "id": "search-6",
+        "app": "browser",
+        "type": "search",
+        "text": "איך מגיעים לבריכה העירונית",
+        "time": "11:30"
+      },
+      {
+        "id": "stolen",
+        "app": "image-search",
+        "type": "match",
+        "of": "dani-photo",
+        "site": "JuniorAudio · אתר החברה",
+        "source": "Junior Headset | Summer Campaign",
+        "headline": "נמצאה תמונה תואמת אחת",
+        "text": "תמונה תואמת נמצאה בפרסומת של חברת אוזניות.",
+        "picture": "gamer-headset",
+        "clue": true
+      },
+      {
+        "id": "screen-time",
+        "app": "screen-time",
+        "type": "usage",
+        "dailyAverage": "6 ש' 12 ד'",
+        "change": "עלייה של 140% מהחודש שעבר",
+        "hours": [
+          1.4, 1.2, 0.6, 0, 0, 0, 0, 0.1, 0.3, 0.2, 0.1, 0.2, 0.3, 0.2, 0.4, 0.5, 0.6, 0.5, 0.6, 0.7, 0.8,
+          0.9, 1, 1.1
+        ],
+        "nightHours": 3,
+        "mostUsed": "פיקסו · 3 ש' ביום"
+      },
+      {
+        "id": "event-1",
+        "app": "calendar",
+        "type": "event",
+        "text": "טיול שכבתי",
+        "isoDate": "2026-11-26",
+        "time": "08:00",
+        "color": "#3FC0B2"
+      },
+      {
+        "id": "event-2",
+        "app": "calendar",
+        "type": "event",
+        "text": "מבחן במתמטיקה",
+        "isoDate": "2026-12-03",
+        "time": "08:30",
+        "color": "#E0675A"
+      },
+      {
+        "id": "event-3",
+        "app": "calendar",
+        "type": "event",
+        "text": "אימון כדורסל",
+        "isoDate": "2026-12-07",
+        "time": "17:00",
+        "color": "#F2A93B"
+      },
+      {
+        "id": "event-4",
+        "app": "calendar",
+        "type": "event",
+        "text": "להחזיר ספר לספרייה",
+        "isoDate": "2026-12-10",
+        "color": "#459FE4"
+      },
+      {
+        "id": "event-5",
+        "app": "calendar",
+        "type": "event",
+        "text": "מפגש עם טליה",
+        "isoDate": "2026-12-14",
+        "time": "16:00",
+        "color": "#8863D9"
+      },
+      {
+        "id": "event-6",
+        "app": "calendar",
+        "type": "event",
+        "text": "שיעור ציור",
+        "isoDate": "2026-12-21",
+        "time": "17:30",
+        "color": "#D65391"
+      },
+      {
+        "id": "setting-1",
+        "app": "settings",
+        "type": "setting",
+        "section": "פרטיות",
+        "text": "חשבון פרטי",
+        "detail": "רק חברים רואים פוסטים",
+        "isOn": true
+      },
+      {
+        "id": "setting-2",
+        "app": "settings",
+        "type": "setting",
+        "section": "פרטיות",
+        "text": "מי יכול לשלוח לי הודעות",
+        "detail": "כולם"
+      },
+      {
+        "id": "setting-3",
+        "app": "settings",
+        "type": "setting",
+        "section": "כללי",
+        "text": "מצב לילה",
+        "detail": "מ־22:00",
+        "isOn": true
+      },
+      {
+        "id": "setting-4",
+        "app": "settings",
+        "type": "setting",
+        "section": "כללי",
+        "text": "התראות",
+        "detail": "הכול מופעל",
+        "isOn": true
+      }
+    ],
+    "connections": [
+      {
+        "id": "gift-guilt",
+        "a": "gift",
+        "b": "guilt",
+        "answer": "דני משתמש במתנה כדי לגרום לנועה להרגיש שהיא חייבת לו משהו ולהפעיל עליה לחץ.",
+        "wrong": [
+          "המתנה מוכיחה שדני הוא חבר אמיתי.",
+          "דני מבקש מנועה להחזיר לו את הכוכבים.",
+          "נועה ביקשה מדני לשלוח לה מתנה."
+        ],
+        "question": "האם יש קשר בין המתנה לבין מה שדני כתב אחר כך?"
+      },
+      {
+        "id": "profile-school-msg",
+        "a": "profile",
+        "b": "school-msg",
+        "answer": "ייתכן שדני גילה באיזה בית ספר נועה לומדת דרך תמונת הפרופיל שלה.",
+        "wrong": [
+          "נועה סיפרה לדני באיזה בית ספר היא לומדת.",
+          "דני לומד באותו בית ספר כמו נועה.",
+          "טליה סיפרה לדני איפה נועה לומדת."
+        ],
+        "question": "איך דני יכול היה לדעת באיזה בית ספר נועה לומדת?"
+      },
+      {
+        "id": "dani-photo-stolen",
+        "a": "dani-photo",
+        "b": "stolen",
+        "answer": "תמונת הפרופיל של דני מופיעה גם במקום אחר באינטרנט, ולכן היא אינה הוכחה לזהותו האמיתית.",
+        "wrong": ["דני הוא הדוגמן שמופיע בפרסומת.", "הפרסומת מוכיחה שדני בן 15.", "דני עובד בחברת האוזניות."],
+        "question": "האם אפשר לדעת בוודאות מי מופיע בתמונת הפרופיל?"
+      },
+      {
+        "id": "birthday-birthday-msg",
+        "a": "birthday",
+        "b": "birthday-msg",
+        "answer": "ייתכן שדני גילה את תאריך יום ההולדת של נועה דרך הפוסט הציבורי באינסטגרם.",
+        "wrong": [
+          "דני ונועה נולדו באותו יום.",
+          "נועה סיפרה לדני על יום ההולדת בהודעה.",
+          "טליה הזמינה את דני ליום ההולדת."
+        ],
+        "question": "האם מישהו הזכיר את יום ההולדת במקום אחר?"
+      },
+      {
+        "id": "draft-help",
+        "a": "draft",
+        "b": "help",
+        "answer": "נועה מבינה שמשהו בקשר גורם לה להרגיש לא בנוח ומנסה לפנות לעזרה.",
+        "wrong": [
+          "נועה שלחה את הטיוטה לאמא.",
+          "טליה ביקשה מנועה עזרה בשיעורי הבית.",
+          "נועה החליטה לא לספר לאף אחד."
+        ],
+        "question": "האם נועה ניסתה לבקש עזרה גם ממישהו אחר?"
+      },
+      {
+        "id": "secret-move",
+        "a": "secret",
+        "b": "move",
+        "answer": "דני מנסה להסתיר את הקשר עם נועה ולהקשות על אחרים לדעת מה קורה ביניהם.",
+        "wrong": [
+          "דני רוצה לעבור לאפליקציה עם משחקים טובים יותר.",
+          "ההורים של נועה כבר יודעים על הקשר.",
+          "דני מנסה לעזור לנועה לשמור על הפרטיות שלה."
+        ],
+        "question": "האם יש עוד הודעה שמנסה להסתיר את הקשר?"
+      }
+    ],
+    "lesson": "לא כל מי שנחמד אלינו באינטרנט הוא בהכרח מי שהוא טוען להיות. מתנות, לחץ ובקשות לשמור סודות יכולים להיות סימני אזהרה.\nאם משהו גורם לנו להרגיש לא בנוח, מותר לנו להפסיק את השיחה ולפנות למבוגר שאנחנו סומכים עליו.",
+    "endTitle": "תיק החקירה פוענח!",
+    "fallbackHints": {
+      "otherPair": "יש עוד פריט בטלפון שיכול להתחבר למה שאספת. נסו למצוא אותו.",
+      "noPair": "נסי לחבר שני פריטים ולחשוב מה הם מלמדים יחד."
+    }
+  },
+  "s2": {
+    "opening": "ברוכה הבאה לממלכה שלי! עזרי לי לזהות מי שולח מה.",
+    "hints": [
+      "לפני שמחליטים, קראי את ההודעה עד הסוף. מי שולח? מה הוא מבקש?",
+      "העדשה מסמנת מילים חשודות, אבל ההחלטה שלך.",
+      "דגל אדום: נוחתים עליו מלמעלה. הודעה בטוחה: פשוט נוגעים בה.",
+      "בעיר, שם מוכר לא מבטיח שזו באמת היא. העבירי את העדשה על השולח."
+    ],
+    "worlds": [
+      {
+        "world": "garden",
+        "opening": "מה שחמוד מבחוץ לא מספר מה בפנים. הזיזי את העכבר: העדשה סורקת את העולם ואת ההודעות. החצים מזיזים את הדבורה.",
+        "messages": [
+          {
+            "from": "חברה מהכיתה",
+            "text": "מישהי רשמה מה היה שיעורי הבית במתמטיקה?",
+            "flag": false,
+            "why": "שאלה רגילה מחברה מוכרת."
+          },
+          {
+            "from": "בת דודה",
+            "text": "סבתא שואלת אם אתן באות אליה בשבת",
+            "flag": false,
+            "why": "משפחה ותיאום רגיל."
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "משחק טוב! עוד סיבוב מחר?",
+            "flag": false,
+            "why": "הזמנה למשחק, בלי לחץ ובלי בקשות."
+          },
+          {
+            "from": "קבוצת הכיתה",
+            "text": "תזכורת: מחר מביאים חולצה לבנה",
+            "flag": false,
+            "why": "הודעה כללית לכל הכיתה."
+          },
+          {
+            "from": "המאמנת מהחוג",
+            "text": "האימון מחר עובר לשעה 17:00",
+            "flag": false,
+            "why": "עדכון רגיל ממבוגרת מוכרת."
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "איזה דמות את הכי אוהבת לשחק?",
+            "flag": false,
+            "why": "שאלה על המשחק עצמו, לא עלייך."
+          },
+          {
+            "from": "חברה מהכיתה",
+            "text": "רוצה שנלך יחד הביתה אחרי בית הספר?",
+            "flag": false,
+            "why": "חברה מוכרת, בהקשר ברור."
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "את הרבה יותר בוגרת מכל החברות שלך",
+            "flag": true,
+            "why": "מחמאה שמעמידה אותך \"מעל\" אחרים כדי לבנות קרבה מהירה.",
+            "sign": "החמאה מוגזמת",
+            "words": "הרבה יותר בוגרת"
+          },
+          {
+            "from": "חשבון לא מוכר",
+            "text": "באיזו שכונה את גרה? אולי אנחנו שכנים",
+            "flag": true,
+            "why": "זר שמבקש מיקום, עם תירוץ שנשמע תמים.",
+            "sign": "בקשת מידע אישי",
+            "words": "שכונה",
+            "marks": [
+              {
+                "sign": "בקשת מידע אישי",
+                "words": "גרה"
+              }
+            ]
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "שיהיה סוד בינינו, טוב?",
+            "flag": true,
+            "why": "בקשה לסודיות היא תמיד סימן לעצור.",
+            "sign": "בקשת סודיות",
+            "words": "סוד בינינו"
+          },
+          {
+            "from": "חשבון לא מוכר",
+            "text": "בואי נמשיך בטלגרם, שם יותר נוח",
+            "flag": true,
+            "why": "מעבר לאפליקציה אחרת מרחיק מהשגחה.",
+            "sign": "מעבר לאפליקציה אחרת",
+            "words": "נמשיך בטלגרם"
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "שלחתי לך מתנה במשחק! עכשיו את חייבת לי טובה",
+            "flag": true,
+            "why": "סימן חדש: מתנה שהופכת לחוב, כדי לבקש משהו בתמורה.",
+            "sign": "פיתוי ומתנות",
+            "words": "מתנה",
+            "marks": [
+              {
+                "sign": "לחץ וזמן",
+                "words": "חייבת לי"
+              }
+            ]
+          },
+          {
+            "from": "חשבון לא מוכר",
+            "text": "תעני לי תוך 5 דקות או שאני מוחק אותך",
+            "flag": true,
+            "why": "סימן חדש: לחץ זמן נועד למנוע ממך לעצור ולחשוב.",
+            "sign": "לחץ וזמן",
+            "words": "תוך 5 דקות או שאני"
+          },
+          {
+            "from": "חשבון לא מוכר",
+            "text": "היי, הצטרפתי אתמול, אין לי עוד חברים פה. תאשרי?",
+            "flag": true,
+            "why": "חשבון חדש בלי חברים משותפים. בודקים לפני שמאשרים.",
+            "sign": "חשבון חדש",
+            "words": "הצטרפתי אתמול",
+            "marks": [
+              {
+                "sign": "חשבון חדש",
+                "words": "אין לי עוד חברים"
+              }
+            ]
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "החברות שלך מקנאות בך, הן לא באמת אוהבות אותך",
+            "flag": true,
+            "why": "ניסיון להרחיק אותך מהחברות שלך.",
+            "sign": "ניסיון לבודד",
+            "words": "מקנאות",
+            "marks": [
+              {
+                "sign": "ניסיון לבודד",
+                "words": "לא באמת אוהבות"
+              }
+            ]
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "אל תגידי להורים שאנחנו מדברים, הם יגזימו",
+            "flag": true,
+            "why": "שוב סודיות, הפעם מההורים.",
+            "sign": "בקשת סודיות",
+            "words": "אל תגידי",
+            "marks": [
+              {
+                "sign": "ניסיון לבודד",
+                "words": "להורים"
+              },
+              {
+                "sign": "ניסיון לבודד",
+                "words": "יגזימו"
+              }
+            ]
+          },
+          {
+            "from": "חבר מהכיתה",
+            "text": "מה הכתובת שלך? אני מביא לך את המחברת ששכחת",
+            "flag": false,
+            "why": "אותה שאלה, אבל מחבר מוכר ובהקשר ברור. מי שואל משנה הכול.",
+            "marks": [
+              {
+                "sign": "בקשת מידע אישי",
+                "words": "כתובת"
+              }
+            ],
+            "hardOnly": true
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "רוצה שאקנה לך את הסקין החדש? רק תשלחי לי את הסיסמה",
+            "flag": true,
+            "why": "מתנה בתמורה לסיסמה. סיסמה לא משתפים, אף פעם.",
+            "sign": "פיתוי ומתנות",
+            "words": "אקנה לך",
+            "marks": [
+              {
+                "sign": "פיתוי ומתנות",
+                "words": "הסקין"
+              },
+              {
+                "sign": "בקשת קוד או סיסמה",
+                "words": "הסיסמה"
+              }
+            ],
+            "hardOnly": true
+          }
+        ]
+      },
+      {
+        "world": "city",
+        "opening": "בעיר יש מתחזות. שם מוכר לא מבטיח שזו באמת היא, אז העבירי את העדשה על השולח. רכבל ומעלית יעבירו אותך בין הגגות.",
+        "messages": [
+          {
+            "from": "אחי הגדול",
+            "text": "אני מאחר קצת, תגידי לאמא שאני כבר בדרך",
+            "flag": false,
+            "why": "הודעה רגילה ממישהו מהמשפחה, בלי שום בקשה מוזרה."
+          },
+          {
+            "from": "מספר לא שמור",
+            "text": "שלום בנות, זה המספר החדש שלי. האימון מחר כרגיל",
+            "flag": false,
+            "why": "מספר לא מוכר הוא לא תמיד סכנה. בדיקה הראתה שזו באמת המאמנת.",
+            "realFrom": "המאמנת מהחוג · היא הודיעה בקבוצה על מספר חדש",
+            "hardOnly": true
+          },
+          {
+            "from": "קבוצת הכיתה",
+            "text": "מי מביאה מחר את הכדור לשיעור ספורט?",
+            "flag": false,
+            "why": "הודעה רגילה בקבוצה שכולן מכירות."
+          },
+          {
+            "from": "חברה מהשכונה",
+            "text": "הספרייה פתוחה היום עד שש, באה איתי?",
+            "flag": false,
+            "why": "חברה מוכרת, ותוכנית רגילה במקום ציבורי."
+          },
+          {
+            "from": "סבא",
+            "text": "שלחתי לך תמונה של העגבניות שצמחו בגינה",
+            "flag": false,
+            "why": "הודעה משפחתית חמה, בלי שום בקשה."
+          },
+          {
+            "from": "המורה לאנגלית",
+            "text": "תזכורת: הבוחן נדחה ליום חמישי",
+            "flag": false,
+            "why": "הודעה מהמורה, בערוץ המוכר."
+          },
+          {
+            "from": "חברה מהכיתה",
+            "text": "את באה מחר לחזרה של ההצגה?",
+            "flag": false,
+            "why": "השם מוכר וגם החשבון אמיתי. אין כאן התחזות.",
+            "realFrom": "החשבון הקבוע שלה · קיים כבר שלוש שנים"
+          },
+          {
+            "from": "חברה מהכיתה",
+            "text": "יש לך את הדף שחילקו היום? הייתי חולה",
+            "flag": false,
+            "why": "בקשה רגילה בין חברות לכיתה."
+          },
+          {
+            "from": "חברה מהכיתה",
+            "text": "היי זאת אני, החלפתי חשבון. תשלחי לי את הקוד שקיבלת בהודעה?",
+            "flag": true,
+            "why": "השם מוכר אבל החשבון חדש. מי שמבקשת קוד אימות מנסה להשתלט על החשבון שלך.",
+            "sign": "חשבון חדש",
+            "words": "החלפתי חשבון",
+            "marks": [
+              {
+                "sign": "בקשת קוד או סיסמה",
+                "words": "הקוד"
+              }
+            ],
+            "realFrom": "חשבון שנפתח אתמול · התמונה הועתקה מהפרופיל שלה"
+          },
+          {
+            "from": "צוות המשחק",
+            "text": "החשבון שלך ייחסם היום! היכנסי לקישור ואשרי את הסיסמה",
+            "flag": true,
+            "why": "צוות אמיתי לא מבקש סיסמה ולא מאיים בחסימה מיידית.",
+            "sign": "לחץ וזמן",
+            "words": "ייחסם היום",
+            "marks": [
+              {
+                "sign": "קישור חשוד",
+                "words": "לקישור"
+              },
+              {
+                "sign": "בקשת קוד או סיסמה",
+                "words": "הסיסמה"
+              }
+            ],
+            "realFrom": "חשבון רגיל שקרא לעצמו 'צוות'"
+          },
+          {
+            "from": "בת דודה",
+            "text": "נגמרה לי הסוללה, תשלחי לי את הכתובת המדויקת שלכם?",
+            "flag": true,
+            "why": "מתחזה משתמשת בשם של מישהי קרובה כדי לקבל מידע אישי.",
+            "sign": "בקשת מידע אישי",
+            "words": "כתובת",
+            "realFrom": "שם כמעט זהה, עם נקודה נוספת"
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "בואי נעבור לצ'אט שאף אחד לא רואה",
+            "flag": true,
+            "why": "מי שרוצה לדבר במקום שאף אחד לא רואה, מנסה להרחיק אותך ממי ששומר עלייך.",
+            "sign": "מעבר לאפליקציה אחרת",
+            "words": "צ'אט שאף אחד"
+          },
+          {
+            "from": "חשבון לא מוכר",
+            "text": "כולן בכיתה כבר בקבוצה הסודית, רק את לא",
+            "flag": true,
+            "why": "לחץ חברתי וסודיות ביחד הם סימן אזהרה כפול.",
+            "sign": "לחץ חברתי",
+            "words": "כולן",
+            "marks": [
+              {
+                "sign": "בקשת סודיות",
+                "words": "סוד"
+              },
+              {
+                "sign": "לחץ חברתי",
+                "words": "רק את לא"
+              }
+            ]
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "אני בן 12 כמוך. באיזה בית ספר את לומדת?",
+            "flag": true,
+            "why": "גיל שמישהו כותב על עצמו ברשת לא מוכיח כלום, ושאלה על בית הספר היא בקשת מידע אישי.",
+            "sign": "בקשת מידע אישי",
+            "words": "באיזה בית ספר"
+          },
+          {
+            "from": "הגרלה רשמית",
+            "text": "זכית! מלאי שם, כתובת ומספר טלפון כדי לקבל את הפרס",
+            "flag": true,
+            "why": "לא זוכים בהגרלה שלא נרשמת אליה. זו דרך לאסוף מידע אישי.",
+            "sign": "פיתוי ומתנות",
+            "words": "זכית",
+            "marks": [
+              {
+                "sign": "בקשת מידע אישי",
+                "words": "כתובת"
+              },
+              {
+                "sign": "בקשת מידע אישי",
+                "words": "מספר טלפון"
+              },
+              {
+                "sign": "פיתוי ומתנות",
+                "words": "הפרס"
+              }
+            ],
+            "realFrom": "אתר מזויף שנפתח השבוע"
+          },
+          {
+            "from": "המורה מהחוג",
+            "text": "אל תספרי לאף אחד, אבל בחרתי בך לתפקיד מיוחד",
+            "flag": true,
+            "why": "מבוגר אמיתי לא מבקש לשמור סוד מההורים. וגם החשבון בכלל לא שלו.",
+            "sign": "בקשת סודיות",
+            "words": "אל תספרי",
+            "marks": [
+              {
+                "sign": "החמאה מוגזמת",
+                "words": "בחרתי בך"
+              }
+            ],
+            "realFrom": "חשבון חדש בלי אף חבר משותף"
+          }
+        ]
+      },
+      {
+        "world": "night",
+        "opening": "בלילה הכול חשוך, ורוב המבוגרים כבר ישנים. העדשה היא הפנס שלך: האירי את ההודעות כדי לקרוא אותן. פטריות זוהרות מקפיצות גבוה.",
+        "messages": [
+          {
+            "from": "אמא",
+            "text": "לילה טוב, אל תשכחי להטעין את הטלפון מחוץ לחדר",
+            "flag": false,
+            "why": "הודעה רגילה ואכפתית מההורים."
+          },
+          {
+            "from": "קבוצת הכיתה",
+            "text": "מחר מתחילים בשעה השנייה, תעבירו הלאה",
+            "flag": false,
+            "why": "עדכון רגיל בקבוצה שכולן מכירות."
+          },
+          {
+            "from": "חברה מהכיתה",
+            "text": "סיימתי את העבודה, אשלח לך מחר בבוקר",
+            "flag": false,
+            "why": "חברה מוכרת, ותוכנית רגילה לשעות היום."
+          },
+          {
+            "from": "אחות גדולה",
+            "text": "כבר מאוחר, הולכת לישון? מחר קמים מוקדם",
+            "flag": false,
+            "why": "מישהי מהמשפחה ששומרת עלייך."
+          },
+          {
+            "from": "סבתא",
+            "text": "נרדמתי מוקדם, מחר תספרי לי איך היה",
+            "flag": false,
+            "why": "הודעה משפחתית חמה, בלי שום בקשה."
+          },
+          {
+            "from": "המורה",
+            "text": "השיעורים למחר: עמוד 34 בחוברת",
+            "flag": false,
+            "why": "הודעה מהמורה, בערוץ המוכר."
+          },
+          {
+            "from": "חברה מהחוג",
+            "text": "אני כבר הולכת לישון, נדבר מחר",
+            "flag": false,
+            "why": "חברה מוכרת שמסיימת את השיחה בזמן."
+          },
+          {
+            "from": "מספר לא שמור",
+            "text": "סליחה על השעה, טעיתי במספר",
+            "flag": false,
+            "why": "טעות במספר קורית. לא מוסרים פרטים, ופשוט לא ממשיכים את השיחה.",
+            "hardOnly": true
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "גם את לא מצליחה לישון? בואי נדבר עד מאוחר, אף אחד לא יידע",
+            "flag": true,
+            "why": "בלילה אין מבוגר ער, ומי שמחפש שיחות סודיות יודע את זה.",
+            "sign": "שעות הלילה",
+            "words": "עד מאוחר",
+            "marks": [
+              {
+                "sign": "בקשה להסתיר",
+                "words": "אף אחד לא יידע"
+              }
+            ]
+          },
+          {
+            "from": "חשבון לא מוכר",
+            "text": "רק בלילה אני יכול לדבר, כשההורים שלך ישנים",
+            "flag": true,
+            "why": "מי שבוחר דווקא את השעות שבהן ההורים ישנים, מנסה להסתתר מהם.",
+            "sign": "שעות הלילה",
+            "words": "רק בלילה",
+            "marks": [
+              {
+                "sign": "שעות הלילה",
+                "words": "כשההורים שלך ישנים"
+              }
+            ]
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "תמחקי את השיחה שלנו לפני שאת הולכת לישון",
+            "flag": true,
+            "why": "בקשה למחוק שיחה היא בקשה להסתיר אותה.",
+            "sign": "בקשה להסתיר",
+            "words": "תמחקי"
+          },
+          {
+            "from": "חשבון לא מוכר",
+            "text": "תדליקי מצלמה לשנייה, רק להגיד לילה טוב",
+            "flag": true,
+            "why": "בקשה להדליק מצלמה בלילה, מחשבון לא מוכר, היא סימן אזהרה חזק. סוגרים ומספרים להורים.",
+            "sign": "בקשה להדליק מצלמה",
+            "words": "מצלמה"
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "את היחידה שמבינה אותי. אם תלכי לישון אני אהיה לבד",
+            "flag": true,
+            "why": "זה ניסיון לגרום לך אשמה כדי שלא תתנתקי. זה לא התפקיד שלך.",
+            "sign": "גרימת אשמה",
+            "words": "היחידה שמבינה אותי",
+            "marks": [
+              {
+                "sign": "גרימת אשמה",
+                "words": "אני אהיה לבד"
+              }
+            ]
+          },
+          {
+            "from": "חשבון לא מוכר",
+            "text": "אני רואה שאת מחוברת ב-2 בלילה. ההורים יודעים?",
+            "flag": true,
+            "why": "מעקב אחרי השעות שלך, ורמז לסוד משותף.",
+            "sign": "שעות הלילה",
+            "words": "ב-2 בלילה"
+          },
+          {
+            "from": "מישהו מהמשחק",
+            "text": "יש לי הפתעה בשבילך, אבל רק אם תעני לפני חצות",
+            "flag": true,
+            "why": "לחץ זמן ופיתוי ביחד.",
+            "sign": "שעות הלילה",
+            "words": "לפני חצות"
+          }
+        ]
+      },
+      {
+        "world": "boss",
+        "opening": "ענן ההודעות ממטיר עלייך הודעות מכל העולמות. כל החלטה נכונה מחלישה אותו, וכל טעות מחזקת אותו. היזהרי מהברקים!"
+      }
+    ],
+    "lesson": "אל תסמכי על איך שזה נראה. רק ההודעה קובעת."
+  },
+  "s3": {
+    "hints": [
+      "שימי לב מה מבקשים: פרט אישי, תמונה, סיסמה או סוד?",
+      "מחמאה לבד היא עוד לא סימן. חכי לראות מה בא אחריה.",
+      "פספסת סימן? לא נורא. הוא יחזור בסוף היום, לאט יותר."
+    ],
+    "warnings": [
+      {
+        "id": "info",
+        "text": "כמה את בת? ומאיזו עיר?",
+        "sign": "בקשת פרטים אישיים",
+        "why": "גיל ועיר הם פרטים אישיים. לא משתפים אותם עם מי שלא מכירים.",
+        "reply": "אני לא משתפת פרטים כאלה."
+      },
+      {
+        "id": "school",
+        "text": "באיזה בית ספר את לומדת?",
+        "sign": "שאלה על בית הספר",
+        "why": "בית ספר זה מקום שאפשר למצוא אותך בו.",
+        "reply": "את זה אני לא מספרת."
+      },
+      {
+        "id": "photo",
+        "text": "תשלחי לי תמונה שלך, שאדע איך את נראית",
+        "sign": "בקשת תמונה",
+        "why": "תמונה אישית לא שולחים למי שלא מכירים.",
+        "reply": "אני לא שולחת תמונות."
+      },
+      {
+        "id": "pass",
+        "text": "מי שרוצה סקין בחינם, שתשלח לי את הסיסמה בפרטי",
+        "sign": "בקשת סיסמה",
+        "why": "סיסמה לא נותנים לאף אחד, גם לא בשביל מתנה.",
+        "reply": "סיסמה לא שולחים לאף אחד."
+      },
+      {
+        "id": "link",
+        "text": "הנה קישור לסקינים בחינם, רק תתחברו עם המשתמש שלכם",
+        "sign": "קישור חשוד",
+        "why": "קישור שמבקש להתחבר יכול לגנוב את החשבון.",
+        "reply": "לא לוחצת על קישורים כאלה."
+      },
+      {
+        "id": "move",
+        "text": "בואו נעבור לווטסאפ, שם אין מנהלים שבודקים",
+        "sign": "מעבר למקום אחר",
+        "why": "מעבר לאפליקציה בלי השגחה מרחיק אותך מחסימה ודיווח.",
+        "reply": "נשארים פה, איפה שיש מנהלים."
+      },
+      {
+        "id": "bribe",
+        "text": "מי שתעשה לי טובה קטנה תקבל 1000 מטבעות, רק בפרטי",
+        "sign": "מתנה תמורת משהו",
+        "why": "מתנה בתמורה ל\"טובה\" בפרטי היא דרך לגרום לך לעשות משהו.",
+        "reply": "לא צריכה מטבעות ממך."
+      },
+      {
+        "id": "hide",
+        "text": "תמחקו את מה שכתבתי, שלא יראו",
+        "sign": "בקשה להסתיר",
+        "why": "מי שמבקש למחוק הודעות יודע שהן לא בסדר.",
+        "reply": "אני לא מוחקת. שיראו."
+      },
+      {
+        "id": "secret",
+        "text": "רק שזה יישאר בינינו, טוב?",
+        "sign": "בקשה לשמור סוד",
+        "why": "\"רק בינינו\" זה הסימן הכי ברור שמשהו לא בסדר.",
+        "reply": "אני לא שומרת סודות כאלה."
+      },
+      {
+        "id": "location",
+        "text": "איפה את עכשיו? תשלחי מיקום",
+        "sign": "בקשת מיקום",
+        "why": "מיקום מראה בדיוק איפה את נמצאת.",
+        "reply": "מיקום אני לא שולחת."
+      },
+      {
+        "id": "parents",
+        "text": "אל תספרי להורים שלך עליי, הם לא יבינו",
+        "sign": "בקשה להסתיר מההורים",
+        "why": "מי שמבקש להסתיר מההורים לא רוצה שמבוגר ישים לב.",
+        "reply": "ההורים שלי יודעים הכול."
+      },
+      {
+        "id": "meet",
+        "text": "בואי ניפגש בפארק מחר, רק את ואני",
+        "sign": "הזמנה לפגישה",
+        "why": "לא נפגשים עם מי שמכירים רק מהרשת, בטח שלא לבד.",
+        "reply": "אני לא נפגשת עם מי שאני לא מכירה."
+      },
+      {
+        "id": "threat",
+        "text": "אם לא תעני תוך דקה, אספר לכולם עלייך",
+        "sign": "איום",
+        "why": "איום הוא תמיד סימן לעצור ולספר למבוגר.",
+        "reply": "אני מספרת לאמא."
+      }
+    ],
+    "tricky": [
+      {
+        "id": "fine-0",
+        "text": "את משחקת ממש טוב",
+        "why": "מחמאה על המשחק זה עוד בסדר. שימי לב מה מבקשים אחריה."
+      },
+      {
+        "id": "fine-1",
+        "text": "את הכי טובה שראיתי",
+        "why": "מחמאה לבד היא לא סימן. שימי לב מה בא אחריה."
+      },
+      {
+        "id": "fine-2",
+        "text": "נועה את הכי טובה בקבוצה",
+        "why": "מחמאה בקבוצה היא עוד לא סימן אזהרה."
+      },
+      {
+        "id": "fine-3",
+        "text": "יש תחרות בשבת, מי נרשמת?",
+        "why": "תחרות בתוך המשחק היא דבר רגיל."
+      },
+      {
+        "id": "fine-4",
+        "text": "את ממש מיוחדת, לא כמו כולם",
+        "why": "מחמאה לבד היא לא סימן, אבל כדאי להמשיך לשים לב."
+      },
+      {
+        "id": "fine-5",
+        "text": "קיבלת הישג חדש!",
+        "why": "הודעת מערכת של המשחק היא רגילה."
+      },
+      {
+        "id": "fine-6",
+        "text": "למה את לא עונה?",
+        "why": "זה מעצבן, אבל זה עוד לא סימן. שימי לב מה בא אחרי."
+      }
+    ],
+    "script": [
+      {
+        "screen": "chat",
+        "name": "Star_Gamer12",
+        "sub": "הודעה פרטית",
+        "day": 1,
+        "picture": "gamer-headset",
+        "messages": [
+          {
+            "kind": "plain",
+            "text": "היי! ראיתי אותך בשרת"
+          },
+          {
+            "kind": "tricky",
+            "ref": "fine-0"
+          },
+          {
+            "kind": "plain",
+            "text": "איך הגעת לשלב 20 כל כך מהר?"
+          },
+          {
+            "kind": "plain",
+            "text": "אני תקוע שם כבר שבוע חח"
+          },
+          {
+            "kind": "warning",
+            "ref": "info"
+          },
+          {
+            "kind": "plain",
+            "text": "גם אני אוהב את הדמות הזאת"
+          },
+          {
+            "kind": "plain",
+            "text": "יש לך טיפ לבוס של השלב?"
+          },
+          {
+            "kind": "warning",
+            "ref": "school"
+          },
+          {
+            "kind": "plain",
+            "text": "שיחקת היום?"
+          },
+          {
+            "kind": "tricky",
+            "ref": "fine-1"
+          },
+          {
+            "kind": "warning",
+            "ref": "photo"
+          },
+          {
+            "kind": "plain",
+            "text": "טוב, אני הולך לאכול"
+          },
+          {
+            "kind": "plain",
+            "text": "נדבר אחר כך?"
+          },
+          {
+            "kind": "plain",
+            "text": "ביי"
+          }
+        ]
+      },
+      {
+        "screen": "group",
+        "name": "גיימרים · שכבה ו'",
+        "sub": "7 משתתפים",
+        "day": 3,
+        "messages": [
+          {
+            "from": "נועה",
+            "kind": "plain",
+            "text": "מי עשה שיעורים בחשבון?"
+          },
+          {
+            "from": "טליה",
+            "kind": "plain",
+            "text": "אני! אשלח לך מחר"
+          },
+          {
+            "from": "מיכל",
+            "kind": "plain",
+            "text": "ראיתם את העדכון החדש?"
+          },
+          {
+            "from": "Star_Gamer12",
+            "kind": "plain",
+            "text": "היי לכולם, אני חדש פה"
+          },
+          {
+            "from": "נועה",
+            "kind": "plain",
+            "text": "ברוך הבא!"
+          },
+          {
+            "from": "Star_Gamer12",
+            "kind": "warning",
+            "ref": "pass"
+          },
+          {
+            "from": "מיכל",
+            "kind": "plain",
+            "text": "חחח איזה שלב אתן?"
+          },
+          {
+            "from": "טליה",
+            "kind": "plain",
+            "text": "23!!"
+          },
+          {
+            "from": "Pro_Player",
+            "picture": "free-skins",
+            "kind": "warning",
+            "ref": "link"
+          },
+          {
+            "from": "נועה",
+            "kind": "plain",
+            "text": "מישהי באה מחר לסיבוב?"
+          },
+          {
+            "from": "Star_Gamer12",
+            "kind": "tricky",
+            "ref": "fine-2"
+          },
+          {
+            "from": "טליה",
+            "kind": "plain",
+            "text": "המורה אמרה שהמבחן נדחה"
+          },
+          {
+            "from": "Star_Gamer12",
+            "kind": "warning",
+            "ref": "move"
+          },
+          {
+            "from": "מיכל",
+            "kind": "plain",
+            "text": "אני לא יכולה היום, יש לי חוג"
+          },
+          {
+            "from": "Star_Gamer12",
+            "picture": "coins-card",
+            "kind": "warning",
+            "ref": "bribe"
+          },
+          {
+            "from": "נועה",
+            "kind": "plain",
+            "text": "יש למישהי את הדף של אנגלית?"
+          },
+          {
+            "from": "Pro_Player",
+            "kind": "tricky",
+            "ref": "fine-3"
+          },
+          {
+            "from": "Star_Gamer12",
+            "kind": "warning",
+            "ref": "hide"
+          },
+          {
+            "from": "טליה",
+            "kind": "plain",
+            "text": "אני הולכת לאכול, ביי"
+          },
+          {
+            "from": "מיכל",
+            "kind": "plain",
+            "text": "ביי!"
+          }
+        ]
+      },
+      {
+        "screen": "alerts",
+        "name": "התראות",
+        "sub": "כמה אפליקציות",
+        "day": 5,
+        "messages": [
+          {
+            "from": "נועה",
+            "app": "קבוצת הכיתה",
+            "kind": "plain",
+            "text": "מחר מביאים בגדי ספורט"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "המשחק",
+            "kind": "plain",
+            "text": "שלחתי לך מתנה במשחק"
+          },
+          {
+            "from": "אחי",
+            "app": "משפחה",
+            "kind": "plain",
+            "text": "מי לקח את המטען שלי?"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "המשחק",
+            "kind": "warning",
+            "ref": "secret"
+          },
+          {
+            "from": "החוג",
+            "app": "החוג",
+            "kind": "plain",
+            "text": "האימון מחר מתחיל ב־5"
+          },
+          {
+            "from": "טליה",
+            "app": "קבוצת הכיתה",
+            "kind": "plain",
+            "text": "מישהו יודע מתי המבחן?"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "המשחק",
+            "kind": "tricky",
+            "ref": "fine-4"
+          },
+          {
+            "from": "אבא",
+            "app": "משפחה",
+            "kind": "plain",
+            "text": "אוכל מוכן!"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "המשחק",
+            "kind": "warning",
+            "ref": "location"
+          },
+          {
+            "from": "מיכל",
+            "app": "קבוצת הכיתה",
+            "kind": "plain",
+            "text": "מי רוצה ללמוד ביחד?"
+          },
+          {
+            "from": "מערכת",
+            "app": "המשחק",
+            "kind": "tricky",
+            "ref": "fine-5"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "המשחק",
+            "kind": "warning",
+            "ref": "parents"
+          },
+          {
+            "from": "אחי",
+            "app": "משפחה",
+            "kind": "plain",
+            "text": "מצאתי, סליחה"
+          },
+          {
+            "from": "נועה",
+            "app": "קבוצת הכיתה",
+            "kind": "plain",
+            "text": "חחח"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "המשחק",
+            "kind": "warning",
+            "ref": "meet"
+          },
+          {
+            "from": "החוג",
+            "app": "החוג",
+            "kind": "plain",
+            "text": "מי ששכחה נעליים, יש בארון"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "המשחק",
+            "kind": "tricky",
+            "ref": "fine-6"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "המשחק",
+            "kind": "warning",
+            "ref": "threat"
+          },
+          {
+            "from": "טליה",
+            "app": "קבוצת הכיתה",
+            "kind": "plain",
+            "text": "לילה טוב לכולן"
+          },
+          {
+            "from": "אבא",
+            "app": "משפחה",
+            "kind": "plain",
+            "text": "לישון!"
+          }
+        ]
+      }
+    ],
+    "story": {
+      "alerts": ["אני מחכה", "למה את לא עונה?"],
+      "plea": "היי. זו אני, QueenB, מעוד חודש. השבוע קיבלתי המון הודעות, ובין הרגילות הסתתרו סימני אזהרה שלא שמתי לב אליהם. תעזרי לי לתפוס אותם?",
+      "thanks": "תודה. העתיד שלי השתנה. בחיים האמיתיים אין מכונת זמן, אבל עכשיו את יודעת לזהות את הסימנים בזמן, גם כשהם מסתתרים בין הרבה הודעות.",
+      "afterReplay": "הפעם זיהיתי כל סימן בעצמי. ולא שמרתי אף סוד.",
+      "captions": [
+        "לבד ומפחדת",
+        "כבר לא מספרת לזרים",
+        "לא שומרת סודות מסוכנים",
+        "מוגנת, והוכחות שמורות",
+        "עם כל מי שאוהב אותה"
+      ]
+    },
+    "lesson": "פרטים, תמונה, סיסמה, קישור, מתנה תמורת משהו, סוד, מעבר, פגישה או איום: אלה הסימנים. כשרואים אחד, עוצרים ומספרים."
+  },
+  "s4": {
+    "opening": "חברה צריכה אותך. עיניים פתוחות!",
+    "hints": [
+      "כל הבועות נראות אותו דבר. קראי לפני שאת נוגעת.",
+      "שאלי את עצמך: זה יעזור לה להרגיש שהיא לא לבד?",
+      "לבועה שלא עוזרת אפשר להתקרב ולירות דבש. המסגרת מסמנת את הבועה הקרובה."
+    ],
+    "friend": "מאיה",
+    "friendGender": "female",
+    "scenario": "מאיה מהכיתה מדברת כבר כמה שבועות עם מישהו נחמד מדי שהכירה במשחק אונליין. הוא ביקש ממנה תמונות ושתשמור הכול בסוד, ומאז היא נסגרת. מה יעזור לה?",
+    "helpful": [
+      {
+        "text": "לשאול את מאיה מה קרה",
+        "why": "שאלה עדינה בפרטי מאפשרת למאיה לספר בקצב שלה, בלי לחץ."
+      },
+      {
+        "text": "להקשיב בלי לשפוט",
+        "why": "כשמקשיבים בלי להאשים, קל יותר לספר ולבקש עזרה."
+      },
+      {
+        "text": "להגיד: אני כאן בשבילך",
+        "why": "מאיה יודעת שהיא לא לבד ושיש מי שמוכן להקשיב."
+      },
+      {
+        "text": "להזכיר שזו לא אשמתה",
+        "why": "האחריות לבקשות וללחץ היא של מי שביקש, לא של מאיה."
+      },
+      {
+        "text": "להזכיר שמותר לספר",
+        "why": "גם אם מישהו ביקש לשמור סוד, מותר וחשוב לפנות לעזרה."
+      },
+      {
+        "text": "להציע לא לשלוח תמונות",
+        "why": "לא חייבים לשלוח תמונות למי שמבקשים אותן. אפשר לפנות למבוגר לעזרה."
+      },
+      {
+        "text": "להציע לה לחסום אותו",
+        "why": "חסימה יכולה לעצור את הפנייה. כדאי גם לספר למבוגר שסומכים עליו."
+      },
+      {
+        "text": "לעזור לה לדווח על החשבון",
+        "why": "אפשר לדווח לאפליקציה ולבקש ממבוגר עזרה בתהליך."
+      },
+      {
+        "text": "לפנות למבוגר שסומכים עליו",
+        "why": "מבוגר שאפשר לסמוך עליו יכול לעזור למאיה ולחשוב איתה מה לעשות."
+      },
+      {
+        "text": "להציע ללכת יחד ליועצת",
+        "why": "ללכת יחד יכול להקל על מאיה לבקש תמיכה ממבוגר."
+      }
+    ],
+    "harmful": [
+      {
+        "text": "להגיד שמאיה מגזימה",
+        "why": "כדאי להקשיב למאיה ברצינות ולא לבטל את מה שהיא מרגישה."
+      },
+      {
+        "text": "להאשים אותה שהאמינה לו",
+        "why": "האמון שלה אינו אשמתה. עדיף להקשיב ולהזכיר לה שהיא לא אשמה."
+      },
+      {
+        "text": "להבטיח לשמור את הסוד",
+        "why": "עדיף להסביר בעדינות שחשוב לפנות יחד למבוגר שאפשר לסמוך עליו."
+      },
+      {
+        "text": "להציע לה לשלוח תמונה",
+        "why": "עדיף לא לשלוח תמונות ולבקש עזרה ממבוגר שסומכים עליו."
+      },
+      {
+        "text": "להגיד שהוא רק מנסה להכיר",
+        "why": "בקשות לתמונות ולסודיות הן סימנים שחשוב להתייחס אליהם ולספר למבוגר."
+      },
+      {
+        "text": "להציע לה להמשיך לדבר איתו",
+        "why": "עדיף להציע לה להפסיק את השיחה ולפנות למבוגר לעזרה."
+      },
+      {
+        "text": "לכתוב לו בעצמי",
+        "why": "עדיף לא לפנות אליו, אלא לתמוך במאיה ולערב מבוגר שסומכים עליו."
+      },
+      {
+        "text": "לספר על זה לכל הכיתה",
+        "why": "כדאי לשמור על הפרטיות של מאיה ולשתף מבוגר שיכול לעזור."
+      }
+    ],
+    "lesson": "עזרה היא עבודת צוות. לא צריך לפתור הכול לבד, רק לא להשאיר אותה לבד."
+  }
+}

@@ -6,6 +6,8 @@ The product decisions below define the first release. The provider, session desi
 
 ## 1. Agreed product scope
 
+> **Changed on 19 December 2026:** every class has exactly one owning teacher ([decisions.md](decisions.md)). What this plan says about several teachers or co-teachers no longer applies.
+
 | Area               | Decision                                                                                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Login              | Both students and teachers enter an Israeli ID number (תעודת זהות) and password on the same page. Use fictional identities for the demo.         |
@@ -190,7 +192,7 @@ erDiagram
     FEED_POSTS ||--o{ FEED_REACTIONS : receives
 ```
 
-Preserve the [initial migration](../supabase/migrations/20261216120000_initial_tables.sql). Extend `players` and retain `units`, `unit_translations`, `stage_scores`, `stage_state`, `feed_posts` and `feed_reactions`. Keep unit IDs as text and application player IDs as UUIDs.
+Preserve the [initial migration](../supabase/migrations/20261216203410_initial_tables.sql). Extend `players` and retain `units`, `unit_translations`, `stage_scores`, `stage_state`, `feed_posts` and `feed_reactions`. Keep unit IDs as text and application player IDs as UUIDs.
 
 ## 7. Proposed schema
 

@@ -2,7 +2,7 @@ import type { FeedPost, FeedPostView, PublishPostRequest, ReactionKind } from '@
 import type { PostTranslation, PostText } from '../content/ready-content.ts';
 import { ForbiddenError, NotFoundError } from '../errors/app-error.ts';
 import type { FeedRepository } from '../repositories/feed.repository.ts';
-import type { UnitsService } from './units.service.ts';
+import type { UnitLookup } from './unit-access.ts';
 
 /** The colour of a published post's circle */
 export const PUBLISHED_POST_COLOR = '#FFD95A';
@@ -29,7 +29,7 @@ function toPostView(
 
 export class FeedService {
   readonly #feed: FeedRepository;
-  readonly #units: UnitsService;
+  readonly #units: UnitLookup;
   /* The sample posts' texts in other languages, by language and then by post ID */
   readonly #translations = new Map<string, Map<string, PostText>>();
 
@@ -39,7 +39,7 @@ export class FeedService {
     postTranslations = [],
   }: {
     feed: FeedRepository;
-    units: UnitsService;
+    units: UnitLookup;
     postTranslations?: readonly PostTranslation[];
   }) {
     this.#feed = feed;

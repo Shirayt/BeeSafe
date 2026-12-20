@@ -6,9 +6,10 @@ import type {
   StageStateKey,
   StageStateView,
 } from '@beesafe/shared';
+import { AppError } from '../errors/app-error.ts';
 import type { ScoresRepository } from '../repositories/scores.repository.ts';
 import type { StageStateRepository } from '../repositories/stage-state.repository.ts';
-import type { UnitsService, UnitViewer } from './units.service.ts';
+import type { UnitAccess, UnitViewer } from './unit-access.ts';
 
 const toStateView = ({ key, value, updatedAt }: StageState): StageStateView => ({ key, value, updatedAt });
 
@@ -16,16 +17,20 @@ const toStateView = ({ key, value, updatedAt }: StageState): StageStateView => (
 export class ProgressService {
   readonly #scores: ScoresRepository;
   readonly #stageState: StageStateRepository;
-  readonly #units: UnitsService;
+  readonly #units: UnitAccess;
+  readonly #client: 'v5' | undefined;
 
   constructor(dependencies: {
     scores: ScoresRepository;
     stageState: StageStateRepository;
-    units: UnitsService;
+    units: UnitAccess;
+    /** The client a save must come from: `v5` on a version 5 server, none on the live one (section 20, B8) */
+    client?: 'v5';
   }) {
     this.#scores = dependencies.scores;
     this.#stageState = dependencies.stageState;
     this.#units = dependencies.units;
+    this.#client = dependencies.client;
   }
 
   /** All of the player's earned scores, including ones whose units are no longer assigned. */
@@ -76,9 +81,24 @@ export class ProgressService {
     unitId: string,
     key: StageStateKey,
     value: JsonValue,
+    /** The marker the page sent, as it sent it: anything but this server's own is refused */
+    client?: unknown,
   ): Promise<StageStateView> {
+    /* First, before anything is read or written: a tab running the other build would save a board in the wrong shape */
+    if (client !== this.#client)
+      throw new AppError(409, 'client_outdated', 'This page was built for other units: reload it', {
+        details: { expected: this.#client ?? 'v4', got: describeClient(client) },
+      });
     const { playerId } = viewer;
     await this.#units.requireVisible(viewer, unitId);
     return toStateView(await this.#stageState.save({ playerId, unitId, key, value }));
   }
+}
+
+/** The marker a refused save came with, short enough to put in the error */
+function describeClient(client: unknown): string {
+  if (client === undefined) return 'v4';
+  if (typeof client === 'string') return client.slice(0, 20);
+  if (client === null || typeof client === 'boolean' || typeof client === 'number') return String(client);
+  return 'object';
 }

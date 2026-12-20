@@ -42,12 +42,17 @@ export async function playTimeMachine(page: Page) {
     'הבא ▸',
     'הבנתי, מתחילים ▸',
     'הבנתי, לגלגל ▸',
-    '◀◀ לשלוח לעבר',
+    '◀◀ אחורה',
     'לסיכום ▸',
   ]) {
     const button = page.getByRole('button', { name, exact: true });
     await advanceTo(page, button);
     await button.click();
+    /* The dial of time turns back a day at a time, until the past sends the signs */
+    while (name === '◀◀ אחורה' && (await button.isVisible())) {
+      await button.click();
+      await page.clock.runFor(700);
+    }
   }
   await page.clock.runFor(1000);
 }

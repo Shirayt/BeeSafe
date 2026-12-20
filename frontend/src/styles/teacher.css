@@ -13,27 +13,31 @@
   --blueL: #cff5ee;
   --yelL: #fff3c4;
 }
-h1,
-h2,
-h3 {
-  font-family: Fredoka, Rubik, Nunito, sans-serif;
-  font-weight: 600;
-  margin: 0;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-}
-button {
-  cursor: pointer;
-}
-a {
-  color: inherit;
+/* The element rules are in a layer, under Tailwind's utilities: else they would beat a tw: color, size or margin
+   on a heading, a button or a link (styles/tailwind.css) */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: Fredoka, Rubik, Nunito, sans-serif;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  a {
+    color: inherit;
+  }
 }
 :focus-visible {
   outline: 3px solid var(--blue);

@@ -313,7 +313,7 @@ export function PhoneFeedPage({ unit, stage }: StagePageProps) {
       <main className="stage" id="stage">
         {phase === 'brief' && (
           <section className="brief box" id="brief">
-            <QueenBOpening unit={unit} stage={stage} />
+            <QueenBOpening stage={stage} />
             <span className="tag" {...lang}>
               {story.brief.tag}
             </span>

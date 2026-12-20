@@ -18,11 +18,12 @@ export function createPostgresRepositories(
   warn: (message: string) => void = (message) => {
     console.warn(message);
   },
+  withheld: readonly string[] = [],
 ): Repositories {
   return {
     sessions: postgresSessions(db),
     ...postgresEducation(db),
-    units: new PostgresUnitsRepository(db, warn),
+    units: new PostgresUnitsRepository(db, warn, withheld),
     players: new PostgresPlayersRepository(db),
     scores: new PostgresScoresRepository(db),
     stageState: new PostgresStageStateRepository(db),

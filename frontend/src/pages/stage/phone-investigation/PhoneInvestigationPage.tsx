@@ -1,15 +1,17 @@
-import { STAGE_COUNT } from '@beesafe/shared';
+import { STAGE_COUNT, type PhoneCase } from '@beesafe/shared';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { domAnimation, LazyMotion, m, MotionConfig } from 'motion/react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { stageStateQuery } from '../../../api/progress.ts';
 import { StageHeader } from '../../../components/StageHeader.tsx';
-import { useContent } from '../../../content/content.ts';
+import { phoneViewLang, viewOfCase } from '../../../content/phone-view/case-view.ts';
 import { usePageStyles } from '../../../hooks/use-page-styles.ts';
 import { useStageProgress } from '../../../hooks/use-stage-progress.ts';
 import { useTimeouts } from '../../../hooks/use-timeouts.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
+import { PSEUDO_LANG } from '../../../i18n/languages.ts';
+import { pseudoLocalize } from '../../../i18n/pseudo.ts';
 import { shuffle } from '../../../lib/shuffle.ts';
 import { useBuddyReport } from '../../../queenb/buddy/use-buddy.ts';
 import { useSound } from '../../../sound/sound-context.ts';
@@ -63,10 +65,22 @@ type Phase = 'brief' | 'game';
  * right, make a link. Any three links solve the case. The board is saved for the
  * next visit. Solving it ends the stage, and links found after that add their XP.
  */
-export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
-  const { t } = useTranslation();
+export function PhoneInvestigationPage({ unit, stage, phoneCase }: StagePageProps) {
+  if (!phoneCase) throw new Error(`The unit "${unit.id}" has no phone case, so stage 1 cannot be played`);
+  return <PhoneInvestigation unit={unit} stage={stage} phoneCase={phoneCase} />;
+}
+
+function PhoneInvestigation({ unit, stage, phoneCase }: StagePageProps & { phoneCase: PhoneCase }) {
+  const { t, i18n } = useTranslation();
   usePageStyles(SHEETS);
-  const { data: story, lang: storyLang } = useContent('phoneInvestigation');
+  /* The unit's own case, in the language the unit comes in: it changes with the unit, and not with the interface. In the
+     test language, as every ready-made content is, it is made pseudo whole */
+  const pseudo = i18n.resolvedLanguage === PSEUDO_LANG;
+  const story = useMemo(() => {
+    const view = viewOfCase(phoneCase, unit.lang);
+    return pseudo ? pseudoLocalize(view) : view;
+  }, [phoneCase, unit.lang, pseudo]);
+  const storyLang = pseudo ? PSEUDO_LANG : phoneViewLang(unit.lang);
   const lang = useLangAttributes(storyLang);
   const sound = useSound();
   const timeouts = useTimeouts();
@@ -79,7 +93,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
 
   const [phase, setPhase] = useState<Phase>('brief');
   const [screen, setScreen] = useState<Screen>({ app: 'home' });
-  const [daniPhotoScanned, setDaniPhotoScanned] = useState(false);
+  const [scannedPhotos, setScannedPhotos] = useState<ReadonlySet<string>>(() => new Set());
   /* The cards in the two places of the link being made */
   const [picked, setPicked] = useState<readonly string[]>([]);
   const [editor, setEditor] = useState<LinkEditor>(NO_EDITOR);
@@ -145,7 +159,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
     setEditor(NO_EDITOR);
     setPhase('brief');
     setSolvedLinks(null);
-    setDaniPhotoScanned(false);
+    setScannedPhotos(new Set());
     resetXp();
     window.scrollTo({ top: 0 });
   };
@@ -269,14 +283,7 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
         <StageHeader unit={unit} stage={stage} xp={xp} />
         <main className="stage" id="stage">
           {phase === 'brief' && (
-            <Brief
-              unit={unit}
-              stage={stage}
-              story={story}
-              storyLang={storyLang}
-              needed={LINKS_TO_WIN}
-              onStart={start}
-            />
+            <Brief stage={stage} story={story} storyLang={storyLang} needed={LINKS_TO_WIN} onStart={start} />
           )}
 
           {phase === 'game' && (
@@ -337,9 +344,9 @@ export function PhoneInvestigationPage({ unit, stage }: StagePageProps) {
                     screen={screen}
                     go={go}
                     search={{
-                      daniPhotoScanned,
-                      onDaniPhotoScanned: () => {
-                        setDaniPhotoScanned(true);
+                      scanned: scannedPhotos,
+                      onScanned: (photo) => {
+                        setScannedPhotos((before) => new Set(before).add(photo));
                       },
                     }}
                     onHome={goHome}

@@ -1,0 +1,33 @@
+.v5-review .fld {
+  display: grid;
+  gap: 0.35rem;
+  margin-block: 0.65rem;
+}
+.v5-review textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.55rem;
+  border-radius: 0.65rem;
+  border: 1px solid #baa9ca;
+  resize: vertical;
+}
+.v5-entry {
+  border-inline-start: 3px solid #ebddeb;
+  padding-inline-start: 0.8rem;
+  margin-block: 1rem;
+}
+.v5-links,
+.v5-saved .sugg {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.v5-saved {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.v5-review .n {
+  background: #7154ae;
+  color: white;
+}

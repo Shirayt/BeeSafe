@@ -1,12 +1,12 @@
 import type { JsonValue } from '@beesafe/shared';
-import type { CasePair, PhoneInvestigationText } from '../../../content/types.ts';
+import type { CasePair, PhoneView } from '../../../content/types.ts';
 import type { CaseItem } from './case-items.ts';
 
 export const LINKS_TO_WIN = 3;
 export const XP_PER_LINK = 30;
 export const XP_SOLVED = 50;
 
-/** Two cards whose link was explained right. Its pair is the one of their keys */
+/** Two cards whose link was explained right. Its pair is the one of their ids */
 export interface CaseLink {
   a: string;
   b: string;
@@ -29,8 +29,8 @@ export const pairOf = (
   second: CaseItem | undefined,
   pairs: readonly CasePair[],
 ): CasePair | undefined =>
-  first?.key && second?.key
-    ? pairs.find(({ a, b }) => (a === first.key && b === second.key) || (a === second.key && b === first.key))
+  first && second
+    ? pairs.find(({ a, b }) => (a === first.id && b === second.id) || (a === second.id && b === first.id))
     : undefined;
 
 export const linkPair = (
@@ -125,12 +125,12 @@ export function readBoard(
 export function guidingQuestion(
   board: CaseBoard,
   items: ReadonlyMap<string, CaseItem>,
-  story: Pick<PhoneInvestigationText, 'pairs' | 'hints'>,
+  story: Pick<PhoneView, 'pairs' | 'hints'>,
 ): string {
-  const keys = new Set(board.cards.map((id) => items.get(id)?.key));
+  const onBoard = new Set(board.cards);
   const halfFound = story.pairs.find(
-    (pair) => keys.has(pair.a) !== keys.has(pair.b) && !hasLink(board, pair, items, story.pairs),
+    (pair) => onBoard.has(pair.a) !== onBoard.has(pair.b) && !hasLink(board, pair, items, story.pairs),
   );
   const { byPair, otherPair, noPair } = story.hints;
-  return halfFound ? (byPair[halfFound.a] ?? otherPair) : noPair;
+  return halfFound ? (byPair[halfFound.id] ?? otherPair) : noPair;
 }

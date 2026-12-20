@@ -1,7 +1,7 @@
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useId, useRef, useState, type DragEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PhoneInvestigationText } from '../../../content/types.ts';
+import type { PhoneView } from '../../../content/types.ts';
 import { isLinked, LINKS_TO_WIN, type CaseBoard } from './case-board.ts';
 import type { CaseItem } from './case-items.ts';
 import { DRAG_TYPE } from './collect-context.ts';
@@ -14,7 +14,7 @@ export interface EvidenceBoardProps {
   board: CaseBoard;
   items: ReadonlyMap<string, CaseItem>;
   /** The pairs, and what the cards' icons and pictures need */
-  story: Pick<PhoneInvestigationText, 'pairs' | 'apps' | 'images' | 'danisPhoto'>;
+  story: Pick<PhoneView, 'pairs' | 'apps' | 'images'>;
   /** The cards picked for the link being made, in their places */
   picked: readonly string[];
   editor: LinkEditor;
@@ -106,7 +106,7 @@ export function EvidenceBoard({
                   item={item}
                   story={story}
                   slot={slot === -1 ? undefined : slot}
-                  hint={evidenceHint(item, items, story.pairs, story.apps)}
+                  hint={evidenceHint(item, items, story.pairs)}
                   onPick={onPick}
                   onRemove={onRemove}
                 />

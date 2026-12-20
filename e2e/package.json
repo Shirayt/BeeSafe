@@ -7,6 +7,8 @@
   "scripts": {
     "typecheck": "tsc --project tsconfig.json",
     "test:e2e": "playwright test",
+    "test:e2e:v5": "playwright test --config playwright.v5.config.ts",
+    "test:e2e:rehearsal": "playwright test --config playwright.rehearsal.config.ts",
     "test:screens": "playwright test --config playwright.screens.config.ts"
   },
   "devDependencies": {
