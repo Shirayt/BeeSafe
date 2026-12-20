@@ -40,7 +40,7 @@ beforeAll(async () => {
     );
     await pg.query(
       "insert into unit_translations(unit_id, lang, template_version, content, status) values ($1, 'he', $3, $2, 'approved')",
-      [id, JSON.stringify(ready(id)), ready(id).templateVersion ?? 4],
+      [id, JSON.stringify(ready(id)), ready(id).templateVersion],
     );
     await pg.query('insert into assignments(class_id, unit_id, assigned_by) values ($1, $2, $3)', [
       CLASS,
