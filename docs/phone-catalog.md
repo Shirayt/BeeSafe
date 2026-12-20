@@ -866,8 +866,10 @@ This section narrows section 19 for the hackathon. Release A (class ownership) h
 ### C. Migration history and class ownership (Adi runs, with reviewed commands)
 
 - [x] C1. Complete the migration history rehearsal checklist in section 19: the initial migration rename, the fixture constant and the `docs/plan.md` link in one commit, and the three storage files under their exact ledger names. Done 2026-12-20 in the code. The dry run of C2 checks that Supabase sees only the ownership migration pending.
-- [ ] C2. Run `supabase migration list` and a dry run. Record the CLI version, the target option and both lists.
-- [ ] C3. Run the guard query from `20261219120000_class_ownership.sql` read-only. Expect zero rows.
+- [x] C2. Run `supabase migration list` and a dry run. Record the CLI version, the target option and both lists.
+  - Done 2026-12-20 on commit `9359826`: Supabase CLI 3.7.0 through `npx`, target `--db-url` with the session pooler (port 5432) of `uzqhvcmexrfgzkeggygg`. The list shows the seven migrations from `20261214212554` to `20261217150000` on both sides, and `20261219120000` local only. The dry run would push only `20261219120000_class_ownership.sql`. CLI 4 removes `--db-url`; its replacement is `--remote=<db-url>`.
+- [x] C3. Run the guard query from `20261219120000_class_ownership.sql` read-only. Expect zero rows.
+  - Done 2026-12-20: zero rows. Gate 2 passed.
 
 **Gate 2:** the dry run shows only `20261219120000_class_ownership` pending, and the guard returns zero rows. Anything else blocks.
 
