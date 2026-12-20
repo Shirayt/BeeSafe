@@ -305,7 +305,7 @@ A saved case board (`stage_state`, key `case`) holds card ids, and v5 changed th
 - Running it again changes nothing.
 - Language needs no migration: progress is saved by unit, and a clue has the same id in Hebrew and in Arabic (a test checks it).
 
-`backend/test/content/migrate-saved-boards.test.ts` covers all 18 mappings, solved, partly done and unfinished boards (read by the game's own `readBoard`, in both languages), malformed values, and a whole database snapshot. Before the cutover, take a copy of `stage_state`, run it on the copy, read the report, and only then write the rows back.
+`backend/test/content/migrate-saved-boards.test.ts` covers all 18 mappings, solved, partly done and unfinished boards (read by the game's own `readBoard`, in both languages), malformed values, and a whole database snapshot. Before the cutover, take a copy of `stage_state`, run it on the copy, read the report and follow section 19. Never import the output wholesale. The converter can drop cards and links.
 
 ### The second investigation: "The missing package" (step 5)
 
@@ -584,7 +584,7 @@ Preserve the existing phone design. Use focused browser checks for this flow. Re
 1. Schedule a short maintenance window. Pause writes, drain old instances and disable automatic v4 restarts and sync jobs, including development servers pointed at the same database. The old [container](../backend/src/container.ts) runs [ready-content sync](../backend/src/repositories/postgres/sync-ready-content.ts) at startup and can overwrite migrated translations.
 2. Take a fresh restorable backup, repeat the inventory and compare it with rehearsal. Stop on unexplained changes. Apply the reviewed conversion in a transaction and verify the expected rows before committing.
 3. Start the v5 backend and matching frontend together. Refresh cached clients. Keep public writes paused while checking login, both languages, existing scores and boards, and teacher preview with a designated test account.
-4. Reopen traffic only if the checks pass. On failure before reopening, stop v5, roll back the transaction or restore the backup, then restart the matching v4 release and verify it. After reopening, preserve any new writes and reconcile them before restoring older data.
+4. Reopen traffic only if the checks pass. On failure before reopening, stop v5. Roll back an open transaction or, after commit, use the verified before-images in section 19. Restart the matching v4 release only after verifying the reversal. After reopening, preserve any new writes and reconcile them before restoring older data.
 
 ### D. Remove legacy code once the switch is verified
 
@@ -662,21 +662,37 @@ Nothing here was run against the live database except read-only queries (`begin 
 - **Not applied yet:** `classes.owner_id`, `players_id_role_key`, `classes_owner_fkey` and `classes_owner_idx` do not exist remotely.
 - **Local rehearsal:** `backend/test/repositories/class-ownership-rehearsal.test.ts` builds that shape in PGlite from migrations 1 to 4, runs `20261219120000_class_ownership.sql`, then runs the dashboard service on the result. The owner gets the class, its four units and its progress. Another teacher gets nothing, 404 on progress and 404 on assigning. A second run of the migration fails and changes nothing. Failure cases (0 or 2 teachers, archived classes) are in `class-ownership-migration.test.ts`.
 - **Private schema:** `private.login_identities` and `private.app_sessions` exist remotely, and `anon` and `authenticated` have no schema or table privileges on them (the check in `supabase/checks/education_access.sql`).
-- **History discrepancy:** the repo file `20261216120000_initial_tables.sql` is recorded remotely as version `20261216203410` (same name). The other three migrations match by version. The three later records have no stored statements (they were not applied through the CLI). A plain `supabase db push` would see a local migration with no remote record, and a remote record with no local file.
+- **History discrepancy:** the repo file `20261216120000_initial_tables.sql` is recorded remotely as version `20261216203410` (same name). The other three migrations match by version. The three later records have no stored statements in the ledger. A plain `supabase db push` would see a local migration with no remote record, and a remote record with no local file.
 
 ### B. Production migration, for a person to run (not executed)
 
 1. **Freeze:** pick a quiet moment. No deploy of PR 32 yet.
 2. **Backup:** take a Supabase backup or snapshot, and note its time.
-3. **Settle the history first, and do not rename the file yet.** The repo file `20261216120000_initial_tables.sql` is recorded remotely as `20261216203410`. Renaming the local file is not free: `backend/test/fixtures/pglite.ts` names it (the `afterInitial` hook), and other references may exist (search for `20261216120000` and `initial_tables`). Before choosing between a rename and `supabase migration repair`, (a) list every reference, (b) dump the remote schema read-only (`supabase db dump --schema public,private --linked`, or catalog queries) and diff it against the schema the four local migrations build in a scratch database, and (c) only if the two match, pick one fix and rehearse it on a disposable project. Read `supabase migration list` before and after. If the schemas differ, stop and reconcile them first. Never run `db push` while the lists disagree.
+3. **Reconcile migration history on a disposable copy.** Phase 1 completed the app schema comparison. Follow the reconciliation proposal in section 19 and verify that class ownership is the only pending migration. The rename and storage history recovery are proposed changes. Apply them only after the disposable rehearsal passes.
 4. **Re-run the guard query read-only** (the `select ... having count(p.id) <> 1` from the migration) and expect zero rows.
 5. **Apply** `20261219120000_class_ownership.sql` once. It is one transaction: if a class has no or several active teachers it raises and changes nothing.
-6. **Verify:** `owner_id` is `not null` on every class, `owner_role` is `teacher`, the three objects above exist, `education_access.sql` still reports false everywhere, and the teacher can open the class page.
+6. **Verify the database first.** Check that each owner equals the expected active teacher, `owner_id` is required, the generated role and constraints match the SQL, the index exists and the migration ledger records the applied version exactly once. Run `supabase/checks/education_access.sql` and confirm all privileges are false. Separately check that the private schema is excluded from the Data API. Test the class page after step 7 before reopening.
 7. **Only then** deploy the backend of PR 32. The new code needs `owner_id`. Code from before PR 32 ignores the column when reading, but it cannot create a class once the column is `not null` (the insert has no owner), so the migration and the deploy should be close together, and no class may be created in between (the demo and seed scripts included).
-8. **Rollback.** Treat the backup as a last resort, because restoring it erases everything written after it was taken: scores, saved boards, stage state, new sessions and accounts, assignments, teacher-made units.
-   - _Before the deploy (step 7)_, only the migration has run, and it changed nothing but the schema. Undo it with SQL, not a restore: drop `classes_owner_idx`, `classes_owner_fkey`, columns `owner_role` and `owner_id`, and constraint `players_id_role_key`. Keep every row.
-   - _After the deploy_, do not restore. Prefer a forward fix, or redeploy the previous backend: it reads fine with the extra column, and only class creation needs a default or a nullable `owner_id` (`alter table classes alter column owner_id drop not null`).
-   - _If a restore is unavoidable_, first export every table's rows changed since the backup time (`updated_at`, `created_at`, `assigned_at`, score and state timestamps), restore into a **new** project or branch, replay the exported rows, compare counts, and only then switch over. Announce a write freeze for the whole operation.
+8. **Rollback.** If the original transaction fails, verify the schema and ledger before retrying. If it committed and the ownership-aware build has never served traffic, the database owner can use the SQL below during the same write freeze after verifying that no other migration or writer depends on the new columns. The transaction removes only the ownership objects and their backfilled values. The undo restored the original columns, class and player constraints, and index state in a fresh PGlite rehearsal. Verify the procedure on the restored Supabase copy before relying on it.
+
+   ```sql
+   begin;
+   set local lock_timeout = '5s';
+   set local statement_timeout = '30s';
+
+   drop index public.classes_owner_idx;
+   alter table public.classes drop constraint classes_owner_fkey;
+   alter table public.classes drop column owner_role, drop column owner_id;
+   alter table public.players drop constraint players_id_role_key;
+
+   commit;
+   ```
+
+   1. Verify that the write freeze held throughout, including class creation and ownership changes. Record the current schema and ledger state before running the undo.
+   2. Run the reviewed undo above and verify that the original schema and memberships are intact.
+   3. Inspect ownership version `20261219120000` in the ledger. If it is recorded as applied, use the repair procedure rehearsed on the disposable copy to record it as reverted. Verify the ledger and dry-run result show ownership pending again before any deploy, retry or reopening.
+
+   After the ownership-aware build serves traffic, keep affected routes closed and prefer fixing forward. Use only a rehearsed recovery that preserves ownership and teacher access rules. If restoration is unavoidable, freeze writes and reconcile inserts, updates and deletions on a new restricted copy. Timestamp filters alone miss deletions.
 
 ### C. Create-unit frontend, for the teammate
 
@@ -719,16 +735,58 @@ This is the current execution order. Sections 15–17 give the detailed checks a
 
 The last read-only Supabase check found one class with one active teacher, no ownership columns, four approved ready units (`stranger`, `bully`, `share`, `feed`), eight v4 translations (Hebrew and Arabic), no other units and three `stranger` case rows. Treat these as a baseline. Recount on the target before each release. Keep `missing-package` out of production.
 
+### Blocking finding from the read-only rehearsal
+
+**Release B is blocked.** All eight approved v4 JSON documents matched PR #32 revision `7b51d36` by JSONB equality. The unit rows do not describe the version of a student's saved board. Running the current converter in memory on the three live `stranger` case values produced these results. No player identifiers or payloads are recorded here.
+
+| Input cards | Cards retained | Links retained | Decision                               |
+| ----------- | -------------- | -------------- | -------------------------------------- |
+| 5           | 5              | 2 of 2         | Verify in both game readers            |
+| 4           | 4              | 0 of 0         | Verify in both game readers            |
+| 4           | 0              | 0 of 0         | Stop. All four IDs are outside the map |
+
+- [ ] Investigate the historical phone layouts on a secured copy. A position can represent different evidence in different releases. Verify each mapping by meaning, including the nine card entries recognized across the live boards. The converter has 18 distinct legacy map keys in total. Those keys describe the supported catalog, while nine counts entries observed in this snapshot. Never infer the original release from board version 1 alone. Add anonymized fixtures covering all observed shapes, repeated runs, order, link validity and solved status.
+- [ ] Require a reviewed mapping or a documented owner decision for any unrecoverable progress. Default to retaining the original and blocking conversion. The existing converter returns an empty candidate with a review flag when every card is unmapped. Add a regression in Phase 2 that proves an all-unmapped board blocks the importer and leaves the original value intact. Repeat the inventory under the write freeze and block on new unexplained differences. Keep protected originals separate from Git and delete temporary copies according to the agreed retention period.
+
 ### 1. Preserve the integration and establish the database baseline
 
-- [ ] Review and checkpoint the combined PR #32, editor, provider skeleton and PR #33 changes. Record the deployed revision and retain a runnable rollback build for each release. Confirm who controls Supabase and automatic deployments before merging anything.
+**Phase 1 execution plan**
+
+1. Record the integration commit, the PR source commits and the candidate for release A. Check ancestry and working-tree changes.
+2. Rebuild the pre-ownership app schema from the four committed SQL migrations in a fresh local database. Compare its tables, columns, constraints, indexes and access controls with a catalog snapshot from a read-only transaction on the configured Supabase target. Compare the full migration ledger separately, including storage history.
+3. Record reproducible evidence and classify each difference. A timestamp match or matching table names alone cannot justify repairing the ledger. Identify the exact reconciliation needed and any missing input. Re-run the existing local ownership tests for the integration baseline.
+4. Record the status of the live deployed revision and a verified backup restore. Keep either item open if it cannot be independently verified. Phase 1 authorizes local tests, read-only inspection and documentation. Production migration and ledger changes require a separate release step.
+
+- [x] The combined PR #32, editor, provider skeleton and PR #33 work is checkpointed locally at `417ce8c`.
+- [ ] Record the deployed revision and retain a runnable rollback build for each release. Confirm who controls Supabase and automatic deployments before merging anything.
 - [ ] Compare the remote migration ledger and actual schema with a fresh local reconstruction. The initial tables use local version `20261216120000` and remote version `20261216203410`. Account for the three earlier storage migrations and verify the private auth tables. Follow section 17 before renaming files or repairing history. Never replay existing tables or run a blind database push.
 - [ ] Restore a backup into a restricted disposable database. Verify the restore, migration history, permissions, class memberships, assignments, unit IDs and translations, scores and saved state. Keep exports and credentials outside Git. The synthetic PGlite rehearsal alone does not establish restore readiness.
 
+**Phase 1 audit results**
+
+- The integration checkpoint is `417ce8c`. PR #32 head `7b51d36` is an ancestor through merge `66c45d3`. PR #33 head `678c6e1` was applied as a patch in the checkpoint. The integrated Time Machine uses the v5 stage data alongside the redesign. The ownership and production-unit suites passed 57 tests. The Time Machine and unit-engine suites passed 106.
+- A fresh PGlite database built from the four pre-ownership migrations matched the configured Supabase catalog on 13 app tables, 98 columns, 68 constraints and 30 indexes. The comparison used qualified object names, column order, types, nullability, defaults, generation expressions and character lengths, plus the full catalog definitions of constraints and indexes. Row-level security flags matched. Neither catalog had app policies, triggers, functions or views in the compared schemas. Supabase grants differ from a standalone PGlite installation. The private-auth privilege check returned false for every checked permission, which is the passing result. All 11 public app tables had row-level security enabled and no policies. Verify Data API schema exposure and behavior on the restored Supabase copy.
+- The ledger records the initial migration as `20261216203410`. The stored SQL and the local `20261216120000` file have the same statements after removing comments and normalizing whitespace. The next three app versions match and have no stored SQL in the ledger. Their resulting objects were covered by the catalog comparison. Class ownership remains pending.
+- The ledger contains one stored SQL statement for each of the three earlier remote-only entries. They are `20261214212554_create_phone_images_bucket`, `20261214225752_temp_allow_upload_phone_images` and `20261214225914_drop_temp_upload_phone_images`. The configured target has the public phone images bucket and no current policies on `storage.objects`. Preserve the storage history.
+- Proposed reconciliation on a disposable Supabase copy. Align the local initial filename with the remote version and update its test fixture and plan references. Recover and verify the original three storage SQL files from the ledger under their existing versions. Keep these files in the Supabase migration chain. The standalone PGlite fixture safeguard and its regression test are in local commit `7e57795`. The fixture skips the three known storage filenames and rejects unexpected predecessors, a missing initial file and an unknown stop point. Its regression test checks that the hook runs exactly once between the initial and later migrations. Update the fixture’s initial filename in the same change as the rename. Compare the complete ledger and review the dry-run output. The class ownership migration should be the only pending entry on a copy of production. Any unexpected pending migration blocks the release.
+- The workspace database URL and Supabase API URL both identify project `uzqhvcmexrfgzkeggygg`. Confirm that this is the production target by comparing the project reference with the database configured for the actual Render service. The deployed revision, control of automatic deploys and a successful restore of a real backup are still open. Release A remains a candidate until those checks pass. The integration checkpoint is local and remote availability remains unverified. The PGlite comparison verifies the app schema and provides a local baseline for that rehearsal.
+
+**Migration history rehearsal checklist**
+
+Start this checklist after a real backup has been restored and verified on a disposable Supabase project.
+
+- [ ] Recover the three storage statements under the exact filenames listed in the PGlite fixture. A fresh read-only ledger check matched all three version and name pairs to the expected skip-list filenames. Check the actual recovered files against that list. If a verified filename differs, update its skip-list entry in the same commit as the recovered file.
+- [ ] Rename `20261216120000_initial_tables.sql` to `20261216203410_initial_tables.sql`. Update `INITIAL_MIGRATION` in `backend/test/fixtures/pglite.ts` and the link in `docs/plan.md` in the same commit. Search for the old timestamp and distinguish active references from the audit record.
+- [ ] On a fresh disposable Supabase project, test the recovered storage chain with the phone images bucket absent and with it already present. The stored bucket statement contains an ON CONFLICT clause. Compare the resulting bucket row with production, including visibility, file-size limits and MIME allowlists, and confirm the temporary upload policy is removed.
+- [ ] Run the full PostgreSQL repository test directory with the recovered files present. Confirm the test fixture skips the hosted storage migrations and still runs the initial hook once.
+- [ ] On the disposable Supabase copy, verify the reconciled ledger and confirm the dry run shows only the ownership migration pending. Rehearse applying and reverting ownership. Record the exact successful ledger repair command, the CLI version, the target-selection option and the before-and-after migration list in section 17 before scheduling the release.
+
 ### 2. Release A — Malka’s class ownership migration on v4
 
+- [ ] Pin release A independently. Start with the reviewed ownership-aware PR #32 revision (`7b51d36` locally) reconciled with the actual deployed commit. Do not use the combined checkpoint just because its default mode is v4. That build already changes phone item IDs. Verify the exact release A client reads and re-saves legacy boards unchanged on a copy. Compare database snapshots before and after two cold starts, including units, translations and feed rows. Block unexpected startup writes.
 - [ ] On the restored copy, run the exact guard from `20261219120000_class_ownership.sql` across all classes, including archived ones. Resolve any class with zero or multiple active teachers before proceeding. Apply the migration once and verify the owner IDs, generated role, both constraints and index.
 - [ ] Test a new class, its owner’s dashboard, assignment and progress. A different teacher must see no class or progress and cannot assign. Verify the four v4 units and student progress still work.
+- [ ] Verify the actual Render service, branch and deploy controls. `render.yaml` enables automatic deployment and serves the client and API together. Rehearse maintenance mode, connection draining and release selection. Pause local writers, seed jobs, background services and automatic restarts using the target. Prepare the build before locking. Set bounded lock and statement timeouts on the migration connection and abort on contention. Use one reviewed migration runner that respects the SQL transaction and verify its ledger entry before retrying any interrupted attempt.
 - [ ] For production, freeze writes and deploys, verify a fresh backup, repeat the guard, apply only the reviewed migration and deploy the ownership-aware v4 build immediately. Old writers cannot insert classes with the new required owner. Repeat the checks before reopening writes. Follow section 17 for rollback.
 - [ ] Record this verified ownership-aware v4 release as the rollback target for release B.
 
@@ -738,16 +796,20 @@ The last read-only Supabase check found one class with one active teacher, no ow
 - [ ] Separate v5 content updates from server startup. Disable the old v4 ready-content sync for the new release and stop all old instances before conversion. Prove that restarting the new server cannot overwrite a migrated row. The existing JSON and version columns can hold v5.
 - [ ] Build a dry-run and transactional apply tool. Compare current translation payloads with the reviewed v4 originals and investigate content drift. Validate all eight replacement documents with `parseUnitV5` and each language pair with `translationProblemsV5`. Require editorial approval of redesigned investigations. Match rows by unit ID and language, preserve metadata and references, and refuse missing, duplicate, unexpected or changed input. Handle newly discovered teacher or AI units separately before proceeding.
 - [ ] Run `backend/scripts/migrate-saved-boards.ts` on a restricted export of `stage_state`. It converts an export only. Implement the database write step keyed by player, unit and state key. Compare original values before writing. Review all mapping exceptions, including dropped links or cards and malformed boards. Block on unresolved losses. Verify each board with the real game reader in both languages. Never reset other saved state by default.
+- [ ] Use a single transaction-bound PostgreSQL connection for the entire import. The current pooled `Db.query` wrapper cannot guarantee affinity across separate calls. Rehearse a connection failure, a competing edit and a lost commit response. Inspect actual row versions and hashes before retrying. Compare JSON structurally because JSONB can reorder object keys. Preserve exact timestamp precision for conflict checks and reversal.
 - [ ] In one transaction, lock and recheck the affected rows, update the eight translation payloads and versions in place, and write only changed case boards. Verify expected keys and counts before commit. A repeat run must be a no-op on identical v5 data and stop on mixed or divergent data. Keep a protected before-image of every changed row.
 
 ### 4. Rehearse release B on the restored database
 
+- [ ] Run an isolated production configuration with its own database, auth test accounts and secrets. Verify the project identity before allowing writes. Disable email, external providers and live jobs. Use a PostgreSQL-backed browser configuration. The normal v5 Playwright project starts a memory server and cannot verify migration or persistence. Include a fresh install on an empty database as a separate test of explicit seeding.
 - [ ] Run the complete conversion twice and inject a failure midway to prove rollback. Compare IDs, owners, assignments, players, XP, wardrobe, scores, non-case state and private sessions with the baseline. Verify the three previously observed boards individually if still present.
 - [ ] Start the production-style v5 build against the copy. Open all four stages of all four units in both languages. Test the redesigned feed investigation, resume a saved board, complete an assignment, check the teacher dashboard and confirm another teacher is denied. Create, edit, reload and preview a new private draft after a server restart.
 - [ ] Run the full repository checks and browser suites. Rehearse reverting the changed rows and restarting the ownership-aware v4 release. Record the results, duration and release owner. Stop if restoration, content review or any required check fails.
 
 ### 5. Release B — coordinated v5 switch and cleanup
 
+- [ ] Rehearse a stale browser tab saving a v4 board after cutover. Both formats use board version 1. Give v5 writes an explicit client contract marker and reject stale or missing markers before mutation, including queued retries. Test reload and resume. Keep old server processes and development sync clients disconnected from production, including during rollback.
 - [ ] Freeze writes, pause deployments and stop old sync jobs. Capture and verify a fresh backup and inventory. Rerun dry-run against that snapshot. Apply the rehearsed transaction, then deploy the matching v5 backend and frontend together. Check both languages, board restoration, assignments, progress and a restart before reopening writes.
+- [ ] Verify before-images and after-images by key for every changed translation and state row, including timestamps. Restore only if current values still match the expected after-images. Stop on conflicting writes. Keep the v4 startup sync disabled until the restored content matches the rollback build.
 - [ ] On failure before reopening, roll back the transaction or restore the exact changed rows under the freeze and redeploy release A. Keep class ownership intact. After reopening, preserve new writes and fix forward. If restoration is unavoidable, reconcile post-backup writes on a new copy before switching over.
 - [ ] Once stable, follow section 15D to remove v4 runtime code, `rich`, legacy stage routes, duplicate stories and demo switches. Keep rollback artifacts outside the runtime. Recheck the production build and restart. Track teacher publishing, teacher translations and paid AI as separate work.
