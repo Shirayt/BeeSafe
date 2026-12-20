@@ -72,7 +72,12 @@ export const holdsPersonalDetail = (text: string): boolean =>
  * every text of the draft with its place and answers the places it refuses
  */
 export interface Moderator {
-  check(texts: { path: string; text: string }[], lang: GenerationLang): Promise<string[]>;
+  /** `signal` aborts when the request's time is up: a moderator that calls out should pass it on and stop */
+  check(
+    texts: { path: string; text: string }[],
+    lang: GenerationLang,
+    signal: AbortSignal,
+  ): Promise<string[]>;
 }
 
 /** Every text of a unit with its place, for a moderator */

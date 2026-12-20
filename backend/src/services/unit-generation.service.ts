@@ -154,6 +154,7 @@ export class UnitGenerationService {
           Math.min(this.#timeoutMs, Math.max(remaining, MIN_ATTEMPT_MS)),
           usage,
           sent,
+          deadline,
         );
         if (answer.failure === undefined) {
           this.#log('ok', attempt, started, usage);
@@ -203,6 +204,7 @@ export class UnitGenerationService {
     timeoutMs: number,
     usage: GenerationUsage,
     estimatedInput: number,
+    deadline: number,
   ): Promise<{ unit: UnitV5; failure?: undefined } | { failure: Failure; text?: string }> {
     const controller = new AbortController();
     const timer = setTimeout(() => {
@@ -244,16 +246,47 @@ export class UnitGenerationService {
     const parsed = parseDraftV5(value);
     if (!parsed.ok) return { failure: { reason: 'invalid', problems: parsed.problems }, text };
     const policy = policyProblems(parsed.unit, input.request.lang);
-    if (this.#moderator) {
-      const refused = await this.#moderator
-        .check(textsOf(parsed.unit), input.request.lang)
-        .catch(() => undefined);
-      /* A moderator that cannot answer is not a yes: the draft is not returned */
+    /* Only a draft the rules accept is moderated: a refused one is refused anyway, and a moderator may cost a call */
+    if (this.#moderator && !policy.length) {
+      const refused = await this.#moderate(this.#moderator, parsed.unit, input.request.lang, deadline);
+      /* A moderator that cannot answer in time is not a yes: the draft is not returned */
       if (refused === undefined) policy.push({ path: '', code: 'flagged' });
       else for (const path of refused) policy.push({ path, code: 'flagged' });
     }
     if (policy.length) return { failure: { reason: 'policy', policy }, text };
     return { unit: parsed.unit };
+  }
+
+  /**
+   * The moderator's answer within what is left of the request's deadline, or `undefined` when it fails or runs out of
+   * time. Raced with the signal, so a moderator that ignores it cannot hold the request, or the teacher's place, past it
+   */
+  async #moderate(
+    moderator: Moderator,
+    unit: UnitV5,
+    lang: GenerateUnitRequest['lang'],
+    deadline: number,
+  ): Promise<string[] | undefined> {
+    const left = deadline - this.#clock();
+    if (left <= 0) return undefined;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      controller.abort(new Error('timeout'));
+    }, left);
+    try {
+      return await Promise.race([
+        moderator.check(textsOf(unit), lang, controller.signal),
+        new Promise<never>((_resolve, reject) => {
+          controller.signal.addEventListener('abort', () => {
+            reject(new Error('timeout'));
+          });
+        }),
+      ]);
+    } catch {
+      return undefined;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   #log(outcome: string, attempts: number, started: number, usage: GenerationUsage): void {

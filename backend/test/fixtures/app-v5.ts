@@ -7,10 +7,18 @@ import type { Express } from 'express';
 import { createApp } from '../../src/app.ts';
 import { sessionDigest } from '../../src/auth/digests.ts';
 import { createV5DemoContainer, type ContainerV5, type V5DemoOptions } from '../../src/container-v5.ts';
+import type { GenerationSettings } from '../../src/generation/setup.ts';
 import { CLIENT_ORIGIN, memoryLogger, OTHER_STUDENT, STUDENT } from './app.ts';
 import { ME, OTHER } from './services.ts';
 
-export async function testAppV5(generation: V5DemoOptions['generation'] = {}): Promise<{
+export async function testAppV5(
+  generation: V5DemoOptions['generation'] = {},
+  /** Generation settings and registered vendors, as the server would read them */
+  {
+    settings = {},
+    plugins,
+  }: { settings?: Partial<GenerationSettings>; plugins?: V5DemoOptions['plugins'] } = {},
+): Promise<{
   app: Express;
   teacherCookie: string;
   otherTeacherCookie: string;
@@ -25,7 +33,10 @@ export async function testAppV5(generation: V5DemoOptions['generation'] = {}): P
   ids: { teacher: string; student: string };
 }> {
   const { logger, lines } = memoryLogger();
-  const container = await createV5DemoContainer({ DATA_STORE: 'memory' }, logger, { generation });
+  const container = await createV5DemoContainer({ DATA_STORE: 'memory', ...settings }, logger, {
+    generation,
+    ...(plugins && { plugins }),
+  });
   const { players, accounts, sessions } = container.repositories;
   async function provision(playerId: string, role: UserRole) {
     await players.findOrCreate(playerId);

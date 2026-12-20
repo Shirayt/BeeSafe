@@ -351,4 +351,44 @@ describe('a moderator on top of the rules', () => {
     );
     expect(error.details).toMatchObject({ reason: 'policy' });
   });
+
+  test("a moderator that never answers cannot hold the request past its deadline, nor the teacher's place", async () => {
+    const signals: AbortSignal[] = [];
+    const moderator = {
+      check: (_texts: unknown, _lang: unknown, signal: AbortSignal) => {
+        signals.push(signal);
+        return new Promise<string[]>(() => undefined);
+      },
+    };
+    const limits = new GenerationLimits({ perTeacher: 10, windowMs: 60_000, concurrent: 1 });
+    const service = new UnitGenerationService({
+      provider: scripted(valid()).provider,
+      moderator,
+      limits,
+      maxAttempts: 3,
+      deadlineMs: 1200,
+    });
+    const started = Date.now();
+    const error = await failure(service.generate('t', request()));
+    expect(Date.now() - started).toBeLessThan(5000);
+    expect([502, 504]).toContain(error.status);
+    /* It was told the time was up */
+    expect(signals[0]?.aborted).toBe(true);
+    /* The place is free again: the same teacher can ask once more */
+    expect(() => {
+      limits.acquire('t')();
+    }).not.toThrow();
+  });
+
+  test('a draft the rules already refuse is not sent to the moderator', async () => {
+    const check = vi.fn(() => Promise.resolve([]));
+    const withLink = JSON.stringify({ ...mockUnit(request()), summary: 'ראו https://example.org/x' });
+    const { provider } = scripted(withLink, valid());
+    const result = await new UnitGenerationService({ provider, moderator: { check } }).generate(
+      't',
+      request(),
+    );
+    expect(result.attempts).toBe(2);
+    expect(check).toHaveBeenCalledTimes(1);
+  });
 });

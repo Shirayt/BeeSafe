@@ -33,7 +33,15 @@ import { ClassAssignmentsService } from './services/class-assignments.service.ts
 import { FeedService } from './services/feed.service.ts';
 import { PlayersService } from './services/players.service.ts';
 import { ProgressService } from './services/progress.service.ts';
-import { MockGenerationProvider } from './generation/mock-provider.ts';
+import { GENERATION_PLUGINS } from './generation/plugins.ts';
+import {
+  describeGeneration,
+  resolveGeneration,
+  UnavailableGeneration,
+  type DraftWriter,
+  type GenerationPlugins,
+  type GenerationSettings,
+} from './generation/setup.ts';
 import { UnitGenerationService, type UnitGenerationOptions } from './services/unit-generation.service.ts';
 import { UnitsV5Catalog } from './services/units-v5-catalog.service.ts';
 import { UnitsV5Service } from './services/units-v5.service.ts';
@@ -43,16 +51,22 @@ export interface ContainerV5 extends Omit<Container, 'repositories'> {
   repositories: SharedRepositories;
 }
 
-/** What a test may replace in the demo: the writer of drafts, its limits and its times */
+/** What a test may replace in the demo: the writer of drafts, its limits and its times, and the registered vendors */
 export interface V5DemoOptions extends ContainerOptions {
   generation?: Partial<UnitGenerationOptions>;
+  /** In place of generation/plugins.ts */
+  plugins?: GenerationPlugins;
 }
+
+/** The generation settings, as each container takes them: all optional, the mock by default */
+type GenerationConfig = Partial<GenerationSettings>;
 
 export async function createV5DemoContainer(
   config: Pick<Config, 'LOGIN_ID_HMAC_KEY' | 'SUPABASE_URL' | 'SUPABASE_PUBLISHABLE_KEY'> &
-    Partial<Pick<Config, 'NODE_ENV' | 'DATA_STORE'>>,
+    Partial<Pick<Config, 'NODE_ENV' | 'DATA_STORE'>> &
+    GenerationConfig,
   logger: Logger,
-  { now = () => new Date(), testProvider, generation }: V5DemoOptions = {},
+  { now = () => new Date(), testProvider, generation, plugins }: V5DemoOptions = {},
 ): Promise<ContainerV5> {
   /* Checked here as well as in the settings, so no caller can start a demo on the live data */
   if (config.NODE_ENV === 'production') throw new Error('The version 5 demo cannot run in production');
@@ -78,9 +92,8 @@ export async function createV5DemoContainer(
     provider,
     hmacKey: config.LOGIN_ID_HMAC_KEY,
     production: false,
-    logger,
     now,
-    generation,
+    drafts: draftWriter(config, plugins, generation, ready, logger),
   });
 }
 
@@ -97,9 +110,10 @@ export interface V5Options extends V5DemoOptions {
  */
 export async function createV5Container(
   config: Pick<Config, 'LOGIN_ID_HMAC_KEY' | 'SUPABASE_URL' | 'SUPABASE_PUBLISHABLE_KEY'> &
-    Partial<Pick<Config, 'NODE_ENV' | 'DATA_STORE' | 'DATABASE_URL'>>,
+    Partial<Pick<Config, 'NODE_ENV' | 'DATA_STORE' | 'DATABASE_URL'>> &
+    GenerationConfig,
   logger: Logger,
-  { now = () => new Date(), testProvider, generation, db: given }: V5Options = {},
+  { now = () => new Date(), testProvider, generation, plugins, db: given }: V5Options = {},
 ): Promise<ContainerV5> {
   if (!given && (config.DATA_STORE !== 'supabase' || !config.DATABASE_URL))
     throw new Error('UNITS_V5 keeps its data in Postgres: it needs DATA_STORE=supabase and DATABASE_URL');
@@ -133,9 +147,8 @@ export async function createV5Container(
     provider,
     hmacKey: config.LOGIN_ID_HMAC_KEY,
     production: config.NODE_ENV === 'production',
-    logger,
     now,
-    generation,
+    drafts: draftWriter(config, plugins, generation, ready, logger),
   });
 }
 
@@ -147,9 +160,8 @@ function assemble({
   provider,
   hmacKey,
   production,
-  logger,
   now,
-  generation,
+  drafts,
 }: {
   ready: ReadyContentV5;
   repositories: SharedRepositories;
@@ -157,9 +169,8 @@ function assemble({
   provider: AuthProvider | null;
   hmacKey: string | undefined;
   production: boolean;
-  logger: Logger;
   now: () => Date;
-  generation: Partial<UnitGenerationOptions> | undefined;
+  drafts: DraftWriter;
 }): ContainerV5 {
   const catalog = new UnitsV5Catalog({
     ready,
@@ -177,19 +188,41 @@ function assemble({
     readyUnitIds: ready.units.map(({ id }) => id),
     controllers: {
       auth: new AuthController(new AuthService(repositories, provider, hmacKey, now), production),
-      units: new UnitsV5Controller(
-        catalog,
-        new UnitGenerationService({
-          /* The mock until a real provider is connected (section 20, B4): no key is read */
-          provider: new MockGenerationProvider(),
-          reference: (lang) => ready.units.find((unit) => unit.lang === lang),
-          logger,
-          ...generation,
-        }),
-      ),
+      units: new UnitsV5Controller(catalog, drafts),
       me: new MeController(playersService, progress),
       feed: new FeedController(feed),
       classAssignments: new ClassAssignmentsController(new ClassAssignmentsService(repositories, catalog)),
     },
   };
+}
+
+/**
+ * Who writes AI drafts, from the settings (section 20, B4): the mock by default, a registered vendor with its moderator,
+ * or no one, when a vendor is named without everything it needs. Logged once, without the key. A test may give its own
+ * provider in `generation`, which takes the place of the settings
+ */
+function draftWriter(
+  config: GenerationConfig,
+  plugins: GenerationPlugins | undefined,
+  generation: Partial<UnitGenerationOptions> | undefined,
+  ready: ReadyContentV5,
+  logger: Logger,
+): DraftWriter {
+  const setup = resolveGeneration(
+    { ...config, GENERATION_PROVIDER: config.GENERATION_PROVIDER ?? 'mock' },
+    plugins ?? GENERATION_PLUGINS,
+  );
+  const provider = generation?.provider ?? (setup.kind === 'off' ? undefined : setup.provider);
+  if (!provider) {
+    logger.warn(describeGeneration(setup));
+    return new UnavailableGeneration(setup.kind === 'off' ? setup.reason : 'unknown_provider');
+  }
+  logger.info(describeGeneration(setup));
+  return new UnitGenerationService({
+    ...(setup.kind === 'model' && { moderator: setup.moderator }),
+    reference: (lang) => ready.units.find((unit) => unit.lang === lang),
+    logger,
+    ...generation,
+    provider,
+  });
 }

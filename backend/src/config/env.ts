@@ -56,6 +56,14 @@ const envSchema = z
     /* The version 5 server (section 20 of docs/phone-catalog.md): whole version 5 units, kept in Postgres. Run the
        conversion (backend/scripts/convert-units-v5.ts) first, and build the client for version 5 (VITE_UNITS_V5_DEMO=1) */
     UNITS_V5: z.stringbool().default(false),
+    /* Who writes AI drafts (section 20, B4): `mock`, or a vendor registered in generation/plugins.ts. A vendor needs the
+       three below too; with any missing, generation is off and the rest of the server runs. The key only in backend/.env
+       or the host's secret settings, never in git. Names are not checked here: an unknown one turns generation off
+       (generation/setup.ts), and never stops the server */
+    GENERATION_PROVIDER: z.string().trim().min(1).default('mock'),
+    GENERATION_MODEL: z.string().min(1).optional(),
+    GENERATION_API_KEY: z.string().min(1).optional(),
+    GENERATION_MODERATOR: z.string().trim().min(1).optional(),
   })
   .refine((env) => !env.UNITS_V5_DEMO || env.NODE_ENV !== 'production', {
     error: 'UNITS_V5_DEMO is a demo: it cannot run with NODE_ENV=production',

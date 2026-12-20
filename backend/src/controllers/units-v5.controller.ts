@@ -11,7 +11,7 @@ import {
   validateUnitBody,
 } from '../schemas/requests.ts';
 import type { UnitsHandlers } from '../routes/units.routes.ts';
-import type { UnitGenerationService } from '../services/unit-generation.service.ts';
+import type { DraftWriter } from '../generation/setup.ts';
 import type { UnitsV5Catalog } from '../services/units-v5-catalog.service.ts';
 
 interface ListV5Response {
@@ -26,9 +26,9 @@ interface UnitV5Response {
 /* The handlers are arrow functions, so a route can be given one without losing `this` */
 export class UnitsV5Controller implements UnitsHandlers {
   readonly #units: UnitsV5Catalog;
-  readonly #generation: UnitGenerationService;
+  readonly #generation: DraftWriter;
 
-  constructor(units: UnitsV5Catalog, generation: UnitGenerationService) {
+  constructor(units: UnitsV5Catalog, generation: DraftWriter) {
     this.#units = units;
     this.#generation = generation;
   }
