@@ -209,7 +209,7 @@ export async function applyBoards(
       const changed = await tx.query(
         `update stage_state set value = $4::text::jsonb, updated_at = now()
          where player_id = $1::uuid and unit_id = $2 and key = '${BOARD_KEY}' and md5(value::text) = $3
-           and updated_at = $5::timestamptz
+           and updated_at = $5::text::timestamptz
          returning unit_id`,
         [each.playerId, each.unitId, each.fingerprint, json(now.values.get(name)), each.updatedAt],
       );
@@ -219,7 +219,7 @@ export async function applyBoards(
       const deleted = await tx.query(
         `delete from stage_state
          where player_id = $1::uuid and unit_id = $2 and key = '${BOARD_KEY}' and md5(value::text) = $3
-           and updated_at = $4::timestamptz
+           and updated_at = $4::text::timestamptz
          returning unit_id`,
         [each.playerId, each.unitId, each.fingerprint, each.updatedAt],
       );
@@ -271,13 +271,13 @@ export async function revertBoards(
       image.written === null
         ? await tx.query(
             `insert into stage_state (player_id, unit_id, key, value, updated_at)
-             values ($1::uuid, $2, '${BOARD_KEY}', $3::text::jsonb, $4::timestamptz)
+             values ($1::uuid, $2, '${BOARD_KEY}', $3::text::jsonb, $4::text::timestamptz)
              returning unit_id`,
             [image.playerId, image.unitId, json(image.value), image.updatedAt],
           )
         : await tx.query(
-            `update stage_state set value = $3::text::jsonb, updated_at = $4::timestamptz
-             where player_id = $1::uuid and unit_id = $2 and key = '${BOARD_KEY}' and updated_at = $5::timestamptz
+            `update stage_state set value = $3::text::jsonb, updated_at = $4::text::timestamptz
+             where player_id = $1::uuid and unit_id = $2 and key = '${BOARD_KEY}' and updated_at = $5::text::timestamptz
              returning unit_id`,
             [image.playerId, image.unitId, json(image.value), image.updatedAt, writtenAt],
           );

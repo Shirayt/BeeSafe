@@ -335,7 +335,7 @@ export async function applyConversion(
       const changed = await tx.query(
         `update unit_translations
          set content = $3::text::jsonb, template_version = $4, updated_at = now()
-         where unit_id = $1 and lang = $2 and md5(content::text) = $5 and updated_at = $6::timestamptz
+         where unit_id = $1 and lang = $2 and md5(content::text) = $5 and updated_at = $6::text::timestamptz
          returning unit_id`,
         [row.unitId, row.lang, json(document), document.templateVersion, row.fingerprint, row.updatedAt],
       );
@@ -387,8 +387,8 @@ export async function revertConversion(
     for (const image of before.rows) {
       const changed = await tx.query(
         `update unit_translations
-         set content = $3::text::jsonb, template_version = $4, status = $5, updated_at = $6::timestamptz
-         where unit_id = $1 and lang = $2 and updated_at = $7::timestamptz
+         set content = $3::text::jsonb, template_version = $4, status = $5, updated_at = $6::text::timestamptz
+         where unit_id = $1 and lang = $2 and updated_at = $7::text::timestamptz
          returning unit_id`,
         [
           image.unitId,

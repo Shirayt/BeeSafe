@@ -873,23 +873,29 @@ This section narrows section 19 for the hackathon. Release A (class ownership) h
 
 **Gate 2:** the dry run shows only `20261219120000_class_ownership` pending, and the guard returns zero rows. Anything else blocks.
 
-- [ ] C4. Apply the ownership migration and deploy the ownership-aware build in the same window. Create no class in between.
-- [ ] C5. Verify section 17 step 6: owners, constraints, index, ledger entry, private-schema privileges. The owner sees the class page and another teacher sees nothing.
+- [x] C4. Apply the ownership migration and deploy the ownership-aware build in the same window. Create no class in between.
+  - Done 2026-12-20: PR #35 merged as `a3f7530` with automatic deploys paused, `supabase db push --db-url` (CLI 3.7.0, session pooler) applied only `20261219120000_class_ownership.sql`, and a manual deploy of `a3f7530` went live at 20:56 (Israel time). Read-only checks after it: one class, none without an owner, `classes_owner_fkey`, `players_id_role_key` and `classes_owner_idx` present, and the ledger matches all eight migrations.
+- [x] C5. Verify section 17 step 6: owners, constraints, index, ledger entry, private-schema privileges. The owner sees the class page and another teacher sees nothing.
+  - Done 2026-12-20 on the live site: owner, constraints, index and ledger as recorded in C4. The demo teacher sees her class "Demo" and its units page; the demo student, signed in separately, finished stage 1 of `stranger`, and the teacher's progress shows 1 of 4. Not checked live: a second teacher seeing nothing (no second teacher account in the demo; covered by the ownership tests).
 
 ### C2. Convert the four units (after C5)
 
-- [ ] C6. Run the B5 and B6 dry runs read-only against the live database. Review the report: eight translations, the three boards and what D2 says for each. Stop on any other difference.
-- [ ] C7. Freeze writes and stop the ownership-aware v4 instance, because its startup sync rewrites v4 content. Take a fresh backup.
-- [ ] C8. Apply the conversion in one transaction and verify the expected keys and counts before commit. Deploy the v5 build immediately after.
-- [ ] C9. Check all four units in both languages, the converted boards, assignments, progress and a server restart before reopening writes.
+- [x] C6. Run the B5 and B6 dry runs read-only against the live database. Review the report: eight translations, the three boards and what D2 says for each. Stop on any other difference.
+  - Done 2026-12-20 at 21:13 (Israel time), against `a3f7530`'s database: 8 translations to convert, 0 problems. Saved boards: the demo teacher's and student's need no change (their card IDs are the same in v5), and the board of the old browser player `49f1722b` is reset as D2 decided (4 cards dropped). The plan and before-image are beside the backup.
+- [x] C7. Freeze writes and stop the ownership-aware v4 instance, because its startup sync rewrites v4 content. Take a fresh backup.
+  - Done 2026-12-20 without stopping the instance (no visitors that evening; the apply's revision checks stop on any write after the plan): fresh backup at 21:16 (`public` and `private` 62 KB, `auth` 12 KB), then a new plan, the same as C6.
+- [x] C8. Apply the conversion in one transaction and verify the expected keys and counts before commit. Deploy the v5 build immediately after.
+  - Done 2026-12-20. The first apply stopped with nothing written ("The translation bully/ar was not written"): the `postgres` client turns a `$1::timestamptz` parameter into a JavaScript Date, which keeps milliseconds, and Postgres keeps microseconds, so the revision check could not match. PGlite passes text unchanged, so the tests missed it. Fixed by sending times as `$1::text::timestamptz` in both scripts (the reset and `revert` too), with a test, and checked on the live database in a rolled-back transaction. The second apply wrote 8 translations and reset 1 board. Render then got `UNITS_V5=true` and `VITE_UNITS_V5_DEMO=1` and redeployed `a3f7530` (live at 21:23).
+- [x] C9. Check all four units in both languages, the converted boards, assignments, progress and a server restart before reopening writes.
+  - Done 2026-12-20: all eight translations version 5 and approved, the two demo boards unchanged. The demo student, on the v5 client, finished stage 2 of `stranger` and the teacher's progress went from 1 to 2 of 4 (a v4 client's save would have been refused); stage 3 opens in Arabic. After a restart of the service at 21:43, all eight are still version 5. Seen, for later: the v5 build shows a "demo view, sample content" label in the stage header, and the student's XP showed 0.
 
-**Gate 3:** C9 passes. Otherwise restore the before-images and redeploy the ownership-aware v4 build (see rollback).
+**Gate 3:** C9 passes. Passed 2026-12-20. Otherwise restore the before-images and redeploy the ownership-aware v4 build (see rollback).
 
 ### D. Git
 
-- [ ] G1. Tag the current `main` as the rollback point before anything from this section merges.
+- [x] G1. Tag the current `main` as the rollback point before anything from this section merges. Done 2026-12-20: tag `v4-before-ownership` on `937007f`.
 - [x] G2. Open a pull request from `codex/integrate-teacher-v5`. Malka reviews the ownership parts and Shira the Time Machine parts. No one approves their own work. Done: draft PR #35 (2026-12-20), CI green.
-- [ ] G3. Merge only with automatic deploys paused (A1), so the merge cannot deploy before C4 or C8. The ownership-aware v4 build used in C4 is pinned separately (section 19, release A).
+- [x] G3. Merge only with automatic deploys paused (A1), so the merge cannot deploy before C4 or C8. Done 2026-12-20: PR #35 merged as `a3f7530`, and no deploy started until the manual one of C4. The ownership-aware v4 build used in C4 is pinned separately (section 19, release A).
 
 ### E. Deployed demo, still with the mock
 

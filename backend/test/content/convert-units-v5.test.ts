@@ -338,3 +338,17 @@ describe('the database a plan is for', () => {
     }).toThrow('--target must name the database');
   });
 });
+
+/*
+ * Found on the live database (2026-12-20): given `$1::timestamptz`, the `postgres` client sends the parameter as a
+ * timestamptz and turns the text into a JavaScript Date first, which keeps milliseconds only. Postgres keeps
+ * microseconds, so a revision check never matched and the apply stopped ("was not written"), and revert would have
+ * restored cut times. PGlite passes the text as is, so only this check sees it: a time goes in as `$1::text::timestamptz`
+ */
+test('the conversion scripts send times as text, which keeps their microseconds', () => {
+  for (const script of ['convert-units-v5.ts', 'convert-boards-v5.ts']) {
+    const source = readFileSync(new URL(`../../scripts/${script}`, import.meta.url), 'utf8');
+    expect(source, script).toContain('::text::timestamptz');
+    expect(source.match(/\$\d+::timestamptz/g), script).toBeNull();
+  }
+});
