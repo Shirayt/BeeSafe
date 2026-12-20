@@ -36,3 +36,7 @@ e2e/playwright-report/
 e2e/blob-report/
 # The screens looked at by hand (npm run test:screens): made on each computer
 e2e/.screens/
+
+# Generation evaluation runs (backend/scripts/eval-generation.ts)
+eval-runs/
+backend/eval-runs/

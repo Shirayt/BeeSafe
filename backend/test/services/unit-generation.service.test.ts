@@ -246,3 +246,109 @@ describe('limits, privacy and the prompt', () => {
     expect(logged).not.toContain('title');
   });
 });
+
+describe('cost and time are bounded', () => {
+  test('the whole request has a deadline: a provider that always hangs is 504 long before attempts × timeout', async () => {
+    const started = Date.now();
+    const { provider, calls } = scripted(hangs);
+    const error = await failure(
+      new UnitGenerationService({ provider, maxAttempts: 3, timeoutMs: 60_000, deadlineMs: 1200 }).generate(
+        't',
+        request(),
+      ),
+    );
+    expect(error).toMatchObject({ status: 504, code: 'generation_timeout' });
+    expect(Date.now() - started).toBeLessThan(2500);
+    expect(calls.length).toBeLessThanOrEqual(2);
+  });
+
+  test('an attempt that could pass the token budget is not made: the failure is 502 with reason budget', async () => {
+    const { provider, calls } = scripted(JSON.stringify({ ...mockUnit(request()), id: 'x' }));
+    const error = await failure(
+      new UnitGenerationService({
+        provider,
+        maxAttempts: 3,
+        maxOutputTokens: 8000,
+        maxTotalTokens: 12_000,
+      }).generate('t', request()),
+    );
+    expect(calls).toHaveLength(1);
+    expect(error).toMatchObject({ status: 502, code: 'generation_failed' });
+    expect(error.details).toMatchObject({ reason: 'budget', attempts: 1 });
+  });
+
+  test('every attempt is told the most its answer may have', async () => {
+    const seen: number[] = [];
+    const provider: GenerationProvider = {
+      name: 'spy',
+      complete: (_input, { maxOutputTokens }) => {
+        seen.push(maxOutputTokens);
+        return Promise.resolve(valid());
+      },
+    };
+    await new UnitGenerationService({ provider, maxOutputTokens: 5000 }).generate('t', request());
+    expect(seen).toEqual([5000]);
+  });
+
+  test('usage is estimated from the text, or taken as the provider reports it', async () => {
+    const estimated = await new UnitGenerationService({ provider: new MockGenerationProvider() }).generate(
+      't',
+      request(),
+    );
+    expect(estimated.usage.estimated).toBe(true);
+    expect(estimated.usage.inputTokens).toBeGreaterThan(1000);
+    expect(estimated.usage.outputTokens).toBeGreaterThan(500);
+    const reporting: GenerationProvider = {
+      name: 'reporting',
+      complete: (_input, { onUsage }) => {
+        onUsage?.({ inputTokens: 111, outputTokens: 222 });
+        return Promise.resolve(valid());
+      },
+    };
+    const reported = await new UnitGenerationService({ provider: reporting }).generate('t', request());
+    expect(reported.usage).toEqual({ inputTokens: 111, outputTokens: 222, estimated: false });
+  });
+
+  test('a provider that reports a huge use ends the retries', async () => {
+    const costly: GenerationProvider = {
+      name: 'costly',
+      complete: (_input, { onUsage }) => {
+        onUsage?.({ inputTokens: 30_000, outputTokens: 30_000 });
+        return Promise.resolve('not json');
+      },
+    };
+    const error = await failure(
+      new UnitGenerationService({ provider: costly, maxAttempts: 3 }).generate('t', request()),
+    );
+    expect(error.details).toMatchObject({ reason: 'budget', attempts: 1 });
+  });
+});
+
+describe('a moderator on top of the rules', () => {
+  test('a draft it refuses is never returned, and its places go back to the provider', async () => {
+    const calls: string[][] = [];
+    const moderator = {
+      check: (texts: { path: string; text: string }[]) => {
+        calls.push(texts.map(({ path }) => path));
+        return Promise.resolve(calls.length === 1 ? ['s2.messages.0.text'] : []);
+      },
+    };
+    const { provider, calls: asked } = scripted(valid());
+    const result = await new UnitGenerationService({ provider, moderator }).generate('t', request());
+    expect(result.attempts).toBe(2);
+    expect(asked[1]?.messages.at(-1)?.text).toContain('s2.messages.0.text: flagged');
+    expect(calls[0]).toContain('title');
+    expect(calls[0]).not.toContain('lang');
+  });
+
+  test('a moderator that fails is not a yes', async () => {
+    const moderator = { check: () => Promise.reject(new Error('down')) };
+    const error = await failure(
+      new UnitGenerationService({ provider: scripted(valid()).provider, moderator, maxAttempts: 2 }).generate(
+        't',
+        request(),
+      ),
+    );
+    expect(error.details).toMatchObject({ reason: 'policy' });
+  });
+});

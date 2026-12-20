@@ -23,7 +23,7 @@
         "app": "mail",
         "type": "email",
         "clue": true,
-        "from": "مساعدة-التوصيل@بريد.مثال",
+        "from": "delivery-help@mail.example",
         "subject": "تم إيقاف طلبك",
         "text": "تم إيقاف طلبك. ادفع الآن لإطلاقه، وإلا سيُعاد."
       },

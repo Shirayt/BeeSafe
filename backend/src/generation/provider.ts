@@ -21,9 +21,17 @@ export interface GenerationInput {
   request: GenerateUnitRequest;
 }
 
+export interface GenerationCallOptions {
+  signal: AbortSignal;
+  /** The most the answer may have, in tokens: a real provider passes it as its own limit, so one attempt cannot cost without bound */
+  maxOutputTokens: number;
+  /** A real provider reports what the call used. Without it the service estimates from the characters */
+  onUsage?: (usage: { inputTokens: number; outputTokens: number }) => void;
+}
+
 export interface GenerationProvider {
   /** A short name for the answer and the logs, such as `mock` */
   readonly name: string;
   /** The model's whole answer as text. Rejects with the signal's reason when the signal aborts */
-  complete(input: GenerationInput, options: { signal: AbortSignal }): Promise<string>;
+  complete(input: GenerationInput, options: GenerationCallOptions): Promise<string>;
 }

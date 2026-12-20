@@ -23,7 +23,7 @@
         "app": "mail",
         "type": "email",
         "clue": true,
-        "from": "עזרה-משלוחים@דואר.דוגמה",
+        "from": "delivery-help@mail.example",
         "subject": "ההזמנה שלך נעצרה",
         "text": "ההזמנה שלך נעצרה. שלם עכשיו כדי לשחרר אותה, אחרת היא תוחזר."
       },

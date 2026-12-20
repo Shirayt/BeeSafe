@@ -42,20 +42,32 @@ export interface GenerateUnitResponse {
   attempts: number;
   /** The name of what wrote the draft, such as `mock` */
   provider: string;
+  /** What all the attempts of this request used. `estimated` when the provider did not report it (about 2 characters a token) */
+  usage: GenerationUsage;
+}
+
+export interface GenerationUsage {
+  inputTokens: number;
+  outputTokens: number;
+  estimated: boolean;
 }
 
 /** A rule the server applies beyond the template, with a code and a place, like a problem: never the text itself */
 export interface GenerationPolicyProblem {
   path: string;
-  /** `wrong-language` (the text is not in the language asked), `link` (an address of a web page) or `long-number` (a number that could be an ID or a phone) */
-  code: 'wrong-language' | 'link' | 'long-number';
+  /**
+   * `wrong-language` (the text is not in the language asked), `link` (an address of a web page), `long-number` (a number
+   * that could be an ID or a phone), `email` (an address that is not a reserved example one) or `flagged` (the moderator
+   * refused it)
+   */
+  code: 'wrong-language' | 'link' | 'long-number' | 'email' | 'flagged';
 }
 
 /** The `details` of a 502 `generation_failed`: why the last answer was not used. Codes, never the teacher's text */
 export interface GenerationFailureDetails {
   attempts: number;
   /** `malformed` (not JSON), `invalid` (JSON that does not pass `checkDraftV5`), `policy` (a rule beyond the template) or `provider` */
-  reason: 'malformed' | 'invalid' | 'policy' | 'provider';
+  reason: 'malformed' | 'invalid' | 'policy' | 'provider' | 'budget';
   problems: ProblemV5[];
   policy: GenerationPolicyProblem[];
 }

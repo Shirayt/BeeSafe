@@ -164,6 +164,7 @@ export {
   type GenerationFailureDetails,
   type GenerationLang,
   type GenerationPolicyProblem,
+  type GenerationUsage,
 } from './api/generate.ts';
 export type { PlayerResponse, RecordVisitRequest, UpdatePlayerRequest } from './api/me.ts';
 export type {

@@ -215,9 +215,9 @@ Request (`GenerateUnitRequest`, all in `@beesafe/shared`; other fields are `400 
 | `instructions` |          | Up to 1000 characters: wishes for the story. They never change the format.       |
 | `objectives`   |          | Up to 5 texts of up to 200 characters: what students should be able to do.       |
 
-No text may hold a web address or a run of more than 8 digits (a phone or an ID): it reaches the provider, and comes back in the story. Do not send student names or any record.
+No text may hold a web address, an e-mail address, a `@name`, or a run of more than 8 digits (a phone or an ID, also in Arabic-Indic digits): it reaches the provider, and comes back in the story. Do not send student names or any record. The check cannot know a real person's name: the teacher reviews every draft.
 
-Response `200` (`GenerateUnitResponse`): `{ draft, advice, attempts, provider }`. `draft` is a whole version 5 unit that `checkDraftV5` accepts, without `id`, `n`, `demo`, `mine` or `rich`, in the language asked for, with QueenB's openings and hints. `advice` is `adviceV5(draft)`. `attempts` is how many times the provider was asked (1 to 3), and `provider` is its name (`mock`).
+Response `200` (`GenerateUnitResponse`): `{ draft, advice, attempts, provider }`. `draft` is a whole version 5 unit that `checkDraftV5` accepts, without `id`, `n`, `demo`, `mine` or `rich`, in the language asked for, with QueenB's openings and hints. `advice` is `adviceV5(draft)`. `attempts` is how many times the provider was asked (1 to 3), `provider` is its name (`mock`), and `usage` is what all the attempts used: `{ inputTokens, outputTokens, estimated }` (`estimated` is true until a real provider reports its own count).
 
 Errors (`ErrorBody`):
 
