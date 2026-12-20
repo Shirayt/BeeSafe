@@ -315,3 +315,120 @@ body {
     radial-gradient(circle at 92% 100%, light-dark(#cff5ee, #17142a) 0, transparent 38%);
   background-attachment: fixed;
 }
+
+/* ---- Stage 1: the phone investigation (phone-investigation.css) ----
+   Every colour of the stage is here; its sheet only names them. The page around the phone follows light and dark
+   mode; the phone's screen is always light, as a real phone's apps are, so its colours have one value. Where a
+   colour is one of the shared ones above or in student.css (--mint, --blue, --pink, --yel, --deep), it is that one. */
+:root {
+  /* The page: warm surfaces, honey for emphasis, soft green for success and soft orange for "not yet" */
+  --game-bg: light-dark(#fffaf0, #17142a);
+  --game-glow: light-dark(rgba(255, 217, 90, 0.2), rgba(255, 217, 90, 0.05)); /* the honey glow at the top */
+  --surface: var(--card);
+  --surface-warm: light-dark(#fff7e3, #29233d);
+  --honey: var(--yel);
+  --honey-hover: #ffe27c;
+  --honey-deep: #e2a224;
+  --honey-soft: light-dark(#fff1c4, #3b3221);
+  --honey-line: light-dark(#f0d48a, #6b5a2c);
+  --honey-ink: light-dark(#8a5a12, var(--honey)); /* honey text on the page */
+  --honey-ink-deep: #5c3b08; /* text and marks on a honey fill */
+  --on-honey: #4a2f0a; /* the start button's text */
+  --comb-empty: light-dark(#fffdf6, #231f36);
+  --ok-bg: light-dark(#e6f6ee, #1d3a2f);
+  --ok-ink: light-dark(#1b6a44, #9be2bd);
+  --ok-line: light-dark(#bfe6d0, #2f6a4f);
+  --warn-bg: light-dark(#fff3e6, #3b2a1e);
+  --warn-ink: light-dark(#94470f, #f5bd8c);
+  --hairline: light-dark(rgba(45, 37, 69, 0.09), rgba(255, 255, 255, 0.09));
+  --shadow-1:
+    0 1px 2px light-dark(rgba(70, 50, 10, 0.06), rgba(0, 0, 0, 0.35)),
+    0 6px 18px -10px light-dark(rgba(70, 50, 10, 0.22), rgba(0, 0, 0, 0.6));
+  --shadow-2:
+    0 2px 4px light-dark(rgba(70, 50, 10, 0.06), rgba(0, 0, 0, 0.35)),
+    0 16px 36px -18px light-dark(rgba(70, 50, 10, 0.3), rgba(0, 0, 0, 0.7));
+  --focus: var(--blue-strong);
+  --opening-bg: light-dark(#f3efff, #2a2443); /* the opening message in the brief */
+  --hud-bg: light-dark(rgba(255, 255, 255, 0.78), rgba(35, 31, 54, 0.88));
+  --selected-ring: light-dark(
+    rgba(226, 162, 36, 0.22),
+    rgba(255, 217, 90, 0.18)
+  ); /* a chosen evidence card */
+  --collect-outline: rgba(226, 162, 36, 0.55); /* an item that can be collected, on hover */
+  --brief-phone-screen: #ffe9a8; /* the small phone drawn in the brief */
+  --brief-phone-dock: rgba(255, 255, 255, 0.7);
+
+  /* The phone itself */
+  --phone-frame: #1d1b24;
+  --phone-frame-edge: #3b3846;
+  --phone-frame-inner: #121117;
+  --phone-island: #0b0b0f;
+  --phone-side-button: #2b2933;
+
+  /* Its screen, always light */
+  --phone-ink: var(--deep);
+  --phone-soft: #5f5a78;
+  --phone-rule: #ece6ff;
+  --phone-tint: #f6f3ff;
+  --phone-screen: #fff; /* the apps' white surfaces */
+  --phone-on-color: #fff; /* text, marks and rings on a coloured or dark fill */
+  --phone-divider: #f1ecf8;
+  --phone-row-hover: #fffaeb;
+  --phone-tile: #fdfbff;
+  --phone-back: #fff3cc;
+  --phone-back-hover: #ffe7a3;
+  --phone-edge: rgba(45, 37, 69, 0.08);
+  --phone-edge-avatar: rgba(45, 37, 69, 0.1);
+  --phone-edge-toggle: rgba(45, 37, 69, 0.12);
+  --phone-msg-shadow: rgba(45, 37, 69, 0.06);
+  --phone-zoom-shadow: rgba(45, 37, 69, 0.25);
+  --avatar: linear-gradient(135deg, var(--mint), var(--blue));
+  /* The home screen: soft cream with a honeycomb that is barely seen, and the dock of glass */
+  --phone-home: #fffaf1;
+  --phone-home-glow: #fffdf8;
+  --phone-home-bottom: #fbf2df;
+  --phone-home-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 1 54 16v30L28 61 2 46V16zM28 61v36' fill='none' stroke='%23d9b25a' stroke-opacity='.13' stroke-width='1.2'/%3E%3C/svg%3E");
+  --phone-dock: rgba(255, 255, 255, 0.52);
+  --phone-dock-line: rgba(255, 255, 255, 0.85);
+  --phone-dock-shine: rgba(255, 255, 255, 0.9);
+  --phone-dock-shadow: rgba(120, 90, 40, 0.45);
+  /* Badges, alerts and switches */
+  --phone-badge: #e5574a;
+  --phone-badge-shadow: rgba(150, 40, 30, 0.35);
+  --phone-alert: #c93a2e; /* unread counts and missed calls */
+  --phone-toggle-on: var(--mint);
+  --phone-knob-shadow: rgba(0, 0, 0, 0.2);
+  /* The apps */
+  --phone-bubble-mine: #ffeaa8;
+  --phone-cover-blue: #2f5be0;
+  --phone-note: #fff8d6;
+  --phone-note-date: #6f6120;
+  --phone-link: #2f7fd0; /* unread mail and incoming calls */
+  --phone-call-out: #1f9d68;
+  --phone-send-off: #d9d4e8;
+  --phone-today: #e0675a;
+  --phone-ok-bg: #e6f6ee;
+  --phone-ok-line: #bfe6d0;
+  --phone-ok-ink: #1b6a44;
+  --phone-ok-tint: #f1fbf6;
+  --phone-honey-line: #f0d48a;
+  --phone-honey-soft: #fff1c4;
+  --phone-add-shadow: rgba(120, 80, 0, 0.12);
+  /* Instagram, its stories and the photo viewer */
+  --phone-ig-ring: conic-gradient(from 200deg, var(--yel), #fb8c69, #d4479b, var(--pink), var(--yel));
+  --phone-ig-avatar: linear-gradient(135deg, #fff1c4, #ffd2c2);
+  --phone-ig-bubble-ring: #dbdbdb;
+  --phone-viewer: #120f1f;
+  --phone-viewer-muted: #d9d4ea;
+  --phone-glass: rgba(255, 255, 255, 0.14);
+  --phone-glass-hover: rgba(255, 255, 255, 0.24);
+  --phone-story: #0d0d0f;
+  --phone-story-photo: #1c1c20;
+  --phone-story-track: rgb(255 255 255 / 35%);
+  --phone-story-muted: rgb(255 255 255 / 70%);
+  --phone-story-caption: rgb(0 0 0 / 55%);
+  /* The image search */
+  --phone-scan-grid: rgba(255, 217, 90, 0.28);
+  --phone-scan-glow: rgba(255, 217, 90, 0.55);
+  --phone-scan-shine: #fff3c4;
+}
