@@ -23,6 +23,9 @@ export function localLoginConfig(env: NodeJS.ProcessEnv) {
     DATA_STORE: 'memory',
     LOGIN_ID_HMAC_KEY: randomBytes(32).toString('hex'),
     ...(env.UNITS_V5_DEMO !== undefined && { UNITS_V5_DEMO: env.UNITS_V5_DEMO }),
+    /* Passed on, never dropped: the launcher keeps its data in memory, and the settings refuse UNITS_V5 without Postgres,
+       so asking for the version 5 server stops here instead of starting the live units in its place */
+    ...(env.UNITS_V5 !== undefined && { UNITS_V5: env.UNITS_V5 }),
   });
 }
 

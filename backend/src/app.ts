@@ -24,7 +24,7 @@ export const BODY_LIMIT = '100kb';
 
 export interface AppDependencies {
   config: Pick<Config, 'CLIENT_ORIGIN' | 'TRUST_PROXY_HOPS' | 'CLIENT_DIR' | 'SUPABASE_URL'> &
-    Partial<Pick<Config, 'UNITS_V5_DEMO'>>;
+    Partial<Pick<Config, 'UNITS_V5_DEMO' | 'UNITS_V5'>>;
   /** The live container or the version 5 demo's: the app only needs the controllers */
   container: Pick<Container, 'controllers'>;
   logger: Logger;
@@ -65,7 +65,7 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
      requests are its is decided by Express's own matching of the mount (so /validate/ and another case count, exactly as
      they reach the route), and not by comparing the URL as text */
   const readsOwnBody = new WeakSet<object>();
-  const v5 = config.UNITS_V5_DEMO === true;
+  const v5 = config.UNITS_V5_DEMO === true || config.UNITS_V5 === true;
   app.use('/api/units', (req, _res, next) => {
     if (carriesUnitDocument(req.method, req.path, v5)) readsOwnBody.add(req);
     next();

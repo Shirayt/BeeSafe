@@ -77,7 +77,7 @@ export async function createContainer(
     | 'SUPABASE_PUBLISHABLE_KEY'
     | 'LOGIN_ID_HMAC_KEY'
   > &
-    Partial<Pick<Config, 'NODE_ENV' | 'UNITS_V5_DEMO'>>,
+    Partial<Pick<Config, 'NODE_ENV' | 'UNITS_V5_DEMO' | 'UNITS_V5'>>,
   logger: Logger,
   { now = () => new Date(), testProvider }: ContainerOptions = {},
 ): Promise<Container> {
@@ -87,6 +87,9 @@ export async function createContainer(
     throw new Error(
       'UNITS_V5_DEMO starts the version 5 demo, which createV5DemoContainer builds (container-v5.ts)',
     );
+  /* The version 4 content sync below would write version 4 units over the converted rows */
+  if (config.UNITS_V5)
+    throw new Error('UNITS_V5 starts the version 5 server, which createV5Container builds (container-v5.ts)');
   const provider = resolveAuthProvider(config, testProvider);
   const content = await loadReadyContent(undefined, undefined, { hideDevUnits: production });
   logger.info(

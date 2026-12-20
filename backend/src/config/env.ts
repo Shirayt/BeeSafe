@@ -53,6 +53,9 @@ const envSchema = z
     /* The version 5 demo (docs/phone-catalog.md, step 9d): the server starts in this mode or in the live one, never both.
        Its units are the four ready-made version 5 documents and what teachers create, kept in memory only */
     UNITS_V5_DEMO: z.stringbool().default(false),
+    /* The version 5 server (section 20 of docs/phone-catalog.md): whole version 5 units, kept in Postgres. Run the
+       conversion (backend/scripts/convert-units-v5.ts) first, and build the client for version 5 (VITE_UNITS_V5_DEMO=1) */
+    UNITS_V5: z.stringbool().default(false),
   })
   .refine((env) => !env.UNITS_V5_DEMO || env.NODE_ENV !== 'production', {
     error: 'UNITS_V5_DEMO is a demo: it cannot run with NODE_ENV=production',
@@ -61,6 +64,14 @@ const envSchema = z
   .refine((env) => !env.UNITS_V5_DEMO || env.DATA_STORE !== 'supabase', {
     error: 'UNITS_V5_DEMO keeps its data in memory only: it cannot use DATA_STORE=supabase',
     path: ['UNITS_V5_DEMO'],
+  })
+  .refine((env) => !(env.UNITS_V5 && env.UNITS_V5_DEMO), {
+    error: 'UNITS_V5 and UNITS_V5_DEMO are two modes: start one of them',
+    path: ['UNITS_V5'],
+  })
+  .refine((env) => !env.UNITS_V5 || env.DATA_STORE === 'supabase', {
+    error: 'UNITS_V5 keeps its data in Postgres: it needs DATA_STORE=supabase',
+    path: ['UNITS_V5'],
   })
   .refine((env) => env.DATA_STORE !== 'supabase' || env.DATABASE_URL !== undefined, {
     error: 'DATA_STORE=supabase needs DATABASE_URL, the connection string from Supabase',

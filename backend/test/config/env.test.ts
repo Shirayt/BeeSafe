@@ -14,6 +14,7 @@ test('every setting has a default, safe for running on this computer', () => {
     TRUST_PROXY_HOPS: 0,
     LOG_LEVEL: 'info',
     UNITS_V5_DEMO: false,
+    UNITS_V5: false,
   });
 });
 
