@@ -28,6 +28,15 @@ export default defineConfig({
         /(dashboard|class-assignments|arabic|login|app|create-unit|phone-feed|phone-generic|phone-investigation|map-and-closet|certificate)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
+    /* Stages 2 (WebGL, in software), 3 and 4 on the unit the stages are written for, one at a time */
+    {
+      name: 'v5-stages',
+      testDir: './tests',
+      testMatch: /(bee-kingdom|time-machine|swarm)\.spec\.ts/,
+      workers: 1,
+      use: { ...devices['Desktop Chrome'] },
+      ...(CI && { timeout: 120_000 }),
+    },
   ],
   webServer: [
     {

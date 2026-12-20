@@ -653,3 +653,39 @@ The [migration in #32](https://github.com/Shirayt/BeeSafe/blob/7b51d369ead48372c
 - **Teacher frontend:** finish dashboard summaries and replace the simulated assignment step with a real action when eligible units can be assigned. Until then direct teachers to the real class units page.
 - **Backend:** audit the educator feed endpoints and `hasSharedUnit` permission checks. Confirm whether old shares should continue granting access. Retire those routes and access paths together after checking callers. Any archiving or table removal needs a separate data decision.
 - **V5 team:** continue the isolated demo, AI and translation work in section 12. Keep the four games independent of class ownership. Rehearse section 15 only after the dashboard release is stable.
+
+## 17. Class ownership rehearsal and release instructions (2026-12-20)
+
+Nothing here was run against the live database except read-only queries (`begin read only`, counts and catalog reads, no personal data copied).
+
+### A. What the rehearsal showed
+
+- **Live shape:** one active program, one class with exactly one active teacher and one active student, four ready-made units all assigned to it, two inactive players in no class. The ownership guard (`exactly one active teacher per class`) finds no offending class.
+- **Not applied yet:** `classes.owner_id`, `players_id_role_key`, `classes_owner_fkey` and `classes_owner_idx` do not exist remotely.
+- **Local rehearsal:** `backend/test/repositories/class-ownership-rehearsal.test.ts` builds that shape in PGlite from migrations 1 to 4, runs `20261219120000_class_ownership.sql`, then runs the dashboard service on the result. The owner gets the class, its four units and its progress. Another teacher gets nothing, 404 on progress and 404 on assigning. A second run of the migration fails and changes nothing. Failure cases (0 or 2 teachers, archived classes) are in `class-ownership-migration.test.ts`.
+- **Private schema:** `private.login_identities` and `private.app_sessions` exist remotely, and `anon` and `authenticated` have no schema or table privileges on them (the check in `supabase/checks/education_access.sql`).
+- **History discrepancy:** the repo file `20261216120000_initial_tables.sql` is recorded remotely as version `20261216203410` (same name). The other three migrations match by version. The three later records have no stored statements (they were not applied through the CLI). A plain `supabase db push` would see a local migration with no remote record, and a remote record with no local file.
+
+### B. Production migration, for a person to run (not executed)
+
+1. **Freeze:** pick a quiet moment. No deploy of PR 32 yet.
+2. **Backup:** take a Supabase backup or snapshot, and note its time.
+3. **Repair the history first,** only after the backup, and read the state before and after: `supabase migration list`. Rename the local file to the remote version (`20261216203410_initial_tables.sql`), or mark the remote one with `supabase migration repair --status reverted 20261216203410` and `--status applied 20261216120000`. Prefer renaming the local file: it changes no remote record. Confirm `migration list` shows the four older migrations as applied on both sides.
+4. **Re-run the guard query read-only** (the `select ... having count(p.id) <> 1` from the migration) and expect zero rows.
+5. **Apply** `20261219120000_class_ownership.sql` once. It is one transaction: if a class has no or several active teachers it raises and changes nothing.
+6. **Verify:** `owner_id` is `not null` on every class, `owner_role` is `teacher`, the three objects above exist, `education_access.sql` still reports false everywhere, and the teacher can open the class page.
+7. **Only then** deploy the backend of PR 32. The new code needs `owner_id` and the old code (before PR 32) ignores it, so the migration is safe to run before the deploy and not after.
+8. **Rollback** before step 7: drop `classes_owner_idx`, `classes_owner_fkey`, columns `owner_role` and `owner_id`, and constraint `players_id_role_key`. After step 7, restore from the backup.
+
+### C. Create-unit frontend, for the teammate
+
+The create-unit page still posts a v4 unit and its assign step is simulated. Requests, in order:
+
+- Build the unit as v5 JSON (`docs/examples/unit-minimal.json`), check it with `POST /api/units/validate` (`checkDraftV5`), save with `POST /api/units`, and edit with `PUT /api/units/:id {unit, revision}` (409 `unit_changed` means reload).
+- Use `createUnitV5`, `updateUnitV5` and `validateUnitV5` in `frontend/src/api/units.ts`, and `unitsV5Demo()` to choose the flow. The v4 flow stays until cutover.
+- Assign with `POST /api/teacher/classes/:classId/assignments`, which now checks ownership. Replace the simulated step only after the unit is published, because the assignment accepts ready-made units today.
+- Do not add game code for a new unit: preview it at `/units/:id/stages/1` to `4`.
+
+### D. v5 browser results
+
+`npm run test:e2e:v5` has three projects: `v5` (the demo's own), `v5-shared-specs` (the live app's specs for what the demo shares: class pages, assigning, progress, Arabic, login, map, certificate) and `v5-stages` (stages 2 to 4, WebGL in software, one at a time). The live app's phone-feed, phone-generic and create-unit specs are v4-only and are not run in v5.
