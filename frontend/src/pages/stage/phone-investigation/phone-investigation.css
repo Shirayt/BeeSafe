@@ -273,7 +273,7 @@ a.btn {
   font-family: Fredoka, Rubik, sans-serif;
   font-weight: 600;
   font-size: 21px;
-  color: var(--honey-ink);
+  color: var(--game-honey-ink);
 }
 .mission-steps {
   list-style: none;
@@ -2133,7 +2133,7 @@ span.thumb {
   flex: none;
   border-radius: 50%;
   background: var(--honey-soft);
-  color: var(--honey-ink);
+  color: var(--game-honey-ink);
   cursor: pointer;
   transition:
     background-color 0.15s,

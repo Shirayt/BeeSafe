@@ -340,16 +340,13 @@ body {
   --game-bg: light-dark(#fffaf0, #17142a);
   --game-glow: light-dark(rgba(255, 217, 90, 0.2), rgba(255, 217, 90, 0.05)); /* the honey glow at the top */
   --surface: var(--card);
-  --surface-warm: light-dark(#fff7e3, #29233d);
-  --honey: var(--yel);
   --honey-hover: #ffe27c;
-  --honey-deep: #e2a224;
-  --honey-soft: light-dark(#fff1c4, #3b3221);
-  --honey-line: light-dark(#f0d48a, #6b5a2c);
-  --honey-ink: light-dark(#8a5a12, var(--honey)); /* honey text on the page */
+  --game-honey-ink: light-dark(
+    #8a5a12,
+    var(--honey)
+  ); /* honey text on the page; the shared --honey-ink above is darker, for text on honey surfaces */
   --honey-ink-deep: #5c3b08; /* text and marks on a honey fill */
   --on-honey: #4a2f0a; /* the start button's text */
-  --comb-empty: light-dark(#fffdf6, #231f36);
   --ok-bg: light-dark(#e6f6ee, #1d3a2f);
   --ok-ink: light-dark(#1b6a44, #9be2bd);
   --ok-line: light-dark(#bfe6d0, #2f6a4f);
