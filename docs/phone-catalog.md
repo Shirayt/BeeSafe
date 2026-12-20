@@ -882,7 +882,7 @@ This section narrows section 19 for the hackathon. Release A (class ownership) h
 ### D. Git
 
 - [ ] G1. Tag the current `main` as the rollback point before anything from this section merges.
-- [x] G2. Open a pull request from `codex/integrate-teacher-v5`. Malka reviews the ownership parts and Shira the Time Machine parts. No one approves their own work. Done: draft PR #35 (2026-12-20), CI green. Reviews still to come.
+- [x] G2. Open a pull request from `codex/integrate-teacher-v5`. Malka reviews the ownership parts and Shira the Time Machine parts. No one approves their own work. Done: draft PR #35 (2026-12-20), CI green.
 - [ ] G3. Merge only with automatic deploys paused (A1), so the merge cannot deploy before C4 or C8. The ownership-aware v4 build used in C4 is pinned separately (section 19, release A).
 
 ### E. Deployed demo, still with the mock
