@@ -6,11 +6,11 @@ import type { UserRole } from '@beesafe/shared';
 import type { Express } from 'express';
 import { createApp } from '../../src/app.ts';
 import { sessionDigest } from '../../src/auth/digests.ts';
-import { createV5DemoContainer, type ContainerV5 } from '../../src/container-v5.ts';
+import { createV5DemoContainer, type ContainerV5, type V5DemoOptions } from '../../src/container-v5.ts';
 import { CLIENT_ORIGIN, memoryLogger, OTHER_STUDENT, STUDENT } from './app.ts';
 import { ME, OTHER } from './services.ts';
 
-export async function testAppV5(): Promise<{
+export async function testAppV5(generation: V5DemoOptions['generation'] = {}): Promise<{
   app: Express;
   teacherCookie: string;
   otherTeacherCookie: string;
@@ -19,11 +19,13 @@ export async function testAppV5(): Promise<{
   repositories: ContainerV5['repositories'];
   /** The ready-made units: the IDs the container reports */
   readyUnitIds: string[];
+  /** What the server logged, parsed */
+  lines: Record<string, unknown>[];
   /** The teacher's and the student's player IDs */
   ids: { teacher: string; student: string };
 }> {
-  const { logger } = memoryLogger();
-  const container = await createV5DemoContainer({ DATA_STORE: 'memory' }, logger);
+  const { logger, lines } = memoryLogger();
+  const container = await createV5DemoContainer({ DATA_STORE: 'memory' }, logger, { generation });
   const { players, accounts, sessions } = container.repositories;
   async function provision(playerId: string, role: UserRole) {
     await players.findOrCreate(playerId);
@@ -51,6 +53,7 @@ export async function testAppV5(): Promise<{
     otherStudentCookie: await provision(OTHER_STUDENT, 'student'),
     repositories: container.repositories,
     readyUnitIds: container.readyUnitIds,
+    lines,
     ids: { teacher: ME, student: STUDENT },
   };
 }

@@ -154,6 +154,17 @@ export type {
   UnitAssignmentSummary,
   UnitView,
 } from './api/units.ts';
+export {
+  GENERATION_AGE_GROUPS,
+  GENERATION_LANGS,
+  GENERATION_LIMITS,
+  type GenerateUnitRequest,
+  type GenerateUnitResponse,
+  type GenerationAgeGroup,
+  type GenerationFailureDetails,
+  type GenerationLang,
+  type GenerationPolicyProblem,
+} from './api/generate.ts';
 export type { PlayerResponse, RecordVisitRequest, UpdatePlayerRequest } from './api/me.ts';
 export type {
   SaveScoreRequest,

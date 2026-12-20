@@ -75,3 +75,46 @@ test('the four ready-made units, feed included, open the same phone investigatio
   /* Four units, four titles, one page */
   expect(titles.size).toBe(4);
 });
+
+test('a teacher asks for a draft on a new topic, reviews it, saves it, and plays all four stages', async ({
+  page,
+  request,
+}) => {
+  const teacher = await newPlayer(page, request, 'teacher');
+  const { headers } = teacher;
+  const generated = await page.request.post('/api/units/generate', {
+    headers,
+    data: { topic: 'מסעדת רובוטים בחלל', ageGroup: '10-12', lang: 'he' },
+  });
+  expect(generated.status()).toBe(200);
+  const { draft, provider } = (await generated.json()) as {
+    draft: Record<string, unknown>;
+    provider: string;
+  };
+  expect(provider).toBe('mock');
+  /* Asking saved nothing: the teacher's list holds the four ready-made units only */
+  const before = (await (await page.request.get('/api/units', { headers })).json()) as { units: unknown[] };
+  expect(before.units).toHaveLength(READY.length);
+
+  const saved = await page.request.post('/api/units', { headers, data: { unit: draft } });
+  expect(saved.status()).toBe(201);
+  const id = ((await saved.json()) as { unit: { unit: { id: string } } }).unit.unit.id;
+
+  await teacher.update({ beeChosen: true, allStagesOpen: true });
+  for (const [index, title] of STAGE_TITLES.entries()) {
+    await page.goto(`/units/${id}/stages/${String(index + 1)}`);
+    await expect(page).toHaveTitle(title);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  }
+  await page.goto(`/units/${id}/stages/1`);
+  await expect(page.getByRole('heading', { level: 2, name: /.+/ }).first()).toBeVisible();
+});
+
+test('a student cannot ask for a draft', async ({ page, request }) => {
+  const student = await newPlayer(page, request, 'student');
+  const response = await page.request.post('/api/units/generate', {
+    headers: student.headers,
+    data: { topic: 'נושא כלשהו', ageGroup: '10-12', lang: 'he' },
+  });
+  expect(response.status()).toBe(403);
+});

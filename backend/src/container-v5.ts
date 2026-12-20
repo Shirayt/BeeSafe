@@ -25,6 +25,8 @@ import { ClassAssignmentsService } from './services/class-assignments.service.ts
 import { FeedService } from './services/feed.service.ts';
 import { PlayersService } from './services/players.service.ts';
 import { ProgressService } from './services/progress.service.ts';
+import { MockGenerationProvider } from './generation/mock-provider.ts';
+import { UnitGenerationService, type UnitGenerationOptions } from './services/unit-generation.service.ts';
 import { UnitsV5Catalog } from './services/units-v5-catalog.service.ts';
 import { UnitsV5Service } from './services/units-v5.service.ts';
 
@@ -33,11 +35,16 @@ export interface ContainerV5 extends Omit<Container, 'repositories'> {
   repositories: SharedRepositories;
 }
 
+/** What a test may replace in the demo: the writer of drafts, its limits and its times */
+export interface V5DemoOptions extends ContainerOptions {
+  generation?: Partial<UnitGenerationOptions>;
+}
+
 export async function createV5DemoContainer(
   config: Pick<Config, 'LOGIN_ID_HMAC_KEY' | 'SUPABASE_URL' | 'SUPABASE_PUBLISHABLE_KEY'> &
     Partial<Pick<Config, 'NODE_ENV' | 'DATA_STORE'>>,
   logger: Logger,
-  { now = () => new Date(), testProvider }: ContainerOptions = {},
+  { now = () => new Date(), testProvider, generation }: V5DemoOptions = {},
 ): Promise<ContainerV5> {
   /* Checked here as well as in the settings, so no caller can start a demo on the live data */
   if (config.NODE_ENV === 'production') throw new Error('The version 5 demo cannot run in production');
@@ -73,7 +80,16 @@ export async function createV5DemoContainer(
     readyUnitIds: ready.units.map(({ id }) => id),
     controllers: {
       auth: new AuthController(new AuthService(repositories, provider, config.LOGIN_ID_HMAC_KEY, now), false),
-      units: new UnitsV5Controller(catalog),
+      units: new UnitsV5Controller(
+        catalog,
+        new UnitGenerationService({
+          /* The mock until step 10b: no paid provider is connected, and no key is read */
+          provider: new MockGenerationProvider(),
+          reference: (lang) => ready.units.find((unit) => unit.lang === lang),
+          logger,
+          ...generation,
+        }),
+      ),
       me: new MeController(playersService, progress),
       feed: new FeedController(feed),
       classAssignments: new ClassAssignmentsController(new ClassAssignmentsService(repositories, catalog)),

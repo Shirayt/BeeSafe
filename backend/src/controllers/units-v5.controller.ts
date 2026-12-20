@@ -1,8 +1,9 @@
-import type { UnitViewV5, ValidateUnitResponse } from '@beesafe/shared';
+import type { GenerateUnitResponse, UnitViewV5, ValidateUnitResponse } from '@beesafe/shared';
 import type { RequestHandler } from 'express';
 import { parseRequest } from '../http/parse-request.ts';
 import { unitViewerOf } from '../middleware/session.ts';
 import {
+  generateUnitBody,
   langQuery,
   listUnitsQuery,
   unitParams,
@@ -10,6 +11,7 @@ import {
   validateUnitBody,
 } from '../schemas/requests.ts';
 import type { UnitsHandlers } from '../routes/units.routes.ts';
+import type { UnitGenerationService } from '../services/unit-generation.service.ts';
 import type { UnitsV5Catalog } from '../services/units-v5-catalog.service.ts';
 
 interface ListV5Response {
@@ -24,9 +26,11 @@ interface UnitV5Response {
 /* The handlers are arrow functions, so a route can be given one without losing `this` */
 export class UnitsV5Controller implements UnitsHandlers {
   readonly #units: UnitsV5Catalog;
+  readonly #generation: UnitGenerationService;
 
-  constructor(units: UnitsV5Catalog) {
+  constructor(units: UnitsV5Catalog, generation: UnitGenerationService) {
     this.#units = units;
+    this.#generation = generation;
   }
 
   /** GET /api/units?lang= */
@@ -65,5 +69,13 @@ export class UnitsV5Controller implements UnitsHandlers {
   validate: RequestHandler = (req, res) => {
     const { body } = parseRequest(req, { body: validateUnitBody });
     res.json(this.#units.validateDraft(body.unit) satisfies ValidateUnitResponse);
+  };
+
+  /** POST /api/units/generate: a draft to review. Saves nothing: the teacher saves it with POST /api/units */
+  generate: RequestHandler = async (req, res) => {
+    const { body } = parseRequest(req, { body: generateUnitBody });
+    res.json(
+      (await this.#generation.generate(unitViewerOf(res).playerId, body)) satisfies GenerateUnitResponse,
+    );
   };
 }

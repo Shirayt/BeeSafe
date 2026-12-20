@@ -201,12 +201,41 @@ Every error is `{ "error": { "code", "message", "details"? } }` (`ErrorBody`); t
 | `POST /units` with version 5 | The same endpoint accepting `templateVersion: 5`, with the same `422 invalid_unit` and v5 problems in `details`. Returns 201 with the saved view, including the ID and revision.                                                               |
 | `PUT /units/:unitId`         | Owner only, drafts only. Send `{ unit, revision }` with the last loaded revision. Return a fresh revision on success. Inaccessible units return 404 `unit_not_found`, published units 409 `unit_published` and stale edits 409 `unit_changed`. |
 
+### 9a. `POST /units/generate` (demo only)
+
+A teacher gives a topic, an age group and a language and receives a complete draft. The draft is **not saved**: the page shows it for review and editing, then saves it with `POST /units` (and edits with `PUT /units/:unitId`) exactly like a draft the teacher wrote. In this step the writer is a deterministic mock provider, so the draft is valid but a plain template with the topic put in. A real provider (step 10b) changes no part of this contract.
+
+Request (`GenerateUnitRequest`, all in `@beesafe/shared`; other fields are `400 invalid_request`):
+
+| Field          | Required | Rule                                                                             |
+| -------------- | -------- | -------------------------------------------------------------------------------- |
+| `topic`        | yes      | 3 to 200 characters. Any topic about being safe and kind online.                 |
+| `ageGroup`     | yes      | `10-12`, `13-15` or `16-18` (`GENERATION_AGE_GROUPS`).                           |
+| `lang`         | yes      | `he` or `ar` (`GENERATION_LANGS`). Another language is a translation (step 10c). |
+| `instructions` |          | Up to 1000 characters: wishes for the story. They never change the format.       |
+| `objectives`   |          | Up to 5 texts of up to 200 characters: what students should be able to do.       |
+
+No text may hold a web address or a run of more than 8 digits (a phone or an ID): it reaches the provider, and comes back in the story. Do not send student names or any record.
+
+Response `200` (`GenerateUnitResponse`): `{ draft, advice, attempts, provider }`. `draft` is a whole version 5 unit that `checkDraftV5` accepts, without `id`, `n`, `demo`, `mine` or `rich`, in the language asked for, with QueenB's openings and hints. `advice` is `adviceV5(draft)`. `attempts` is how many times the provider was asked (1 to 3), and `provider` is its name (`mock`).
+
+Errors (`ErrorBody`):
+
+| Status  | `code`                                 | When                                                                                                                                                                                                                   |
+| ------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400     | `invalid_request`                      | The request breaks a rule above. `details` lists the fields.                                                                                                                                                           |
+| 401/403 | `session_required`, `teacher_required` | Not signed in, or a student.                                                                                                                                                                                           |
+| 429     | `generation_rate_limited`              | Ten drafts an hour per teacher, one at a time per teacher, four at once on the server. `details`: `{ reason: 'hourly_limit' \| 'one_at_a_time' \| 'busy', retryAfterSeconds }`.                                        |
+| 502     | `generation_failed`                    | After three attempts there is still no valid draft. `details`: `{ attempts, reason: 'malformed' \| 'invalid' \| 'policy' \| 'provider', problems, policy }` (codes and places, never texts). **No draft is returned.** |
+| 504     | `generation_timeout`                   | Every attempt took too long (60 seconds each). Try again.                                                                                                                                                              |
+
+Page behaviour: disable the button while a request is pending (generation takes seconds with a real provider). On 502 and 504 keep the teacher's input and offer to try again. Never save the draft without the teacher pressing Save. Show `advice` as hints, as the editor does for a draft the teacher wrote.
+
 **Proposed routes.** These are not available yet.
 
 | Proposed endpoint                  | What                                                                                                                                                              |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /units/:unitId/translations` | Owner only. Check the draft and compare it with the original using `translationProblemsV5`. Check the original revision and, for edits, the translation revision. |
-| `POST /units/generate`             | Generate a draft for teacher review using `checkDraftV5`. Generation never saves or publishes it.                                                                 |
 
 **Demo integration target.** Use the isolated v5 environment for saving and owner preview. Production continues to serve v4. The editor should use `checkDraftV5` or the validation endpoint. Keep the revision outside the unit JSON. Disable Save during a pending request. On `409 unit_changed`, preserve the local edits and offer to reload before trying again. Never automatically overwrite the newer draft. See the [demo plan](phone-catalog.md#12-demo-plan).
 

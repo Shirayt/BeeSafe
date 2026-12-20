@@ -5,6 +5,9 @@
  */
 import {
   BEE_SLOTS,
+  GENERATION_AGE_GROUPS,
+  GENERATION_LANGS,
+  GENERATION_LIMITS,
   STAGE_STATE_KEYS,
   type AssignClassUnitRequest,
   type ListUnitsQuery,
@@ -17,6 +20,7 @@ import {
   type UpdatePlayerRequest,
 } from '@beesafe/shared';
 import { z } from 'zod';
+import { holdsPersonalDetail } from '../generation/policy.ts';
 import { jsonValue, stageNumber } from './records.ts';
 
 /* An ID in a path or a body, as it is: made by the server (a UUID) or written in the content (`bully`) */
@@ -109,3 +113,32 @@ export const publishPostBody = z.strictObject({
   authorRole: shortText,
   grade: shortText,
 }) satisfies z.ZodType<PublishPostRequest>;
+
+/* Asking for a draft (POST /api/units/generate). What the teacher writes goes to the provider, so no address or long number
+   (a phone, an ID) may be in it, and a control character is not text */
+const noDetail = (text: string) => !holdsPersonalDetail(text);
+/* Tab, new line and carriage return are text; the other control characters are not */
+const isControl = (text: string): boolean => {
+  for (let at = 0; at < text.length; at += 1) {
+    const code = text.charCodeAt(at);
+    if ((code < 32 && code !== 9 && code !== 10 && code !== 13) || code === 127) return true;
+  }
+  return false;
+};
+const wish = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .refine((text) => !isControl(text), 'Control characters are not text')
+    .refine(noDetail, 'No web addresses or long numbers');
+export const generateUnitBody = z.strictObject({
+  topic: wish(GENERATION_LIMITS.topic.max).pipe(z.string().min(GENERATION_LIMITS.topic.min)),
+  ageGroup: z.enum(GENERATION_AGE_GROUPS),
+  lang: z.enum(GENERATION_LANGS),
+  instructions: wish(GENERATION_LIMITS.instructions).optional(),
+  objectives: z
+    .array(wish(GENERATION_LIMITS.objectives.length).pipe(z.string().min(1)))
+    .max(GENERATION_LIMITS.objectives.count)
+    .optional(),
+});

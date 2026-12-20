@@ -8,6 +8,8 @@ import arabicBully from '../../../../backend/content/ar/v5-units/bully.json';
 import hebrewBully from '../../../../backend/content/he/v5-units/bully.json';
 import hebrewFeed from '../../../../backend/content/he/v5-units/feed.json';
 import hebrewShare from '../../../../backend/content/he/v5-units/share.json';
+import generatedArabic from '../../../../backend/test/fixtures/generated/ar.json';
+import generatedHebrew from '../../../../backend/test/fixtures/generated/he.json';
 import hebrewStranger from '../../../../backend/content/he/v5-units/stranger.json';
 import unitMinimal from '../../../../docs/examples/unit-minimal.json';
 import { stagesOfUnitV5 } from '../../content/unit-v5.ts';
@@ -29,7 +31,12 @@ const STAGE_TITLES: Record<StageNumber, RegExp> = {
 const UNFAMILIAR_ID = 'zq-unfamiliar-topic-7';
 const unfamiliar = { ...unitMinimal, id: UNFAMILIAR_ID, n: 9 };
 
-const UNITS = [hebrewStranger, hebrewBully, hebrewShare, hebrewFeed, unfamiliar];
+/* What the generation endpoint wrote (its mock provider), saved under an ID of the server's making */
+const generated = [
+  { ...generatedHebrew, id: 'f7a1c2d3-generated-he' },
+  { ...generatedArabic, id: 'f7a1c2d3-generated-ar' },
+];
+const UNITS = [hebrewStranger, hebrewBully, hebrewShare, hebrewFeed, unfamiliar, ...generated];
 
 beforeEach(() => {
   vi.stubEnv('VITE_UNITS_V5_DEMO', '1');

@@ -16,6 +16,8 @@ export interface UnitsHandlers {
   validate: RequestHandler;
   /** Only the version 5 demo edits a unit */
   update?: RequestHandler;
+  /** Only the version 5 demo writes drafts with the AI */
+  generate?: RequestHandler;
 }
 
 /**
@@ -36,6 +38,8 @@ export const unitsRouter = (units: UnitsHandlers): Router => {
     .post('/', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.create)
     .post('/validate', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.validate)
     .get('/:unitId', units.get);
+  /* A small request: the general JSON parser reads it, after the session and the role are known */
+  if (units.generate) router.post('/generate', requireTeacher, units.generate);
   if (units.update)
     router.put('/:unitId', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.update);
   return router;
