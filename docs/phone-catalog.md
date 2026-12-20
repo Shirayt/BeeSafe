@@ -276,7 +276,7 @@ Run `node backend/scripts/convert-stranger-v5.ts` to write the converted case ag
 
 **The screens do not read v5 directly: `buildPhoneView` (`frontend/src/content/phone-view/`) does, once.** v5 is flat on purpose, for the validator, the editor and the AI: items with ids, and the connections between them. The screens want it grouped by what they show (a chat's days, a profile's counters, an app's rows). The presentation layer does that grouping, and nothing else does.
 
-```
+```text
 validated v5 JSON  ->  PhoneCase  ->  buildPhoneView  ->  phone screens, evidence board, image search, hints
 ```
 
@@ -321,7 +321,7 @@ A case that is not Noa's, written only as JSON (`frontend/src/content/missing-pa
 
 **Acceptance, met:** no frontend source changed for it. The case is valid v5 in both languages with no problems; `translationProblemsV5` finds no difference between them; and `second-case.test.tsx` plays it from the brief to the end through the real stage 1 page (collecting the ten clues, a wrong answer refused, three right links, 140 XP saved, the case's own ending). `missing-package.test.ts` checks the case itself.
 
-**What it showed:**
+#### What it showed
 
 - The template and the builder held. The one thing it needed that Noa's case never used is a note with no notebook, and that had been dropped silently. It is fixed, and tested.
 - The validator's advice found that the wrong explanations were far shorter than the right one, which gives the answer away. The case was rewritten until the advice was only: five apps hold clues (the plan above asks for it), and two clues that are in no link (deliberate distractors).
@@ -349,7 +349,7 @@ Stage 2 is now one engine for every unit, and it reads only version 5 `s2`. The 
 
 `worlds[].opening` replaces the text of the line on entering a world; its title stays the game's, as does the world's name. Without an opening the game's own line is used (the city's has another line when no message the city plays has a `realFrom`). `lesson` is the unit's or the game's.
 
-**Contract changes, each from what Noa's gameplay needed:**
+#### Contract changes, each from what Noa's gameplay needed
 
 | Added                                      | Why                                                                                                                                                                                                                  |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -364,12 +364,12 @@ Not needed, so not added: a title for an opening (the game's titles fit every un
 
 **How it travels** (until the cutover, like the phone case): the server reads `backend/content/<lang>/bee-kingdoms/<unit ID>.json`, checks it with `problemsOfBeeKingdom` at start, and sends it on a single `GET /api/units/:id` as `UnitView.beeKingdom`. A rich unit must have one in each of its languages, a translation changes only texts (`translationProblemsV5`), and a unit with its own `s2` may not have one. A unit with its own `s2` plays that, which is already version 5 `s2` (version 4's is a subset), so there is no conversion. At the cutover `kingdomOf` becomes `unit.s2`.
 
-**The two units.**
+#### The two units
 
 - `stranger` (Noa): a pool for each world, openings and lesson, `marks`, `realFrom`, grey cases. Converted from the old content by `node backend/scripts/convert-stranger-kingdom.ts` (legacy content kept in `frontend/src/content/stranger-v5/legacy/kingdom.*.ts` until the cutover).
 - `missing-package` (a delivery-fee scam): one common pool of 14 messages, a city opening and a lesson of its own. The same game, no code changed for it. The Hebrew and Arabic texts are new and need a review (they are also hidden in production).
 
-**What the conversion changed, honestly:**
+#### What the conversion changed, honestly
 
 - The old lens found phrases by regular expressions, and which phrases it found differed by language. Two adjacent phrases of the same sign are now one mark in both languages (so `סוד` + `בינינו` is `סוד בינינו`), except two messages where Hebrew has a word between them and Arabic does not (the converter lists them). Effect: in Arabic a mark now covers the space between two phrases, and nothing else changes. Without this the Arabic would have had a different number of marks than the Hebrew, which the translation check refuses.
 - A lens mark that was a fragment of a word (`סוד` inside `הסודית`) is kept as it was.
@@ -731,7 +731,7 @@ The v5 demo editor generates an unsaved draft from the existing topic form. Teac
 
 ## 19. Database release plan
 
-This is the current execution order. Sections 15–17 give the detailed checks and historical rehearsal results. Keep the two releases independent so a failed unit conversion never requires undoing class ownership. Hold paid generation until the database work is verified.
+This is the current execution order. Sections 15–17 give the detailed checks and historical rehearsal results. Keep the two releases independent so a failed unit conversion never requires undoing class ownership. Hold paid generation until the database work is verified. For the hackathon, section 20 narrows this: paid generation for new units only, after class ownership passes its gate.
 
 The last read-only Supabase check found one class with one active teacher, no ownership columns, four approved ready units (`stranger`, `bully`, `share`, `feed`), eight v4 translations (Hebrew and Arabic), no other units and three `stranger` case rows. Treat these as a baseline. Recount on the target before each release. Keep `missing-package` out of production.
 
@@ -750,7 +750,7 @@ The last read-only Supabase check found one class with one active teacher, no ow
 
 ### 1. Preserve the integration and establish the database baseline
 
-**Phase 1 execution plan**
+#### Phase 1 execution plan
 
 1. Record the integration commit, the PR source commits and the candidate for release A. Check ancestry and working-tree changes.
 2. Rebuild the pre-ownership app schema from the four committed SQL migrations in a fresh local database. Compare its tables, columns, constraints, indexes and access controls with a catalog snapshot from a read-only transaction on the configured Supabase target. Compare the full migration ledger separately, including storage history.
@@ -762,7 +762,7 @@ The last read-only Supabase check found one class with one active teacher, no ow
 - [ ] Compare the remote migration ledger and actual schema with a fresh local reconstruction. The initial tables use local version `20261216120000` and remote version `20261216203410`. Account for the three earlier storage migrations and verify the private auth tables. Follow section 17 before renaming files or repairing history. Never replay existing tables or run a blind database push.
 - [ ] Restore a backup into a restricted disposable database. Verify the restore, migration history, permissions, class memberships, assignments, unit IDs and translations, scores and saved state. Keep exports and credentials outside Git. The synthetic PGlite rehearsal alone does not establish restore readiness.
 
-**Phase 1 audit results**
+#### Phase 1 audit results
 
 - The integration checkpoint is `417ce8c`. PR #32 head `7b51d36` is an ancestor through merge `66c45d3`. PR #33 head `678c6e1` was applied as a patch in the checkpoint. The integrated Time Machine uses the v5 stage data alongside the redesign. The ownership and production-unit suites passed 57 tests. The Time Machine and unit-engine suites passed 106.
 - A fresh PGlite database built from the four pre-ownership migrations matched the configured Supabase catalog on 13 app tables, 98 columns, 68 constraints and 30 indexes. The comparison used qualified object names, column order, types, nullability, defaults, generation expressions and character lengths, plus the full catalog definitions of constraints and indexes. Row-level security flags matched. Neither catalog had app policies, triggers, functions or views in the compared schemas. Supabase grants differ from a standalone PGlite installation. The private-auth privilege check returned false for every checked permission, which is the passing result. All 11 public app tables had row-level security enabled and no policies. Verify Data API schema exposure and behavior on the restored Supabase copy.
@@ -771,7 +771,7 @@ The last read-only Supabase check found one class with one active teacher, no ow
 - Proposed reconciliation on a disposable Supabase copy. Align the local initial filename with the remote version and update its test fixture and plan references. Recover and verify the original three storage SQL files from the ledger under their existing versions. Keep these files in the Supabase migration chain. The standalone PGlite fixture safeguard and its regression test are in local commit `7e57795`. The fixture skips the three known storage filenames and rejects unexpected predecessors, a missing initial file and an unknown stop point. Its regression test checks that the hook runs exactly once between the initial and later migrations. Update the fixture’s initial filename in the same change as the rename. Compare the complete ledger and review the dry-run output. The class ownership migration should be the only pending entry on a copy of production. Any unexpected pending migration blocks the release.
 - The workspace database URL and Supabase API URL both identify project `uzqhvcmexrfgzkeggygg`. Confirm that this is the production target by comparing the project reference with the database configured for the actual Render service. The deployed revision, control of automatic deploys and a successful restore of a real backup are still open. Release A remains a candidate until those checks pass. The integration checkpoint is local and remote availability remains unverified. The PGlite comparison verifies the app schema and provides a local baseline for that rehearsal.
 
-**Migration history rehearsal checklist**
+#### Migration history rehearsal checklist
 
 Start this checklist after a real backup has been restored and verified on a disposable Supabase project.
 
@@ -813,3 +813,83 @@ Start this checklist after a real backup has been restored and verified on a dis
 - [ ] Verify before-images and after-images by key for every changed translation and state row, including timestamps. Restore only if current values still match the expected after-images. Stop on conflicting writes. Keep the v4 startup sync disabled until the restored content matches the rollback build.
 - [ ] On failure before reopening, roll back the transaction or restore the exact changed rows under the freeze and redeploy release A. Keep class ownership intact. After reopening, preserve new writes and fix forward. If restoration is unavoidable, reconcile post-backup writes on a new copy before switching over.
 - [ ] Once stable, follow section 15D to remove v4 runtime code, `rich`, legacy stage routes, duplicate stories and demo switches. Keep rollback artifacts outside the runtime. Recheck the production build and restart. Track teacher publishing, teacher translations and paid AI as separate work.
+
+## 20. Hackathon readiness: everything in place before the real AI provider (2026-12-20)
+
+Goal: when a real model is connected, it is the only thing that changes. Before that, the code, the database, Git and the deployed demo must already run the whole flow with the mock provider: a teacher generates a unit, reviews it, saves it, assigns it, and a student plays all four stages, in Hebrew and Arabic. The team decided to use the current Supabase project (`uzqhvcmexrfgzkeggygg`), not a separate demo project.
+
+This section narrows section 19 for the hackathon. Release A (class ownership) happens in full. Release B is split: generated units are added as new rows with their own IDs, and converting the four existing v4 units and the saved boards waits until after the hackathon unless decision D1 says otherwise.
+
+**Out of scope here:** the QueenB chat (another teammate owns it), and connecting the real provider itself (listed at the end as the next step).
+
+### Rules for the whole plan
+
+- Nothing writes to the live database before gate 1.
+- Every gate needs a recorded result, not an assumption.
+- Only one server version runs against the database at a time. The old v4 container runs ready-content sync at startup and can overwrite rows.
+- Do not run `data:reset` or `db:seed:demo` against this project.
+
+### Decision needed
+
+- [ ] **D1. The four existing units in the v5 build.** The v5 build reads v5 documents. Options: (a) keep a v4 read path for the existing units and add generated units as v5; (b) convert the eight translation payloads only, and treat the three `stranger` boards by a documented owner decision (one of them loses all four cards in the current converter); (c) full release B as in section 19. Default for the hackathon: (a), or (b) only with a written owner decision on the boards.
+
+### A. Protect the database (Adi, before any write)
+
+- [ ] A1. In the Render dashboard, record the service branch, automatic deploy setting, live commit, instance count and the project in `DATABASE_URL`. Record whether Render uses `uzqhvcmexrfgzkeggygg`. Pause automatic deploys until phase D.
+- [ ] A2. Take a manual Supabase backup, or a `pg_dump` of `public` and `private`. Record the time. Keep it outside Git.
+- [ ] A3. Export the three `stranger` rows of `stage_state` to a restricted file outside Git.
+- [ ] A4. In Supabase, close public sign-up and raise the login rate limit. Confirm the project is not paused.
+
+**Gate 1:** A1 to A4 recorded. Without A2, stop.
+
+### B. Code (no database writes)
+
+- [ ] B1. A PostgreSQL read path for approved v5 units, with tests for both languages and for missing or invalid records. Follow D1 for the existing units.
+- [ ] B2. Teacher drafts survive a restart, stay private and reject stale edits.
+- [ ] B3. A production v5 container on PostgreSQL with the old ready-content sync off. A test proves a restart cannot overwrite a v5 row.
+- [ ] B4. The provider switch. A server setting chooses the mock or the model provider. The model provider needs a key, a model name and a moderator from server environment variables. If any is missing, the server starts with generation refused, never with a half-configured provider. The mock stays the default.
+- [ ] B5. An importer regression test: a board whose card IDs are all unmapped keeps its original value and blocks.
+- [ ] B6. `npm run check` passes, then the browser flow in both languages at 1280 and 390, against PostgreSQL rather than the memory demo.
+
+### C. Migration history and class ownership (Adi runs, with reviewed commands)
+
+- [ ] C1. Complete the migration history rehearsal checklist in section 19: the initial migration rename, the fixture constant and the `docs/plan.md` link in one commit, and the three storage files under their exact ledger names.
+- [ ] C2. Run `supabase migration list` and a dry run. Record the CLI version, the target option and both lists.
+- [ ] C3. Run the guard query from `20261219120000_class_ownership.sql` read-only. Expect zero rows.
+
+**Gate 2:** the dry run shows only `20261219120000_class_ownership` pending, and the guard returns zero rows. Anything else blocks.
+
+- [ ] C4. Apply the ownership migration and deploy the ownership-aware build in the same window. Create no class in between.
+- [ ] C5. Verify section 17 step 6: owners, constraints, index, ledger entry, private-schema privileges. The owner sees the class page and another teacher sees nothing.
+
+### D. Git
+
+- [ ] G1. Tag the current `main` as the rollback point before anything from this section merges.
+- [ ] G2. Open a pull request from `codex/integrate-teacher-v5`. Malka reviews the ownership parts and Shira the Time Machine parts. No one approves their own work.
+- [ ] G3. Merge only with automatic deploys paused (A1), so the merge cannot deploy before C4.
+
+### E. Deployed demo, still with the mock
+
+- [ ] E1. Stop the old instance before starting the new build. One instance only, because the generation limits live in one server's memory.
+- [ ] E2. Record the deployed commit and the environment variables set (names only, never values).
+- [ ] E3. Run the full flow on the deployed site with the mock in Hebrew and Arabic at 1280 and 390: generate, review, save, preview, assign, and a student plays all four stages.
+- [ ] E4. Confirm the four existing units still open, and the three saved `stranger` boards open without being rewritten.
+
+**Gate 3, ready for the provider:** E3 and E4 pass on the deployed site.
+
+### Rollback
+
+- Ownership failed before the build served traffic: section 17 step 8, undo SQL and ledger repair.
+- After the build served traffic: fix forward. Restore the A2 backup only after reconciling the writes made since it was taken.
+- After the hackathon, continue with section 19 release B for the existing units and boards.
+
+### Next step after gate 3: connecting the real provider
+
+Not part of this section, listed so nothing is forgotten: choose the provider and model with a spend cap, write its transport, choose and build the first moderator (the service refuses a real provider without one), run the evaluation set (`topics-2026-12`) with native readers rating each language, set the key in Render, and approve one generated unit in advance as the demo fallback. To turn generation off at any point, remove the key: the service refuses and the mock or the fallback unit is used.
+
+| Owner  | Items                                 |
+| ------ | ------------------------------------- |
+| Adi    | D1 with the team, A, C, G1, G3, E1–E2 |
+| Claude | B1–B6, commands for C                 |
+| Malka  | Review of the ownership parts in G2   |
+| Shira  | Review of the Time Machine parts, E3  |
