@@ -16,17 +16,17 @@ const hintOf = (id: string, inItems: ReadonlyMap<string, CaseItem> = items, pair
 test('each item of evidence shows where the item it links to is: its app, and Pixo’s notifications as a place of their own', () => {
   const expected: Record<string, unknown> = {
     ['guilt']: [{ app: 'pixo', section: 'notifications' }],
-    ['gift']: [{ app: 'msgs' }],
-    ['profile']: [{ app: 'msgs' }],
+    ['gift']: [{ app: 'messages' }],
+    ['profile']: [{ app: 'messages' }],
     ['school-msg']: [{ app: 'pixo' }],
-    ['dani-photo']: [{ app: 'search' }],
+    ['dani-photo']: [{ app: 'image-search' }],
     ['stolen']: [{ app: 'pixo' }],
-    ['birthday']: [{ app: 'msgs' }],
+    ['birthday']: [{ app: 'messages' }],
     ['birthday-msg']: [{ app: 'instagram' }],
-    ['draft']: [{ app: 'msgs' }],
-    ['help']: [{ app: 'msgs' }],
-    ['secret']: [{ app: 'msgs' }],
-    ['move']: [{ app: 'msgs' }],
+    ['draft']: [{ app: 'messages' }],
+    ['help']: [{ app: 'messages' }],
+    ['secret']: [{ app: 'messages' }],
+    ['move']: [{ app: 'messages' }],
   };
   const evidence = [...items.values()].filter(({ id }) => id in expected);
   expect(evidence.map(({ id }) => id).sort()).toEqual(Object.keys(expected).sort());
@@ -53,10 +53,10 @@ test('a future case: an item in several links shows each place once, and an id w
   ];
   const future = new Map([
     item('invite', { app: 'mail' }),
-    item('first', { app: 'msgs' }),
-    item('second', { app: 'msgs' }),
+    item('first', { app: 'messages' }),
+    item('second', { app: 'messages' }),
     item('third', { app: 'pixo', section: 'notifications' }),
-    item('night', { app: 'time' }),
+    item('night', { app: 'screen-time' }),
     item('lonely', { app: 'notes' }),
   ]);
   const pairs = [
@@ -68,7 +68,7 @@ test('a future case: an item in several links shows each place once, and an id w
   ].map((pair, index) => ({ id: `pair-${String(index)}`, ...pair }));
   expect(hintOf('invite', future, pairs)).toEqual({
     linked: true,
-    places: [{ app: 'msgs' }, { app: 'pixo', section: 'notifications' }, { app: 'time' }],
+    places: [{ app: 'messages' }, { app: 'pixo', section: 'notifications' }, { app: 'screen-time' }],
   });
   expect(hintOf('night', future, pairs)).toEqual({ linked: true, places: [{ app: 'mail' }] });
   expect(hintOf('lonely', future, pairs)).toEqual({ linked: false });

@@ -19,7 +19,7 @@ interface ListV5Response {
   units: UnitViewV5[];
 }
 
-/** The answers of the version 5 demo: the same paths and shapes as UnitsController, with the whole version 5 unit in `unit` */
+/** A unit response includes the full four-stage document and its metadata. */
 interface UnitV5Response {
   unit: UnitViewV5;
 }

@@ -1,7 +1,7 @@
 // Postgres in memory (PGlite), with the tables of supabase/migrations/, for the Postgres repositories' tests.
 import { readdir, readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
-import type { Db, TransactionalDb } from '../../src/repositories/postgres/db.ts';
+import type { Db } from '../../src/repositories/postgres/db.ts';
 
 const MIGRATIONS = new URL('../../../supabase/migrations/', import.meta.url);
 const INITIAL_MIGRATION = '20261216203410_initial_tables.sql';
@@ -56,18 +56,6 @@ export const pgliteDb = (pg: PGlite): Db => ({
   async query<Row extends object>(text: string, params: readonly unknown[] = []) {
     return (await pg.query<Row>(text, [...params])).rows;
   },
-});
-
-/** PGlite as a database for transactions: `run` gets the transaction as a Db, and a throw rolls it back */
-export const pgliteTransactionalDb = (pg: PGlite): TransactionalDb => ({
-  transaction: <T>(run: (tx: Db) => Promise<T>): Promise<T> =>
-    pg.transaction(async (tx) =>
-      run({
-        async query<Row extends object>(text: string, params: readonly unknown[] = []) {
-          return (await tx.query<Row>(text, [...params])).rows;
-        },
-      }),
-    ),
 });
 
 /** Empties every table, so a test starts from nothing, without making the database again */

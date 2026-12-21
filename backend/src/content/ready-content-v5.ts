@@ -1,11 +1,4 @@
-/**
- * The content of the version 5 demo (docs/phone-catalog.md, step 9d): the ready-made units as whole version 5 documents,
- * from backend/content/<language>/v5-units/<unit ID>.json, and the educator feed's sample posts.
- *
- * It reads nothing else for a unit: no `units.json`, no phone case, Bee Kingdom, Time Machine or Swarm beside it, no
- * `dev-units.json`. A unit is the one document, so what is there is what is played. Everything is checked as it is read,
- * and a mistake stops the server with the file and the problem.
- */
+/** Reviewed unit documents and localized sample feed posts. Each unit document contains all four games. */
 import { readdir } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import {
@@ -24,7 +17,7 @@ import {
   readJson,
   readPosts,
   type PostTranslation,
-} from './ready-content.ts';
+} from './content-files.ts';
 
 /** A ready-made unit: the document, with the ID it is named by */
 export type ReadyUnitV5 = UnitV5 & { id: string };

@@ -1,4 +1,4 @@
-import type { BeeSlot, FriendGender, StageNumber } from '@beesafe/shared';
+import type { AppId, BeeSlot, FriendGender, StageNumber } from '@beesafe/shared';
 import type { Expression } from '../queenb/drawing.ts';
 
 /** What people see about a stage. Its number is its place in the list; the rest is in @beesafe/shared STAGES */
@@ -67,204 +67,8 @@ export interface QueenBLines {
   };
 }
 
-/** Stage 1 for a unit in the template (pages/stage/phone-generic). The clues and the story come from the unit's s1 */
-export interface PhoneGenericText {
-  brief: { tag: string };
-  otherUnits: {
-    /** The brief's second line */
-    instructions: string;
-    /** Next to the number of clues */
-    mission: string;
-    endingTitle: string;
-    endingText: string;
-  };
-}
+/* ===== Stage 1, phone investigations (pages/stage/phone-investigation) ===== */
 
-/* ===== Stage 1 for the unit "feed" (pages/stage/phone-feed) ===== */
-
-export type FeedAppId = 'pixo' | 'msgs' | 'gallery' | 'notes' | 'web' | 'time' | 'notif' | 'settings';
-/** Pixo's tabs: the feed, Noa's profile and her activity */
-export type FeedTab = 'feed' | 'me' | 'act';
-/** The drawings of the posts (FeedArt) */
-export type FeedArtName =
-  'desk' | 'deskRaw' | 'beach' | 'beachRaw' | 'bottle' | 'cat' | 'drawing' | 'cake' | 'cakeRaw' | 'coffee';
-export type FeedActionId =
-  'mute' | 'hobby' | 'more' | 'likes' | 'del' | 'break' | 'night' | 'filter' | 'talk';
-/** The kinds of ordinary item, each with its general explanation */
-export type FeedOrdinaryKind =
-  | 'post'
-  | 'reason'
-  | 'profilePhoto'
-  | 'activity'
-  | 'photo'
-  | 'note'
-  | 'search'
-  | 'notification'
-  | 'dailyAverage'
-  | 'setting';
-
-/** An item of the phone a tap can find: a clue (a key of `clues`), or an ordinary item and why it is one */
-export interface FeedItem {
-  clue?: string;
-  ordinary?: string;
-}
-
-export interface FeedClue {
-  app: FeedAppId;
-  /** Its tab in Pixo; the feed when not given */
-  tab?: Exclude<FeedTab, 'feed'>;
-  title: string;
-  why: string;
-}
-
-export interface FeedPost {
-  account: string;
-  initial: string;
-  color: string;
-  detail: string;
-  sponsored?: boolean;
-  image: FeedArtName;
-  rawImage: FeedArtName;
-  caption: string;
-  likes: string;
-  behindTheScenes: FeedItem & { text: string };
-  reason: FeedItem & { text: string };
-}
-
-export interface FeedMessage extends FeedItem {
-  text: string;
-  time: string;
-  /** Noa wrote it */
-  mine?: boolean;
-}
-
-export interface FeedThread {
-  id: string;
-  name: string;
-  initial: string;
-  color: string;
-  preview: string;
-  time: string;
-  unread?: number;
-  days: readonly { date: string; messages: readonly FeedMessage[] }[];
-}
-
-export interface FeedAction {
-  id: FeedActionId;
-  title: string;
-  detail?: string;
-  /** How much it moves the meter */
-  effect: number;
-  /** It makes the feed worse; `why` says why */
-  harmful?: boolean;
-  why?: string;
-}
-
-/** A post in the preview of the fixed feed */
-export interface PreviewPost {
-  name: string;
-  text: string;
-  likes?: string;
-  color: string;
-}
-
-export interface PhoneFeedText {
-  clues: Readonly<Record<string, FeedClue>>;
-  clock: string;
-  lockScreen: {
-    code: string;
-    date: string;
-    notices: readonly { from: string; text: string }[];
-    hint: string;
-    wrongCode: string;
-    opened: string;
-  };
-  homeScreen: { date: string; screenTime: string };
-  apps: readonly { id: FeedAppId; name: string; color: string; badge?: number }[];
-  dock: readonly FeedAppId[];
-  posts: readonly FeedPost[];
-  profile: {
-    name: string;
-    initial: string;
-    stats: { posts: number; followers: number; following: number };
-    /** Places in `photos` */
-    photos: readonly number[];
-    archive: { title: string; detail: string; clue: string };
-  };
-  activity: {
-    items: readonly { text: string; time: string }[];
-    checks: { title: string; detail: string; clue: string };
-  };
-  threads: readonly FeedThread[];
-  photos: readonly { title: string; date: string; place: string }[];
-  photoBurst: {
-    title: string;
-    date: string;
-    count: number;
-    taken: string;
-    posted: string;
-    deleted: number;
-    clue: string;
-  };
-  notes: readonly {
-    id: string;
-    name: string;
-    preview: string;
-    entries: readonly (FeedItem & { date?: string; text: string })[];
-  }[];
-  searches: readonly (FeedItem & { query: string; time: string })[];
-  notifications: readonly (FeedItem & { from: string; text: string; time: string })[];
-  screenTime: {
-    dailyAverage: string;
-    detail: string;
-    hourlyUse: readonly number[];
-    nightHours: number;
-    clue: string;
-  };
-  settings: readonly {
-    title: string;
-    rows: readonly (FeedItem & { title: string; detail: string; isOn: boolean })[];
-  }[];
-  ordinary: Record<FeedOrdinaryKind, string>;
-  actions: readonly FeedAction[];
-  preview: {
-    friendReply: PreviewPost;
-    breakReminder: string;
-    sleepMode: string;
-    hobbies: readonly PreviewPost[];
-    perfectAccounts: readonly PreviewPost[];
-    morePerfect: PreviewPost;
-    friendPost: PreviewPost;
-  };
-  /** When the meter is high enough */
-  feedIsGood: string;
-  fix: { title: string; intro: string; meter: string; done: string };
-  conclusion: string;
-  brief: {
-    tag: string;
-    title: string;
-    story: readonly string[];
-    file: readonly { label: string; text: string }[];
-    mission: string;
-  };
-  end: { title: string; key: string };
-}
-
-/* ===== Stage 1 for the unit "stranger" (pages/stage/phone-investigation) ===== */
-
-export type CaseAppId =
-  | 'msgs'
-  | 'pixo'
-  | 'gallery'
-  | 'search'
-  | 'notes'
-  | 'web'
-  | 'time'
-  | 'settings'
-  | 'instagram'
-  | 'mail'
-  | 'calls'
-  | 'calendar';
 /** The drawings of the gallery and the posts (CaseArt) */
 export type CaseArtName =
   'sunset' | 'pizza' | 'drawing' | 'mountains' | 'stars' | 'flowers' | 'bike' | 'cake' | 'notebook' | 'ball';
@@ -413,8 +217,8 @@ export interface PhoneView {
   /** The time on the phone's status bar */
   clock: string;
   homeScreen: { date: string; temperature: string; weather: string };
-  apps: readonly { id: CaseAppId; name: string; color?: string; badge?: number }[];
-  dock: readonly CaseAppId[];
+  apps: readonly { id: AppId; name: string; color?: string; badge?: number }[];
+  dock: readonly AppId[];
   threads: readonly CaseThread[];
   /** The phone owner's own profile, shown as the other profiles are. A case without one has none */
   myProfile?: {
@@ -583,19 +387,15 @@ export interface TimeMachineStory {
 
 export interface TimeMachineText {
   brief: { title: string; text: string };
-  end: { key: string };
-  openingAlerts: readonly string[];
   plea: string;
   thanks: string;
   whySendBack: { title: string; text: string };
-  afterReplay: string;
-  photoCaptions: readonly string[];
   /** The three steps of the tour; `target` names the part of the machine the step lights: #scr the screen, #micw the stop and microphone buttons, #dialw the dial of time */
   tour: readonly { target: string; title: string; text: string }[];
   /** The language the browser's speech recognition listens in, and the words that stop the time */
   speechLang: string;
   stopWords: readonly string[];
-  levels: readonly TimeMachineLevel[];
+  levels: readonly Omit<TimeMachineLevel, 'msgs' | 'name' | 'avatar'>[];
   /** The alt text of each picture the messages use */
   images: Readonly<Record<string, string>>;
   /** For a unit in the template: what its own warning signs are played among */
@@ -717,13 +517,8 @@ export interface SwarmText {
 /** A topic suggested on the unit creation page */
 export interface UnitTopic {
   label: string;
-  /** The ready-made unit that answers this topic; without it the topic has no ready unit */
-  unitId?: string;
-  /** Words in a topic a teacher wrote that lead to that unit */
-  words?: RegExp;
 }
 
-/** The unit creation page (pages/teacher/create-unit) */
 export interface CreateUnitText {
   topics: readonly UnitTopic[];
 }
@@ -731,8 +526,6 @@ export interface CreateUnitText {
 export interface ContentSections {
   stages: readonly StageText[];
   queenb: QueenBLines;
-  phoneGeneric: PhoneGenericText;
-  phoneFeed: PhoneFeedText;
   beeKingdom: BeeKingdomText;
   timeMachine: TimeMachineText;
   swarm: SwarmText;

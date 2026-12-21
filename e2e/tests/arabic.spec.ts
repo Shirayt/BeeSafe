@@ -163,7 +163,7 @@ test('stage 1 in Arabic: Layan and Adam, the same evidence links solve the case,
   await page.locator('[data-collect="gift"]').click();
   await open('instagram', 'birthday');
   await page.locator('[data-collect="birthday"]').click();
-  await open('msgs', 'dani');
+  await open('messages', 'dani');
   await expect(page.locator('#view')).toContainText('آدم');
   await expect(page.locator('#view')).toContainText('مدرسة "التاج"');
   for (const key of ['guilt', 'birthday-msg', 'school-msg'])
@@ -222,7 +222,6 @@ test('in Arabic the teacher sees the server’s units translated, with the same 
   request,
 }) => {
   await newPlayer(page, request, 'teacher');
-  const v5 = test.info().project.name === 'v5-shared-specs';
   const { units } = (await (await page.request.get('/api/units?lang=ar')).json()) as {
     units: { unit: { id: string; lang: string; title: string } }[];
   };
@@ -231,7 +230,6 @@ test('in Arabic the teacher sees the server’s units translated, with the same 
     ['bully', 'ar'],
     ['share', 'ar'],
     ['feed', 'ar'],
-    ...(v5 ? [] : [['missing-package', 'ar']]),
   ]);
   await page.goto('/?lang=ar');
   await expect(page).toHaveTitle('BeeSafe · مساري');

@@ -8,9 +8,9 @@ import type {
   SaveStageStateRequest,
   ScoreView,
   StageStateView,
-  UnitView,
   UpdatePlayerRequest,
 } from '@beesafe/shared';
+import type { UnitViewV5 } from '@beesafe/shared';
 import { http, HttpResponse } from 'msw';
 import { applyChanges } from '../api/me.ts';
 import { player as makePlayer, unitView } from './fixtures.ts';
@@ -19,11 +19,12 @@ import { swarmOfReady } from './swarms.ts';
 import { timeMachineOf } from './time-machines.ts';
 import { phoneCaseOf } from './phone-cases.ts';
 import { server } from './server.ts';
+import bully from '../../../backend/content/he/v5-units/bully.json';
 
 export interface StudentApiOptions {
   player?: Partial<Player>;
   scores?: ScoreView[];
-  units?: UnitView[];
+  units?: UnitViewV5[];
   /** What the stages saved, by "unitId/key" */
   stageState?: Record<string, JsonValue>;
 }
@@ -40,17 +41,6 @@ export interface StudentApi {
 /** Stages 1, 2, 3 and 4 of a unit in the template: six clues, the safe messages among them, warnings, and a friend
     to help */
 export const TEMPLATE_STAGES = {
-  s1: {
-    case: 'מה קרה לרון?',
-    intro: 'רון מקבל הודעות פוגעות בקבוצת הכיתה.',
-    clues: [1, 2, 3, 4, 5, 6].map((n) => ({
-      title: `ראיה ${String(n)}`,
-      text: `הודעה חשודה ${String(n)}`,
-      why: `כי ${String(n)}`,
-      ...(n === 1 && { step: 'לעג' }),
-    })),
-    lesson: 'מילים יכולות לפגוע.',
-  },
   s2: {
     messages: [1, 2, 3, 4, 5, 6].map((n) => ({
       from: 'חבר',
@@ -65,14 +55,22 @@ export const TEMPLATE_STAGES = {
     chatName: 'אורי',
     warnings: [
       {
+        id: 'f0',
         screen: 'chat',
         text: 'שלחי תמונה שלך',
         sign: 'בקשת תמונה',
         why: 'לא שולחים תמונות',
         reply: 'לא שולחת.',
       },
-      { screen: 'group', text: 'מי רוצה להיפגש?', sign: 'פגישה', why: 'לא נפגשים עם זרים', reply: 'לא באה.' },
-      { text: 'קישור למתנה', sign: 'קישור', why: 'קישור לא מוכר מסוכן', reply: 'לא לוחצת.' },
+      {
+        id: 'f1',
+        screen: 'group',
+        text: 'מי רוצה להיפגש?',
+        sign: 'פגישה',
+        why: 'לא נפגשים עם זרים',
+        reply: 'לא באה.',
+      },
+      { id: 'f2', text: 'קישור למתנה', sign: 'קישור', why: 'קישור לא מוכר מסוכן', reply: 'לא לוחצת.' },
     ],
     tricky: [{ screen: 'chat', text: 'מה שלומך?', why: 'שאלה רגילה' }],
     story: { plea: 'עזרי לי עם בריונים', thanks: 'תודה על העזרה' },
@@ -89,28 +87,29 @@ export const TEMPLATE_STAGES = {
 };
 
 /** The ready-made units, as the map lists them: the default unit first */
-export const READY_UNITS: UnitView[] = [
+export const READY_UNITS: UnitViewV5[] = [
   {
-    ...unitView({ id: 'stranger', title: 'הזר ברשת', summary: 'מי באמת מאחורי ההודעה?', rich: true }),
-    phoneCase: phoneCaseOf('stranger', 'he'),
-    beeKingdom: beeKingdomOf('stranger', 'he'),
-    timeMachine: timeMachineOf('stranger', 'he'),
-    swarm: swarmOfReady('stranger', 'he'),
+    ...unitView({ id: 'stranger', title: 'הזר ברשת', summary: 'מי באמת מאחורי ההודעה?' }),
   },
-  unitView({ id: 'bully', title: 'בריונות ברשת', summary: 'כשמילים פוגעות', ...TEMPLATE_STAGES }),
+  unitView({
+    id: 'bully',
+    title: 'בריונות ברשת',
+    summary: 'כשמילים פוגעות',
+    s1: bully.s1,
+    ...TEMPLATE_STAGES,
+  }),
   unitView({ id: 'feed', title: 'הפיד', summary: 'מה רואים ומה לא', demo: true }),
   {
     ...unitView({
       id: 'missing-package',
       title: 'החבילה שנעלמה',
       summary: 'איך מזהים הודעת משלוח מזויפת',
-      rich: true,
       demo: true,
+      s1: phoneCaseOf('missing-package', 'he'),
+      s2: beeKingdomOf('missing-package', 'he'),
+      s3: timeMachineOf('missing-package', 'he'),
+      s4: swarmOfReady('missing-package', 'he'),
     }),
-    phoneCase: phoneCaseOf('missing-package', 'he'),
-    beeKingdom: beeKingdomOf('missing-package', 'he'),
-    timeMachine: timeMachineOf('missing-package', 'he'),
-    swarm: swarmOfReady('missing-package', 'he'),
   },
 ];
 

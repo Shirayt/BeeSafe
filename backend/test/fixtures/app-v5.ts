@@ -1,30 +1,29 @@
-// The version 5 demo as the server builds it on UNITS_V5_DEMO: a memory store, the ready-made version 5 units, two teachers
-// and two students signed in.
+// The unit API with a memory store, the ready-made catalog, two teachers and two students signed in.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { UserRole } from '@beesafe/shared';
 import type { Express } from 'express';
 import { createApp } from '../../src/app.ts';
 import { sessionDigest } from '../../src/auth/digests.ts';
-import { createV5DemoContainer, type ContainerV5, type V5DemoOptions } from '../../src/container-v5.ts';
+import { createContainer, type Container, type ContainerOptions } from '../../src/container.ts';
 import type { GenerationSettings } from '../../src/generation/setup.ts';
 import { CLIENT_ORIGIN, memoryLogger, OTHER_STUDENT, STUDENT } from './app.ts';
 import { ME, OTHER } from './services.ts';
 
 export async function testAppV5(
-  generation: V5DemoOptions['generation'] = {},
+  generation: ContainerOptions['generation'] = {},
   /** Generation settings and registered vendors, as the server would read them */
   {
     settings = {},
     plugins,
-  }: { settings?: Partial<GenerationSettings>; plugins?: V5DemoOptions['plugins'] } = {},
+  }: { settings?: Partial<GenerationSettings>; plugins?: ContainerOptions['plugins'] } = {},
 ): Promise<{
   app: Express;
   teacherCookie: string;
   otherTeacherCookie: string;
   studentCookie: string;
   otherStudentCookie: string;
-  repositories: ContainerV5['repositories'];
+  repositories: Container['repositories'];
   /** The ready-made units: the IDs the container reports */
   readyUnitIds: string[];
   /** What the server logged, parsed */
@@ -33,7 +32,7 @@ export async function testAppV5(
   ids: { teacher: string; student: string };
 }> {
   const { logger, lines } = memoryLogger();
-  const container = await createV5DemoContainer({ DATA_STORE: 'memory', ...settings }, logger, {
+  const container = await createContainer({ DATA_STORE: 'memory', ...settings }, logger, {
     generation,
     ...(plugins && { plugins }),
   });
@@ -54,7 +53,7 @@ export async function testAppV5(
   }
   return {
     app: createApp({
-      config: { CLIENT_ORIGIN, TRUST_PROXY_HOPS: 0, UNITS_V5_DEMO: true },
+      config: { CLIENT_ORIGIN, TRUST_PROXY_HOPS: 0 },
       container,
       logger,
     }),

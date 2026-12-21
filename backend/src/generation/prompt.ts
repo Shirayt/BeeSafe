@@ -81,7 +81,7 @@ export function systemPrompt(lang: GenerationLang, reference?: UnitV5): string {
     '- Write QueenB (the guide bee) as a warm, short voice: an "opening" for stages 1, 2 and 4, and "hints" (3 to 5) in every stage. Stage 3 takes hints only.',
     '',
     '## The unit',
-    `Fields: templateVersion (the number 5), lang, title, summary (one sentence), skills (exactly ${String(unit.skills)}, each up to ${String(unit.skillLength)} characters), s1, s2, s3, s4. Do not write ${SERVER_FIELDS_V5.map((name) => `"${name}"`).join(', ')} or "rich": the site sets them.`,
+    `Fields: templateVersion (the number 5), lang, title, summary (one sentence), skills (exactly ${String(unit.skills)}, each up to ${String(unit.skillLength)} characters), s1, s2, s3, s4. Do not write ${SERVER_FIELDS_V5.map((name) => `"${name}"`).join(', ')} because the site sets them.`,
     `Every text is at most ${String(unit.text)} characters. An ID is a short English name (letters, digits, dashes), at most ${String(unit.id)}, unique inside its list.`,
     '',
     '## Stage 1, s1: the phone case',

@@ -4,6 +4,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  // The server, its tests and its scripts all run in Node, so one project checks them all
+  // Check the server, tools, and test fixtures.
   "include": ["src", "test", "scripts"]
 }

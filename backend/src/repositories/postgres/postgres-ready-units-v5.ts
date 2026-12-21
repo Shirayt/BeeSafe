@@ -2,8 +2,7 @@
  * The ready-made version 5 units, read from the database (docs/phone-catalog.md, section 20, B1). The same shape as
  * `loadReadyContentV5` gives from the files, so the catalog does not know where they came from.
  *
- * Only approved ready-made units whose translation is a version 5 document are read. A version 4 row is not an error:
- * until the conversion, every ready-made unit is still version 4, and the server reports how many it skipped.
+ * Only approved ready-made units with current translations are read.
  *
  * One broken row never stops the server, as in the other repositories: it is reported and left out. A unit is left out
  * when its original (the translation in `original_lang`) is missing or does not fit the template; a translation is left
@@ -38,14 +37,11 @@ export async function loadReadyUnitsV5(db: Db, warn: (message: string) => void):
   );
   const units: ReadyUnitV5[] = [];
   const translations: ReadyUnitV5[] = [];
-  const skippedV4 = new Set<string>();
   const ids = [...new Set(rows.map(({ id }) => id))];
   for (const id of ids) {
     const ofUnit = rows.filter((row) => row.id === id);
     if (ofUnit.some(({ templateVersion }) => templateVersion !== 5)) {
-      /* A unit is converted whole, in one transaction, so a unit with a version 4 row is not version 5 yet */
-      if (ofUnit.every(({ templateVersion }) => templateVersion !== 5)) skippedV4.add(id);
-      else warn(`The ready-made unit "${id}" has version 5 and older translations together: left out`);
+      warn(`The ready-made unit "${id}" has translations outside the current template: left out`);
       continue;
     }
     const originalRow = ofUnit.find(({ lang, originalLang }) => lang === originalLang);
@@ -70,10 +66,6 @@ export async function loadReadyUnitsV5(db: Db, warn: (message: string) => void):
       translations.push(translation);
     }
   }
-  if (skippedV4.size)
-    warn(
-      `${String(skippedV4.size)} ready-made units are not version 5 yet and are not served: ${[...skippedV4].join(', ')}`,
-    );
   return { units, translations };
 }
 

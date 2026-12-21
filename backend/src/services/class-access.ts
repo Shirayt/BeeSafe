@@ -6,9 +6,9 @@
  */
 import type { Classroom } from '@beesafe/shared';
 import { NotFoundError } from '../errors/app-error.ts';
-import type { Repositories } from '../repositories/repositories.ts';
+import type { SharedRepositories } from '../repositories/repositories.ts';
 
-type ClassRepositories = Pick<Repositories, 'classes' | 'organizations'>;
+type ClassRepositories = Pick<SharedRepositories, 'classes' | 'organizations'>;
 
 /** The class, when it is the teacher's to act on, and otherwise NotFoundError */
 export async function requireOwnedClass(

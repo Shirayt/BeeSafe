@@ -27,12 +27,20 @@ import {
 import type { Account } from '../education.ts';
 import { validEducation } from './education-integrity.ts';
 
-/** A unit as saved. Its content is read as plain JSON: the units repository upgrades and checks it */
+/** A saved unit row. The units repository validates its JSON against the current unit template when reading it. */
 export interface UnitRow {
   id: string;
   unit: JsonRecord;
   createdBy: string;
   createdAt: string;
+  document?:
+    | {
+        updatedAt: string;
+        revision: string;
+        source: 'teacher' | 'ai';
+        status: 'draft' | 'review' | 'approved';
+      }
+    | undefined;
 }
 
 export interface LocalData extends z.infer<z.ZodObject<typeof educationFields>> {
@@ -68,9 +76,17 @@ const unitRowSchema = z.strictObject({
   unit: z.record(z.string(), z.unknown()),
   createdBy: z.string(),
   createdAt: dateTime,
+  document: z
+    .strictObject({
+      updatedAt: dateTime,
+      revision: z.string(),
+      source: z.enum(['teacher', 'ai']),
+      status: z.enum(['draft', 'review', 'approved']),
+    })
+    .optional(),
 }) satisfies z.ZodType<UnitRow>;
 
-const legacySchema = z.strictObject({
+const format2Schema = z.strictObject({
   format: z.literal(2),
   players: z.array(playerSchema),
   units: z.array(unitRowSchema),
@@ -80,7 +96,7 @@ const legacySchema = z.strictObject({
   feedReactions: z.array(feedReactionSchema),
 });
 
-export const localDataSchema = legacySchema
+export const localDataSchema = format2Schema
   .extend({ format: z.literal(4), ...educationFields })
   .refine(validEducation, 'Invalid education references or duplicate records') satisfies z.ZodType<LocalData>;
 
@@ -146,7 +162,7 @@ function addClassOwners(json: unknown): unknown {
 function addEducation(json: unknown): unknown {
   const old = upgradeStages(json);
   if (!isRecord(old) || old.format !== 2) return old;
-  const parsed = legacySchema.safeParse(old);
+  const parsed = format2Schema.safeParse(old);
   if (!parsed.success)
     throw new InvalidDataError(
       'Legacy file is not in the shape the store keeps: ' + z.prettifyError(parsed.error),

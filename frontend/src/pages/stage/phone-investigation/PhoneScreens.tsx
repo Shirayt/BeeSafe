@@ -1,7 +1,8 @@
+import type { AppId } from '@beesafe/shared';
 import { m } from 'motion/react';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CaseAppId, CaseCall, CaseThread, PhoneView } from '../../../content/types.ts';
+import type { CaseCall, CaseThread, PhoneView } from '../../../content/types.ts';
 import { APP_COLORS, APP_ICONS, calendarIcon } from './app-icons.tsx';
 import { Visual, type StoryPictures } from './art.tsx';
 import { CHART_HOURS, PHOTO_YEAR, threadPhoto } from './case-items.ts';
@@ -15,7 +16,7 @@ export interface ScreenProps {
   go: (screen: Screen) => void;
 }
 
-const appName = (story: PhoneView, id: CaseAppId) => story.apps.find((app) => app.id === id)?.name ?? '';
+const appName = (story: PhoneView, id: AppId) => story.apps.find((app) => app.id === id)?.name ?? '';
 
 export function AppBar({
   title,
@@ -144,7 +145,7 @@ export function HomeScreen({ story, go }: ScreenProps) {
   /* The calendar's icon shows today, as on a real phone */
   const today = Number(story.calendar?.today.slice(8) ?? 0);
   /* Each app's flat colour (APP_COLORS), the same as on the board's cards */
-  const icon = (id: CaseAppId, order: number) => (
+  const icon = (id: AppId, order: number) => (
     <m.span
       className="icon"
       style={{ background: APP_COLORS[id] }}
@@ -190,14 +191,14 @@ export function MessagesApp({ story, go, arg }: ScreenProps & { arg?: string | u
     return (
       <>
         <AppBar
-          title={appName(story, 'msgs')}
+          title={appName(story, 'messages')}
           subtitle={t('phoneInvestigation.phone.threads', { count: story.threads.length })}
           go={go}
         />
         <div className="list">
           {story.threads.map((row) => (
             <Collectible key={row.id} className="list-row">
-              <GoButton to={{ app: 'msgs', arg: row.id }} go={go} className="list-link">
+              <GoButton to={{ app: 'messages', arg: row.id }} go={go} className="list-link">
                 <Avatar thread={row} pictures={story} />
                 <span className="main">
                   <b>{row.name}</b>
@@ -218,7 +219,7 @@ export function MessagesApp({ story, go, arg }: ScreenProps & { arg?: string | u
       <AppBar
         title={thread.name}
         subtitle={thread.status}
-        back="msgs"
+        back="messages"
         avatar={<Avatar thread={thread} pictures={story} />}
         go={go}
       />
@@ -462,7 +463,11 @@ export function BrowserApp({ story, go }: ScreenProps) {
   const { t } = useTranslation();
   return (
     <>
-      <AppBar title={appName(story, 'web')} subtitle={t('phoneInvestigation.phone.searchHistory')} go={go} />
+      <AppBar
+        title={appName(story, 'browser')}
+        subtitle={t('phoneInvestigation.phone.searchHistory')}
+        go={go}
+      />
       <div className="list">
         {story.webHistory.map(({ id, query, time, site }) => (
           <ListRow
@@ -480,12 +485,16 @@ export function BrowserApp({ story, go }: ScreenProps) {
 
 export function ScreenTimeApp({ story, go }: ScreenProps) {
   const { t } = useTranslation();
-  if (!story.screenTime) return <AppBar title={appName(story, 'time')} go={go} />;
+  if (!story.screenTime) return <AppBar title={appName(story, 'screen-time')} go={go} />;
   const { id, dailyAverage, change, hourlyUse, nightHours, mostUsed } = story.screenTime;
   const peak = Math.max(1, ...hourlyUse);
   return (
     <>
-      <AppBar title={appName(story, 'time')} subtitle={t('phoneInvestigation.phone.thisWeek')} go={go} />
+      <AppBar
+        title={appName(story, 'screen-time')}
+        subtitle={t('phoneInvestigation.phone.thisWeek')}
+        go={go}
+      />
       <div className="pad">
         <Collectible className="tile">
           <small>{t('phoneInvestigation.phone.dailyAverage')}</small>

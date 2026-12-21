@@ -4,7 +4,7 @@ import { demoCredentials, seedDemo, type DemoUser } from '../../scripts/demo-dat
 import { temporaryFolder } from '../fixtures/temporary-folder.ts';
 import { migratedDatabase, pgliteDb } from '../fixtures/pglite.ts';
 import { identityDigest } from '../../src/auth/digests.ts';
-import { createPostgresRepositories } from '../../src/repositories/postgres/create-postgres-repositories.ts';
+import { createPostgresSharedRepositories } from '../../src/repositories/postgres/create-postgres-shared-repositories.ts';
 
 test('two demo runs reuse credentials, identities and memberships without resetting players', async () => {
   const file = join(await temporaryFolder(), 'demo.json');
@@ -19,7 +19,7 @@ test('two demo runs reuse credentials, identities and memberships without resett
   const pg = await migratedDatabase();
   try {
     const db = pgliteDb(pg);
-    const repos = createPostgresRepositories(db);
+    const repos = createPostgresSharedRepositories(db);
     const first = await demoCredentials(file, 'demo');
     await seedDemo(db, first, key, ensure);
     await db.query("update players set address_form='neutral'");

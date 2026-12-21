@@ -1,4 +1,4 @@
-import type { UnitView } from '@beesafe/shared';
+import type { UnitViewV5 } from '@beesafe/shared';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { currentUnitQuery, unitsQuery } from '../../api/units.ts';
@@ -77,8 +77,8 @@ function UnitMap({
   teacher,
 }: {
   bee: MapBee;
-  listed: UnitView[];
-  current: UnitView;
+  listed: UnitViewV5[];
+  current: UnitViewV5;
   teacher: boolean;
 }) {
   const { player, scores, look } = bee;

@@ -1,16 +1,15 @@
-// Step 9c.2 of docs/phone-catalog.md: version 5 units saved and read back, on storage of their own (memory, and PGlite with
-// the real migrations). Nothing here touches the live version 4 repositories, and a test checks they are unaffected.
+// Run the unit repository contract against the local store and PostgreSQL.
+import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
-import { loadReadyContent } from '../../src/content/ready-content.ts';
+import { FileStore } from '../../src/repositories/local/file-store.ts';
 import { LocalUnitsV5Repository } from '../../src/repositories/local/local-units-v5.repository.ts';
-import { createPostgresRepositories } from '../../src/repositories/postgres/create-postgres-repositories.ts';
 import { PostgresUnitsV5Repository } from '../../src/repositories/postgres/postgres-units-v5.repository.ts';
-import { syncReadyContent } from '../../src/repositories/postgres/sync-ready-content.ts';
-import { content } from '../fixtures/content.ts';
 import { emptyTables, migratedDatabase, pgliteDb } from '../fixtures/pglite.ts';
+import { seedContent } from '../fixtures/seed-content.ts';
 import { unitsV5RepositoryContract } from './contracts/units-v5.contract.ts';
 import { PLAYER_1, PLAYER_2 } from './contracts/setup.ts';
 import { draftV5 } from '../fixtures/units-v5.ts';
+import { temporaryFolder } from '../fixtures/temporary-folder.ts';
 
 const pg = await migratedDatabase();
 const db = pgliteDb(pg);
@@ -18,7 +17,7 @@ const warn = vi.fn();
 
 const postgres = async () => {
   await emptyTables(pg);
-  await syncReadyContent(db, content);
+  await seedContent(db);
   await db.query('insert into players (id) values ($1), ($2)', [PLAYER_1, PLAYER_2]);
   warn.mockClear();
   return new PostgresUnitsV5Repository(db, warn);
@@ -26,6 +25,18 @@ const postgres = async () => {
 
 describe('on memory', () => {
   unitsV5RepositoryContract(() => Promise.resolve(new LocalUnitsV5Repository()));
+});
+
+test('a local draft survives reopening the file and keeps its edit revision', async () => {
+  const file = join(await temporaryFolder(), 'units.json');
+  const open = async () => new LocalUnitsV5Repository({}, await FileStore.open(file));
+  const created = await (await open()).create({ unit: draftV5(), createdBy: PLAYER_1, source: 'teacher' });
+
+  const reopened = await open();
+  expect(await reopened.findById(created.unit.id)).toEqual(created);
+  const published = await reopened.publish(created.unit.id, { revision: created.revision });
+  expect(published?.status).toBe('approved');
+  expect(await (await open()).findById(created.unit.id)).toEqual(published);
 });
 
 describe('on Postgres', () => {
@@ -114,7 +125,7 @@ describe('on Postgres', () => {
     ).toEqual(ready);
   });
 
-  test('an edit never reaches a ready-made unit, or a unit of version 4', async () => {
+  test('an edit never reaches a ready-made unit', async () => {
     const units = await postgres();
     expect(
       await units.update('stranger', { unit: draftV5(), expected: { revision: 'x', status: 'draft' } }),
@@ -142,9 +153,9 @@ describe('on Postgres', () => {
       }),
     ).rejects.toThrow();
     expect(await db.query('select count(*)::int as n from units')).toEqual(before);
-    expect(
-      await db.query('select count(*)::int as n from unit_translations where template_version = 5'),
-    ).toEqual([{ n: 0 }]);
+    expect(await db.query("select count(*)::int as n from unit_translations where status = 'draft'")).toEqual(
+      [{ n: 0 }],
+    );
   });
 
   test('a saved document that stopped fitting the template is reported and left out', async () => {
@@ -155,25 +166,5 @@ describe('on Postgres', () => {
     ]);
     expect(await units.findById(created.unit.id)).toBeNull();
     expect(warn).toHaveBeenCalledOnce();
-  });
-
-  test('the live version 4 repositories and the four production units are unaffected', async () => {
-    const units = await postgres();
-    const live = createPostgresRepositories(db, warn);
-    const production = await loadReadyContent(undefined, undefined, { hideDevUnits: true });
-    await syncReadyContent(db, production);
-    const before = await db.query(
-      'select id, source, status from units where source = $1 order by position',
-      ['ready'],
-    );
-    await units.create({ unit: draftV5(), createdBy: PLAYER_1, source: 'teacher' });
-    expect(
-      await db.query('select id, source, status from units where source = $1 order by position', ['ready']),
-    ).toEqual(before);
-    /* The ready-made units list exactly as before; the version 5 row is not a version 4 unit, so version 4 leaves it out
-       (and says so), which is why nothing serves it before the cutover */
-    expect((await live.units.listForPlayer(PLAYER_1)).map(({ unit }) => unit.id)).toEqual(
-      production.units.map(({ unit }) => unit.id),
-    );
   });
 });

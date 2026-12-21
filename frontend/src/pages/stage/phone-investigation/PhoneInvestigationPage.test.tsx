@@ -5,7 +5,7 @@ import { UNLOCK_DELAY_MS } from '../../../hooks/use-stage-progress.ts';
 import { renderApp } from '../../../test/render.tsx';
 import { mockStudentApi, type StudentApiOptions } from '../../../test/student-api.ts';
 
-/* The test unit `stranger` is rich, so it plays this page, with the story of content/he/phone-investigation.ts */
+/* Use the reviewed Stranger investigation. */
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -73,7 +73,7 @@ async function collectProfileAndSchool(user: User) {
   await user.click(addButton('נועה 🌸'));
   await user.click(button('מסך הבית'));
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'dani'));
+  await user.click(goButton('messages', 'dani'));
   await user.click(addButton(SCHOOL_TEXT));
 }
 
@@ -134,7 +134,7 @@ test('an item goes on the board with where and when it is from, once, and the bo
   const user = userEvent.setup();
   await start(user);
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'dani'));
+  await user.click(goButton('messages', 'dani'));
   const add = addButton('ראיתי שיום ההולדת שלך ב־14 במרץ, מזל טוב באיחור!');
   await user.click(add);
   expect(add).toBeDisabled();
@@ -217,7 +217,7 @@ test('two cards that make no pair, and a card picked twice', async () => {
   await user.click(addButton('נועה 🌸'));
   await user.click(button('מסך הבית'));
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'dani'));
+  await user.click(goButton('messages', 'dani'));
   await user.click(addButton('ראיתי שיום ההולדת שלך ב־14 במרץ, מזל טוב באיחור!'));
   const [first, second] = cards();
   if (!first || !second) throw new Error('Two cards');
@@ -628,7 +628,7 @@ test('Mom’s chat has Noa’s draft in the box for writing, not sent, and it ca
   const user = userEvent.setup();
   await start(user);
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'mom'));
+  await user.click(goButton('messages', 'mom'));
   const draft = screen.getByText(/אמא, אני רוצה לספר לך משהו/).closest('[data-item]');
   if (!(draft instanceof HTMLElement)) throw new Error('No draft');
   expect(draft).toHaveClass('draft');
@@ -675,7 +675,7 @@ test('Dani’s chat: five of his messages are evidence, and the rest of the chat
   const user = userEvent.setup();
   await start(user);
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'dani'));
+  await user.click(goButton('messages', 'dani'));
   expect(document.querySelectorAll('#view [data-collect]')).toHaveLength(5);
   const ordinary = screen.getByText('היי! ראיתי אותך במשחק, את ממש טובה!');
   expect(ordinary.closest('[data-item]')).toBeNull();
@@ -683,7 +683,7 @@ test('Dani’s chat: five of his messages are evidence, and the rest of the chat
   /* Talia's message asking for help is the one item of her chat */
   await user.click(button('מסך הבית'));
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'talia'));
+  await user.click(goButton('messages', 'talia'));
   expect(document.querySelectorAll('#view [data-collect]')).toHaveLength(1);
   expect(addButton('אני חושבת שמשהו לא בסדר. אני צריכה את העזרה שלך.')).toBeEnabled();
 });
@@ -734,7 +734,7 @@ test('two distractors make no link: the same "no link" answer, no XP and no coun
   await user.click(addButton('הכרתי מישהו במשחק. הוא ממש נחמד ומצחיק'));
   await user.click(button('מסך הבית'));
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'mom'));
+  await user.click(goButton('messages', 'mom'));
   await user.click(addButton('נועה, ראיתי אור בחדר שלך באמצע הלילה. הכול בסדר?'));
   expect(cards()).toHaveLength(2);
   await user.click(linkButton('הכרתי מישהו במשחק'));
@@ -796,7 +796,7 @@ test('every card has a light bulb, and none in the phone: it shows where the lin
   const user = userEvent.setup();
   await start(user);
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'dani'));
+  await user.click(goButton('messages', 'dani'));
   expect(document.querySelector('#view .ev-hint')).toBeNull();
   await user.click(addButton('אחרי שנתתי לך מתנה, חשבתי שאת סומכת עליי.'));
   const bulb = hintButton('אחרי שנתתי לך מתנה');

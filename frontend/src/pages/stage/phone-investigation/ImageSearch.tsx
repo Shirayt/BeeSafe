@@ -41,7 +41,7 @@ export function ImageSearch({ story, go, scanned: found, onScanned }: ImageSearc
   const sound = useSound();
   const timeouts = useTimeouts();
   const calm = useReducedMotion();
-  const appName = story.apps.find((app) => app.id === 'search')?.name ?? '';
+  const appName = story.apps.find((app) => app.id === 'image-search')?.name ?? '';
   const choices: Choice[] = [
     ...story.imageSearch.flatMap(({ of }) => {
       const profile = story.profiles.find(({ id }) => id === of);

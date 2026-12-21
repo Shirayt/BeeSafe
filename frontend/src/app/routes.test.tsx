@@ -41,12 +41,9 @@ test('a stage loads its unit and shows it in the stage header', async () => {
   mockStudentApi();
   server.use(
     http.get('/api/units/bully', () =>
-      /* A rich unit comes with its Bee Kingdom, as the server sends it */
+      /* Render Bee Kingdom with the stage data inside the unit */
       HttpResponse.json({
-        unit: {
-          ...unitView({ id: 'bully', title: 'בריונות', rich: true }),
-          beeKingdom: beeKingdomOf('stranger', 'he'),
-        },
+        unit: unitView({ id: 'bully', title: 'בריונות', s2: beeKingdomOf('stranger', 'he') }),
       }),
     ),
   );

@@ -1,36 +1,45 @@
-/**
- * The composition root: the one place that decides which implementation each part gets, and builds everything
- * once, when the server starts: the repositories, then the services that use them, then the controllers that use
- * the services. Nothing else imports an implementation; everything else gets what it needs passed in.
- */
-import type { AuthProvider } from './auth/auth-provider.ts';
-import { supabaseAuthProvider } from './auth/supabase-auth-provider.ts';
+/** Assembles the generic unit catalog and services for the configured storage backend. */
 import type { Config } from './config/env.ts';
 import { AuthController } from './controllers/auth.controller.ts';
 import { ClassAssignmentsController } from './controllers/class-assignments.controller.ts';
-import { ClassAssignmentsService } from './services/class-assignments.service.ts';
 import { FeedController } from './controllers/feed.controller.ts';
 import { MeController } from './controllers/me.controller.ts';
-import { UnitsController } from './controllers/units.controller.ts';
+import { UnitsV5Controller } from './controllers/units-v5.controller.ts';
+import { loadReadyContentV5, type ReadyContentV5 } from './content/ready-content-v5.ts';
+import { resolveAuthProvider } from './auth/resolve-auth-provider.ts';
 import type { UnitsHandlers } from './routes/units.routes.ts';
-import { loadReadyContent } from './content/ready-content.ts';
 import type { Logger } from './logger.ts';
-import { createLocalRepositories } from './repositories/local/create-local-repositories.ts';
+import { createLocalSharedRepositories } from './repositories/local/create-local-shared-repositories.ts';
+import { createPostgresSharedRepositories } from './repositories/postgres/create-postgres-shared-repositories.ts';
+import { postgresDb, type Db } from './repositories/postgres/db.ts';
+import { loadReadyUnitsV5 } from './repositories/postgres/postgres-ready-units-v5.ts';
+import { PostgresUnitsV5Repository } from './repositories/postgres/postgres-units-v5.repository.ts';
+import type { UnitsV5Repository } from './repositories/units-v5.repository.ts';
+import type { AuthProvider } from './auth/auth-provider.ts';
+import { LocalUnitsV5Repository } from './repositories/local/local-units-v5.repository.ts';
 import { FileStore } from './repositories/local/file-store.ts';
 import { MemoryStore } from './repositories/local/memory-store.ts';
-import { createPostgresRepositories } from './repositories/postgres/create-postgres-repositories.ts';
-import { postgresDb } from './repositories/postgres/db.ts';
-import { syncReadyContent } from './repositories/postgres/sync-ready-content.ts';
-import type { Repositories } from './repositories/repositories.ts';
+import type { SharedRepositories } from './repositories/repositories.ts';
 import { AuthService } from './services/auth.service.ts';
+import { ClassAssignmentsService } from './services/class-assignments.service.ts';
 import { FeedService } from './services/feed.service.ts';
 import { PlayersService } from './services/players.service.ts';
 import { ProgressService } from './services/progress.service.ts';
-import { UnitsService } from './services/units.service.ts';
+import { GENERATION_PLUGINS } from './generation/plugins.ts';
+import {
+  describeGeneration,
+  resolveGeneration,
+  UnavailableGeneration,
+  type DraftWriter,
+  type GenerationPlugins,
+  type GenerationSettings,
+} from './generation/setup.ts';
+import { UnitGenerationService, type UnitGenerationOptions } from './services/unit-generation.service.ts';
+import { UnitsV5Catalog } from './services/units-v5-catalog.service.ts';
+import { UnitsV5Service } from './services/units-v5.service.ts';
 
 export interface Container {
-  repositories: Repositories;
-  /** The ready-made units a class can be assigned */
+  repositories: SharedRepositories;
   readyUnitIds: string[];
   controllers: {
     auth: AuthController;
@@ -41,90 +50,183 @@ export interface Container {
   };
 }
 
-/** The parts the container takes from outside, so tests can fix them */
 export interface ContainerOptions {
   now?: () => Date;
-  /** Checks passwords in place of Supabase. Refused unless NODE_ENV is `test` */
   testProvider?: AuthProvider;
+  generation?: Partial<UnitGenerationOptions>;
+  plugins?: GenerationPlugins;
+  /** A test database in place of DATABASE_URL. */
+  db?: Db;
 }
 
-/** Who checks passwords: the test provider (tests only), or Supabase. Production does not start without Supabase and its key */
-export function resolveAuthProvider(
-  config: Pick<Config, 'SUPABASE_URL' | 'SUPABASE_PUBLISHABLE_KEY' | 'LOGIN_ID_HMAC_KEY'> &
-    Partial<Pick<Config, 'NODE_ENV'>>,
-  testProvider?: AuthProvider,
-): AuthProvider | null {
-  const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, LOGIN_ID_HMAC_KEY } = config;
-  if (testProvider && config.NODE_ENV !== 'test')
-    throw new Error('Test authentication is restricted to tests');
-  const provider =
-    testProvider ??
-    (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY
-      ? supabaseAuthProvider(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
-      : null);
-  if (config.NODE_ENV === 'production' && (!provider || !LOGIN_ID_HMAC_KEY))
-    throw new Error('Production needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and LOGIN_ID_HMAC_KEY');
-  return provider;
-}
+/** The generation settings, as each container takes them: all optional, the mock by default */
+type GenerationConfig = Partial<GenerationSettings>;
 
-export async function createContainer(
-  config: Pick<
-    Config,
-    | 'DATA_STORE'
-    | 'DATA_FILE'
-    | 'DATABASE_URL'
-    | 'SUPABASE_URL'
-    | 'SUPABASE_PUBLISHABLE_KEY'
-    | 'LOGIN_ID_HMAC_KEY'
-  > &
-    Partial<Pick<Config, 'NODE_ENV' | 'UNITS_V5_DEMO' | 'UNITS_V5'>>,
+async function createLocalContainer(
+  config: Pick<Config, 'LOGIN_ID_HMAC_KEY' | 'SUPABASE_URL' | 'SUPABASE_PUBLISHABLE_KEY'> &
+    Partial<Pick<Config, 'NODE_ENV' | 'DATA_STORE' | 'DATA_FILE'>> &
+    GenerationConfig,
   logger: Logger,
-  { now = () => new Date(), testProvider }: ContainerOptions = {},
+  { now = () => new Date(), testProvider, generation, plugins }: ContainerOptions = {},
 ): Promise<Container> {
-  const { DATA_STORE, DATA_FILE, DATABASE_URL, LOGIN_ID_HMAC_KEY } = config;
-  const production = config.NODE_ENV === 'production';
-  if (config.UNITS_V5_DEMO)
-    throw new Error(
-      'UNITS_V5_DEMO starts the version 5 demo, which createV5DemoContainer builds (container-v5.ts)',
-    );
-  /* The version 4 content sync below would write version 4 units over the converted rows */
-  if (config.UNITS_V5)
-    throw new Error('UNITS_V5 starts the version 5 server, which createV5Container builds (container-v5.ts)');
+  if (config.NODE_ENV === 'production') throw new Error('The local store cannot run in production');
   const provider = resolveAuthProvider(config, testProvider);
-  const content = await loadReadyContent(undefined, undefined, { hideDevUnits: production });
+  const ready = await loadReadyContentV5();
   logger.info(
-    { dataStore: DATA_STORE, ...(DATA_STORE === 'file' && { dataFile: DATA_FILE }) },
-    `Data: ${String(content.units.length)} ready-made units (${String(content.unitTranslations.length)} translations) and ${String(content.feedPosts.length)} sample posts`,
+    `${String(ready.units.length)} ready-made version 5 units (${String(ready.translations.length)} translations), from the content files`,
   );
   const warn = (message: string): void => {
     logger.warn(message);
   };
-  const repositories = await createRepositories();
-  async function createRepositories(): Promise<Repositories> {
-    if (DATA_STORE === 'supabase') {
-      if (!DATABASE_URL) throw new Error('DATA_STORE=supabase needs DATABASE_URL');
-      /* The database gives the IDs and the times, so `now` does not reach it */
-      const db = postgresDb(DATABASE_URL);
-      await syncReadyContent(db, content);
-      return createPostgresRepositories(db, warn, content.withheldUnitIds);
-    }
-    const store = DATA_STORE === 'file' ? await FileStore.open(DATA_FILE) : new MemoryStore();
-    return createLocalRepositories(store, content, { now, warn });
+  /* The units a class can be assigned must exist, as Postgres's foreign key requires: the ready-made ones, and each one a
+     teacher saves here (published units are assigned too, section 20 of docs/phone-catalog.md) */
+  const unitIds = new Set(ready.units.map(({ id }) => id));
+  const store =
+    config.DATA_STORE === 'file' && config.DATA_FILE
+      ? await FileStore.open(config.DATA_FILE)
+      : new MemoryStore();
+  const repositories = createLocalSharedRepositories(store, unitIds, ready.feedPosts, {
+    now,
+    warn,
+  });
+  return assemble({
+    ready,
+    repositories,
+    savedUnits: new LocalUnitsV5Repository({ now, warn }, store),
+    provider,
+    hmacKey: config.LOGIN_ID_HMAC_KEY,
+    production: false,
+    now,
+    drafts: draftWriter(config, plugins, generation, ready, logger),
+  });
+}
+
+/** Validate and serve the unit catalog from the selected store. PostgreSQL startup performs no content writes. */
+export async function createContainer(
+  config: Pick<Config, 'LOGIN_ID_HMAC_KEY' | 'SUPABASE_URL' | 'SUPABASE_PUBLISHABLE_KEY'> &
+    Partial<Pick<Config, 'NODE_ENV' | 'DATA_STORE' | 'DATA_FILE' | 'DATABASE_URL'>> &
+    GenerationConfig,
+  logger: Logger,
+  options: ContainerOptions = {},
+): Promise<Container> {
+  const { now = () => new Date(), testProvider, generation, plugins, db: given } = options;
+  if (!given && config.DATA_STORE !== 'supabase') return createLocalContainer(config, logger, options);
+  if (!given && !config.DATABASE_URL) throw new Error('DATA_STORE=supabase needs DATABASE_URL');
+  const warn = (message: string): void => {
+    logger.warn(message);
+  };
+  /* The database gives the IDs and the times, so `now` does not reach it */
+  const db = given ?? postgresDb(config.DATABASE_URL ?? '');
+  const files = await loadReadyContentV5();
+  const fromDb = await loadReadyUnitsV5(db, warn);
+  const ready: ReadyContentV5 = {
+    units: fromDb.units,
+    translations: fromDb.translations,
+    feedPosts: files.feedPosts,
+    postTranslations: files.postTranslations,
+  };
+  /* Every reviewed document must be there: a unit or a translation left out (not converted, not approved, broken) would
+     vanish from the classes it is assigned to while the server runs. In production it does not start; elsewhere it
+     says which */
+  const missing = [
+    ...files.units.filter(({ id }) => !fromDb.units.some((unit) => unit.id === id)),
+    ...files.translations.filter(
+      ({ id, lang }) => !fromDb.translations.some((unit) => unit.id === id && unit.lang === lang),
+    ),
+  ].map(({ id, lang }) => `${id}/${lang}`);
+  if (missing.length) {
+    const message = `${String(missing.length)} of the ${String(files.units.length + files.translations.length)} reviewed version 5 documents are not ready in the database (${missing.join(', ')}). Load the reviewed translations before starting the server`;
+    if (config.NODE_ENV === 'production') throw new Error(message);
+    logger.warn(message);
   }
-  const { players } = repositories;
-  const units = new UnitsService(repositories, content);
-  const playersService = new PlayersService({ players, units, now });
-  const progress = new ProgressService({ ...repositories, units });
-  const feed = new FeedService({ ...repositories, units, postTranslations: content.postTranslations });
+  const provider = resolveAuthProvider(config, testProvider);
+  logger.info(
+    `${String(ready.units.length)} ready-made version 5 units (${String(ready.translations.length)} translations), from the database`,
+  );
+  const repositories = createPostgresSharedRepositories(db);
+  return assemble({
+    ready,
+    repositories,
+    savedUnits: new PostgresUnitsV5Repository(db, warn),
+    provider,
+    hmacKey: config.LOGIN_ID_HMAC_KEY,
+    production: config.NODE_ENV === 'production',
+    now,
+    drafts: draftWriter(config, plugins, generation, ready, logger),
+  });
+}
+
+/** Wire the same services and controllers for each storage backend. */
+function assemble({
+  ready,
+  repositories,
+  savedUnits,
+  provider,
+  hmacKey,
+  production,
+  now,
+  drafts,
+}: {
+  ready: ReadyContentV5;
+  repositories: SharedRepositories;
+  savedUnits: UnitsV5Repository;
+  provider: AuthProvider | null;
+  hmacKey: string | undefined;
+  production: boolean;
+  now: () => Date;
+  drafts: DraftWriter;
+}): Container {
+  const catalog = new UnitsV5Catalog({
+    ready,
+    assignments: repositories.assignments,
+    units: new UnitsV5Service(savedUnits, {
+      isAssigned: async (playerId, unitId) =>
+        (await repositories.assignments.listActiveByStudent(playerId)).some((each) => each.unitId === unitId),
+    }),
+  });
+  const playersService = new PlayersService({ players: repositories.players, units: catalog, now });
+  const progress = new ProgressService({ ...repositories, units: catalog });
+  const feed = new FeedService({ ...repositories, units: catalog, postTranslations: ready.postTranslations });
   return {
     repositories,
-    readyUnitIds: content.units.map(({ unit }) => unit.id),
+    readyUnitIds: ready.units.map(({ id }) => id),
     controllers: {
-      auth: new AuthController(new AuthService(repositories, provider, LOGIN_ID_HMAC_KEY, now), production),
-      units: new UnitsController(units),
+      auth: new AuthController(new AuthService(repositories, provider, hmacKey, now), production),
+      units: new UnitsV5Controller(catalog, drafts),
       me: new MeController(playersService, progress),
       feed: new FeedController(feed),
-      classAssignments: new ClassAssignmentsController(new ClassAssignmentsService(repositories)),
+      classAssignments: new ClassAssignmentsController(new ClassAssignmentsService(repositories, catalog)),
     },
   };
+}
+
+/**
+ * Who writes AI drafts, from the settings (section 20, B4): the mock by default, a registered vendor with its moderator,
+ * or no one, when a vendor is named without everything it needs. Logged once, without the key. A test may give its own
+ * provider in `generation`, which takes the place of the settings
+ */
+function draftWriter(
+  config: GenerationConfig,
+  plugins: GenerationPlugins | undefined,
+  generation: Partial<UnitGenerationOptions> | undefined,
+  ready: ReadyContentV5,
+  logger: Logger,
+): DraftWriter {
+  const setup = resolveGeneration(
+    { ...config, GENERATION_PROVIDER: config.GENERATION_PROVIDER ?? 'mock' },
+    plugins ?? GENERATION_PLUGINS,
+  );
+  const provider = generation?.provider ?? (setup.kind === 'off' ? undefined : setup.provider);
+  if (!provider) {
+    logger.warn(describeGeneration(setup));
+    return new UnavailableGeneration(setup.kind === 'off' ? setup.reason : 'unknown_provider');
+  }
+  logger.info(describeGeneration(setup));
+  return new UnitGenerationService({
+    ...(setup.kind === 'model' && { moderator: setup.moderator }),
+    reference: (lang) => ready.units.find((unit) => unit.lang === lang),
+    logger,
+    ...generation,
+    provider,
+  });
 }

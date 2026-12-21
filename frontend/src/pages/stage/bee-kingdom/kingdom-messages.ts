@@ -1,13 +1,6 @@
 /* The messages of stage 2 for a unit, from its Bee Kingdom (version 5 `s2`): what each world plays, the line on
    entering it, and the lesson. Every unit is played the same way; nothing here knows a unit, a character or a story */
-import {
-  kingdomForLevel,
-  kingdomPools,
-  WORLD_IDS,
-  type BeeKingdom,
-  type SortMessage,
-  type StoredUnit,
-} from '@beesafe/shared';
+import { kingdomForLevel, kingdomPools, WORLD_IDS, type BeeKingdom, type SortMessage } from '@beesafe/shared';
 import type { KingdomMessage, BeeKingdomText, TitledText } from '../../../content/types.ts';
 import type { Level } from '../kit/LevelButtons.tsx';
 import { WORLDS, type WorldIndex } from './worlds.ts';
@@ -26,16 +19,6 @@ export interface KingdomPlan {
   lesson: string;
   /** The lesson is the unit's own s2.lesson, written in its language */
   ownLesson: boolean;
-}
-
-/**
- * The unit's Bee Kingdom: the one the server sends beside the unit (UnitView.beeKingdom) or the unit's own `s2`. Both are
- * version 5 `s2`; at the switch to version 5 it is always the unit's own, and this is `unit.s2`
- */
-export function kingdomOf(unit: StoredUnit, beside?: BeeKingdom): BeeKingdom {
-  if (beside) return beside;
-  if ('s2' in unit) return unit.s2;
-  throw new Error(`Unit ${unit.id} has no Bee Kingdom: its stage 2 is not in its unit nor beside it`);
 }
 
 /** The game plays the message as the unit wrote it; only the name of who is behind the account is the content's */

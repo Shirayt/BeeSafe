@@ -1,5 +1,7 @@
-import { expect, test } from 'vitest';
+import { timeMachineOf } from '../../../test/time-machines.ts';
 import { timeMachine } from '../../../content/he/time-machine.ts';
+import { buildTimeMachinePlan } from './levels.ts';
+import { expect, test } from 'vitest';
 import type { PlainMessage, WarningMessage } from '../../../content/types.ts';
 import {
   clockOf,
@@ -18,10 +20,14 @@ const normal: PlainMessage = { t: 'היי' };
 const none = new Set<string>();
 
 test('the content has three screens, in the order they are played, and signs on them', () => {
-  expect(timeMachine.levels.map((level) => level.type)).toEqual(['dm', 'group', 'notify']);
-  expect(signsOf(timeMachine.levels)).toHaveLength(13);
+  expect(
+    buildTimeMachinePlan(timeMachineOf('stranger', 'he'), timeMachine).levels.map((level) => level.type),
+  ).toEqual(['dm', 'group', 'notify']);
+  expect(signsOf(buildTimeMachinePlan(timeMachineOf('stranger', 'he'), timeMachine).levels)).toHaveLength(13);
   /* A sign's name is how it is told apart from the others: no two are the same */
-  const names = signsOf(timeMachine.levels).map((each) => each.f);
+  const names = signsOf(buildTimeMachinePlan(timeMachineOf('stranger', 'he'), timeMachine).levels).map(
+    (each) => each.f,
+  );
   expect(new Set(names).size).toBe(names.length);
 });
 
@@ -74,9 +80,12 @@ test('the result: 15 XP for each sign and 10 for each star', () => {
 });
 
 test('the summary counts the signs caught on each screen, and names them', () => {
-  const first = signsOf(timeMachine.levels)[0];
+  const first = signsOf(buildTimeMachinePlan(timeMachineOf('stranger', 'he'), timeMachine).levels)[0];
   if (!first) throw new Error('no sign');
-  const days = summaryByDay(timeMachine.levels, new Set([first.f]));
+  const days = summaryByDay(
+    buildTimeMachinePlan(timeMachineOf('stranger', 'he'), timeMachine).levels,
+    new Set([first.f]),
+  );
   expect(days.map((day) => day.caught)).toEqual([1, 0, 0]);
   expect(days.reduce((sum, day) => sum + day.total, 0)).toBe(13);
   expect(days[0]?.labels).toContain(first.label);

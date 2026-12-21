@@ -1,11 +1,4 @@
-import {
-  PICTURES,
-  type PictureId,
-  type TimeMachine,
-  LIMITS_V5,
-  SCREENS,
-  type StoredUnit,
-} from '@beesafe/shared';
+import { PICTURES, type PictureId, type TimeMachine, LIMITS_V5, SCREENS_V5 } from '@beesafe/shared';
 import type {
   CaseVisual,
   TimeMachineLevel,
@@ -22,7 +15,7 @@ export interface TimeMachinePlan {
   lesson: string;
 }
 
-type Screen = (typeof SCREENS)[number];
+type Screen = (typeof SCREENS_V5)[number];
 
 function visual(id: PictureId): CaseVisual {
   return PICTURES[id].source;
@@ -30,7 +23,7 @@ function visual(id: PictureId): CaseVisual {
 
 function scriptedLevels(own: TimeMachine, content: TimeMachineText): TimeMachineLevel[] {
   return (own.script ?? []).map((screen) => {
-    const base = content.levels[SCREENS.indexOf(screen.screen)];
+    const base = content.levels[SCREENS_V5.indexOf(screen.screen)];
     if (!base) throw new Error('Unknown Time Machine screen');
     const { type, title, min, dwell, sub } = base;
     const fallback =
@@ -38,7 +31,7 @@ function scriptedLevels(own: TimeMachine, content: TimeMachineText): TimeMachine
         ? (own.chatName ?? content.otherUnits.chatName)
         : screen.screen === 'group'
           ? (own.groupName ?? content.otherUnits.groupName)
-          : base.name;
+          : base.title;
     const msgs = screen.messages.map((line): TimeMachineMessage => {
       const warning = line.kind === 'warning' ? own.warnings.find((w) => w.id === line.ref) : undefined;
       const tricky = line.kind === 'tricky' ? own.tricky?.find((w) => w.id === line.ref) : undefined;
@@ -72,19 +65,10 @@ function scriptedLevels(own: TimeMachine, content: TimeMachineText): TimeMachine
   });
 }
 
-export function planFor(unit: StoredUnit, content: TimeMachineText, sidecar?: TimeMachine): TimeMachinePlan {
-  const own = sidecar ?? ('s3' in unit ? unit.s3 : undefined);
-  if (!own) throw new Error('Missing Time Machine stage');
-  return buildTimeMachinePlan(own, content);
-}
-
-export function buildTimeMachinePlan(
-  own: TimeMachine | Extract<StoredUnit, { s3: unknown }>['s3'],
-  content: TimeMachineText,
-): TimeMachinePlan {
+export function buildTimeMachinePlan(own: TimeMachine, content: TimeMachineText): TimeMachinePlan {
   const other = content.otherUnits;
   const story = {
-    alerts: (own.story && 'alerts' in own.story ? own.story.alerts : undefined) ?? other.story.alerts,
+    alerts: own.story?.alerts ?? other.story.alerts,
     plea: own.story?.plea ?? content.plea,
     thanks: own.story?.thanks ?? content.thanks,
     afterReplay: own.story?.afterReplay ?? other.story.afterReplay,
@@ -94,10 +78,10 @@ export function buildTimeMachinePlan(
     captions: own.story?.captions ?? other.story.captions,
     lesson: own.lesson ?? other.lesson,
   };
-  if ('script' in own && own.script.length) return { levels: scriptedLevels(own, content), ...ending };
+  if (own.script?.length) return { levels: scriptedLevels(own, content), ...ending };
   const { from, app } = other.defaults;
   const screenOf = (screen: Screen | undefined, fallback: number): number =>
-    SCREENS.indexOf(screen ?? SCREENS[Math.min(fallback, SCREENS.length - 1)] ?? 'alerts');
+    SCREENS_V5.indexOf(screen ?? SCREENS_V5[Math.min(fallback, SCREENS_V5.length - 1)] ?? 'alerts');
 
   /* The unit's warning signs, with the screen each is on. Without one: the first in the chat, the second in the
      group, and the rest in the notifications */
@@ -107,7 +91,7 @@ export function buildTimeMachinePlan(
       t: warning.text,
       from: warning.from ?? from,
       app: warning.app ?? app,
-      f: 'id' in warning && typeof warning.id === 'string' ? warning.id : `f${String(i)}`,
+      f: warning.id,
       label: warning.sign,
       why: warning.why,
       me: warning.reply,
@@ -115,7 +99,7 @@ export function buildTimeMachinePlan(
   }));
   /* The tricky messages: without a screen, one after the other on each screen in turn */
   const tricky = (own.tricky ?? []).slice(0, LIMITS_V5.tricky.use).map((message, i) => ({
-    at: screenOf(message.screen, i % SCREENS.length),
+    at: screenOf(message.screen, i % SCREENS_V5.length),
     message: {
       t: message.text,
       from: message.from ?? from,
@@ -150,7 +134,7 @@ export function buildTimeMachinePlan(
       name: own.groupName ?? other.groupName,
       msgs: [...other.group.before, ...onScreen(1), ...other.group.after],
     },
-    { ...alerts, msgs: [...other.alerts.before, ...onScreen(2), ...other.alerts.after] },
+    { ...alerts, name: alerts.title, msgs: [...other.alerts.before, ...onScreen(2), ...other.alerts.after] },
   ];
   return { levels, ...ending };
 }

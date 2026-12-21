@@ -7,8 +7,7 @@ export interface UnitViewer {
 }
 
 /**
- * What the services that work inside a unit (progress, the player's current unit) need from the units: to know the viewer
- * may open it. The units service of the live app and of the version 5 demo both do
+ * Checks whether the viewer can open a unit before accessing progress or changing the current unit.
  */
 export interface UnitAccess {
   requireVisible(viewer: UnitViewer, unitId: string): Promise<void>;
@@ -24,8 +23,7 @@ export interface UnitLookup {
 /** What the class dashboard needs of the units: the ready-made ones it can assign, and a unit's title */
 export interface AssignableUnits {
   /**
-   * The units the teacher may assign: the ready-made ones, titled in `lang` when they have it, and on the version 5 server
-   * also the ones the teacher made and published, in their own language (section 20 of docs/phone-catalog.md)
+   * The teacher may assign ready-made units, localized to `lang` when available, and units they published.
    */
   readyUnits(teacherId: string, lang?: string): Promise<{ id: string; title: string }[]>;
   /** The title of a unit in `lang`, or null when there is no such unit */

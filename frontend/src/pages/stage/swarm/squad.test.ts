@@ -1,12 +1,9 @@
-import { LIMITS_V5, type StoredUnit, type Swarm } from '@beesafe/shared';
+import { LIMITS_V5, type Swarm } from '@beesafe/shared';
 import { describe, expect, test } from 'vitest';
 import { swarm as arabic } from '../../../content/ar/swarm.ts';
 import { swarm as hebrew } from '../../../content/he/swarm.ts';
-import arabicUnits from '../../../../../backend/content/ar/units.json';
-import hebrewUnits from '../../../../../backend/content/he/units.json';
-import { READY_UNITS } from '../../../test/student-api.ts';
 import { swarmOfReady } from '../../../test/swarms.ts';
-import { squadFor, swarmOf, withFriend } from './squad.ts';
+import { squadFor, withFriend } from './squad.ts';
 
 const action = (n: number) => ({ text: `action ${String(n)}`, why: `why ${String(n)}` });
 const actions = (count: number) => Array.from({ length: count }, (_, i) => action(i + 1));
@@ -94,41 +91,6 @@ describe('the Swarm of a ready-made unit', () => {
       expect(plan.squad.helpful.length).toBeGreaterThanOrEqual(LIMITS_V5.helpful.min);
       expect(plan.squad.harmful.length).toBeGreaterThanOrEqual(LIMITS_V5.harmful.min);
     }
-  });
-
-  test('Noa’s actions are the ones her unit’s own s4 has, in each language', () => {
-    for (const [lang, units] of [
-      ['he', hebrewUnits],
-      ['ar', arabicUnits],
-    ] as const) {
-      const own = (units.find(({ id }) => id === 'stranger') as { s4: Swarm }).s4;
-      expect(swarmOfReady('stranger', lang)).toMatchObject({
-        friend: own.friend,
-        scenario: own.scenario,
-        helpful: own.helpful,
-        harmful: own.harmful,
-      });
-    }
-  });
-});
-
-describe('where a unit’s Swarm comes from', () => {
-  const unitNamed = (id: string): StoredUnit => {
-    const view = READY_UNITS.find((each) => each.unit.id === id);
-    if (!view) throw new Error(`No unit ${id}`);
-    return view.unit;
-  };
-
-  test('the one beside the unit, or else the unit’s own s4', () => {
-    const beside = swarmOfReady('stranger', 'he');
-    expect(swarmOf(unitNamed('stranger'), beside)).toBe(beside);
-    const bully = unitNamed('bully');
-    if (!('s2' in bully)) throw new Error('bully has its own stages');
-    expect(swarmOf(bully)).toBe(bully.s4);
-  });
-
-  test('a rich unit without its Swarm has no stage 4 to play, not its s4 alone', () => {
-    expect(() => swarmOf(unitNamed('stranger'))).toThrow(/no Swarm/);
   });
 });
 

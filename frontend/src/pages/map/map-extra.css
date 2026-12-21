@@ -1,6 +1,5 @@
 /* Rules of the page added to map.css when it was moved to React */
 
-/* A unit in the template has the colour of its place on the map; a rich unit keeps map.css's */
 .unit.tint-0,
 .unitbtn .n.tint-0 {
   background: #e4dbff;

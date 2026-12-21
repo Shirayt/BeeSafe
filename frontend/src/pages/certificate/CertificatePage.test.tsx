@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { renderApp } from '../../test/render.tsx';
 import { mockStudentApi, score } from '../../test/student-api.ts';
 
-/* The unit `stranger` is rich, `bully` is in the template; a unit is finished when every stage has a score */
+/* A unit is finished when every stage has a score */
 
 afterEach(() => {
   vi.restoreAllMocks();

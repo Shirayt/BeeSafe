@@ -34,14 +34,11 @@ jobs:
       - run: npm run check
 
   e2e:
-    # The whole app in a browser (Playwright): the client and the server together. Three suites, each on its own machine:
-    # the live app, the version 5 demo in memory, and the rehearsal of the switch to version 5 on Postgres
-    # (docs/phone-catalog.md, section 20, B9). One failing does not stop the others
     name: e2e (${{ matrix.suite }})
     strategy:
       fail-fast: false
       matrix:
-        suite: [test:e2e, test:e2e:v5, test:e2e:rehearsal]
+        suite: [test:e2e, test:e2e:rehearsal]
     runs-on: ubuntu-latest
     # One test at a time on GitHub's machine, and the 3D of stage 2 drawn in software
     timeout-minutes: 25

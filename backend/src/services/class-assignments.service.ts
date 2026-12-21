@@ -8,38 +8,23 @@ import {
 } from '@beesafe/shared';
 import { NotFoundError } from '../errors/app-error.ts';
 import { DuplicateAssignmentError } from '../repositories/education.ts';
-import type { Repositories } from '../repositories/repositories.ts';
+import type { SharedRepositories } from '../repositories/repositories.ts';
 import { listOwnedClasses, requireOwnedClass } from './class-access.ts';
-import type { UnitsRepository } from '../repositories/units.repository.ts';
 import type { AssignableUnits } from './unit-access.ts';
 
 type ClassRepositories = Pick<
-  Repositories,
+  SharedRepositories,
   'organizations' | 'classes' | 'memberships' | 'assignments' | 'scores'
 >;
-
-/** The units of the live app, from its units repository */
-export const assignableFromRepository = (units: UnitsRepository): AssignableUnits => ({
-  readyUnits: async (teacherId, lang) =>
-    (await units.listForPlayer(teacherId, lang))
-      .filter(({ createdBy }) => createdBy === null)
-      .map(({ unit }) => ({ id: unit.id, title: unit.title })),
-  titleOf: async (unitId, lang) => (await units.findById(unitId, lang))?.unit.title ?? null,
-  /* The live app assigns ready-made units only */
-  isAssignable: async (_teacherId, unitId) => (await units.findById(unitId))?.createdBy === null,
-});
 
 /** Lists a teacher's assignable classes and assigns one ready-made unit to a class. */
 export class ClassAssignmentsService {
   readonly #repos: ClassRepositories;
   readonly #units: AssignableUnits;
 
-  /** `units` are the repositories' own unless the app gives its own (the version 5 demo) */
-  constructor(repos: ClassRepositories & { units?: UnitsRepository }, units?: AssignableUnits) {
+  constructor(repos: ClassRepositories, units: AssignableUnits) {
     this.#repos = repos;
-    const own = units ?? (repos.units ? assignableFromRepository(repos.units) : undefined);
-    if (!own) throw new Error('ClassAssignmentsService needs the units, or a units repository');
-    this.#units = own;
+    this.#units = units;
   }
 
   /** The classes and ready-made units available to the signed-in teacher, their titles in `lang` when they have it */

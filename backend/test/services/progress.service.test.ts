@@ -35,7 +35,7 @@ test('a score or a state in a unit that does not exist is a 404', async () => {
     code: 'unit_not_found',
   });
   await expect(
-    progress.saveState({ playerId: ME, role: 'teacher' }, 'nope', 'case', 1),
+    progress.saveState({ playerId: ME, role: 'teacher' }, 'nope', 'case', 1, 'v5'),
   ).rejects.toMatchObject({ code: 'unit_not_found' });
   await expect(progress.getState({ playerId: ME, role: 'teacher' }, 'nope', 'case')).rejects.toMatchObject({
     code: 'unit_not_found',
@@ -46,7 +46,7 @@ test('a stage’s state is saved and read back by unit and key; nothing saved is
   const { progress } = await setUpServices();
   expect(await progress.getState({ playerId: ME, role: 'teacher' }, 'bully', 'case')).toBeNull();
   const board = { cards: [{ id: 'c1' }], links: [] };
-  const saved = await progress.saveState({ playerId: ME, role: 'teacher' }, 'bully', 'case', board);
+  const saved = await progress.saveState({ playerId: ME, role: 'teacher' }, 'bully', 'case', board, 'v5');
   expect(saved).toEqual({ key: 'case', value: board, updatedAt: expect.any(String) as unknown });
   expect(await progress.getState({ playerId: ME, role: 'teacher' }, 'bully', 'case')).toEqual(saved);
   expect(await progress.getState({ playerId: ME, role: 'teacher' }, 'share', 'case')).toBeNull();
@@ -55,7 +55,7 @@ test('a stage’s state is saved and read back by unit and key; nothing saved is
 test('resetting a unit deletes the player’s scores and state in it, and nothing else', async () => {
   const { progress } = await setUpServices();
   await progress.saveScore({ playerId: ME, role: 'teacher' }, 'bully', 1, 10);
-  await progress.saveState({ playerId: ME, role: 'teacher' }, 'bully', 'worlds', 3);
+  await progress.saveState({ playerId: ME, role: 'teacher' }, 'bully', 'worlds', 3, 'v5');
   await progress.saveScore({ playerId: ME, role: 'teacher' }, 'share', 1, 20);
   await progress.saveScore({ playerId: OTHER, role: 'teacher' }, 'bully', 1, 30);
   await progress.resetUnit({ playerId: ME, role: 'teacher' }, 'bully');

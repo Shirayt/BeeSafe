@@ -8,18 +8,15 @@ import { requireTeacher } from '../middleware/session.ts';
  */
 export const UNIT_BODY_LIMIT = '512kb';
 
-/** The handlers of /api/units. The live app and the version 5 demo each have their own controller with these names */
+/** The handlers of /api/units. The controller for unit listing, authoring and publishing */
 export interface UnitsHandlers {
   list: RequestHandler;
   get: RequestHandler;
   create: RequestHandler;
   validate: RequestHandler;
-  /** Only the version 5 demo edits a unit */
-  update?: RequestHandler;
-  /** Only the version 5 demo writes drafts with the AI */
-  generate?: RequestHandler;
-  /** Only the version 5 server publishes a teacher's draft */
-  publish?: RequestHandler;
+  update: RequestHandler;
+  generate: RequestHandler;
+  publish: RequestHandler;
 }
 
 /**
@@ -27,23 +24,20 @@ export interface UnitsHandlers {
  * with UNIT_BODY_LIMIT by its own route (app.ts leaves it out of the general parser). Express decides which requests reach
  * the route, so this only names the routes: a trailing slash or another case does not change the limit
  */
-export function carriesUnitDocument(method: string, path: string, v5: boolean): boolean {
+export function carriesUnitDocument(method: string, path: string): boolean {
   const route = path.replace(/\/+$/, '').toLowerCase();
-  if (method === 'POST') return route === '/validate' || (v5 && route === '');
-  return v5 && method === 'PUT' && /^\/[^/]+$/.test(route);
+  if (method === 'POST') return route === '/validate' || route === '';
+  return method === 'PUT' && /^\/[^/]+$/.test(route);
 }
 
 /** /api/units */
 export const unitsRouter = (units: UnitsHandlers): Router => {
-  const router = Router()
+  return Router()
     .get('/', units.list)
     .post('/', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.create)
     .post('/validate', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.validate)
-    .get('/:unitId', units.get);
-  /* A small request: the general JSON parser reads it, after the session and the role are known */
-  if (units.generate) router.post('/generate', requireTeacher, units.generate);
-  if (units.publish) router.post('/:unitId/publish', requireTeacher, units.publish);
-  if (units.update)
-    router.put('/:unitId', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.update);
-  return router;
+    .get('/:unitId', units.get)
+    .post('/generate', requireTeacher, units.generate)
+    .post('/:unitId/publish', requireTeacher, units.publish)
+    .put('/:unitId', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.update);
 };

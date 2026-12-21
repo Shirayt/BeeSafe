@@ -1,14 +1,10 @@
-// Step 9d: what the version 5 demo loads, and what keeps it apart from the live app.
+// Validate the version 5 catalog bundled with the app.
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { loadConfig } from '../../src/config/env.ts';
-import { createContainer } from '../../src/container.ts';
-import { createV5DemoContainer } from '../../src/container-v5.ts';
-import { ContentError } from '../../src/content/ready-content.ts';
+import { ContentError } from '../../src/content/content-files.ts';
 import { loadReadyContentV5 } from '../../src/content/ready-content-v5.ts';
-import { memoryLogger } from '../fixtures/app.ts';
 
 const CONTENT = new URL('../../content/', import.meta.url);
 const temporary: string[] = [];
@@ -62,46 +58,5 @@ describe('loadReadyContentV5', () => {
     unit.s1.connections.pop();
     await writeFile(file, JSON.stringify(unit));
     await expect(loadReadyContentV5(dir)).rejects.toThrow(/not a faithful translation|does not fit/);
-  });
-});
-
-describe('the demo is separate from the live app', () => {
-  test('the settings refuse it in production and with Supabase storage', () => {
-    const base = { UNITS_V5_DEMO: 'true' };
-    expect(loadConfig(base).UNITS_V5_DEMO).toBe(true);
-    expect(loadConfig({}).UNITS_V5_DEMO).toBe(false);
-    expect(() => loadConfig({ ...base, NODE_ENV: 'production' })).toThrow(/UNITS_V5_DEMO/);
-    expect(() =>
-      loadConfig({ ...base, DATA_STORE: 'supabase', DATABASE_URL: 'postgres://u:p@localhost/db' }),
-    ).toThrow(/UNITS_V5_DEMO/);
-  });
-
-  test('the demo container refuses production and Supabase even when given them directly', async () => {
-    const { logger } = memoryLogger();
-    const settings = {
-      LOGIN_ID_HMAC_KEY: undefined,
-      SUPABASE_URL: undefined,
-      SUPABASE_PUBLISHABLE_KEY: undefined,
-    };
-    await expect(createV5DemoContainer({ ...settings, NODE_ENV: 'production' }, logger)).rejects.toThrow(
-      /cannot run in production/,
-    );
-    await expect(createV5DemoContainer({ ...settings, DATA_STORE: 'supabase' }, logger)).rejects.toThrow(
-      /Supabase/,
-    );
-  });
-
-  test('the live container refuses to start with the demo flag: one mode at a time', async () => {
-    const { logger } = memoryLogger();
-    await expect(
-      createContainer({ DATA_STORE: 'memory', DATA_FILE: '', UNITS_V5_DEMO: true }, logger),
-    ).rejects.toThrow(/createV5DemoContainer/);
-  });
-
-  test('the demo writes no file: its data is in memory, whatever the settings say', async () => {
-    const { logger } = memoryLogger();
-    const container = await createV5DemoContainer({ DATA_STORE: 'file' }, logger);
-    /* A repository of the live units does not exist in it */
-    expect(container.repositories).not.toHaveProperty('units');
   });
 });

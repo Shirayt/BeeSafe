@@ -173,7 +173,7 @@ test('a stage’s state: null before it is saved, then what was saved; an unknow
     .put(path)
     .set('Cookie', meCookie)
     .set('Origin', CLIENT_ORIGIN)
-    .send({ value: { cards: [1, 2] } })
+    .send({ value: { cards: [1, 2] }, units: 'v5' })
     .expect(200);
   expect(saved.body).toEqual({
     state: { key: 'case', value: { cards: [1, 2] }, updatedAt: NOW.toISOString() },

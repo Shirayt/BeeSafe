@@ -1,25 +1,19 @@
-import {
-  STAGE_COUNT,
-  type ScoreView,
-  type StageNumber,
-  type StoredUnit,
-  type UnitView,
-} from '@beesafe/shared';
+import { STAGE_COUNT, type ScoreView, type StageNumber, type UnitViewV5 } from '@beesafe/shared';
 
 /** The colours of the units in the template, by their place on the map (the tint-N classes of map-extra.css) */
 export const TINT_COUNT = 5;
 export const tintClass = (index: number) => `tint-${String(index % TINT_COUNT)}`;
 
-export const isDemo = (unit: StoredUnit): boolean => 'demo' in unit && unit.demo;
+export const isDemo = (unit: Pick<UnitViewV5['unit'], 'demo'>): boolean => unit.demo === true;
 
 /**
  * The units of the map: the ones in the interface's language, and the player's current unit first when it is
  * not among them (a unit in another language), so it is always on the map. `index` is its place
  */
 export function unitsOnMap(
-  listed: readonly UnitView[],
-  current: UnitView,
-): { units: UnitView[]; index: number } {
+  listed: readonly UnitViewV5[],
+  current: UnitViewV5,
+): { units: UnitViewV5[]; index: number } {
   const units = listed.some((view) => view.unit.id === current.unit.id) ? [...listed] : [current, ...listed];
   return { units, index: units.findIndex((view) => view.unit.id === current.unit.id) };
 }

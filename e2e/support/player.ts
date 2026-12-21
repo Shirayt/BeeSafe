@@ -55,14 +55,14 @@ export async function newPlayer(
       ok(found);
       const { unit: view } = (await found.json()) as { unit: { unit: Record<string, unknown> } };
       /* The fields the site fills are left out: the copy is a new unit */
-      const { id: _id, n: _n, demo: _demo, rich: _rich, mine: _mine, ...unit } = view.unit;
+      const { id: _id, n: _n, demo: _demo, mine: _mine, ...unit } = view.unit;
       const created = await request.post('/api/units', { headers, data: { unit: { ...unit, title } } });
       ok(created);
       return ((await created.json()) as { unit: { unit: { id: string } } }).unit.unit.id;
     },
-    /* The version 5 build marks its saves (docs/phone-catalog.md, section 20, B8), and its configs say so */
+    /* Match the client contract so these saves exercise the real server route. */
     saveStageState: async (unitId, key, value) => {
-      const data = { value, ...(process.env.BEESAFE_UNITS_V5 === '1' && { units: 'v5' }) };
+      const data = { value, units: 'v5' };
       ok(await request.put(`/api/me/units/${unitId}/state/${key}`, { headers, data }));
     },
   };

@@ -18,7 +18,6 @@ import {
 describe('the apps', () => {
   test('there are 12, each accepts something, and each has a name, an old id and a category', () => {
     expect(APP_IDS).toHaveLength(12);
-    expect(new Set(APP_IDS.map((id) => APPS[id].legacyId)).size).toBe(12);
     for (const id of APP_IDS) expect(APPS[id].name).not.toBe('');
   });
 

@@ -1,11 +1,12 @@
+import { testCatalog } from '../fixtures/services.ts';
+import { PostgresUnitsV5Repository } from '../../src/repositories/postgres/postgres-units-v5.repository.ts';
+import { seedContent } from '../fixtures/seed-content.ts';
+import { content } from '../fixtures/content.ts';
 // The Postgres repositories, on PGlite with the tables of supabase/migrations/: every contract, plus what only
 // these implementations do.
-import { describe, expect, test, vi } from 'vitest';
-import { createPostgresRepositories } from '../../src/repositories/postgres/create-postgres-repositories.ts';
-import { syncReadyContent } from '../../src/repositories/postgres/sync-ready-content.ts';
+import { describe, expect, test } from 'vitest';
+import { createPostgresSharedRepositories } from '../../src/repositories/postgres/create-postgres-shared-repositories.ts';
 import { ClassAssignmentsService } from '../../src/services/class-assignments.service.ts';
-import { loadReadyContent } from '../../src/content/ready-content.ts';
-import { content, newUnit } from '../fixtures/content.ts';
 import { emptyTables, migratedDatabase, pgliteDb } from '../fixtures/pglite.ts';
 import { educationContract } from './contracts/education.contract.ts';
 import { feedRepositoryContract } from './contracts/feed.contract.ts';
@@ -14,7 +15,6 @@ import { scoresRepositoryContract } from './contracts/scores.contract.ts';
 import { sessionsContract } from './contracts/sessions.contract.ts';
 import { PLAYER_1, PLAYER_2, type SetUp } from './contracts/setup.ts';
 import { stageStateRepositoryContract } from './contracts/stage-state.contract.ts';
-import { unitsRepositoryContract } from './contracts/units.contract.ts';
 
 const pg = await migratedDatabase();
 const db = pgliteDb(pg);
@@ -43,15 +43,14 @@ test('the account migration preserves existing progress and requires explicit ac
 
 const setUp: SetUp = async () => {
   await emptyTables(pg);
-  await syncReadyContent(db, content);
+  await seedContent(db, content);
   await db.query('insert into players (id) values ($1), ($2)', [PLAYER_1, PLAYER_2]);
-  return createPostgresRepositories(db);
+  return createPostgresSharedRepositories(db);
 };
 
 describe('the Postgres repositories', () => {
   sessionsContract(setUp);
   educationContract(setUp);
-  unitsRepositoryContract(setUp);
   playersRepositoryContract(setUp);
   scoresRepositoryContract(setUp);
   stageStateRepositoryContract(setUp);
@@ -61,7 +60,7 @@ describe('the Postgres repositories', () => {
 test('class progress takes the same number of queries for one student and for a full class', async () => {
   const setup = await setUp();
   let queries = 0;
-  const counted = createPostgresRepositories({
+  const counted = createPostgresSharedRepositories({
     query: (text, params) => {
       queries += 1;
       return db.query(text, params);
@@ -95,7 +94,10 @@ test('class progress takes the same number of queries for one student and for a 
     await memberships.join(classroom.id, playerId);
     await scores.saveBest({ playerId, unitId: 'stranger', stage: 1, bestXp: 10 });
   };
-  const service = new ClassAssignmentsService(counted);
+  const service = new ClassAssignmentsService(
+    counted,
+    testCatalog(counted, new PostgresUnitsV5Repository(db, () => undefined)),
+  );
   const measure = async () => {
     queries = 0;
     const result = await service.progress(PLAYER_1, classroom.id);
@@ -110,148 +112,6 @@ test('class progress takes the same number of queries for one student and for a 
   expect([one.students, many.students]).toEqual([1, 31]);
   expect(many.queries).toBe(one.queries);
 }, 30_000);
-
-test('syncing the ready-made content again changes nothing, and keeps the progress saved in it', async () => {
-  const { scores, units } = await setUp();
-  const unitId = content.units[0]?.unit.id ?? '';
-  const score = await scores.saveBest({ playerId: PLAYER_1, unitId, stage: 1, bestXp: 30 });
-  await syncReadyContent(db, content);
-  expect(await units.listForPlayer(PLAYER_1)).toEqual(content.units);
-  expect(await scores.listByPlayer(PLAYER_1)).toEqual([score]);
-});
-
-test('a unit the production content withholds stays in the database, but cannot be listed or opened, and its progress is kept', async () => {
-  const { scores, units } = await setUp();
-  const production = await loadReadyContent(undefined, undefined, { hideDevUnits: true });
-  const hidden = 'missing-package';
-  expect(content.units.some(({ unit }) => unit.id === hidden)).toBe(true);
-  expect(production.withheldUnitIds).toEqual([hidden]);
-  const score = await scores.saveBest({ playerId: PLAYER_1, unitId: hidden, stage: 1, bestXp: 40 });
-  await syncReadyContent(db, production);
-  const ids = async (lang?: string) => (await units.listForPlayer(PLAYER_1, lang)).map(({ unit }) => unit.id);
-  for (const lang of [undefined, 'he', 'ar']) {
-    expect(await ids(lang)).not.toContain(hidden);
-    expect(await units.findById(hidden, lang)).toBeNull();
-  }
-  expect(await ids()).toEqual(production.units.map(({ unit }) => unit.id));
-  /* Nothing was deleted: the rows, the translations and the progress are all still there */
-  expect(await db.query(`select source, status from units where id = $1`, [hidden])).toEqual([
-    { source: 'ready', status: 'draft' },
-  ]);
-  expect(
-    (await db.query(`select lang from unit_translations where unit_id = $1 order by lang`, [hidden])).length,
-  ).toBeGreaterThan(0);
-  expect(await scores.listByPlayer(PLAYER_1)).toEqual([score]);
-  /* Syncing the production content again changes nothing */
-  await syncReadyContent(db, production);
-  expect(await units.findById(hidden)).toBeNull();
-  /* Shown again (development, or the unit finished): it is back, with its progress */
-  await syncReadyContent(db, content);
-  expect((await units.findById(hidden))?.unit.id).toBe(hidden);
-  expect(await ids()).toContain(hidden);
-  const prod = createPostgresRepositories(db, undefined, production.withheldUnitIds).units;
-  for (const lang of [undefined, 'he', 'ar']) {
-    expect(await prod.findById(hidden, lang)).toBeNull();
-    expect((await prod.listForPlayer(PLAYER_1, lang)).map(({ unit }) => unit.id)).not.toContain(hidden);
-  }
-  expect(await scores.listByPlayer(PLAYER_1)).toEqual([score]);
-});
-
-test('a ready-made unit is kept in the language it is written in, with its translations, as approved content', async () => {
-  await setUp();
-  const rows = await db.query<{
-    id: string;
-    source: string;
-    status: string;
-    original_lang: string;
-    langs: string[];
-  }>(
-    `select u.id, u.source, u.status, u.original_lang,
-            array_agg(t.lang || ':' || t.status order by t.lang <> u.original_lang, t.lang) as langs
-     from units u join unit_translations t on t.unit_id = u.id group by u.id order by u.position`,
-  );
-  expect(rows).toEqual(
-    content.units.map(({ unit }) => ({
-      id: unit.id,
-      source: 'ready',
-      status: 'approved',
-      original_lang: unit.lang,
-      langs: [
-        `${unit.lang}:approved`,
-        ...content.unitTranslations
-          .filter((translation) => translation.unit.id === unit.id)
-          .map((translation) => `${translation.unit.lang}:approved`)
-          .sort(),
-      ],
-    })),
-  );
-});
-
-test('a translation that is not approved is not shown: the unit comes in its own language', async () => {
-  const { units } = await setUp();
-  const [first] = content.units;
-  await db.query(`update unit_translations set status = 'draft' where unit_id = $1 and lang = 'ar'`, [
-    first?.unit.id,
-  ]);
-  expect(await units.findById(first?.unit.id ?? '', 'ar')).toEqual(first);
-});
-
-test('a teacher-created unit is never localized from a translation row', async () => {
-  const { units } = await setUp();
-  const created = await units.create({ unit: newUnit('שלי'), createdBy: PLAYER_1 });
-  const translated = { ...newUnit('Arabic'), id: created.unit.id, lang: 'ar' };
-  await db.query(
-    `insert into unit_translations(unit_id,lang,template_version,content,status)
-     values ($1,'ar',$2,$3::text::jsonb,'approved')`,
-    [created.unit.id, translated.templateVersion, JSON.stringify(translated)],
-  );
-  expect(await units.findById(created.unit.id, 'ar')).toEqual(created);
-});
-
-test('syncing again brings a changed translation up to date, and keeps the unit’s own language', async () => {
-  const { units } = await setUp();
-  const [first] = content.unitTranslations;
-  if (!first) throw new Error('backend/content has no translation');
-  await db.query(
-    `update unit_translations set content = content || '{"title":"old"}' where unit_id = $1 and lang = $2`,
-    [first.unit.id, first.unit.lang],
-  );
-  await syncReadyContent(db, content);
-  expect(await units.findById(first.unit.id, first.unit.lang)).toEqual(first);
-  const [row] = await db.query<{ original_lang: string }>('select original_lang from units where id = $1', [
-    first.unit.id,
-  ]);
-  expect(row?.original_lang).toBe(content.units.find(({ unit }) => unit.id === first.unit.id)?.unit.lang);
-});
-
-test('a saved unit that no longer fits the template is left out, and reported once', async () => {
-  await setUp();
-  const warn = vi.fn<(message: string) => void>();
-  const { units } = createPostgresRepositories(db, warn);
-  await db.query(
-    `insert into units (id, source, original_lang, created_by) values ('broken', 'teacher', 'he', $1)`,
-    [PLAYER_1],
-  );
-  await db.query(
-    `insert into unit_translations (unit_id, lang, template_version, content)
-     values ('broken', 'he', 4, '{"title": "שבורה"}')`,
-  );
-  expect(await units.listForPlayer(PLAYER_1)).toEqual(content.units);
-  expect(await units.findById('broken')).toBeNull();
-  expect(warn).toHaveBeenCalledOnce();
-  expect(warn.mock.calls[0]?.[0]).toContain('"broken"');
-});
-
-test('a unit a player saves is a draft by a teacher, in its own language', async () => {
-  const { units } = await setUp();
-  const created = await units.create({ unit: newUnit(), createdBy: PLAYER_1 });
-  const [row] = await db.query<{ source: string; status: string; original_lang: string; lang: string }>(
-    `select u.source, u.status, u.original_lang, t.lang
-     from units u join unit_translations t on t.unit_id = u.id where u.id = $1`,
-    [created.unit.id],
-  );
-  expect(row).toEqual({ source: 'teacher', status: 'draft', original_lang: 'he', lang: 'he' });
-});
 
 test('the browser’s keys can read nothing: every table has Row Level Security on', async () => {
   expect(
