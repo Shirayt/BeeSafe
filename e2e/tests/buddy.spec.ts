@@ -158,7 +158,8 @@ for (const [stage, button] of [
   });
 }
 
-/* In the stages with a page of scrolling, the bee floats: at the bottom of the page, nothing she covers is a button */
+/* On the map she is in the header, and in the closet and stage 1 she floats: at the bottom of the page, nothing
+   she covers is a button. What scrolls behind another header is not seen, so in the header only its own links count */
 for (const path of ['/', '/closet', '/units/stranger/stages/1']) {
   test(`on a phone, at the bottom of ${path}, her bee covers no button or link`, async ({
     page,
@@ -174,8 +175,9 @@ for (const path of ['/', '/closet', '/units/stranger/stages/1']) {
     const covered = await page.evaluate((box) => {
       if (!box) return [];
       const overlapping: string[] = [];
+      const header = document.querySelector('.bd')?.closest('.top');
       for (const element of document.querySelectorAll<HTMLElement>('a[href], button, input')) {
-        if (element.closest('.bd, .bdp')) continue;
+        if (element.closest('.bd, .bdp') || (header && !header.contains(element))) continue;
         const rect = element.getBoundingClientRect();
         const visible =
           rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
