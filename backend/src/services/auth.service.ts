@@ -7,7 +7,7 @@ import { identityDigest, sessionDigest } from '../auth/digests.ts';
 import { LoginLimits } from '../auth/login-limits.ts';
 import { AppError } from '../errors/app-error.ts';
 import type { Account } from '../repositories/education.ts';
-import type { Repositories } from '../repositories/repositories.ts';
+import type { SharedRepositories } from '../repositories/repositories.ts';
 
 /* A refused login takes at least this long, so the time does not tell whether the ID number has an account */
 const MIN_REFUSAL_MS = 600;
@@ -28,14 +28,14 @@ const unauthorized = () => new AppError(401, 'session_required', 'Sign in to con
 
 /** Login by ID number and password, and the sessions that follow. `provider` or `key` missing = login is off */
 export class AuthService {
-  readonly #repos: Pick<Repositories, 'sessions' | 'accounts' | 'identities'>;
+  readonly #repos: Pick<SharedRepositories, 'sessions' | 'accounts' | 'identities'>;
   readonly #provider: AuthProvider | null;
   readonly #key: string | undefined;
   readonly #now: () => Date;
   readonly #limits = new LoginLimits();
 
   constructor(
-    repos: Pick<Repositories, 'sessions' | 'accounts' | 'identities'>,
+    repos: Pick<SharedRepositories, 'sessions' | 'accounts' | 'identities'>,
     provider: AuthProvider | null,
     key: string | undefined,
     now: () => Date,

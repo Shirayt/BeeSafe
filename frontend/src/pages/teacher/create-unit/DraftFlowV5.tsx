@@ -1,4 +1,4 @@
-import { GENERATION_AGE_GROUPS, STAGES, type StageKey, type UnitV5, type UnitViewV5 } from '@beesafe/shared';
+import { STAGES, type StageKey, type UnitV5, type UnitViewV5 } from '@beesafe/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,6 @@ import {
 import { useContent } from '../../../content/content.ts';
 import { useContentLang } from '../../../i18n/content-lang.ts';
 import { stagePath } from '../../stage/stage-pages.ts';
-import { AGES } from './create-unit.ts';
 import { DetailsStep, type DetailsStepProps } from './DetailsStep.tsx';
 import { Steps } from './Steps.tsx';
 import { DraftReviewV5 } from './DraftReviewV5.tsx';
@@ -65,10 +64,8 @@ export function DraftFlowV5({ onNew }: { onNew: () => void }) {
     setBusy(true);
     setError('');
     try {
-      const ageGroup = GENERATION_AGE_GROUPS[AGES.findIndex((a) => a.id === age)];
-      if (!ageGroup) throw new Error('Missing age group');
       const response = await generateUnitV5(
-        { topic, lang, ageGroup, ...(keys ? { instructions: keys } : {}) },
+        { topic, lang, ageGroup: age, ...(keys ? { instructions: keys } : {}) },
         controller.signal,
       );
       setMock(response.provider === 'mock');

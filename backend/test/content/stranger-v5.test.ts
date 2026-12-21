@@ -10,9 +10,9 @@ import {
   type PhoneCase,
 } from '@beesafe/shared';
 import { describe, expect, test } from 'vitest';
-import { phoneInvestigation as arabic } from '../../../frontend/src/content/stranger-v5/legacy/ar.ts';
-import { phoneInvestigation as hebrew } from '../../../frontend/src/content/stranger-v5/legacy/he.ts';
-import type { PhoneInvestigationText } from '../../../frontend/src/content/stranger-v5/legacy/types.ts';
+import { phoneInvestigation as arabic } from '../../legacy/story/ar.ts';
+import { phoneInvestigation as hebrew } from '../../legacy/story/he.ts';
+import type { PhoneInvestigationText } from '../../legacy/story/types.ts';
 import {
   convertStrangerCase,
   REPO_ROOT,

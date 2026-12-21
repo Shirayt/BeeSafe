@@ -21,7 +21,7 @@ import { Garden } from './Garden.tsx';
 import { measureText } from './measure-text.ts';
 import { prefersReducedMotion } from '../kit/reduced-motion.ts';
 import { SpriteSheet } from './SpriteSheet.tsx';
-import { squadFor, swarmOf, withFriend } from './squad.ts';
+import { squadFor, withFriend } from './squad.ts';
 import page from './swarm.css?inline';
 import { SwarmArena } from './SwarmArena.tsx';
 import type { Sprites } from './swarm-draw.ts';
@@ -65,7 +65,7 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
   usePageStyles(SHEETS);
   const { data: content, lang: contentLang } = useContent('swarm');
   const lang = useLangAttributes(contentLang);
-  const plan = useMemo(() => squadFor(swarmOf(unit, swarm), content), [unit, swarm, content]);
+  const plan = useMemo(() => squadFor(swarm, content), [swarm, content]);
   const { squad } = plan;
   /* The friend and the actions are the unit's, in its language */
   const actionsLang = useLangAttributes(unit.lang);

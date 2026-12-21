@@ -1,5 +1,5 @@
 import type { FeedPost, FeedPostView, PublishPostRequest, ReactionKind } from '@beesafe/shared';
-import type { PostTranslation, PostText } from '../content/ready-content.ts';
+import type { PostTranslation, PostText } from '../content/content-files.ts';
 import { ForbiddenError, NotFoundError } from '../errors/app-error.ts';
 import type { FeedRepository } from '../repositories/feed.repository.ts';
 import type { UnitLookup } from './unit-access.ts';

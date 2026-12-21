@@ -8,12 +8,10 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { applyConversion, planConversion, v4Baseline } from '../scripts/convert-units-v5.ts';
 import { createApp } from '../src/app.ts';
 import { sessionDigest } from '../src/auth/digests.ts';
-import { loadConfig } from '../src/config/env.ts';
-import { loadReadyContent } from '../src/content/ready-content.ts';
+import { loadReadyContent } from '../legacy/content/ready-content.ts';
 import { loadReadyContentV5 } from '../src/content/ready-content-v5.ts';
 import { createContainer } from '../src/container.ts';
-import { createV5Container } from '../src/container-v5.ts';
-import { syncReadyContent } from '../src/repositories/postgres/sync-ready-content.ts';
+import { syncReadyContent } from '../legacy/repositories/postgres/sync-ready-content.ts';
 import { CLIENT_ORIGIN, errorOf, memoryLogger } from './fixtures/app.ts';
 import { exampleDraft } from './fixtures/app-v5.ts';
 import { emptyTables, migratedDatabase, pgliteDb, pgliteTransactionalDb } from './fixtures/pglite.ts';
@@ -41,7 +39,7 @@ async function convert() {
 /** The server as it starts on UNITS_V5, over the test database, with two teachers signed in */
 async function start() {
   const { logger, lines } = memoryLogger();
-  const container = await createV5Container({}, logger, { db });
+  const container = await createContainer({}, logger, { db });
   const { players, accounts, sessions } = container.repositories;
   async function signIn(playerId: string, role: UserRole) {
     await players.findOrCreate(playerId);
@@ -58,7 +56,7 @@ async function start() {
     return 'beesafe=' + token;
   }
   const app = createApp({
-    config: { CLIENT_ORIGIN, TRUST_PROXY_HOPS: 0, UNITS_V5: true },
+    config: { CLIENT_ORIGIN, TRUST_PROXY_HOPS: 0 },
     container,
     logger,
   });
@@ -84,23 +82,9 @@ beforeEach(async () => {
 });
 
 describe('the settings', () => {
-  test('UNITS_V5 needs Postgres, and is never started with the demo', () => {
-    const postgres = { DATA_STORE: 'supabase', DATABASE_URL: 'postgres://u:p@db.example:5432/postgres' };
-    expect(loadConfig({ ...postgres, UNITS_V5: 'true' }).UNITS_V5).toBe(true);
-    expect(loadConfig({}).UNITS_V5).toBe(false);
-    expect(() => loadConfig({ UNITS_V5: 'true' })).toThrow(/UNITS_V5 keeps its data in Postgres/);
-    expect(() => loadConfig({ ...postgres, UNITS_V5: 'true', UNITS_V5_DEMO: 'true' })).toThrow(/two modes/);
-  });
-
-  test('the live container refuses UNITS_V5, so its version 4 sync never runs on a converted database', async () => {
-    await expect(
-      createContainer({ DATA_STORE: 'memory', DATA_FILE: '', UNITS_V5: true }, memoryLogger().logger),
-    ).rejects.toThrow(/createV5Container/);
-  });
-
   test('without a database it does not start', async () => {
-    await expect(createV5Container({ DATA_STORE: 'memory' }, memoryLogger().logger)).rejects.toThrow(
-      /needs DATA_STORE=supabase and DATABASE_URL/,
+    await expect(createContainer({ DATA_STORE: 'supabase' }, memoryLogger().logger)).rejects.toThrow(
+      /DATA_STORE=supabase needs DATABASE_URL/,
     );
   });
 });
@@ -119,7 +103,7 @@ describe('before the conversion', () => {
 
 describe('in production, every reviewed document must be ready', () => {
   const production = () =>
-    createV5Container({ NODE_ENV: 'production', LOGIN_ID_HMAC_KEY: 'k'.repeat(64) }, memoryLogger().logger, {
+    createContainer({ NODE_ENV: 'production', LOGIN_ID_HMAC_KEY: 'k'.repeat(64) }, memoryLogger().logger, {
       db,
     });
 
@@ -136,7 +120,7 @@ describe('in production, every reviewed document must be ready', () => {
   test('after the whole conversion nothing is missing, so nothing is said', async () => {
     await convert();
     const { logger, lines } = memoryLogger();
-    await createV5Container({}, logger, { db });
+    await createContainer({}, logger, { db });
     expect(JSON.stringify(lines)).not.toMatch(/not ready in the database/);
   });
 
@@ -144,7 +128,7 @@ describe('in production, every reviewed document must be ready', () => {
     await convert();
     await db.query(`update unit_translations set status = 'draft' where unit_id = 'share' and lang = 'he'`);
     const { logger, lines } = memoryLogger();
-    await createV5Container({}, logger, { db });
+    await createContainer({}, logger, { db });
     expect(JSON.stringify(lines)).toMatch(/not ready in the database \(.*share\/he/);
   });
 });

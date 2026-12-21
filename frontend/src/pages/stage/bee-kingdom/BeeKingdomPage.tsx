@@ -26,7 +26,7 @@ import { KingdomBrief } from './KingdomBrief.tsx';
 import { KingdomEnd, type KingdomResult } from './KingdomEnd.tsx';
 import { KingdomView } from './kingdom-view.ts';
 import { KingdomGame, type KingdomEvent, type WorldResult } from './kingdom-game.ts';
-import { kingdomOf, kingdomPlanFor } from './kingdom-messages.ts';
+import { kingdomPlanFor } from './kingdom-messages.ts';
 import { scanMessage } from './lens-scan.ts';
 import page from './bee-kingdom.css?inline';
 import { TouchPad } from './TouchPad.tsx';
@@ -69,10 +69,7 @@ export function BeeKingdomPage({ unit, stage, beeKingdom }: StagePageProps) {
   usePageStyles(SHEETS);
   const { data: content, lang: contentLang } = useContent('beeKingdom');
   const lang = useLangAttributes(contentLang);
-  const plan = useMemo(
-    () => kingdomPlanFor(kingdomOf(unit, beeKingdom), content),
-    [unit, beeKingdom, content],
-  );
+  const plan = useMemo(() => kingdomPlanFor(beeKingdom, content), [beeKingdom, content]);
   /* The messages are the unit's, in its language */
   const messagesLang = useLangAttributes(unit.lang);
   const lessonLang = useLangAttributes(plan.ownLesson ? unit.lang : contentLang);

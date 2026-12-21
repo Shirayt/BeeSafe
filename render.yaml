@@ -34,13 +34,6 @@ services:
         value: supabase
       - key: LOG_LEVEL
         value: info
-      # Version 5 units (docs/phone-catalog.md section 20). Set on the live service on 2026-12-20, after the
-      # conversion: a v4 server rewrites the converted units when it starts, so do not remove these without `revert`
-      - key: UNITS_V5
-        value: 'true'
-      # Read by the client build (Vite), so a change needs a rebuild
-      - key: VITE_UNITS_V5_DEMO
-        value: '1'
       # Secrets: Render asks for them when the Blueprint is created. Never in git
       - key: DATABASE_URL
         sync: false

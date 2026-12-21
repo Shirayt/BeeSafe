@@ -5,7 +5,6 @@ import { createApp } from '../src/app.ts';
 import { identityDigest } from '../src/auth/digests.ts';
 import { loadConfig } from '../src/config/env.ts';
 import { createContainer } from '../src/container.ts';
-import { createV5Container, createV5DemoContainer } from '../src/container-v5.ts';
 import { createLogger } from '../src/logger.ts';
 import type { Db } from '../src/repositories/postgres/db.ts';
 import { startServer } from '../src/server.ts';
@@ -23,15 +22,11 @@ export function localLoginConfig(env: NodeJS.ProcessEnv) {
     LOG_LEVEL: env.LOG_LEVEL,
     DATA_STORE: 'memory',
     LOGIN_ID_HMAC_KEY: randomBytes(32).toString('hex'),
-    ...(env.UNITS_V5_DEMO !== undefined && { UNITS_V5_DEMO: env.UNITS_V5_DEMO }),
-    /* Passed on, never dropped: the launcher keeps its data in memory, and the settings refuse UNITS_V5 without Postgres,
-       so asking for the version 5 server stops here instead of starting the live units in its place */
-    ...(env.UNITS_V5 !== undefined && { UNITS_V5: env.UNITS_V5 }),
   });
 }
 
 /**
- * The rehearsal (docs/phone-catalog.md, section 20, B9): the version 5 server on Postgres (UNITS_V5), on a database the
+ * The rehearsal (docs/phone-catalog.md, section 20, B9): the version 5 server on Postgres, on a database the
  * caller made, never on one from the environment. The URL only satisfies the settings: the given database is used.
  */
 export function rehearsalConfig(env: NodeJS.ProcessEnv) {
@@ -48,7 +43,6 @@ export function rehearsalConfig(env: NodeJS.ProcessEnv) {
     LOG_LEVEL: env.LOG_LEVEL,
     DATA_STORE: 'supabase',
     DATABASE_URL: 'postgres://rehearsal.invalid/beesafe',
-    UNITS_V5: 'true',
     LOGIN_ID_HMAC_KEY: randomBytes(32).toString('hex'),
   });
 }
@@ -79,12 +73,10 @@ export async function startLocalLogin(
       },
     },
   };
-  /* One mode at a time: the version 5 demo (UNITS_V5_DEMO) or the live units */
-  const container = rehearsal
-    ? await createV5Container({ ...config, NODE_ENV: 'test' }, logger, { ...options, db: rehearsal.db })
-    : config.UNITS_V5_DEMO
-      ? await createV5DemoContainer({ ...config, NODE_ENV: 'test' }, logger, options)
-      : await createContainer({ ...config, NODE_ENV: 'test' }, logger, options);
+  const container = await createContainer({ ...config, NODE_ENV: 'test' }, logger, {
+    ...options,
+    ...(rehearsal && { db: rehearsal.db }),
+  });
   const { players, identities, accounts: profiles } = container.repositories;
   const key = config.LOGIN_ID_HMAC_KEY;
   async function provision(

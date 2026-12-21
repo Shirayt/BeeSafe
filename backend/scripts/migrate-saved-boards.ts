@@ -4,7 +4,7 @@
  *
  * A student's case board (stage_state, key 'case') holds the ids of the cards on it. Before v5 an id was made from the
  * card's place in Noa's story ('msgs/dani/2/1'); in v5 it is the item's own id ('school-msg').
- * `frontend/src/content/stranger-v5/saved-board-ids.json` says which became which. This rewrites the boards, and only
+ * `backend/legacy/story/saved-board-ids.json` says which became which. This rewrites the boards, and only
  * the boards:
  * - only rows with key 'case', of the unit given. XP (stage_scores), the worlds of the Bee Kingdom (key 'worlds'),
  *   players, their wardrobe and every other unit are copied as they are.
@@ -218,10 +218,10 @@ function main(args: string[]): void {
   }
   const root = new URL('../../', import.meta.url);
   const idMap = JSON.parse(
-    readFileSync(new URL('frontend/src/content/stranger-v5/saved-board-ids.json', root), 'utf8'),
+    readFileSync(new URL('backend/legacy/story/saved-board-ids.json', root), 'utf8'),
   ) as Record<string, string>;
   const hebrew = JSON.parse(
-    readFileSync(new URL('backend/content/he/phone-cases/stranger.json', root), 'utf8'),
+    readFileSync(new URL('backend/legacy/data/he/phone-cases/stranger.json', root), 'utf8'),
   ) as {
     items: { id: string; clue?: boolean }[];
   };

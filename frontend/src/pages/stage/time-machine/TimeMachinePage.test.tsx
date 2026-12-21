@@ -1,7 +1,7 @@
+import { timeMachine as oldStory } from '../../../../../backend/legacy/story/time-machine.he.ts';
 import { timeMachineOf } from '../../../test/time-machines.ts';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { timeMachine } from '../../../content/he/time-machine.ts';
 import { renderApp } from '../../../test/render.tsx';
 import { mockStudentApi } from '../../../test/student-api.ts';
 import type { ScreenView } from './scene/view.ts';
@@ -33,7 +33,7 @@ const FIRST_SIGN = 'כמה את בת? ומאיזו עיר?';
 const FIRST_NORMAL = 'היי! ראיתי אותך בשרת';
 const FIRST_TRICKY = 'את משחקת ממש טוב';
 /* The texts of the 13 signs of the content, to know which message to stop on */
-const SIGN_TEXTS = new Set(signsOf(timeMachine.levels).map((sign) => sign.t));
+const SIGN_TEXTS = new Set(signsOf(oldStory.levels).map((sign) => sign.t));
 const TICK_MS = 100;
 const GIVE_UP_AFTER_MS = 400_000;
 

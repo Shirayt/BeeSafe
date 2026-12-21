@@ -209,7 +209,7 @@ describe('POST /api/units/validate', () => {
 
     test('everywhere else: over 100 kB', async () => {
       const { app, meCookie } = await testApp();
-      const response = await send(app, '/api/units', meCookie, 150_000);
+      const response = await send(app, '/api/units/generate', meCookie, 150_000);
       expect(response.status).toBe(413);
       expect(errorOf(response).code).toBe('payload_too_large');
     });

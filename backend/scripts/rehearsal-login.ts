@@ -11,9 +11,9 @@
  */
 import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
-import { loadReadyContent } from '../src/content/ready-content.ts';
+import { loadReadyContent } from '../legacy/content/ready-content.ts';
 import { loadReadyContentV5 } from '../src/content/ready-content-v5.ts';
-import { syncReadyContent } from '../src/repositories/postgres/sync-ready-content.ts';
+import { syncReadyContent } from '../legacy/repositories/postgres/sync-ready-content.ts';
 import { migratedDatabase, pgliteDb, pgliteTransactionalDb } from '../test/fixtures/pglite.ts';
 import { clueIdsOf } from './convert-boards-v5.ts';
 import { applyConversion, planConversion, type Targets, v4Baseline } from './convert-units-v5.ts';
@@ -25,10 +25,7 @@ export const REHEARSAL_LOGIN_ID = '000000098';
 export const RESET_STUDENT = '00000000-0000-4000-8000-0000000000c9';
 
 const idMap = JSON.parse(
-  readFileSync(
-    new URL('../../frontend/src/content/stranger-v5/saved-board-ids.json', import.meta.url),
-    'utf8',
-  ),
+  readFileSync(new URL('../legacy/story/saved-board-ids.json', import.meta.url), 'utf8'),
 ) as Record<string, string>;
 
 /* A board in the middle of the game, in the old card IDs: five cards collected, and two of the case's true connections

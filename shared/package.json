@@ -6,7 +6,8 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./legacy": "./src/legacy.ts"
   },
   "scripts": {
     "typecheck": "tsc --project tsconfig.json && tsc --project scripts && tsc --project test",

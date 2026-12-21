@@ -1,6 +1,6 @@
 // The app's own content, loaded once for the tests, and things made from it.
-import type { StoredUnit, Unit } from '@beesafe/shared';
-import { loadReadyContent } from '../../src/content/ready-content.ts';
+import type { StoredUnit, Unit } from '@beesafe/shared/legacy';
+import { loadReadyContent } from '../../legacy/content/ready-content.ts';
 
 export const content = await loadReadyContent();
 

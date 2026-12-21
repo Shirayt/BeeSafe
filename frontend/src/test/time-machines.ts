@@ -3,10 +3,10 @@
  * (backend/content/<language>/time-machines/<unit ID>.json), so what a test plays is what a student gets.
  */
 import type { TimeMachine } from '@beesafe/shared';
-import arabicMissingPackage from '../../../backend/content/ar/time-machines/missing-package.json';
-import arabicStranger from '../../../backend/content/ar/time-machines/stranger.json';
-import hebrewMissingPackage from '../../../backend/content/he/time-machines/missing-package.json';
-import hebrewStranger from '../../../backend/content/he/time-machines/stranger.json';
+import arabicMissingPackage from '../../../backend/legacy/data/ar/time-machines/missing-package.json';
+import arabicStranger from '../../../backend/legacy/data/ar/time-machines/stranger.json';
+import hebrewMissingPackage from '../../../backend/legacy/data/he/time-machines/missing-package.json';
+import hebrewStranger from '../../../backend/legacy/data/he/time-machines/stranger.json';
 
 type Lang = 'he' | 'ar';
 

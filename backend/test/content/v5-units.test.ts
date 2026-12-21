@@ -24,7 +24,9 @@ interface OldUnit {
   s3: { warnings: unknown[] };
   s4: { friend: string; helpful: unknown[]; harmful: unknown[] };
 }
-const oldUnits = (lang: 'he' | 'ar') => read(`${lang}/units.json`) as OldUnit[];
+const LEGACY = new URL('../../legacy/data/', import.meta.url);
+const oldUnits = (lang: 'he' | 'ar') =>
+  JSON.parse(readFileSync(new URL(`${lang}/units.json`, LEGACY), 'utf8')) as OldUnit[];
 
 describe.each(IDS)('%s as a version 5 unit', (id) => {
   const he = unitOf('he', id);

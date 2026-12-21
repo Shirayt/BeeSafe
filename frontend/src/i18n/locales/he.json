@@ -70,7 +70,6 @@
     "continue": "המשך",
     "backToMap": "חזרה למפה",
     "closet": "הארון של QueenB",
-    "demo": "דמו",
     "forShow": "להצגה",
     "xp": "{{xp, number}} XP",
     "stats": {
@@ -268,33 +267,6 @@
   "units": {
     "heading": "יחידה: {{title}}"
   },
-  "unitProblems": {
-    "missingUnit": "היחידה חסרה",
-    "missingPart": "חסר החלק",
-    "missingList": "חסרה רשימה",
-    "missingText": "חסר טקסט",
-    "missingValue": "חסר ערך",
-    "wrongType": "צריך להיות {{type}}",
-    "types": {
-      "boolean": "true או false",
-      "integer": "מספר שלם",
-      "string": "טקסט",
-      "object": "חלק",
-      "array": "רשימה"
-    },
-    "tooFew": "צריך לפחות {{min}}, יש {{count}}",
-    "tooMany": "צריך לכל היותר {{max}}, יש {{count}}",
-    "tooFewMatching": "צריך לפחות {{min}} {{what}}, יש {{count}}",
-    "matching": {
-      "redFlags": "דגלים אדומים",
-      "safeMessages": "הודעות בטוחות"
-    },
-    "tooLong": "טקסט ארוך מדי ({{length}} תווים, עד {{max}})",
-    "notAllowed": "צריך להיות אחד מאלה: {{allowed}}",
-    "notInText": "המילים לא מופיעות בהודעה",
-    "unknownField": "שדה לא מוכר",
-    "unknownFieldLike": "שדה לא מוכר, אולי {{suggestion}}?"
-  },
   "map": {
     "empty": {
       "title": "אין עדיין יחידות משויכות",
@@ -310,7 +282,6 @@
       "sample": "יחידה לדוגמה",
       "sampleTag": "דוגמה",
       "topic": "מוגנות ברשת",
-      "assigned": "הוקצה ע\"י המחנכת של ח'2 · עד {{due}}",
       "assignedKind": "יחידה שהוקצתה",
       "classAssigned": "הוקצה לכיתה {{className}}",
       "classDue": "הוקצה לכיתה {{className}} · עד {{due}}",
@@ -466,10 +437,6 @@
       "backToResults": "חזרה לתוצאות",
       "foundOn": "נמצאה ב:"
     },
-    "lock": {
-      "opened": "הטלפון נפתח!",
-      "wrongCode": "קוד שגוי"
-    },
     "board": {
       "added": "נוסף ללוח",
       "title": "לוח החקירה שלי",
@@ -518,7 +485,6 @@
   },
   "stage": {
     "of": "שלב {{n}} מתוך {{total}}",
-    "demoContent": "דמו · תוכן לדוגמה",
     "progress": "התקדמות ביחידה: שלב {{n}} מתוך {{total}}",
     "mute": "השתקת צלילים",
     "completed": "שלב {{n}} הושלם",
@@ -531,95 +497,6 @@
       "label": "רמת קושי",
       "easy": "רמה בסיסית",
       "hard": "רמה מאתגרת"
-    },
-    "rating_one": "דירוג: כוכב אחד מתוך {{total}}",
-    "rating_two": "דירוג: {{count}} מתוך {{total}} כוכבים",
-    "rating_other": "דירוג: {{count}} מתוך {{total}} כוכבים"
-  },
-  "phoneGeneric": {
-    "brief": {
-      "easy": "כפתור רמז זמין · בלי ניקוד שלילי",
-      "hard": "בלי רמזים · לחיצה שגויה מורידה 5 XP",
-      "start": "פתחי את הטלפון"
-    },
-    "board": {
-      "title": "לוח ראיות",
-      "intro": "כל ראיה שתמצאי תיתלה כאן, עם הסבר קצר למה היא חשודה."
-    },
-    "apps": {
-      "chat": "צ'אט",
-      "group": "קבוצה",
-      "classGroup": "קבוצת הכיתה",
-      "alerts": "התראות"
-    },
-    "homeDate": "יום שלישי · {{owner}}",
-    "checkedPhone": "הטלפון שנבדק",
-    "backHome": "חזרה למסך הבית",
-    "today": "היום",
-    "recentAlerts": "התראות אחרונות",
-    "clue": "ראיה",
-    "count": "{{found}} / {{total}} ראיות",
-    "found": "ראיה! {{title}}",
-    "notClue": "לא ראיה · {{xp}} XP",
-    "looksFine": "זה נראה תקין",
-    "looksFineWhy": "זה נראה תקין. {{why}}"
-  },
-  "phoneFeed": {
-    "brief": {
-      "easy_one": "הטלפון פתוח · כפתור רמז · צריך ראיה אחת",
-      "easy_two": "הטלפון פתוח · כפתור רמז · צריך {{count}} ראיות",
-      "easy_other": "הטלפון פתוח · כפתור רמז · צריך {{count}} ראיות",
-      "hard": "קודם מפצחים את קוד הנעילה · בלי רמזים · צריך {{count}}",
-      "start": "להדליק את הטלפון"
-    },
-    "tabs": {
-      "home": "בית",
-      "activity": "פעילות"
-    },
-    "post": {
-      "sponsored": "ממומן",
-      "behind": "מאחורי הקלעים",
-      "backToPost": "חזרה לפוסט",
-      "why": "למה אני רואה את זה?"
-    },
-    "profile": {
-      "followers": "עוקבים",
-      "following": "נעקבים",
-      "archive": "ארכיון"
-    },
-    "home": {
-      "screenTimeToday": "זמן מסך היום"
-    },
-    "gallery": {
-      "burst": "פרץ צילומים",
-      "taken": "צילומים",
-      "posted": "הועלה ל{{app}}",
-      "deleted": "נמחקו מאז"
-    },
-    "search": "חיפוש",
-    "toFix": "לתיקון הפיד",
-    "toFixLeft": "לתיקון הפיד (עוד {{count}})",
-    "board": {
-      "empty": "עוד לא נמצאו ראיות.",
-      "count": "{{found}} מתוך {{total}} · צריך {{need}}"
-    },
-    "alreadyFound": "כבר נמצא",
-    "enough": {
-      "title": "אפשר לעבור לתיקון",
-      "text": "מצאת מספיק ראיות. כל ראיה נוספת מעלה את הדירוג."
-    },
-    "looksNormal": "זה נראה רגיל",
-    "meter": {
-      "tiring": "הפיד מעייף ומשווה",
-      "better": "מתחיל להשתפר",
-      "almost": "כמעט שם",
-      "good": "פיד שעושה טוב"
-    },
-    "fix": {
-      "worse": "זה דווקא מחמיר: {{why}}"
-    },
-    "end": {
-      "lead": "מצאת {{found}} מתוך {{total}} ראיות. {{conclusion}}"
     }
   },
   "beeKingdom": {
@@ -861,15 +738,7 @@
       "label": "ניווט",
       "createUnit": "יצירת יחידה"
     },
-    "studentView": "תצוגת תלמידה",
-    "demoClasses": {
-      "c2": "ח'2",
-      "c3": "ח'3",
-      "c4": "ח'4"
-    },
-    "students_one": "תלמיד אחד",
-    "students_two": "שני תלמידים",
-    "students_other": "{{count}} תלמידים"
+    "studentView": "תצוגת תלמידה"
   },
   "createUnit": {
     "v5": {
@@ -922,122 +791,30 @@
     "pageTitle": "BeeSafe · יצירת יחידה",
     "steps": {
       "details": "פרטים",
-      "review": "יצירה ובדיקה",
-      "assign": "הקצאה"
-    },
-    "age": {
-      "grades4to6": "כיתות ד–ו",
-      "grades7to9": "כיתות ז–ט",
-      "grades10to12": "כיתות י–יב"
+      "review": "יצירה ובדיקה"
     },
     "form": {
       "title": "יחידה חדשה",
-      "lead": "ממלאים שלושה שדות, והמערכת בונה יחידה שלמה: ארבעה שלבים, כל אחד משחק אחר. לפני שזה מגיע לתלמידים, את עוברת על הכול ומאשרת.",
       "topic": "על מה היחידה?",
       "topicExample": "למשל: בריונות ברשת",
       "topicNeeded": "צריך נושא כדי ליצור יחידה",
-      "age": "לאיזו שכבה?",
       "keys": "מה הכי חשוב לך שיזכרו?",
       "keysHint": "(לא חובה, עד שלושה משפטים)",
       "keysExample": "למשל: שגם מי שרק צוחק משתתף בפגיעה. שמותר ורצוי לספר למבוגר.",
       "safety": "התוכן נכתב לפי הנחיות בטיחות לגיל שבחרת. בכל מקרה, שום דבר לא מגיע לתלמידים לפני שאת מאשרת כל שלב.",
-      "generate": "יצירת היחידה",
-      "failedPickReady": "היצירה לא הצליחה. אפשר לנסות שוב, או לבחור נושא שיש לו יחידה מוכנה: {{topics}}.",
-      "noAiPickReady": "אין כאן חיבור ל-AI. אפשר לבחור נושא שיש לו יחידה מוכנה: {{topics}}."
+      "generate": "יצירת היחידה"
     },
     "templates": {
       "title": "ארבע תבניות המשחק",
       "text": "המבנה קבוע בכל יחידה. רק התוכן מתחלף לפי הנושא.",
       "ready": "מוכן",
-      "working": "בעבודה...",
-      "unitReady": "היחידה מוכנה לבדיקה"
-    },
-    "games": {
-      "evidence": {
-        "work_one": "כותבת תיק חקירה ומחביאה ראיה אחת",
-        "work_two": "כותבת תיק חקירה ומחביאה שתי ראיות",
-        "work_other": "כותבת תיק חקירה ומחביאה {{count}} ראיות",
-        "count_one": "ראיה אחת",
-        "count_two": "שתי ראיות",
-        "count_other": "{{count}} ראיות",
-        "step": "בשרשרת בסוף:"
-      },
-      "sort": {
-        "work_one": "מכינה הודעה אחת למיון, עם סימני האזהרה",
-        "work_two": "מכינה שתי הודעות למיון, עם סימני האזהרה",
-        "work_other": "מכינה {{count}} הודעות למיון, עם סימני האזהרה",
-        "count_one": "הודעה אחת",
-        "count_two": "שתי הודעות",
-        "count_other": "{{count}} הודעות"
-      },
-      "timeMachine": {
-        "work": "כותבת {{warnings}} סימני אזהרה ו־{{tricky}} הודעות מטעות",
-        "count_one": "סימן אזהרה אחד",
-        "count_two": "שני סימני אזהרה",
-        "count_other": "{{count}} סימני אזהרה",
-        "chatName": "שם הצ'אט:",
-        "groupName": "שם הקבוצה:",
-        "warning": "סימן אזהרה",
-        "reply": "QueenB עונה:",
-        "tricky": "נשמע חשוד, אבל בסדר"
-      },
-      "swarm": {
-        "work": "כותבת {{helpful}} דרכים לעזור ו־{{harmful}} שלא עוזרות",
-        "count_one": "פעולה אחת",
-        "count_two": "שתי פעולות",
-        "count_other": "{{count}} פעולות",
-        "friend": "החבר/ה:",
-        "helps": "עוזר",
-        "doesNotHelp": "לא עוזר"
-      }
+      "working": "בעבודה..."
     },
     "review": {
-      "note": "כל טקסט מסומן בקו מקווקו ניתן לעריכה: לוחצים וכותבים. בשלב 2 אפשר ללחוץ על התגית כדי להפוך \"סבבה\" ל\"דגל אדום\". אחרי שעברת על שלב, לחצי \"אישרתי\".",
-      "readyMade": "יחידה מוכנה מראש",
-      "noAi": "אין כאן חיבור ל-AI, לכן מוצגת היחידה המוכנה שהכי קרובה לנושא: {{topic}}",
-      "sender": "שולח",
-      "senderOptional": "שולח · לא חובה",
-      "appOptional": "אפליקציה · לא חובה",
-      "redFlag": "דגל אדום",
-      "fine": "סבבה",
-      "sign": "הסימן:",
-      "words": "מילים מסומנות:",
       "approve": "אישרתי את השלב",
       "approvedOne": "✓ אושר",
       "approved": "{{n}}/{{total}} שלבים אושרו",
-      "left_one": "נשאר שלב אחד לאישור",
-      "left_two": "נשארו שני שלבים לאישור",
-      "left_other": "נשארו {{count}} שלבים לאישור",
-      "allApproved": "הכול מאושר",
-      "inStage": "בשלב {{n}}, {{name}}",
-      "inDetails": "בפרטי היחידה",
-      "emptyField": "יש שדה ריק",
-      "incomplete_one": "צריך להשלים דבר אחד לפני ההקצאה. {{place}}: {{what}}.",
-      "incomplete_two": "צריך להשלים שני דברים לפני ההקצאה. {{place}}: {{what}}.",
-      "incomplete_other": "צריך להשלים {{count}} דברים לפני ההקצאה. {{place}}: {{what}}.",
-      "back": "חזרה לעריכת הפרטים",
-      "toAssign": "המשך להקצאה",
-      "skills": "על התעודה:"
-    },
-    "assign": {
-      "title": "למי להקצות?",
-      "classes": "כיתות",
-      "classNeeded": "צריך לבחור לפחות כיתה אחת",
-      "due": "תאריך יעד",
-      "back": "חזרה לבדיקה",
-      "submit": "הקצאת היחידה"
-    },
-    "done": {
-      "title_one": "\"{{title}}\" הוקצתה לתלמיד אחד",
-      "title_two": "\"{{title}}\" הוקצתה לשני תלמידים",
-      "title_other": "\"{{title}}\" הוקצתה ל־{{count}} תלמידים",
-      "classes_one": "כיתה אחת",
-      "classes_two": "שתי כיתות",
-      "classes_other": "{{count}} כיתות",
-      "due": "תאריך יעד {{date}}",
-      "dashboard": "לדשבורד הכיתה",
-      "play": "לשחק ביחידה בתור תלמידה",
-      "newUnit": "יחידה חדשה"
+      "back": "חזרה לעריכת הפרטים"
     }
   },
   "dashboard": {

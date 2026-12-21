@@ -1,4 +1,4 @@
-import { STAGE_COUNT, type PhoneCase } from '@beesafe/shared';
+import { STAGE_COUNT } from '@beesafe/shared';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { domAnimation, LazyMotion, m, MotionConfig } from 'motion/react';
 import { useMemo, useRef, useState } from 'react';
@@ -61,16 +61,11 @@ const NO_EDITOR: LinkEditor = { kind: 'none' };
 type Phase = 'brief' | 'game';
 
 /**
- * Stage 1 for the unit "stranger": an investigation in Noa's phone, open from the start. Items go up on the board; two cards picked into the two places of a link, whose link is explained
+ * Stage 1 plays the unit’s phone investigation. Items go up on the board; two cards picked into the two places of a link, whose link is explained
  * right, make a link. Any three links solve the case. The board is saved for the
  * next visit. Solving it ends the stage, and links found after that add their XP.
  */
 export function PhoneInvestigationPage({ unit, stage, phoneCase }: StagePageProps) {
-  if (!phoneCase) throw new Error(`The unit "${unit.id}" has no phone case, so stage 1 cannot be played`);
-  return <PhoneInvestigation unit={unit} stage={stage} phoneCase={phoneCase} />;
-}
-
-function PhoneInvestigation({ unit, stage, phoneCase }: StagePageProps & { phoneCase: PhoneCase }) {
   const { t, i18n } = useTranslation();
   usePageStyles(SHEETS);
   /* The unit's own case, in the language the unit comes in: it changes with the unit, and not with the interface. In the

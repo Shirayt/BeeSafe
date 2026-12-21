@@ -2,7 +2,7 @@
 
 # The unit template, version 4
 
-Every unit except "stranger" is written in this template, so any topic plays in all four stages. The template is a JSON Schema in `shared/src/unit/schema.ts`; this page lists its fields in order. The demo units `bully`, `share` and `feed` in `backend/content/he/units.json` are full examples.
+This historical template documents the source format used by the v5 conversion tests. Examples are in `backend/legacy/data/he/units.json`. For the current games, use the [unit authoring contract](unit-authoring-contract.md).
 
 - **Required**: without it the unit is not valid, and `problems()` (`@beesafe/shared`) says where. "Set by the site" fields are filled in by the site, not by whoever writes the unit.
 - **Optional**: when it is missing, the game shows a general text from the stage's content file (`otherUnits`).

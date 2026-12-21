@@ -14,13 +14,10 @@ import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import { keepQueenBLinesOf } from './keep-queenb-lines.ts';
 import type { BeeKingdom, SortMessage, WorldId } from '@beesafe/shared';
-import { beeKingdom as arabic } from '../../frontend/src/content/stranger-v5/legacy/kingdom.ar.ts';
-import { beeKingdom as hebrew } from '../../frontend/src/content/stranger-v5/legacy/kingdom.he.ts';
-import { oldLens, type OldMark } from '../../frontend/src/content/stranger-v5/legacy/kingdom-scan.ts';
-import type {
-  BeeKingdomText,
-  KingdomMessage,
-} from '../../frontend/src/content/stranger-v5/legacy/kingdom-types.ts';
+import { beeKingdom as arabic } from '../legacy/story/kingdom.ar.ts';
+import { beeKingdom as hebrew } from '../legacy/story/kingdom.he.ts';
+import { oldLens, type OldMark } from '../legacy/story/kingdom-scan.ts';
+import type { BeeKingdomText, KingdomMessage } from '../legacy/story/kingdom-types.ts';
 
 const WORLDS: readonly WorldId[] = ['garden', 'city', 'night', 'boss'];
 
@@ -98,7 +95,7 @@ const KINGDOM_SOURCES = [
 /** The file of a language and what it holds: the converted Bee Kingdom, with the QueenB lines the file already has */
 export function kingdomFiles(): { file: string; value: BeeKingdom }[] {
   return KINGDOM_SOURCES.map(([lang, content]) => {
-    const file = `${HERE}../content/${lang}/bee-kingdoms/stranger.json`;
+    const file = `${HERE}../legacy/data/${lang}/bee-kingdoms/stranger.json`;
     return { file, value: keepQueenBLinesOf(convertKingdom(content), file) };
   });
 }

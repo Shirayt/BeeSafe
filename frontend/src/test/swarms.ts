@@ -3,10 +3,10 @@
  * (backend/content/<language>/swarms/<unit ID>.json), so what a test plays is what a student gets.
  */
 import type { Swarm } from '@beesafe/shared';
-import arabicMissingPackage from '../../../backend/content/ar/swarms/missing-package.json';
-import arabicStranger from '../../../backend/content/ar/swarms/stranger.json';
-import hebrewMissingPackage from '../../../backend/content/he/swarms/missing-package.json';
-import hebrewStranger from '../../../backend/content/he/swarms/stranger.json';
+import arabicMissingPackage from '../../../backend/legacy/data/ar/swarms/missing-package.json';
+import arabicStranger from '../../../backend/legacy/data/ar/swarms/stranger.json';
+import hebrewMissingPackage from '../../../backend/legacy/data/he/swarms/missing-package.json';
+import hebrewStranger from '../../../backend/legacy/data/he/swarms/stranger.json';
 
 type Lang = 'he' | 'ar';
 

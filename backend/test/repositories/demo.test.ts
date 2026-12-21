@@ -4,7 +4,7 @@ import { demoCredentials, seedDemo, type DemoUser } from '../../scripts/demo-dat
 import { temporaryFolder } from '../fixtures/temporary-folder.ts';
 import { migratedDatabase, pgliteDb } from '../fixtures/pglite.ts';
 import { identityDigest } from '../../src/auth/digests.ts';
-import { createPostgresRepositories } from '../../src/repositories/postgres/create-postgres-repositories.ts';
+import { createPostgresRepositories } from '../../legacy/repositories/postgres/create-postgres-repositories.ts';
 
 test('two demo runs reuse credentials, identities and memberships without resetting players', async () => {
   const file = join(await temporaryFolder(), 'demo.json');

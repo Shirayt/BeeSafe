@@ -1,9 +1,10 @@
+import { assignableFromRepository } from '../../legacy/services/assignable-units.ts';
 // A rehearsal of the class-ownership migration on a database shaped like the live one (read-only counts taken 2026-12-20:
 // one active program, one class with one active teacher and one active student, four ready-made units assigned to it, and
 // two inactive players that belong to no class). The migration runs, and the teacher dashboard then works on the result.
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
-import { createPostgresRepositories } from '../../src/repositories/postgres/create-postgres-repositories.ts';
+import { createPostgresRepositories } from '../../legacy/repositories/postgres/create-postgres-repositories.ts';
 import { ClassAssignmentsService } from '../../src/services/class-assignments.service.ts';
 import { NotFoundError } from '../../src/errors/app-error.ts';
 import { content } from '../fixtures/content.ts';
@@ -71,7 +72,7 @@ test('the migration runs on the live shape, and a second run is refused without 
 
 test('after it, the owner sees the class, its four units and its progress, and another teacher sees nothing', async () => {
   const repos = createPostgresRepositories(pgliteDb(pg));
-  const service = new ClassAssignmentsService(repos);
+  const service = new ClassAssignmentsService(repos, assignableFromRepository(repos.units));
   const mine = await service.list(TEACHER);
   expect(mine.classes.map(({ name }) => name)).toEqual(['Demo class']);
   expect(mine.classes[0]?.assignments.map(({ unit }) => unit.id).sort()).toEqual([...UNITS].sort());

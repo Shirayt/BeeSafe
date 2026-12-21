@@ -3,10 +3,10 @@
  * (backend/content/<language>/bee-kingdoms/<unit ID>.json), so what a test plays is what a student gets.
  */
 import type { BeeKingdom } from '@beesafe/shared';
-import arabicMissingPackage from '../../../backend/content/ar/bee-kingdoms/missing-package.json';
-import arabicStranger from '../../../backend/content/ar/bee-kingdoms/stranger.json';
-import hebrewMissingPackage from '../../../backend/content/he/bee-kingdoms/missing-package.json';
-import hebrewStranger from '../../../backend/content/he/bee-kingdoms/stranger.json';
+import arabicMissingPackage from '../../../backend/legacy/data/ar/bee-kingdoms/missing-package.json';
+import arabicStranger from '../../../backend/legacy/data/ar/bee-kingdoms/stranger.json';
+import hebrewMissingPackage from '../../../backend/legacy/data/he/bee-kingdoms/missing-package.json';
+import hebrewStranger from '../../../backend/legacy/data/he/bee-kingdoms/stranger.json';
 
 type Lang = 'he' | 'ar';
 

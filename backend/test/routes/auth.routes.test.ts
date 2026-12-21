@@ -4,7 +4,7 @@ import { createApp } from '../../src/app.ts';
 import { identityDigest, sessionDigest } from '../../src/auth/digests.ts';
 import { ACCOUNT_ATTEMPTS, IP_ATTEMPTS, LoginLimits, WINDOW_MS } from '../../src/auth/login-limits.ts';
 import { loadConfig } from '../../src/config/env.ts';
-import { createContainer } from '../../src/container.ts';
+import { createContainer } from '../../legacy/container.ts';
 import { AuthService } from '../../src/services/auth.service.ts';
 import { CLIENT_ORIGIN, memoryLogger } from '../fixtures/app.ts';
 import { FakeAuthProvider } from '../fixtures/fake-auth-provider.ts';

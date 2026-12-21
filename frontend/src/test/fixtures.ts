@@ -1,5 +1,6 @@
 // Data in the shapes the API sends, for the app's tests
-import type { Player, StoredUnit, UnitView } from '@beesafe/shared';
+import type { Player } from '@beesafe/shared';
+import type { StoredUnit, UnitView } from '@beesafe/shared/legacy';
 
 export const PLAYER_ID = '7b0c5c3e-2f2a-4d5e-9a51-3c1f1e2a9b10';
 

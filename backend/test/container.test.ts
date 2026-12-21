@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { createContainer } from '../src/container.ts';
+import { createContainer } from '../legacy/container.ts';
 import { content } from './fixtures/content.ts';
 import { memoryLogger } from './fixtures/app.ts';
 import { temporaryFolder } from './fixtures/temporary-folder.ts';

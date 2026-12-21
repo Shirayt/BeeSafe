@@ -176,32 +176,17 @@ Every unit has the same stages, listed once in `STAGES` (`shared/src/stages.ts`)
 
 Change only the text between the quotes; no game code has to be touched. Names such as `key`, `clue` and `id` connect items to each other, and some are in saved data, so keep them.
 
-| What                                                                   | Where                                                   |
-| ---------------------------------------------------------------------- | ------------------------------------------------------- |
-| The ready-made units, and the sample posts of the feed API             | `backend/content/he/units.json` and `feed-posts.json`   |
-| The texts of each game: its opening and end, and the unit `stranger`   | `frontend/src/content/he/`, a file named after the game |
-| Everything QueenB says: greetings, hints, chat answers, safety replies | `frontend/src/content/he/queenb.ts`                     |
-| The topics for a new unit                                              | `frontend/src/content/he/create-unit.ts`                |
-| Buttons, labels and messages                                           | `frontend/src/i18n/locales/he.json`                     |
-
-`stranger` is the one rich unit: its content is in the game files, and only its `s4` follows the template. **To add a unit**, add an object to `units.json` with `"lang": "he"`; the server checks it against the template when it starts, and so do the tests.
+| What                                                                   | Where                                                      |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------- |
+| The ready-made units, and the sample posts of the feed API             | `backend/content/he/v5-units/*.json` and `feed-posts.json` |
+| The texts of each game: its shared interface, opening and end          | `frontend/src/content/he/`, a file named after the game    |
+| Everything QueenB says: greetings, hints, chat answers, safety replies | `frontend/src/content/he/queenb.ts`                        |
+| The topics for a new unit                                              | `frontend/src/content/he/create-unit.ts`                   |
+| Buttons, labels and messages                                           | `frontend/src/i18n/locales/he.json`                        |
 
 ## The unit template
 
-Every unit except `stranger` is written in one template, so any topic plays in all four games. The template is a JSON Schema in `shared/src/unit/schema.ts`, and everything else comes from it: the checks (`problems()`, with [Ajv](https://ajv.js.org/)), the limits the games use (`LIMITS`), the `Unit` type (`unit.generated.ts`), and **[unit-template.md](unit-template.md), which lists every field and its limits**.
-
-- A problem has a `path`, a `code` and `params`, and no text, so each side shows it in its own language.
-- An optional field that is missing gets a general text from the game's content file (`otherUnits`). These texts never mention a topic.
-- A text has a length limit where it sits in a box of a fixed size. Longer is an error.
-- A field the template does not have is an error, since the games would ignore a misspelled one in silence.
-- A saved unit is upgraded when it is read. One that no longer fits is left out and logged.
-
-### Changing the template
-
-1. Change the schema and raise `VERSION` in `shared/src/unit/schema.ts`.
-2. Add a step to `shared/src/unit/migrations.ts` that converts a unit from the previous version.
-3. Update the ready-made units in `backend/content/he/units.json`.
-4. Run `npm run generate`, then `npm run check`. A test fails when a version has no step, or when a generated file is out of date.
+Every unit is one version 5 JSON document, with stages in s1 through s4. See the [unit authoring contract](unit-authoring-contract.md) for validation, IDs and localization. The PostgreSQL rehearsal checks that converted saved boards still open.
 
 ## Texts and languages
 

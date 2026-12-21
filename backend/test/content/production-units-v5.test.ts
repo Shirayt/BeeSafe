@@ -17,7 +17,7 @@ import {
   strangerParts,
   strangerV5Path,
 } from '../../scripts/assemble-stranger-v5.ts';
-import { loadReadyContent } from '../../src/content/ready-content.ts';
+import { loadReadyContent } from '../../legacy/content/ready-content.ts';
 
 const PRODUCTION = ['stranger', 'bully', 'share', 'feed'] as const;
 const LANGUAGES = ['he', 'ar'] as const;

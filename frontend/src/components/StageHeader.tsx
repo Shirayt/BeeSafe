@@ -1,4 +1,4 @@
-import { STAGE_COUNT, type StageNumber, type StoredUnit } from '@beesafe/shared';
+import { STAGE_COUNT, type StageNumber, type UnitV5 } from '@beesafe/shared';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -35,7 +35,7 @@ function useBump(xp: number) {
 }
 
 export interface StageHeaderProps {
-  unit: StoredUnit;
+  unit: Pick<UnitV5, 'title' | 'lang'>;
   stage: StageNumber;
   xp: number;
   /** This stage is finished: its dot shows it before the stage has ended (the time machine) */
@@ -47,7 +47,7 @@ export interface StageHeaderProps {
 }
 
 /**
- * The bar at the top of a stage: a link to the map, the unit, "stage N of 5" and its goal, the progress dots, the
+ * The bar at the top of a stage: a link to the map, the unit, "stage N of 4" and its goal, the progress dots, the
  * XP and the mute button. styles/stage-header.css and each stage's CSS style it by its element, <stage-header>
  */
 export function StageHeader({
@@ -90,7 +90,7 @@ export function StageHeader({
         </h1>
         <div className="sub">
           <span>{t('stage.of', { n: stage, total: STAGE_COUNT })}</span> ·{' '}
-          <span {...stageLang}>{stageText?.goal}</span> <span className="demo">{t('stage.demoContent')}</span>
+          <span {...stageLang}>{stageText?.goal}</span>
         </div>
       </div>
       {/* Where QueenB's bee sits on a phone, in stages 2 to 4 (queenb/buddy). Empty it takes no room */}

@@ -1,3 +1,4 @@
+import { assignableFromRepository } from '../../../legacy/services/assignable-units.ts';
 import { describe, expect, test } from 'vitest';
 import { DuplicateAssignmentError, DuplicateMembershipError } from '../../../src/repositories/education.ts';
 import { ClassAssignmentsService } from '../../../src/services/class-assignments.service.ts';
@@ -69,7 +70,7 @@ export function educationContract(setUp: SetUp) {
         await memberships.join(playerId === outsider ? b.id : a.id, playerId);
       }
       await memberships.leave(a.id, departed);
-      const service = new ClassAssignmentsService(repos);
+      const service = new ClassAssignmentsService(repos, assignableFromRepository(repos.units));
       expect(await service.progress(PLAYER_1, a.id)).toEqual({ units: [] });
       await assignments.createMany({ ...batch, classIds: [a.id] });
       await assignments.createMany({ ...batch, classIds: [a.id], unitId: 'bully' });

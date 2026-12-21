@@ -5,15 +5,9 @@ import { beeKingdom as arabic } from '../../../content/ar/bee-kingdom.ts';
 import type { KingdomMessage } from '../../../content/types.ts';
 import { shuffle } from '../../../lib/shuffle.ts';
 import { beeKingdomOf } from '../../../test/bee-kingdoms.ts';
-import { READY_UNITS } from '../../../test/student-api.ts';
-import { forLevel, kingdomOf, kingdomPlanFor, pickWorldMessages } from './kingdom-messages.ts';
+import { forLevel, kingdomPlanFor, pickWorldMessages } from './kingdom-messages.ts';
 
 const inOrder = <T>(list: readonly T[]) => [...list];
-const unitNamed = (id: string) => {
-  const view = READY_UNITS.find((each) => each.unit.id === id);
-  if (!view) throw new Error(`No unit ${id}`);
-  return view;
-};
 
 describe('a unit with a pool for each world (the stranger)', () => {
   const s2 = beeKingdomOf('stranger', 'he');
@@ -112,20 +106,6 @@ describe('a unit with only a common pool, the least a unit can bring', () => {
   test('plays only the first 20 messages of a pool', () => {
     const long = kingdomPlanFor({ messages: pool(30) }, hebrew);
     expect(long.messagesOf(0)).toHaveLength(LIMITS_V5.messages.use);
-  });
-});
-
-describe('where a unit’s Bee Kingdom comes from', () => {
-  test('the one beside the unit, or else the unit’s own s2', () => {
-    const beside = beeKingdomOf('stranger', 'he');
-    expect(kingdomOf(unitNamed('stranger').unit, beside)).toBe(beside);
-    const bully = unitNamed('bully').unit;
-    if (!('s2' in bully)) throw new Error('bully has its own s2');
-    expect(kingdomOf(bully)).toBe(bully.s2);
-  });
-
-  test('a unit with neither has no stage 2 to play', () => {
-    expect(() => kingdomOf(unitNamed('stranger').unit)).toThrow(/no Bee Kingdom/);
   });
 });
 

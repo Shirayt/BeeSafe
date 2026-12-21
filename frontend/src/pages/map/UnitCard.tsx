@@ -1,4 +1,4 @@
-import { isRichUnit, STAGE_COUNT, type UnitView } from '@beesafe/shared';
+import { STAGE_COUNT, type UnitViewV5 } from '@beesafe/shared';
 import { useTranslation } from 'react-i18next';
 import { useFormat } from '../../i18n/format.ts';
 import { useUnitContent } from '../../content/unit-content.ts';
@@ -6,11 +6,8 @@ import { useLangAttributes } from '../../i18n/lang-attributes.ts';
 import { CalendarIcon } from './map-icons.tsx';
 import { isDemo, tintClass } from './units-on-map.ts';
 
-/** The due date of the sample assignment */
-const DEMO_DUE = new Date(2026, 11, 20);
-
 export interface UnitCardProps {
-  view: UnitView;
+  view: UnitViewV5;
   /** Its place on the map, from 0 */
   index: number;
   /** How many of its stages are done */
@@ -24,7 +21,6 @@ export function UnitCard({ view, index, doneCount }: UnitCardProps) {
   const { t } = useTranslation();
   const format = useFormat();
   const unitLang = useLangAttributes(unit.lang);
-  const rich = isRichUnit(unit);
   const kind = assignment
     ? t('map.unit.assignedKind')
     : mine
@@ -33,7 +29,7 @@ export function UnitCard({ view, index, doneCount }: UnitCardProps) {
         ? t('map.unit.sample')
         : t('map.unit.topic');
   return (
-    <section className={rich ? 'unit box' : `unit box ${tintClass(index)}`} id="ucard">
+    <section className={`unit box ${tintClass(index)}`} id="ucard">
       <span className="big" aria-hidden="true" id="ubig">
         {index + 1}
       </span>
@@ -57,16 +53,8 @@ export function UnitCard({ view, index, doneCount }: UnitCardProps) {
                 })
               : t('map.unit.classAssigned', { className: assignment.className })}
           </span>
-        ) : rich || mine ? (
-          <>
-            <span className="assign">
-              <CalendarIcon />
-              {t('map.unit.assigned', { due: format.date(DEMO_DUE, { day: 'numeric', month: 'numeric' }) })}
-            </span>{' '}
-            <span className="demo">{t('common.demo')}</span>
-          </>
         ) : (
-          <span className="demo">{t('map.unit.sample')}</span>
+          isDemo(unit) && <span className="demo">{t('map.unit.sample')}</span>
         )}
       </span>
       <div

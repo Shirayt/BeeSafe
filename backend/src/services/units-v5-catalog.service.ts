@@ -11,15 +11,7 @@ import type { UnitRecordV5 } from '../repositories/units-v5.repository.ts';
 import type { AssignableUnits, UnitAccess, UnitLookup, UnitViewer } from './unit-access.ts';
 import type { UnitsV5Service } from './units-v5.service.ts';
 
-/**
- * The units of the version 5 demo, as the API serves them: the ready-made version 5 documents, and the ones teachers
- * create. Each is the one whole document, with its four stages inside it, and it is sent as it is: nothing is converted,
- * and nothing is sent beside it.
- *
- * It is the version 5 counterpart of `UnitsService`, and the app starts with one or the other. The rules about who may
- * see or change a teacher's unit are `UnitsV5Service`'s; this adds the ready-made units, the languages and the
- * assignments (a student plays what a class is assigned), and gives the other services what they need of the units.
- */
+/** Resolves the reviewed catalog and teacher-authored units, their languages, and assignment access. */
 export class UnitsV5Catalog implements UnitAccess, UnitLookup, AssignableUnits {
   readonly #units: UnitsV5Service;
   readonly #assignments: SharedRepositories['assignments'];

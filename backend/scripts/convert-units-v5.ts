@@ -35,7 +35,7 @@
 import { pathToFileURL } from 'node:url';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadReadyContent, type ReadyContent } from '../src/content/ready-content.ts';
+import { loadReadyContent, type ReadyContent } from '../legacy/content/ready-content.ts';
 import { loadReadyContentV5, type ReadyUnitV5 } from '../src/content/ready-content-v5.ts';
 import {
   applyBoards,
@@ -457,10 +457,7 @@ export function requireTarget(args: string[], url: URL, recorded: string): void 
 const readFile = (path: string | URL): unknown => JSON.parse(readFileSync(path, 'utf8'));
 
 /** Which v5 item each old card ID of Noa's story became (step 3 of docs/phone-catalog.md) */
-const SAVED_BOARD_IDS = new URL(
-  '../../frontend/src/content/stranger-v5/saved-board-ids.json',
-  import.meta.url,
-);
+const SAVED_BOARD_IDS = new URL('../legacy/story/saved-board-ids.json', import.meta.url);
 
 function optionValue(args: string[], name: string): string | undefined {
   const at = args.indexOf(name);

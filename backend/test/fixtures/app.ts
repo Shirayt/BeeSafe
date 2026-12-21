@@ -7,7 +7,7 @@ import { Writable } from 'node:stream';
 import express, { type Express } from 'express';
 import { pino } from 'pino';
 import { createApp } from '../../src/app.ts';
-import { createContainer, type Container, type ContainerOptions } from '../../src/container.ts';
+import { createContainer, type Container, type ContainerOptions } from '../../legacy/container.ts';
 import type { ErrorBody } from '../../src/errors/app-error.ts';
 import type { Logger } from '../../src/logger.ts';
 import { errorHandler, notFound } from '../../src/middleware/error-handler.ts';

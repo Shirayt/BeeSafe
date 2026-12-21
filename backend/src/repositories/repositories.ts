@@ -16,24 +16,17 @@ import type { PlayersRepository } from './players.repository.ts';
 import type { SessionsRepository } from './sessions.repository.ts';
 import type { ScoresRepository } from './scores.repository.ts';
 import type { StageStateRepository } from './stage-state.repository.ts';
-import type { UnitsRepository } from './units.repository.ts';
 
 export type { FeedRepository, ReactionId } from './feed.repository.ts';
 export type { PlayersRepository } from './players.repository.ts';
 export type { ScoreId, ScoresRepository } from './scores.repository.ts';
 export type { StageStateId, StageStateRepository } from './stage-state.repository.ts';
-export type { UnitsRepository } from './units.repository.ts';
 
-/** Every repository that does not depend on the version of the unit template (the version 5 demo uses only these) */
+/** Repositories shared by the application services. The unit catalog supplies its own storage. */
 export interface SharedRepositories extends EducationRepositories {
   sessions: SessionsRepository;
   players: PlayersRepository;
   scores: ScoresRepository;
   stageState: StageStateRepository;
   feed: FeedRepository;
-}
-
-/** Every repository, as the services get them */
-export interface Repositories extends SharedRepositories {
-  units: UnitsRepository;
 }
