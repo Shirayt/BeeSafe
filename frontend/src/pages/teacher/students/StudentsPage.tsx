@@ -121,7 +121,9 @@ function ClassStudents({ classroom }: { classroom: TeacherClassView }) {
             className={SEARCH}
             placeholder={t('teacherStudents.search.placeholder')}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+            }}
           />
         </label>
       </div>

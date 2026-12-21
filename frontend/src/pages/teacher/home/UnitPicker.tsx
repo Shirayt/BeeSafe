@@ -16,7 +16,9 @@ export function UnitPicker({ assignments, value, onChange }: UnitPickerProps) {
       {t('teacherHome.unitPicker')}
       <select
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
         className="tw:min-h-12 tw:max-w-full tw:rounded-[14px] tw:border-[1.5px] tw:border-line tw:bg-card tw:px-4 tw:text-ink"
       >
         {assignments.map(({ id, unit }) => (

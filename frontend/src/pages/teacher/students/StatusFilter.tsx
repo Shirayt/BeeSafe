@@ -29,7 +29,9 @@ export function StatusFilter({ value, counts, onChange }: StatusFilterProps) {
           type="button"
           aria-pressed={value === choice}
           className={`${TOGGLE} ${value === choice ? SELECTED : OTHER}`}
-          onClick={() => onChange(choice)}
+          onClick={() => {
+            onChange(choice);
+          }}
         >
           {t(`teacherStudents.filter.${choice}`, { n: counts[choice] })}
         </button>

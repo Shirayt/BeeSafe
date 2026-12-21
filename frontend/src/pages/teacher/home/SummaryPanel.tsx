@@ -22,6 +22,15 @@ const HEXAGON = 'tw:block tw:h-auto tw:w-full';
 const HEXAGON_TEXT =
   'tw:absolute tw:inset-0 tw:flex tw:flex-col tw:items-center tw:justify-center tw:text-ink';
 
+/** The words for 0, 1, 2, 3 and 4 games done, in that order */
+const GAMES = [
+  'teacherHome.summary.n0',
+  'teacherHome.summary.n1',
+  'teacherHome.summary.n2',
+  'teacherHome.summary.n3',
+  'teacherHome.summary.n4',
+] as const;
+
 const DAY = { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', year: 'numeric' } as const;
 const PANEL =
   'tw:flex tw:flex-wrap tw:items-center tw:gap-x-14 tw:gap-y-8 tw:rounded-[16px] tw:bg-deep tw:p-[clamp(20px,3vw,40px)] tw:text-white';
@@ -32,7 +41,6 @@ export function SummaryPanel({ className, unitTitle, assignedAt, dueAt, summary 
   const { t } = useTranslation();
   const format = useFormat();
   const day = (iso: string) => format.date(new Date(iso), DAY);
-  const gamesLabel = (done: number) => t(`teacherHome.summary.n${done as 0 | 1 | 2 | 3 | 4}`);
   const tiles =
     summary &&
     ([
@@ -82,23 +90,28 @@ export function SummaryPanel({ className, unitTitle, assignedAt, dueAt, summary 
           <h2 className={`${NUMBER} tw:m-0 tw:text-[22px]`}>{t('teacherHome.summary.distributionTitle')}</h2>
           {/* The same five counts are in the list below, for a screen reader */}
           <ul aria-hidden="true" className="tw:m-0 tw:flex tw:list-none tw:flex-wrap tw:gap-3 tw:p-0">
-            {summary.distribution.map((count, done) => (
-              <li key={done} className={HEXAGON_ITEM}>
+            {GAMES.map((label, done) => (
+              <li key={label} className={HEXAGON_ITEM}>
                 <div className="tw:relative tw:w-full">
                   <ProgressHexagon value={done} total={STAGE_COUNT} onDark className={HEXAGON} />
                   <div className={HEXAGON_TEXT}>
-                    <span className={`${NUMBER} tw:text-[40px] tw:leading-none`}>{count}</span>
+                    <span className={`${NUMBER} tw:text-[40px] tw:leading-none`}>
+                      {summary.distribution[done]}
+                    </span>
                     <span className="tw:text-[14px]">{t('teacherHome.summary.students')}</span>
                   </div>
                 </div>
-                <span className="tw:text-base tw:font-medium">{gamesLabel(done)}</span>
+                <span className="tw:text-base tw:font-medium">{t(label)}</span>
               </li>
             ))}
           </ul>
           <ul className="tw:sr-only">
-            {summary.distribution.map((count, done) => (
-              <li key={done}>
-                {t('teacherHome.summary.distributionItem', { label: gamesLabel(done), n: count })}
+            {GAMES.map((label, done) => (
+              <li key={label}>
+                {t('teacherHome.summary.distributionItem', {
+                  label: t(label),
+                  n: summary.distribution[done],
+                })}
               </li>
             ))}
           </ul>

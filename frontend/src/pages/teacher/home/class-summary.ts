@@ -1,7 +1,11 @@
 import { STAGE_COUNT, STAGES, type StageNumber } from '@beesafe/shared';
 
 /** The part of a student's progress the numbers need */
-export type Student = { stages: StageNumber[]; done: boolean; lastVisit: string | null };
+export interface Student {
+  stages: StageNumber[];
+  done: boolean;
+  lastVisit: string | null;
+}
 
 export interface ClassSummary {
   total: number;
@@ -46,7 +50,7 @@ export function summarize(students: Student[], today: string): ClassSummary {
     else visits.awayOrNever += 1;
   }
 
-  const [notStarted = 0, , , , finished = 0] = distribution;
+  const [notStarted, , , , finished] = distribution;
   return {
     total,
     average: total === 0 ? null : Math.round((stagesDone / (total * STAGE_COUNT)) * 100),

@@ -75,8 +75,8 @@ test('one assigned unit shows the class, the unit, the average, the groups, each
   expect(numberOf(home.summary.notStarted)).toHaveTextContent('1');
 
   const hidden = screen.getAllByRole('list').find((list) => list.className.includes('sr-only'));
-  expect(hidden).toBeDefined();
-  const counts = within(hidden as HTMLElement);
+  if (!hidden) throw new Error('The list for screen readers is missing');
+  const counts = within(hidden);
   expect(counts.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
     `${home.summary.n0}: 1 תלמידים`,
     `${home.summary.n1}: 1 תלמידים`,

@@ -33,7 +33,7 @@ export function GameCompletion({ summary }: { summary: ClassSummary }) {
               >
                 <div
                   className={`tw:h-full tw:bg-yel ${done > 0 ? 'tw:border-e-[1.5px] tw:border-ink' : ''}`}
-                  style={{ inlineSize: `${(done / summary.total) * 100}%` }}
+                  style={{ inlineSize: `${String((done / summary.total) * 100)}%` }}
                 />
               </div>
             </li>
