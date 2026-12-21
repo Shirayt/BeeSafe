@@ -1140,6 +1140,44 @@
       "away": "לא נכנסו 7 ימים או יותר, או עוד לא נכנסו"
     }
   },
+  "teacherStudents": {
+    "nav": "תלמידים",
+    "pageTitle": "BeeSafe · תלמידים",
+    "title": "התלמידים של {{name}}",
+    "subtitle": "היחידה: {{unit}}",
+    "filter": {
+      "label": "סינון לפי מצב",
+      "all": "הכול ({{n}})",
+      "finished": "סיימו ({{n}})",
+      "inProgress": "בתהליך ({{n}})",
+      "notStarted": "טרם התחילו ({{n}})"
+    },
+    "search": {
+      "label": "חיפוש",
+      "placeholder": "שם"
+    },
+    "columns": {
+      "name": "שם",
+      "games": "משחקים שהושלמו",
+      "status": "מצב",
+      "last": "פעילות אחרונה"
+    },
+    "status": {
+      "finished": "סיימו",
+      "inProgress": "בתהליך",
+      "notStarted": "טרם התחילו"
+    },
+    "last": {
+      "today": "היום",
+      "yesterday": "אתמול",
+      "daysAgo": "לפני {{n}} ימים",
+      "never": "עוד אין פעילות"
+    },
+    "completed": "הושלמו: {{games}}",
+    "note": "כאן מוצג סיכום בלבד. התשובות של התלמידים במשחקים לא מוצגות.",
+    "noMatch": "אין תלמידים שמתאימים לחיפוש.",
+    "clear": "ניקוי החיפוש"
+  },
   "teacherUnits": {
     "pageTitle": "BeeSafe · יחידות",
     "title": "יחידות הלמידה"

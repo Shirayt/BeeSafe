@@ -1236,6 +1236,44 @@
       "away": "لم يدخلوا منذ 7 أيام أو أكثر، أو لم يدخلوا بعد"
     }
   },
+  "teacherStudents": {
+    "nav": "الطلاب",
+    "pageTitle": "BeeSafe · الطلاب",
+    "title": "طلاب {{name}}",
+    "subtitle": "الوحدة: {{unit}}",
+    "filter": {
+      "label": "التصفية حسب الحالة",
+      "all": "الكل ({{n}})",
+      "finished": "أنهوا ({{n}})",
+      "inProgress": "قيد الإنجاز ({{n}})",
+      "notStarted": "لم يبدؤوا بعد ({{n}})"
+    },
+    "search": {
+      "label": "بحث",
+      "placeholder": "الاسم"
+    },
+    "columns": {
+      "name": "الاسم",
+      "games": "الألعاب المنجزة",
+      "status": "الحالة",
+      "last": "آخر نشاط"
+    },
+    "status": {
+      "finished": "أنهوا",
+      "inProgress": "قيد الإنجاز",
+      "notStarted": "لم يبدؤوا بعد"
+    },
+    "last": {
+      "today": "اليوم",
+      "yesterday": "أمس",
+      "daysAgo": "قبل {{n}} أيام",
+      "never": "لا يوجد نشاط بعد"
+    },
+    "completed": "المنجزة: {{games}}",
+    "note": "يُعرض هنا ملخّص فقط. لا تُعرض إجابات الطلاب في الألعاب.",
+    "noMatch": "لا يوجد طلاب يطابقون البحث.",
+    "clear": "مسح البحث"
+  },
   "teacherUnits": {
     "pageTitle": "BeeSafe · الوحدات",
     "title": "الوحدات التعليمية"

@@ -25,9 +25,12 @@ export function TeacherHeader() {
   const classes = useQuery({ ...teacherClassesQuery(lang), placeholderData: keepPreviousData }).data?.classes;
 
   const homeMatch = useMatch('/teacher/classes/:classId');
+  const studentsMatch = useMatch('/teacher/classes/:classId/students');
   const unitsMatch = useMatch('/teacher/classes/:classId/units');
   const dashboardMatch = useMatch('/teacher/dashboard');
-  const shownId = (homeMatch ?? unitsMatch)?.params.classId;
+  const shownId = (homeMatch ?? studentsMatch ?? unitsMatch)?.params.classId;
+  /* The part of the address after the class, so a change of class stays on the same kind of page */
+  const page = studentsMatch ? '/students' : unitsMatch ? '/units' : '';
   const shown = classes?.find(({ id }) => id === shownId);
   /* Where the class links lead: the class shown, else the one she opened last */
   const target = shown ?? (classes && pickClass(classes, readLastClass(session?.playerId ?? '')));
@@ -50,6 +53,15 @@ export function TeacherHeader() {
         {target && (
           <Link
             className={LINK}
+            to={`/teacher/classes/${encodeURIComponent(target.id)}/students`}
+            {...current(studentsMatch)}
+          >
+            {t('teacherStudents.nav')}
+          </Link>
+        )}
+        {target && (
+          <Link
+            className={LINK}
             to={`/teacher/classes/${encodeURIComponent(target.id)}/units`}
             {...current(unitsMatch)}
           >
@@ -63,7 +75,7 @@ export function TeacherHeader() {
       </nav>
       <div className="tw:ms-auto tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-2">
         {shown && classes && classes.length > 1 && (
-          <ClassSwitcher classes={classes} shownId={shown.id} units={unitsMatch !== null} />
+          <ClassSwitcher classes={classes} shownId={shown.id} page={page} />
         )}
         <LanguageSelect playerId={session?.playerId ?? ''} />
         <Link className="tw:inline-flex tw:min-h-11 tw:items-center tw:text-[15px]" to="/">
@@ -108,11 +120,12 @@ function Field({ label, id, children }: { label: string; id: string; children: R
 function ClassSwitcher({
   classes,
   shownId,
-  units,
+  page,
 }: {
   classes: readonly TeacherClassView[];
   shownId: string;
-  units: boolean;
+  /** What follows the class in the address: nothing, '/units' or '/students' */
+  page: string;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -130,7 +143,7 @@ function ClassSwitcher({
         value={shownId}
         onChange={(event) => {
           const next = encodeURIComponent(event.target.value);
-          void navigate(`/teacher/classes/${next}${units ? '/units' : ''}`);
+          void navigate(`/teacher/classes/${next}${page}`);
         }}
       >
         {classes.map((classroom) => (
