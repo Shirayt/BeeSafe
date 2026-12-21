@@ -114,7 +114,10 @@ test('with two assigned units she can choose, and the latest one is shown first,
   );
   const user = userEvent.setup();
 
-  for (const order of [[older, newer], [newer, older]]) {
+  for (const order of [
+    [older, newer],
+    [newer, older],
+  ]) {
     withClass(...order);
     const { unmount } = renderApp('/teacher/classes/one');
     const picker = await screen.findByRole('combobox', { name: home.unitPicker });

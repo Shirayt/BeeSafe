@@ -33,11 +33,13 @@ export function SummaryPanel({ className, unitTitle, assignedAt, dueAt, summary 
   const format = useFormat();
   const day = (iso: string) => format.date(new Date(iso), DAY);
   const gamesLabel = (done: number) => t(`teacherHome.summary.n${done as 0 | 1 | 2 | 3 | 4}`);
-  const tiles = summary && [
-    { key: 'finished', value: summary.finished, colors: 'tw:bg-blue-strong tw:text-white' },
-    { key: 'inProgress', value: summary.inProgress, colors: 'tw:bg-pink-light tw:text-ink' },
-    { key: 'notStarted', value: summary.notStarted, colors: 'tw:bg-card tw:text-ink' },
-  ] as const;
+  const tiles =
+    summary &&
+    ([
+      { key: 'finished', value: summary.finished, colors: 'tw:bg-blue-strong tw:text-white' },
+      { key: 'inProgress', value: summary.inProgress, colors: 'tw:bg-pink-light tw:text-ink' },
+      { key: 'notStarted', value: summary.notStarted, colors: 'tw:bg-card tw:text-ink' },
+    ] as const);
 
   return (
     <section className={PANEL}>
