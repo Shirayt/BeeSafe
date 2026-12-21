@@ -35,11 +35,7 @@ Intended text changes (none appeared in the shots): the general hint now says "t
 
 ## The second case
 
-"The missing package" has no screenshots to compare with, so it is looked at for what a person would call broken: [e2e/screens/phone-second-case.spec.ts](../e2e/screens/phone-second-case.spec.ts). It fails on sideways scrolling (page or phone screen), a broken picture, or an app with nothing below its title. It then plays all five links to the end, putting away every reward dialog as a player would, and writes a screenshot of each screen for a person to look at.
-
-It opens the unit `missing-package` by its address (`/units/missing-package/stages/1`); the server sends the case with the unit, so nothing has to be swapped.
-
-    SECOND_CASE_OUT=<folder> npm run test:screens -- phone-second-case
+The original browser rehearsal for "The missing package" checked sideways scrolling, broken pictures, empty screens, and all five links. The case now lives in v5 test fixtures, and the [phone game test](../frontend/src/pages/stage/phone-investigation/second-case.test.tsx) plays it through the generic stage.
 
 Result for the two languages at both sizes: no sideways scrolling, no broken pictures, all 12 apps open, all five links solve, the case's own ending shows. One finding:
 

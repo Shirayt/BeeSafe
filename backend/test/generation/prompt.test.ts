@@ -46,9 +46,8 @@ describe('the system prompt', () => {
       expect(prompt).toContain(String(number));
     for (const world of WORLD_IDS) expect(prompt).toContain(world);
   });
-  test('forbids the fields the site sets and the rich flag, and does not ask for them', () => {
-    for (const name of [...SERVER_FIELDS_V5, 'rich']) expect(prompt).toContain(`"${name}"`);
-    expect(prompt).toMatch(/Do not write .*"rich"/);
+  test('forbids the fields the site sets', () => {
+    for (const name of SERVER_FIELDS_V5) expect(prompt).toContain(`"${name}"`);
     expect(prompt).toMatch(/never a link/);
     expect(prompt).toMatch(/Do not write s3\.opening/);
   });

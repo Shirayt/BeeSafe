@@ -9,7 +9,7 @@ export interface UnitViewerV5 {
 }
 
 /**
- * Draft access rules for the v5 demo. Both repositories use the same service and
+ * Unit draft access rules. Both repositories use the same service and
  * share the validation endpoint's draft parser.
  *
  * - A teacher reads and edits only the units they made. Another teacher's unit, a ready-made one and one that does not
@@ -35,8 +35,7 @@ export class UnitsV5Service {
 
   /**
    * Saves a draft for the viewer, who must be a teacher (403 `teacher_required` otherwise, and nothing is checked or saved),
-   * as a draft unit. A draft that has a problem, including one that carries `id`, `n`, `demo`,
-   * `mine` or `rich`, is a 422 `invalid_unit` with the problems in `details`, and nothing is saved. It does not take
+   * as a draft unit. A draft that has a problem is a 422 `invalid_unit` with the problems in `details`, and nothing is saved. It does not take
    * `source` or `status`: a teacher's unit is `teacher`, and the AI's (Step 10) will be `ai`, set by whoever calls
    */
   async create(

@@ -135,7 +135,7 @@ export async function createContainer(
     ),
   ].map(({ id, lang }) => `${id}/${lang}`);
   if (missing.length) {
-    const message = `${String(missing.length)} of the ${String(files.units.length + files.translations.length)} reviewed version 5 documents are not ready in the database (${missing.join(', ')}). Run the conversion (convert-units-v5.ts)`;
+    const message = `${String(missing.length)} of the ${String(files.units.length + files.translations.length)} reviewed version 5 documents are not ready in the database (${missing.join(', ')}). Load the reviewed translations before starting the server`;
     if (config.NODE_ENV === 'production') throw new Error(message);
     logger.warn(message);
   }
@@ -143,7 +143,6 @@ export async function createContainer(
   logger.info(
     `${String(ready.units.length)} ready-made version 5 units (${String(ready.translations.length)} translations), from the database`,
   );
-  /* Every shared repository of the live app's Postgres set, without its version 4 units repository */
   const repositories = createPostgresSharedRepositories(db);
   return assemble({
     ready,
@@ -186,7 +185,7 @@ function assemble({
     }),
   });
   const playersService = new PlayersService({ players: repositories.players, units: catalog, now });
-  const progress = new ProgressService({ ...repositories, units: catalog, client: 'v5' });
+  const progress = new ProgressService({ ...repositories, units: catalog });
   const feed = new FeedService({ ...repositories, units: catalog, postTranslations: ready.postTranslations });
   return {
     repositories,

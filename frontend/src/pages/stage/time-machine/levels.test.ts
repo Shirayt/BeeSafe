@@ -1,5 +1,3 @@
-import { timeMachine as oldHebrew } from '../../../../../backend/legacy/story/time-machine.he.ts';
-import { timeMachine as oldArabic } from '../../../../../backend/legacy/story/time-machine.ar.ts';
 import { timeMachineOf } from '../../../test/time-machines.ts';
 import { timeMachine as arabic } from '../../../content/ar/time-machine.ts';
 import type { TimeMachine } from '@beesafe/shared';
@@ -16,19 +14,6 @@ const stage: TimeMachine = {
 
 for (const lang of ['he', 'ar'] as const) {
   const text = lang === 'he' ? timeMachine : arabic;
-  const original = lang === 'he' ? oldHebrew : oldArabic;
-  test('scripted week matches every original message, reply and day in ' + lang, () => {
-    const plan = buildTimeMachinePlan(timeMachineOf('stranger', lang), text);
-    expect(plan.levels).toEqual(original.levels);
-    expect(plan.story).toEqual({
-      alerts: original.openingAlerts,
-      plea: original.plea,
-      thanks: original.thanks,
-      afterReplay: original.afterReplay,
-    });
-    expect(plan.captions).toEqual(original.photoCaptions);
-    expect(plan.lesson).toBe(original.end.key);
-  });
   test('the delivery case plays its own warnings in ' + lang, () => {
     const stage = timeMachineOf('missing-package', lang);
     const plan = buildTimeMachinePlan(stage, text);

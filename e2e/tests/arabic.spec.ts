@@ -163,7 +163,7 @@ test('stage 1 in Arabic: Layan and Adam, the same evidence links solve the case,
   await page.locator('[data-collect="gift"]').click();
   await open('instagram', 'birthday');
   await page.locator('[data-collect="birthday"]').click();
-  await open('msgs', 'dani');
+  await open('messages', 'dani');
   await expect(page.locator('#view')).toContainText('آدم');
   await expect(page.locator('#view')).toContainText('مدرسة "التاج"');
   for (const key of ['guilt', 'birthday-msg', 'school-msg'])

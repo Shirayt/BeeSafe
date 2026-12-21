@@ -1,19 +1,15 @@
-// The rehearsal (docs/phone-catalog.md, section 20, B9): a board saved in the old card IDs, converted by the real tool
-// on Postgres, opens in the real game in Hebrew and Arabic, on a computer and on a phone, as the student left it: five
-// cards, two of them pairs found. The student and the board are made by backend/scripts/rehearsal-login.ts.
+// A saved board opens in the v5 game after a PostgreSQL server restart.
 import { expect, test } from '@playwright/test';
 
 const LOGIN = { idNumber: '000000098', password: 'beesafe-local' };
-/* What the old board becomes: the new IDs of its five cards, and its two links */
+/* The five saved card IDs and their two links. */
 const CARDS = ['gift', 'guilt', 'profile', 'school-msg', 'birthday-msg'];
 const START = { he: 'בואו נתחיל בחקירה!', ar: 'هيا نبدأ التحقيق!' } as const;
 const SIZES = { computer: { width: 1280, height: 800 }, phone: { width: 390, height: 844 } } as const;
 
 for (const lang of ['he', 'ar'] as const)
   for (const [device, viewport] of Object.entries(SIZES))
-    test(`the converted board opens as it was left, in ${lang}, on a ${device}`, async ({
-      page,
-    }, testInfo) => {
+    test(`the saved board opens as it was left, in ${lang}, on a ${device}`, async ({ page }, testInfo) => {
       await page.setViewportSize(viewport);
       const health = await page.request.get('/api/health');
       const headers = { Origin: new URL(health.url()).origin };

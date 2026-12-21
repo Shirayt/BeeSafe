@@ -2,8 +2,6 @@ import { LIMITS_V5, type Swarm } from '@beesafe/shared';
 import { describe, expect, test } from 'vitest';
 import { swarm as arabic } from '../../../content/ar/swarm.ts';
 import { swarm as hebrew } from '../../../content/he/swarm.ts';
-import arabicUnits from '../../../../../backend/legacy/data/ar/units.json';
-import hebrewUnits from '../../../../../backend/legacy/data/he/units.json';
 import { swarmOfReady } from '../../../test/swarms.ts';
 import { squadFor, withFriend } from './squad.ts';
 
@@ -92,21 +90,6 @@ describe('the Swarm of a ready-made unit', () => {
       expect(plan.ownLesson).toBe(true);
       expect(plan.squad.helpful.length).toBeGreaterThanOrEqual(LIMITS_V5.helpful.min);
       expect(plan.squad.harmful.length).toBeGreaterThanOrEqual(LIMITS_V5.harmful.min);
-    }
-  });
-
-  test('Noa’s actions are the ones her unit’s own s4 has, in each language', () => {
-    for (const [lang, units] of [
-      ['he', hebrewUnits],
-      ['ar', arabicUnits],
-    ] as const) {
-      const own = (units.find(({ id }) => id === 'stranger') as { s4: Swarm }).s4;
-      expect(swarmOfReady('stranger', lang)).toMatchObject({
-        friend: own.friend,
-        scenario: own.scenario,
-        helpful: own.helpful,
-        harmful: own.harmful,
-      });
     }
   });
 });

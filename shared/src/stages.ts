@@ -2,7 +2,7 @@
  * The stages, in order. They are the same in every unit.
  *
  * - `key`: where the stage's content sits in a unit (`unit.s2`)
- * - `gameId`: which game the stage is; the unit template has one part per game (`games` in unit/schema.ts)
+ * - `gameId`: which game the stage uses
  *
  * What people see about a stage (its name, its goal, its page) belongs to the client, not here.
  */

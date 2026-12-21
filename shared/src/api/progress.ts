@@ -37,9 +37,8 @@ export interface StageStateResponse {
 export interface SaveStageStateRequest {
   value: JsonValue;
   /**
-   * Which units the app that saves was built for: `v5` from the version 5 client, absent from the live one. A version 5
-   * server refuses a save without it, and the live server one with it (409 `client_outdated`), so a browser tab still
-   * running the other build cannot write a board in the wrong shape (both shapes are board version 1)
+   * The client sends `v5` with every save. Missing or unexpected markers return 409 `client_outdated`
+   * so an outdated browser tab cannot overwrite saved progress.
    */
   units?: 'v5';
 }

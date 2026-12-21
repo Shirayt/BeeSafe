@@ -1,5 +1,4 @@
-// The second case, "The missing package" (backend/content/<language>/phone-cases/missing-package.json), is JSON only. These checks are what lets a case like it be trusted without
-// reading it: it is valid v5, the two languages are the same case, and the game builds a view of it that loses nothing.
+// Check that both v5 fixtures for "The missing package" describe the same case and keep all evidence in the phone view.
 import { problemsOfPhoneCase, translationProblemsV5 } from '@beesafe/shared';
 import { describe, expect, test } from 'vitest';
 import { viewOfCase } from '../phone-view/case-view.ts';

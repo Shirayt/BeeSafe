@@ -19,7 +19,6 @@
     "test:e2e": "npm run test:e2e --workspace @beesafe/e2e --",
     "test:e2e:rehearsal": "npm run test:e2e:rehearsal --workspace @beesafe/e2e --",
     "test:screens": "npm run test:screens --workspace @beesafe/e2e --",
-    "generate": "npm run generate --workspace @beesafe/shared",
     "dev": "concurrently --names backend,frontend --prefix-colors blue,green --kill-others-on-fail \"npm:dev:backend\" \"npm:dev:frontend\"",
     "dev:backend": "npm run dev --workspace @beesafe/backend",
     "dev:frontend": "npm run dev --workspace @beesafe/frontend",

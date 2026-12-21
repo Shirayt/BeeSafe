@@ -37,7 +37,7 @@ One JSON object, written in **one language** (`lang`). A translation is a second
 | `id`, `n`, `demo` |          | **Set by the site.** A page that creates a unit leaves them out; the server fills them. `id` is a short English name. |
 | `mine`            |          | Set by the site.                                                                                                      |
 
-There is no `rich` field. A field the template does not have is an error (`unknown-field`), usually a misspelled name, and the problem says the closest real name.
+A field the template does not have is an error (`unknown-field`), usually a misspelled name, and the problem says the closest real name.
 
 Every text is at most **1000 characters**. An ID is a short English name (letters, digits, dashes), at most 40.
 
@@ -183,25 +183,20 @@ A translation is the same unit with the same structure and only texts changed. `
 
 ## 9. The API
 
-**Today** (what the server does now; all under `/api`, with the session cookie):
+These routes use the session cookie and live under `/api`. Unit responses use `UnitViewV5`, with the complete four-stage document in `unit`.
 
-| Endpoint                   | Who              | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| -------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /units?lang=he`       | anyone signed in | The units the player may see, as `UnitView` (`unit`, `mine`, `assignment?`).                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `GET /units/:unitId?lang=` | anyone signed in | One unit, with the stage data of units that have it beside their template (`phoneCase`, `beeKingdom`, `timeMachine`, `swarm`).                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `POST /units`              | teacher          | Saves a unit. Body `{ "unit": { ... } }`. **Takes the version 4 template**, not version 5 (`CreateUnitRequest`). Site fields are ignored, unknown fields dropped. Answers `201` with `Location` and `{ unit: UnitView }`, or `422` with `{ "error": { "code": "invalid_unit", "message": "...", "details": [ ...problems ] } }`. A non-teacher gets `403 teacher_required`.                                                                                                                                                          |
-| `POST /units/validate`     | teacher          | Checks a **version 5 draft** and saves nothing. Body `{ "unit": { ... } }` (`ValidateUnitRequest`). Always `200` `{ ok, problems, advice }` (`ValidateUnitResponse`), also when the draft is not valid; `advice` is only given when `problems` is empty. `id`, `n`, `demo`, `mine` and `rich` are not the author's: each is a problem (`unknown-field`, at its name). No `unit` in the body is `400`; a non-teacher is `403 teacher_required`; a body over **512 kB** is `413 payload_too_large` (the rest of the API keeps 100 kB). |
+| Endpoint                      | Who              | Behavior                                                                                                                                                                                 |
+| ----------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /units?lang=he`          | Signed-in player | Lists the units visible to that player.                                                                                                                                                  |
+| `GET /units/:unitId?lang=he`  | Signed-in player | Returns one visible unit and its metadata.                                                                                                                                               |
+| `POST /units`                 | Teacher          | Accepts `{ unit }` and returns `201` with `Location` and the saved draft, including the ID and revision. Invalid drafts return `422 invalid_unit` with validation problems in `details`. |
+| `POST /units/validate`        | Teacher          | Accepts `{ unit }` and returns `200` with `ok`, `problems` and, for a valid draft, `advice`. Missing `unit` returns `400`.                                                               |
+| `PUT /units/:unitId`          | Draft owner      | Accepts `{ unit, revision }` and returns the updated draft with a fresh revision. Stale revisions return `409 unit_changed`.                                                             |
+| `POST /units/:unitId/publish` | Draft owner      | Accepts `{ revision }` and returns the published, read-only unit, which the owner can assign to classes.                                                                                 |
 
-Every error is `{ "error": { "code", "message", "details"? } }` (`ErrorBody`); the codes are in `ErrorCode`.
+Inaccessible units return `404 unit_not_found`. Editing a published unit returns `409 unit_published`. Draft request bodies over 512 kB return `413 payload_too_large`. Errors use the `ErrorBody` fields `code`, `message` and optional `details`.
 
-**Isolated v5 demo only.** These teacher routes run in memory. Restarting the demo server clears drafts. Production still uses the v4 routes above.
-
-| Demo endpoint                | What                                                                                                                                                                                                                                           |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /units` with version 5 | The same endpoint accepting `templateVersion: 5`, with the same `422 invalid_unit` and v5 problems in `details`. Returns 201 with the saved view, including the ID and revision.                                                               |
-| `PUT /units/:unitId`         | Owner only, drafts only. Send `{ unit, revision }` with the last loaded revision. Return a fresh revision on success. Inaccessible units return 404 `unit_not_found`, published units 409 `unit_published` and stale edits 409 `unit_changed`. |
-
-### 9a. `POST /units/generate` (demo only)
+### 9a. `POST /units/generate`
 
 A teacher gives a topic, an age group and a language and receives a complete draft. The draft is **not saved**: the page shows it for review and editing, then saves it with `POST /units` (and edits with `PUT /units/:unitId`) exactly like a draft the teacher wrote. In this step the writer is a deterministic mock provider, so the draft is valid but a plain template with the topic put in. A real provider (step 10b) changes no part of this contract.
 
@@ -217,7 +212,7 @@ Request (`GenerateUnitRequest`, all in `@beesafe/shared`; other fields are `400 
 
 No text may hold a web address, an e-mail address, a `@name`, or a run of more than 8 digits (a phone or an ID, also in Arabic-Indic digits): it reaches the provider, and comes back in the story. Do not send student names or any record. The check cannot know a real person's name: the teacher reviews every draft.
 
-Response `200` (`GenerateUnitResponse`): `{ draft, advice, attempts, provider }`. `draft` is a whole version 5 unit that `checkDraftV5` accepts, without `id`, `n`, `demo`, `mine` or `rich`, in the language asked for, with QueenB's openings and hints. `advice` is `adviceV5(draft)`. `attempts` is how many times the provider was asked (1 to 3), `provider` is its name (`mock`), and `usage` is what all the attempts used: `{ inputTokens, outputTokens, estimated }` (`estimated` is true until a real provider reports its own count).
+Response `200` (`GenerateUnitResponse`): `{ draft, advice, attempts, provider }`. `draft` is a whole version 5 unit that `checkDraftV5` accepts, without `id`, `n`, `demo` or `mine`, in the language asked for, with QueenB's openings and hints. `advice` is `adviceV5(draft)`. `attempts` is how many times the provider was asked (1 to 3), `provider` is its name (`mock`), and `usage` is what all the attempts used: `{ inputTokens, outputTokens, estimated }` (`estimated` is true until a real provider reports its own count).
 
 Errors (`ErrorBody`):
 
@@ -237,7 +232,7 @@ Page behaviour: disable the button while a request is pending (generation takes 
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /units/:unitId/translations` | Owner only. Check the draft and compare it with the original using `translationProblemsV5`. Check the original revision and, for edits, the translation revision. |
 
-**Demo editor.** Use the isolated v5 environment for saving and owner preview. Production continues to serve v4. The editor should use `checkDraftV5` or the validation endpoint. Keep the revision outside the unit JSON. Disable Save during a pending request. On `409 unit_changed`, preserve the local edits and offer to reload before trying again. Never automatically overwrite the newer draft. See the [demo plan](phone-catalog.md#12-demo-plan).
+Use `checkDraftV5` or the validation endpoint in the editor. Keep the revision outside the unit JSON. Disable Save during a pending request. On `409 unit_changed`, preserve the local edits and offer to reload before trying again.
 
 ## 10. What a page can rely on
 
@@ -246,8 +241,8 @@ Page behaviour: disable the button while a request is pending (generation takes 
 - A text longer than its limit, a list shorter than its minimum, or a field the template does not have is always an error, never silently cut or ignored. The one place the game uses fewer than a list holds is stated above (the first 20, 6, 10 and 8).
 - The page does not write `id`, `n`, `demo` or `mine`.
 
-### Connecting a model in the v5 demo
+### Connecting a generation model
 
-The demo defaults to the deterministic mock. To bind a server-side SDK, pass `generation: { provider: new ModelProvider(model, send), moderator }` to `createV5DemoContainer`. The server owns the SDK credentials and model choice. The browser sends neither. Implement `ModelTransport` in `backend/src/generation/model-provider.ts` with the SDK's JSON output mode, abort signal, maximum output tokens, completion status and actual token counts. A failed or truncated response cannot become a draft. The generation service requires a moderator for this adapter and still validates the resulting JSON.
+Generation defaults to the deterministic mock. Register a server-side SDK transport and moderator in `backend/src/generation/plugins.ts`. The server owns the SDK credentials and model choice. The browser sends neither. Implement `ModelTransport` in `backend/src/generation/model-provider.ts` with the SDK's JSON output mode, abort signal, maximum output tokens, completion status and actual token counts. A failed or truncated response cannot become a draft. The generation service requires a moderator for this adapter and still validates the resulting JSON.
 
 No vendor, credential or billing integration ships with this skeleton. Before enabling a paid provider, set a spending limit, evaluate both languages and review moderation. Keep the teacher's explicit save step.

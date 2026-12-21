@@ -4,6 +4,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  // Check the server, tools, and the historical fixtures used by regression tests.
-  "include": ["src", "test", "scripts", "legacy"]
+  // Check the server, tools, and test fixtures.
+  "include": ["src", "test", "scripts"]
 }

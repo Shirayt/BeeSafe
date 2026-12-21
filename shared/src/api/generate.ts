@@ -1,5 +1,5 @@
 /**
- * POST /api/units/generate (the version 5 demo, step 10a of docs/phone-catalog.md): a teacher gives a topic, an age
+ * POST /api/units/generate: a teacher gives a topic, an age
  * group and a language, and gets a draft to review. Nothing is saved: the draft goes through the same save flow as one
  * a teacher writes (POST /api/units, then PUT /api/units/:id).
  */
@@ -34,7 +34,7 @@ export interface GenerateUnitRequest {
 }
 
 export interface GenerateUnitResponse {
-  /** A complete draft that `checkDraftV5` accepts, with no `id`, `n`, `demo`, `mine` or `rich`. Never saved by this call */
+  /** A complete draft that `checkDraftV5` accepts, with no `id`, `n`, `demo` or `mine`. Never saved by this call */
   draft: UnitV5;
   /** What the draft can do better (`adviceV5`). Not problems: the draft plays as it is */
   advice: AdviceV5[];

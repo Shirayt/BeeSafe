@@ -25,7 +25,7 @@ export type UnitQuery = ListUnitsQuery;
 
 /**
  * POST /api/units/validate (teachers): checks a version 5 draft and saves nothing. The draft is content only: `id`, `n`,
- * `demo`, `mine` and `rich` are not the author's, and are reported as problems.
+ * `demo` and `mine` are not the author's, and are reported as problems.
  */
 export interface ValidateUnitRequest {
   unit: unknown;

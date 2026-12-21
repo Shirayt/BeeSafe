@@ -93,7 +93,7 @@ async function fillBoard(page: Page) {
   await openApp(page, 'instagram', 'post-2');
   await collect('post-2');
   /* Dani's message naming Noa's school */
-  await openApp(page, 'msgs', 'dani');
+  await openApp(page, 'messages', 'dani');
   await collect('school-msg');
   await page.locator('[data-connect="profile"]').click();
   await page.locator('[data-connect="school-msg"]').click();
@@ -141,7 +141,7 @@ async function toFixFeed(page: Page) {
   });
 }
 
-/* Stage 2 of the rich unit: a player who has finished one world, and one who has finished three */
+/* Stage 2 of the Stranger unit: a player who has finished one world, and one who has finished three */
 const STAGE_2 = {
   path: '/units/stranger/stages/2',
   setUp: async (player: TestPlayer) => {
@@ -164,7 +164,7 @@ async function playKingdom(page: Page, world: number, ms: number) {
   await page.clock.runFor(ms);
 }
 
-/* Stage 4 of the rich unit */
+/* Stage 4 of the Stranger unit */
 const STAGE_4 = {
   path: '/units/stranger/stages/4',
   setUp: async (player: TestPlayer) => {
@@ -232,7 +232,7 @@ async function writeCertificate(page: Page) {
   });
 }
 
-/** Every stage of the rich unit done, so its certificate opens */
+/** Every stage of the Stranger unit done, so its certificate opens */
 const finishUnit = async (player: TestPlayer) => {
   await player.update({ beeChosen: true });
   for (const stage of [1, 2, 3, 4]) await player.saveScore('stranger', stage, 40);

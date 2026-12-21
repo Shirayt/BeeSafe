@@ -1,5 +1,6 @@
-import { timeMachine as oldStory } from '../../../../../backend/legacy/story/time-machine.he.ts';
 import { timeMachineOf } from '../../../test/time-machines.ts';
+import { timeMachine } from '../../../content/he/time-machine.ts';
+import { buildTimeMachinePlan } from './levels.ts';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { renderApp } from '../../../test/render.tsx';
@@ -26,14 +27,15 @@ vi.mock('./scene/Screen.tsx', () => ({
   ),
 }));
 
-/* The unit `stranger` is rich: it plays the content's three screens, with 13 signs. The test unit `bully` is in the
-   template, with 3 signs of its own. The game runs on timers and on the time: here they are fake */
+/* The Stranger unit has 13 signs. The Bully fixture has 3. The tests run the clock with fake timers. */
 
 const FIRST_SIGN = 'כמה את בת? ומאיזו עיר?';
 const FIRST_NORMAL = 'היי! ראיתי אותך בשרת';
 const FIRST_TRICKY = 'את משחקת ממש טוב';
 /* The texts of the 13 signs of the content, to know which message to stop on */
-const SIGN_TEXTS = new Set(signsOf(oldStory.levels).map((sign) => sign.t));
+const SIGN_TEXTS = new Set(
+  signsOf(buildTimeMachinePlan(timeMachineOf('stranger', 'he'), timeMachine).levels).map((sign) => sign.t),
+);
 const TICK_MS = 100;
 const GIVE_UP_AFTER_MS = 400_000;
 
