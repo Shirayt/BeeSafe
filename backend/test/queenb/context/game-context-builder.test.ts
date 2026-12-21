@@ -2,6 +2,7 @@ import { GAME_GUIDES, isRichUnit, LIMITS, type StoredUnit, type Unit, type UserR
 import { expect, test } from 'vitest';
 import { GameContextBuilder } from '../../../src/queenb/context/game-context-builder.ts';
 import type { StageContext } from '../../../src/queenb/context/game-context.ts';
+import type { Account } from '../../../src/repositories/education.ts';
 import { STUDENT } from '../../fixtures/app.ts';
 import { content, newUnit } from '../../fixtures/content.ts';
 import { ME, OTHER, setUpServices } from '../../fixtures/services.ts';
@@ -55,7 +56,19 @@ test('in the closet the context is only the place', async () => {
     guidesLang: 'he',
     unit: null,
     stage: null,
+    addressForm: null,
   });
+});
+
+test('the address form is the one the player chose, read on the server; none without an account', async () => {
+  const services = await setUpServices();
+  const accounts = {
+    find: (playerId: string) =>
+      Promise.resolve(playerId === ME ? ({ addressForm: 'masculine' } as Account) : null),
+  };
+  const builder = new GameContextBuilder({ ...services, accounts });
+  expect((await builder.build(teacher, { kind: 'closet' }, 'he')).addressForm).toBe('masculine');
+  expect((await builder.build(otherTeacher, { kind: 'closet' }, 'he')).addressForm).toBe(null);
 });
 
 test('on the map: the current unit, every stage with its name and goal, and which are finished', async () => {

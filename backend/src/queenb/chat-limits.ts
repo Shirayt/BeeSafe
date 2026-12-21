@@ -14,7 +14,13 @@ export interface ChatLimitSettings {
   allPerDay: number;
 }
 
+/** The messages the AI answers: its cost */
 export const CHAT_LIMITS: ChatLimitSettings = { perMinute: 5, perDay: 60, allPerDay: 2000 };
+/**
+ * Every message that reaches the game context, also those QueenB answers directly with no AI: a reply costs no AI
+ * then, but still reads the database. Her safety replies are never counted
+ */
+export const CHAT_REQUEST_LIMITS: ChatLimitSettings = { perMinute: 20, perDay: 400, allPerDay: 40_000 };
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;

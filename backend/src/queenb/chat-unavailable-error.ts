@@ -1,3 +1,4 @@
+import type { QueenbChatUnavailableDetails } from '@beesafe/shared';
 import { safeReason } from '../auth/auth-unavailable-error.ts';
 import { AppError } from '../errors/app-error.ts';
 
@@ -10,13 +11,19 @@ export class ChatUnavailableError extends AppError {
   override name = 'ChatUnavailableError';
   readonly reason: string;
 
-  constructor(reason: string) {
-    super(503, 'chat_unavailable', 'QueenB cannot reply now');
+  /**
+   * `expose`: the response says the reason too (details: QueenbChatUnavailableDetails), for the local development
+   * server's trace only. The reason is a fixed code, so it holds no words of a message either way
+   */
+  constructor(reason: string, { expose = false } = {}) {
+    super(503, 'chat_unavailable', 'QueenB cannot reply now', {
+      ...(expose && { details: { reason } satisfies QueenbChatUnavailableDetails }),
+    });
     this.reason = reason;
   }
 
-  /** What is safe to log of a provider's error: its name and its code, such as `APIError:429` */
-  static from(error: unknown): ChatUnavailableError {
-    return new ChatUnavailableError(safeReason(error));
+  /** What is safe to log of a provider's error: its name and its code, such as `GeminiError:quota` */
+  static from(error: unknown, options?: { expose?: boolean }): ChatUnavailableError {
+    return new ChatUnavailableError(safeReason(error), options);
   }
 }

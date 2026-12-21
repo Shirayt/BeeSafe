@@ -150,3 +150,33 @@ test('nothing of a message or a reply is logged, also when the provider fails', 
   expect(logged).toContain('ChatUnavailableError');
   expect(logged).not.toContain(PRIVATE);
 });
+
+test('a disclosure is answered with the fixed reply, in Hebrew and Arabic: no provider is asked and nothing is logged', async () => {
+  let calls = 0;
+  const counting: ChatProvider = {
+    name: 'test',
+    reply: () => {
+      calls++;
+      return Promise.resolve({ text: 'ok' });
+    },
+  };
+  const { app, studentCookie, lines } = await testApp({ chatProvider: counting }, ON);
+  const hebrew = await post(app, studentCookie, {
+    ...body,
+    message: 'מישהי ביקשה ממני תמונות, מה לעשות',
+  }).expect(200);
+  expect(hebrew.body).toEqual({ reply: expect.stringContaining('105') as string, safety: 'danger' });
+  const arabic = await post(app, studentCookie, {
+    ...body,
+    lang: 'ar',
+    message: 'وحدة طلبت مني صور، شو اعمل',
+  }).expect(200);
+  expect(arabic.body).toMatchObject({
+    safety: 'danger',
+    reply: expect.stringContaining('مركز 105') as string,
+  });
+  expect(calls).toBe(0);
+  const logged = JSON.stringify(lines);
+  expect(logged).not.toContain('תמונות');
+  expect(logged).not.toContain('صور');
+});

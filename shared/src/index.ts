@@ -111,11 +111,15 @@ export type { FeedPostView, FeedQuery, FeedResponse, PostResponse, PublishPostRe
 export {
   CHAT_SPEAKERS,
   QUEENB_CHAT_LIMITS,
+  QUEENB_SAFETY_KINDS,
   type ChatPlace,
   type ChatSpeaker,
   type ChatTurn,
+  type QueenbChatDebug,
   type QueenbChatRequest,
   type QueenbChatResponse,
+  type QueenbChatUnavailableDetails,
+  type QueenbSafetyKind,
 } from './api/queenb.ts';
 
 export type {
@@ -129,3 +133,27 @@ export type {
 } from './api/class-assignments.ts';
 export { completedStageCount } from './progress/completion.ts';
 export type { StudentUnitCompletion, ClassProgressResponse } from './api/class-assignments.ts';
+
+/* QueenB's chat: the text as it is compared, and the safety check of the client and the server */
+export { asciiDigits, normalize } from './queenb/normalize.ts';
+export * from './queenb/safety-rules.ts';
+export {
+  comparable,
+  hasPersonalShape,
+  holdsAny,
+  isTopicQuestion,
+  prepare,
+  prepared,
+  safetyKindOf,
+  safetyRepliesFor,
+  squashed,
+  topicQuestionKind,
+} from './queenb/safety.ts';
+export {
+  isNearTypo,
+  QUESTION_FILLERS,
+  questionMatcher,
+  undouble,
+  wordsOf,
+  type QuestionMatch,
+} from './queenb/questions.ts';

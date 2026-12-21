@@ -13,12 +13,13 @@ const bubble = (text: string): string => clip(text, LIMITS.maxLength.action);
 
 export const swarm: GameAdapter<'swarm'> = {
   gameId: 'swarm',
+  page: () => 'swarm',
   fields: ['friend', 'scenario', 'helpful[].text', 'harmful[].text', 'lesson', 'hints'],
   instructions: ({ games }, unit, part) => {
     const guide = isRichUnit(unit) ? games.swarm.rich : games.swarm.template;
     const friend = present(part?.friend);
     return guide.howToPlay
-      .map(({ title, text }) => `${title} ${text}`)
+      .map(({ title, text }) => `${title}: ${text}`)
       .flatMap((line) => (!line.includes(FRIEND) ? [line] : friend ? [line.replaceAll(FRIEND, friend)] : []));
   },
   visible: (part) => ({

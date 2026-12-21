@@ -20,10 +20,12 @@ import { FileStore } from './repositories/local/file-store.ts';
 import { MemoryStore } from './repositories/local/memory-store.ts';
 import { createPostgresRepositories } from './repositories/postgres/create-postgres-repositories.ts';
 import { postgresDb } from './repositories/postgres/db.ts';
-import { ChatLimits } from './queenb/chat-limits.ts';
+import { CHAT_REQUEST_LIMITS, ChatLimits } from './queenb/chat-limits.ts';
 import { GameContextBuilder } from './queenb/context/game-context-builder.ts';
 import type { ChatProvider } from './queenb/chat-provider.ts';
 import { FakeChatProvider } from './queenb/fake-chat-provider.ts';
+import { GeminiChatProvider } from './queenb/gemini-chat-provider.ts';
+import { OpenAIChatProvider } from './queenb/openai-chat-provider.ts';
 import { syncReadyContent } from './repositories/postgres/sync-ready-content.ts';
 import type { Repositories } from './repositories/repositories.ts';
 import { AuthService } from './services/auth.service.ts';
@@ -50,10 +52,13 @@ export interface ContainerOptions {
   now?: () => Date;
   /** Checks passwords in place of Supabase. Refused unless NODE_ENV is `test` */
   testProvider?: AuthProvider;
-  /** Writes QueenB's replies. The fake one by default: no AI service is called yet */
+  /** Writes QueenB's replies, in place of the one QUEENB_CHAT_PROVIDER names (the fake one by default) */
   chatProvider?: ChatProvider;
-  /** The chat's limits, in place of the default ones */
+  /** The chat's limits, in place of the default ones: the AI's, and every message's */
   chatLimits?: ChatLimits;
+  chatRequestLimits?: ChatLimits;
+  /** Each chat reply says how it was made (QueenbChatDebug). For the local development server only; off in production */
+  chatDebug?: boolean;
 }
 
 export async function createContainer(
@@ -66,13 +71,29 @@ export async function createContainer(
     | 'SUPABASE_PUBLISHABLE_KEY'
     | 'LOGIN_ID_HMAC_KEY'
   > &
-    Partial<Pick<Config, 'NODE_ENV' | 'QUEENB_CHAT_ENABLED'>>,
+    Partial<
+      Pick<
+        Config,
+        | 'NODE_ENV'
+        | 'QUEENB_CHAT_ENABLED'
+        | 'QUEENB_CHAT_PROVIDER'
+        | 'GEMINI_API_KEY'
+        | 'GEMINI_MODEL'
+        | 'GEMINI_THINKING_LEVEL'
+        | 'OPENAI_API_KEY'
+        | 'OPENAI_MODEL'
+        | 'OPENAI_REASONING_EFFORT'
+        | 'QUEENB_CHAT_CONTEXT'
+      >
+    >,
   logger: Logger,
   {
     now = () => new Date(),
     testProvider,
-    chatProvider = new FakeChatProvider(),
+    chatProvider,
     chatLimits = new ChatLimits(),
+    chatRequestLimits = new ChatLimits(CHAT_REQUEST_LIMITS),
+    chatDebug = false,
   }: ContainerOptions = {},
 ): Promise<Container> {
   const { DATA_STORE, DATA_FILE, DATABASE_URL, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, LOGIN_ID_HMAC_KEY } =
@@ -112,15 +133,34 @@ export async function createContainer(
   const playersService = new PlayersService({ players, units, now });
   const progress = new ProgressService({ ...repositories, units });
   const feed = new FeedService({ ...repositories, units, postTranslations: content.postTranslations });
+  const chat = chatProvider ?? chatProviderFor(config);
   const queenbChat = new QueenbChatService({
-    provider: chatProvider,
+    provider: chat,
     limits: chatLimits,
-    context: new GameContextBuilder({ units, players: playersService, progress }),
+    requestLimits: chatRequestLimits,
+    context: new GameContextBuilder({
+      units,
+      players: playersService,
+      progress,
+      accounts: repositories.accounts,
+    }),
     enabled: config.QUEENB_CHAT_ENABLED ?? false,
     now,
+    strategy: config.QUEENB_CHAT_CONTEXT ?? 'whole',
+    /* Never in production, whatever a script asks */
+    debug: chatDebug && !production,
   });
   if (config.QUEENB_CHAT_ENABLED)
-    logger.info({ chatProvider: chatProvider.name }, 'The chat with QueenB is on');
+    logger.info(
+      {
+        chatProvider: chat.name,
+        chatContext: config.QUEENB_CHAT_CONTEXT ?? 'whole',
+        ...((chat instanceof GeminiChatProvider || chat instanceof OpenAIChatProvider) && {
+          model: chat.model,
+        }),
+      },
+      'The chat with QueenB is on',
+    );
   return {
     repositories,
     controllers: {
@@ -132,4 +172,46 @@ export async function createContainer(
       queenb: new QueenbController(queenbChat),
     },
   };
+}
+
+/**
+ * The provider QUEENB_CHAT_PROVIDER names: the fake one unless it says openai or gemini. Gemini is for local tests
+ * only (its free tier may use what it is sent), and OpenAI is too until the chat is approved for students, so
+ * production refuses both, whether the chat is on or not
+ */
+function chatProviderFor(
+  config: Partial<
+    Pick<
+      Config,
+      | 'NODE_ENV'
+      | 'QUEENB_CHAT_PROVIDER'
+      | 'GEMINI_API_KEY'
+      | 'GEMINI_MODEL'
+      | 'GEMINI_THINKING_LEVEL'
+      | 'OPENAI_API_KEY'
+      | 'OPENAI_MODEL'
+      | 'OPENAI_REASONING_EFFORT'
+    >
+  >,
+): ChatProvider {
+  if (config.QUEENB_CHAT_PROVIDER === 'openai') {
+    /* Not yet for students: remove this line only after the chat is approved (docs/todo.md) */
+    if (config.NODE_ENV === 'production')
+      throw new Error('QUEENB_CHAT_PROVIDER=openai is for local testing until the chat is approved');
+    if (!config.OPENAI_API_KEY) throw new Error('QUEENB_CHAT_PROVIDER=openai needs OPENAI_API_KEY');
+    return new OpenAIChatProvider({
+      apiKey: config.OPENAI_API_KEY,
+      model: config.OPENAI_MODEL,
+      reasoningEffort: config.OPENAI_REASONING_EFFORT,
+    });
+  }
+  if (config.QUEENB_CHAT_PROVIDER !== 'gemini') return new FakeChatProvider();
+  if (config.NODE_ENV === 'production')
+    throw new Error('QUEENB_CHAT_PROVIDER=gemini is for local testing only');
+  if (!config.GEMINI_API_KEY) throw new Error('QUEENB_CHAT_PROVIDER=gemini needs GEMINI_API_KEY');
+  return new GeminiChatProvider({
+    apiKey: config.GEMINI_API_KEY,
+    model: config.GEMINI_MODEL,
+    thinkingLevel: config.GEMINI_THINKING_LEVEL,
+  });
 }

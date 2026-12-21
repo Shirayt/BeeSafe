@@ -69,6 +69,8 @@ test('the Arabic content has the Hebrew shape, IDs, keys, numbers, images and li
       const translated = arabic.get(path);
       if (value instanceof RegExp || RENAMED.has(path)) continue;
       if (path.startsWith('queenb.safety.')) continue;
+      /* Her questions about herself are how each language asks, as patterns are: not a translation, nor as many */
+      if (/^queenb\.about\.\d+\.questions$/.test(path)) continue;
       if (typeof value === 'string' && HEBREW_LETTER.test(value)) continue;
       if (Array.isArray(value) && value.some((text) => HEBREW_LETTER.test(String(text)))) {
         expect(Array.isArray(translated) && translated.length, path).toBe(value.length);

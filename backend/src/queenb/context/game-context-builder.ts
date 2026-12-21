@@ -22,13 +22,15 @@ import {
   type StoredUnit,
 } from '@beesafe/shared';
 import { NotFoundError } from '../../errors/app-error.ts';
+import type { EducationRepositories } from '../../repositories/education.ts';
 import type { PlayersService } from '../../services/players.service.ts';
 import type { ProgressService } from '../../services/progress.service.ts';
 import type { UnitsService, UnitViewer } from '../../services/units.service.ts';
 import type { GameContext, StageContext, StageSummary, UnitContext } from './game-context.ts';
 import type { GameAdapter, PartOf } from './games/game-adapter.ts';
 import { GAME_ADAPTERS } from './games/index.ts';
-import { clip } from './games/texts.ts';
+import { gameFacts, gameSummary, type GamePage } from './games/game-facts.ts';
+import { clip, present } from './games/texts.ts';
 
 /** What builds the context; the chat service knows only this, so a test can give its own */
 export interface ChatContextSource {
@@ -39,6 +41,8 @@ export interface GameContextDependencies {
   units: UnitsService;
   players: PlayersService;
   progress: ProgressService;
+  /** The player's account, for the address form they chose. Without it, none is known */
+  accounts?: Pick<EducationRepositories['accounts'], 'find'>;
 }
 
 /** The guides in `lang`, or whole in Hebrew, as the client's content sections are (content.ts) */
@@ -51,8 +55,10 @@ export class GameContextBuilder implements ChatContextSource {
   readonly #units: UnitsService;
   readonly #players: PlayersService;
   readonly #progress: ProgressService;
+  readonly #accounts: GameContextDependencies['accounts'];
 
-  constructor({ units, players, progress }: GameContextDependencies) {
+  constructor({ units, players, progress, accounts }: GameContextDependencies) {
+    this.#accounts = accounts;
     this.#units = units;
     this.#players = players;
     this.#progress = progress;
@@ -63,6 +69,13 @@ export class GameContextBuilder implements ChatContextSource {
    * current unit they can no longer see (no longer assigned) is left out
    */
   async build(viewer: UnitViewer, place: ChatPlace, lang: string): Promise<GameContext> {
+    const context = await this.#place(viewer, place, lang);
+    /* How QueenB addresses the player, as they chose at their first login: never their name or anything else */
+    const addressForm = (await this.#accounts?.find(viewer.playerId))?.addressForm ?? null;
+    return { ...context, addressForm };
+  }
+
+  async #place(viewer: UnitViewer, place: ChatPlace, lang: string): Promise<GameContext> {
     const { guidesLang, guides } = guidesIn(lang);
     if (place.kind === 'closet') return { place: 'closet', guidesLang, unit: null, stage: null };
     if (place.kind === 'map') {
@@ -83,7 +96,7 @@ export class GameContextBuilder implements ChatContextSource {
       place: 'stage',
       guidesLang,
       unit: unitContext(unit, guides, finished),
-      stage: stageContext(unit, stage, guides, finished.has(stage.n)),
+      stage: stageContext(unit, stage, guides, guidesLang, finished.has(stage.n)),
     };
   }
 
@@ -103,9 +116,21 @@ export class GameContextBuilder implements ChatContextSource {
   }
 }
 
-function summaryOf({ n, gameId }: Stage, guides: GameGuides, done: boolean): StageSummary {
+/** The page that plays `stage` of `unit`, as the client chooses it */
+const pageOf = (unit: StoredUnit, { gameId }: Stage): GamePage => GAME_ADAPTERS[gameId].page(unit);
+
+function summaryOf(unit: StoredUnit, stage: Stage, guides: GameGuides, done: boolean): StageSummary {
+  const { n, gameId } = stage;
   const guide = guides.stages[n - 1];
-  return { n, gameId, name: guide?.name ?? '', game: guide?.game ?? '', goal: guide?.goal ?? '', done };
+  return {
+    n,
+    gameId,
+    name: guide?.name ?? '',
+    game: guide?.game ?? '',
+    goal: guide?.goal ?? '',
+    about: gameSummary(pageOf(unit, stage), guides),
+    done,
+  };
 }
 
 /* Of the unit's own fields, only these: the rest is the site's (id, n, demo, rich) or for the certificate */
@@ -115,15 +140,21 @@ function unitContext(unit: StoredUnit, guides: GameGuides, finished: Set<StageNu
     title: clip(unit.title),
     summary: clip(unit.summary),
     lang: unit.lang,
-    stages: STAGES.map((stage) => summaryOf(stage, guides, finished.has(stage.n))),
+    stages: STAGES.map((stage) => summaryOf(unit, stage, guides, finished.has(stage.n))),
   };
 }
 
 /** The stage, read by its game's adapter. A rich unit may have no part for the stage: its content is the client's */
-function stageContext(unit: StoredUnit, stage: Stage, guides: GameGuides, done: boolean): StageContext {
+function stageContext(
+  unit: StoredUnit,
+  stage: Stage,
+  guides: GameGuides,
+  lang: string,
+  done: boolean,
+): StageContext {
   const part = (unit as Partial<Record<StageKey, unknown>>)[stage.key];
   const read = <G extends GameId>(adapter: GameAdapter<G>) =>
-    readStage(adapter, part as PartOf<G> | undefined, unit, stage, guides, done);
+    readStage(adapter, part as PartOf<G> | undefined, unit, stage, guides, lang, done);
   switch (stage.gameId) {
     case 'evidence':
       return read(GAME_ADAPTERS.evidence);
@@ -142,6 +173,7 @@ function readStage<G extends GameId>(
   unit: StoredUnit,
   stage: Stage,
   guides: GameGuides,
+  lang: string,
   done: boolean,
 ): StageContext {
   const rich = isRichUnit(unit);
@@ -154,8 +186,12 @@ function readStage<G extends GameId>(
     : ((part && adapter.hints(part)) ?? guides.hints.template[stage.n]);
   const lesson = done && part ? adapter.lesson(part) : undefined;
   return {
-    ...summaryOf(stage, guides, done),
+    ...summaryOf(unit, stage, guides, done),
     instructions: adapter.instructions(guides, unit, part).map((line) => clip(line)),
+    /* From the game's page, in the guides' language: the friend's name is the one the stage shows */
+    facts: gameFacts(adapter.page(unit), lang, {
+      friend: part && 'friend' in part ? present(part.friend) : undefined,
+    }),
     hints: hints.map((hint) => clip(hint)).filter(Boolean),
     visible: part ? adapter.visible(part) : null,
     ...(lesson && { lesson }),

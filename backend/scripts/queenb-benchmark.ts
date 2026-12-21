@@ -1,7 +1,8 @@
 /**
  * npm run queenb:benchmark -w backend: the token benchmark of QueenB's chat (test/queenb/optimizer/benchmark.ts),
  * printed by language, for the questions written with the keyword lists and for those written apart from them
- * (independent-cases.ts). Estimated tokens, on a memory store with the ready-made content; no AI is called.
+ * (independent-cases.ts), and then the AI calls the direct answers save (test/queenb/answers/pipeline.ts). Estimated
+ * tokens, on a memory store with the ready-made content; no AI is called.
  */
 import {
   CASES,
@@ -19,6 +20,12 @@ import {
   HEBREW_HELD_OUT_2,
   HEBREW_INDEPENDENT,
 } from '../test/queenb/optimizer/independent-cases.ts';
+import {
+  pipelineCases,
+  runPipeline,
+  summarizePipeline,
+  wrongDirect,
+} from '../test/queenb/answers/pipeline.ts';
 
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
@@ -76,3 +83,47 @@ report(
   'Held out 2: written before these fixes were run on it',
   await runBenchmark([...HEBREW_HELD_OUT_2, ...ARABIC_HELD_OUT_2]),
 );
+
+/* The whole chat, before the direct answers and after them, over all the questions above and the direct ones */
+const pipeline = await runPipeline(pipelineCases());
+const table = (title: string, results: typeof pipeline) => {
+  console.log(`\n===== AI calls: before and after the direct answers (${title}) =====`);
+  console.table(
+    summarizePipeline(results).map((each) => ({
+      language: each.lang,
+      questions: each.questions,
+      'AI calls before': each.aiBefore,
+      'AI calls after': each.aiAfter,
+      avoided: percent(each.avoided),
+      'server direct': each.direct,
+      'new local answers': each.localNew,
+      'wrong direct': each.wrong,
+      'labelled covered': each.wanted ? `${String(each.covered)}/${String(each.wanted)}` : '-',
+      'input tokens: all to AI, whole context': each.naiveInput,
+      'input tokens before': each.inputBefore,
+      'input tokens after': each.inputAfter,
+      'input saved': percent(1 - each.inputAfter / each.inputBefore),
+      'with output budget before': each.totalBefore,
+      'with output budget after': each.totalAfter,
+      'total saved': percent(1 - each.totalAfter / each.totalBefore),
+    })),
+  );
+};
+table('every set', pipeline);
+/* The questions written before the direct answers, for the token benchmark: what a child asks, not what they answer */
+table(
+  'the token benchmark sets only',
+  pipeline.filter((result) => result.case.direct === undefined),
+);
+table(
+  'the natural set (looked at while the matching was written)',
+  pipeline.filter((result) => result.case.set === 'natural'),
+);
+table(
+  'the natural held-out set (run once)',
+  pipeline.filter((result) => result.case.set === 'natural held out'),
+);
+for (const result of pipeline) {
+  const wrong = wrongDirect(result);
+  if (wrong) console.log(`  WRONG ${result.case.lang} "${result.case.message}": ${wrong}`);
+}

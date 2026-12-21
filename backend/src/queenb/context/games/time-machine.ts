@@ -10,6 +10,7 @@ import { mixed, present } from './texts.ts';
 
 export const timeMachine: GameAdapter<'time-machine'> = {
   gameId: 'time-machine',
+  page: () => 'time-machine',
   fields: ['chatName', 'groupName', 'story.plea', 'warnings[].text', 'tricky[].text', 'lesson', 'hints'],
   instructions: ({ games }) => [games['time-machine'].brief.text],
   visible: (part) => {

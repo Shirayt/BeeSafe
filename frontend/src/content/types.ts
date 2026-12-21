@@ -55,6 +55,13 @@ export interface QueenBLines {
     other: readonly string[];
     afterSafetyReply: readonly string[];
   };
+  /**
+   * Her answers about herself: who she is, how she helps, what she may be asked. Tried after the safety check,
+   * before `answers`. `questions` are whole questions, in the grammar of @beesafe/shared queenb/questions.ts
+   * (`a|b` one of the words, `[a|b]` one or none): a message is answered only when it is one of them, with her
+   * name or "please" around it, a pronoun at the other end or one typing mistake, and nothing more
+   */
+  about: readonly { questions: readonly string[]; answer: string }[];
   /** Ready-made answers, in the order they are tried */
   answers: readonly { pattern: RegExp; answer?: string; useStageHint?: true }[];
   noStageHint: string;

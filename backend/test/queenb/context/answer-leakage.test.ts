@@ -6,6 +6,7 @@ import { FIELD_VISIBILITY, STAGES, type Unit } from '@beesafe/shared';
 import { expect, test } from 'vitest';
 import { GameContextBuilder } from '../../../src/queenb/context/game-context-builder.ts';
 import { GAME_ADAPTERS } from '../../../src/queenb/context/games/index.ts';
+import { wholeContextPrompt } from '../../../src/queenb/optimizer/whole-context.ts';
 import { newUnit } from '../../fixtures/content.ts';
 import { ME, setUpServices } from '../../fixtures/services.ts';
 
@@ -146,4 +147,15 @@ test('the swarm: a bubble tells nothing of whether it helps', () => {
 test('the investigation gives the case and its story only: not the clues, hidden among the ordinary messages', () => {
   const { s1 } = newUnit();
   expect(GAME_ADAPTERS.evidence.visible(s1)).toEqual({ gameId: 'evidence', case: s1.case, intro: s1.intro });
+});
+
+test('the whole-context prompt of any stage, before it is finished, holds no answer', async () => {
+  const { units, players, progress } = await setUpServices();
+  const builder = new GameContextBuilder({ units, players, progress });
+  const { unit } = await units.create(ME, unitWithSecrets());
+  for (const { n } of STAGES) {
+    const context = await builder.build(teacher, { kind: 'stage', stage: n, unitId: unit.id }, 'he');
+    const prompt = wholeContextPrompt({ message: 'מה התשובה?', history: [], context }, 100_000);
+    expect(prompt.context, `stage ${String(n)}`).not.toContain(SECRET);
+  }
 });

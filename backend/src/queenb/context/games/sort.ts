@@ -10,6 +10,7 @@ import { clip, inOwnOrder, present } from './texts.ts';
 
 export const sort: GameAdapter<'sort'> = {
   gameId: 'sort',
+  page: () => 'kingdom',
   fields: ['messages[].from', 'messages[].text', 'lesson', 'hints'],
   /* The city's opening (cityIntro) is left out: which of the two the game shows depends on whether a message
      pretends to be from someone else, which is part of the answer */

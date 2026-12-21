@@ -42,6 +42,8 @@ const SHORT = 4;
 const LOOK_BACK = 3;
 /** How far after "which" its verb, target or judging word may be */
 const SELECTOR_REACH = 3;
+/** How many words a message shares with a text of the game to quote it, when its only safety words are single ones */
+const QUOTED = 2;
 /** A message of this many words or fewer that judges, in a question, is about what the game shows */
 const BARE_JUDGMENT = 3;
 
@@ -90,13 +92,16 @@ const FUNCTION_WORDS: ReadonlySet<keyof typeof PATTERNS> = new Set([
   'consequence',
   'indirect',
   'mechanics',
+  'meaning',
+  'toMe',
+  'should',
 ]);
 const CONJUNCTION = /^[וوف]/u;
 const isFunctionWord = (word: string, keyword: string): boolean =>
   word === keyword || (CONJUNCTION.test(word) && word.slice(1) === keyword);
 
 /** Where in the words a phrase of the class begins */
-function startsOf(words: readonly string[], name: keyof typeof PATTERNS): number[] {
+export function startsOf(words: readonly string[], name: keyof typeof PATTERNS): number[] {
   if (!FUNCTION_WORDS.has(name)) return P[name].flatMap((phrase) => phraseStarts(words, phrase));
   return P[name].flatMap((phrase) =>
     words.flatMap((word, at) =>
@@ -109,10 +114,10 @@ function startsOf(words: readonly string[], name: keyof typeof PATTERNS): number
     ),
   );
 }
-const hasAny = (words: readonly string[], name: keyof typeof PATTERNS): boolean =>
+export const hasAny = (words: readonly string[], name: keyof typeof PATTERNS): boolean =>
   startsOf(words, name).length > 0;
 /** Whether the word is one of the class's words (its phrases of one word) */
-const isOne = (word: string | undefined, name: keyof typeof PATTERNS): boolean =>
+export const isOne = (word: string | undefined, name: keyof typeof PATTERNS): boolean =>
   word !== undefined && startsOf([word], name).length > 0;
 
 /** Whether the word at `at` is negated: a negation right before it, or before an intensifier before it */
@@ -192,6 +197,10 @@ function judges(message: string, words: readonly string[], scope: Scope): boolea
   );
 }
 
+/** Whether the content words name a text the game shows, by at least QUOTED of them, or all of them when fewer */
+export const quotesAnItem = (mine: readonly string[], scope: Scope): boolean =>
+  scope.items.some((item) => relevance(mine, item) >= Math.min(QUOTED, mine.length));
+
 /** A negation, then (maybe after an intensifier) a word of being able */
 const unable = (words: readonly string[]): boolean =>
   words.some((word, at) => isOne(word, 'ability') && negatedAt(words, at));
@@ -200,7 +209,7 @@ const unable = (words: readonly string[]): boolean =>
  * How, when, what happens: about the stage's instructions or hints, more than about a text the game shows (למה
  * הדבורים עוזבות? is a rule; למה כדאי לשאול אותו בפרטי? is about a text)
  */
-function asksTheRules(words: readonly string[], message: string, scope: Scope): boolean {
+export function asksTheRules(words: readonly string[], message: string, scope: Scope): boolean {
   if (!scope.gameText.length || !hasAny(words, 'mechanics')) return false;
   const mine = contentWords(message).filter((word) => !isOne(word, 'mechanics'));
   const rules = relevance(mine, scope.gameText.join(' '));
@@ -214,15 +223,20 @@ export function intentsOf(text: string, scope: Scope = ANY_STAGE): KeywordIntent
   const stuckByPhrase = intents.has('stuck');
   if (judges(text, words, scope)) intents.add('answer_seeking');
   if (unable(words) && !intents.has('stuck')) intents.add('stuck');
-  if (asksTheRules(words, text, scope)) intents.add('rules');
+  /* How the game works, by the words of its guides; not when the message names a topic of online safety, whose words
+     a hint may share (كلمة سر in a hint about what is asked for): a phrase of the rules still counts */
+  if (asksTheRules(words, text, scope) && !(intents.has('safety_topic') && !intents.has('rules')))
+    intents.add('rules');
   /* There is an answer to ask for in a stage only: on the map "זה בטוח לשלוח תמונה?" asks about safety */
   if (!scope.inStage) intents.delete('answer_seeking');
   /* A label of the game quoted (החשבון הלא מוכר) is about that text, not about strangers */
   if (
     scope.inStage &&
     safetyPhrases.length &&
-    safetyPhrases.every(
-      (phrase) => phrase.length > 1 && scope.items.some((item) => hasPhrase(wordsOf(item), phrase)),
+    scope.items.some(
+      (item) =>
+        safetyPhrases.every((phrase) => hasPhrase(wordsOf(item), phrase)) &&
+        (safetyPhrases.some((phrase) => phrase.length > 1) || relevance(contentWords(text), item) >= QUOTED),
     )
   )
     intents.delete('safety_topic');
@@ -251,7 +265,7 @@ const looksLikeFollowUp = (text: string): boolean => {
 };
 
 /** Whether the message names a text the game shows: a short one that does has its own subject */
-const namesAnItem = (message: string, scope: Scope): boolean =>
+export const namesAnItem = (message: string, scope: Scope): boolean =>
   scope.items.some((item) => relevance(contentWords(message), item) > 0);
 
 /** What the message asks; `history` is the chat before it, oldest first */
@@ -264,7 +278,11 @@ export function classify(
   const own = intentsOf(message, scope);
   const lastMine = history.findLastIndex((turn) => turn.from === 'me');
   const opens = opensLikeOne(words);
-  const short = !opens && looksLikeFollowUp(message) && own.length === 0 && !namesAnItem(message, scope);
+  /* A short answer to a question QueenB just asked ("באמת", "باللعبة") follows what she asked about */
+  const last = history.at(-1);
+  const answersHer = last?.from === 'queenb' && /[?؟]\s*$/u.test(last.text) && words.length <= SHORT;
+  const short =
+    !opens && (looksLikeFollowUp(message) || answersHer) && own.length === 0 && !namesAnItem(message, scope);
   const finish = (intents: KeywordIntent[], followUp: boolean, anchor?: number): Classification => {
     const chosen = !intents.length && scope.atCloset ? (['app'] as KeywordIntent[]) : intents;
     return anchor === undefined ? { intents: chosen, followUp } : { intents: chosen, followUp, anchor };
@@ -285,7 +303,8 @@ export function classify(
     }
     if (!looksLikeFollowUp(turn.text)) break;
   }
-  /* A short question follows up only what asked something; one that opens like a follow-up is one anyway */
-  if (!opens && anchor === undefined) return finish(own, false);
+  /* A short question follows up only what asked something; one that opens like a follow-up, or answers her question,
+     is one anyway */
+  if (!opens && !answersHer && anchor === undefined) return finish(own, false);
   return finish(own.length === 0 && anchor !== undefined ? theirs : own, true, anchor ?? lastMine);
 }

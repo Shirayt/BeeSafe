@@ -5,6 +5,7 @@
  */
 import type { FIELD_VISIBILITY, GameGuides, GameId, Stage, StoredUnit, Unit } from '@beesafe/shared';
 import type { VisibleStage } from '../game-context.ts';
+import type { GamePage } from './game-facts.ts';
 
 export type StageKeyOf<G extends GameId> = Extract<Stage, { gameId: G }>['key'];
 /** The game's part of a unit (`unit.s2` for sort) */
@@ -13,6 +14,8 @@ export type FieldPath<G extends GameId> = keyof (typeof FIELD_VISIBILITY)[G] & s
 
 export interface GameAdapter<G extends GameId> {
   gameId: G;
+  /** The page that plays the stage for this unit, as the client chooses it (stage-pages.ts), for its facts */
+  page(unit: StoredUnit): GamePage;
   /** Every field of the part it reads. None may be an `answer` */
   fields: readonly FieldPath<G>[];
   /** How the game is played, for this unit: a rich unit and the others have pages of their own */

@@ -8,45 +8,11 @@
  * - a letter typed three times or more is one (רמזזז, ساعدنييي, pleeease). A letter twice is kept, since it is often
  *   the word's own (ממלכה, ההודעה, اللعبة, סבבה); wordMatches tries the word without it as well (אייך, רמזז)
  */
+import { asciiDigits, normalize, undouble, wordsOf } from '@beesafe/shared';
 
-/* Hebrew points and cantillation, without the maqaf (U+05BE) and the sof pasuq, which are punctuation */
-const HEBREW_POINTS = /[֑-ׇֽֿׁׂׅׄ]/gu;
-const HEBREW_FINALS: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
-const ARABIC_MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/gu;
-const ARABIC_LETTERS: Record<string, string> = {
-  أ: 'ا',
-  إ: 'ا',
-  آ: 'ا',
-  ٱ: 'ا',
-  ى: 'ي',
-  ة: 'ه',
-  ؤ: 'و',
-  ئ: 'ي',
-  ک: 'ك',
-  ی: 'ي',
-};
-
-/** Arabic-Indic and Persian digits as 0-9, so a phone number is found in any of them */
-export const asciiDigits = (text: string): string =>
-  text.replace(/[٠-٩۰-۹]/gu, (digit) =>
-    String((digit.codePointAt(0) ?? 0) - (digit >= '۰' ? 0x06f0 : 0x0660)),
-  );
-
-/** The text as it is compared: see the top of the file */
-export function normalize(text: string): string {
-  return asciiDigits(text.normalize('NFKC').toLowerCase())
-    .replace(HEBREW_POINTS, '')
-    .replace(/[׳״'’"]/gu, '')
-    .replace(/[ךםןףץ]/gu, (letter) => HEBREW_FINALS[letter] ?? letter)
-    .replace(ARABIC_MARKS, '')
-    .replace(/[أإآٱىةؤئکی]/gu, (letter) => ARABIC_LETTERS[letter] ?? letter)
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .replace(/(\p{L})\1{2,}/gu, '$1')
-    .trim();
-}
-
-/** The words of a text, normalized */
-export const wordsOf = (text: string): string[] => normalize(text).split(' ').filter(Boolean);
+/* The text as it is compared, and its words, are shared with the client (@beesafe/shared, queenb/normalize.ts and
+   queenb/questions.ts) */
+export { asciiDigits, normalize, wordsOf };
 
 /* ===== Prefixes ===== */
 
@@ -180,9 +146,6 @@ function matchesAsWritten(word: string, keyword: string): boolean {
   if (!base) return false;
   return keyword.endsWith('ه') ? feminine.has(base) : long.has(base);
 }
-
-/* A letter twice, not at the start of the word (where it is a prefix and the word's own letter), as once */
-const undouble = (word: string): string => word.slice(0, 1) + word.slice(1).replace(/(\p{L})\1+/gu, '$1');
 
 /**
  * Whether `word` is `keyword` with a prefix (וברמז, بالتلميح, וכשמגיעים), a grammatical ending (תקועה, عالقة,

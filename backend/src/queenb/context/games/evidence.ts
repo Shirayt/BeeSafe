@@ -14,6 +14,7 @@ const FEED_UNIT = 'feed';
 export const evidence: GameAdapter<'evidence'> = {
   gameId: 'evidence',
   fields: ['case', 'intro', 'lesson', 'hints'],
+  page: (unit) => (isRichUnit(unit) ? 'phone-rich' : unit.id === FEED_UNIT ? 'phone-feed' : 'phone-template'),
   instructions: ({ games: { evidence: guide } }, unit) =>
     isRichUnit(unit)
       ? [...guide.rich.steps]

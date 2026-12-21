@@ -3,8 +3,9 @@
  * provider gets, within a token budget. It only chooses and shortens: every text in it is from the context or the
  * history, so it can make the context smaller but never less safe.
  *
- * 1. classify the message (classify.ts)
- * 2. choose the sections the intents need; a question for the answer gets the hints only
+ * 1. classify the message (classify.ts), and find the reply it needs (reply-mode.ts)
+ * 2. choose the sections the mode and the intents need; a question for the answer gets the hints only, a question
+ *    about online safety the unit's topic only, a meaning the topic and the texts it names, a concern the place only
  * 3. score the game's visible texts by the words they share with the message, and keep the best
  * 4. keep the last turns of the history (more for a follow-up), shortened, with personal details taken out
  * 5. drop what matters least until the estimate fits the budget; the place and the message are always kept
@@ -12,16 +13,33 @@
  */
 import type { ChatTurn } from '@beesafe/shared';
 import type { GameContext, VisibleStage } from '../context/game-context.ts';
-import { classify, contentWords, relevance, type Scope } from './classify.ts';
+import { classify, contentWords, intentsOf, namesAnItem, relevance, type Scope } from './classify.ts';
 import type { Intent, KeywordIntent } from './keywords.ts';
 import { asciiDigits, forgetMatches } from './normalize.ts';
+import { replyModeOf, type ReplyMode } from './reply-mode.ts';
 
 /** Estimated tokens: context and history together, and the reply */
 export interface TokenBudget {
   context: number;
   output: number;
+  /**
+   * The context and history of a message that needs more to be understood (adaptiveBudget): a follow-up, a concern,
+   * or a message nothing was understood of. Unset: `context` for every message
+   */
+  extended?: number;
 }
-export const TOKEN_BUDGET: TokenBudget = { context: 600, output: 350 };
+/*
+ * Quality before saving: the budget is a ceiling, not a target, and most messages need far less (a question about
+ * online safety is sent the unit's topic only). It is there so that a long history or a long stage never makes a
+ * call costly, and it is larger when the conversation itself is what the reply depends on
+ */
+export const TOKEN_BUDGET: TokenBudget = { context: 600, extended: 1000, output: 350 };
+
+/** The context budget of a message: the extended one when what came before is needed to understand it */
+export const adaptiveBudget = (budget: TokenBudget, mode: ReplyMode, followUp: boolean): number =>
+  followUp || mode === 'personal_concern' || mode === 'general'
+    ? Math.max(budget.context, budget.extended ?? budget.context)
+    : budget.context;
 
 export interface OptimizedPrompt {
   /** The context, as labelled lines */
@@ -32,6 +50,13 @@ export interface OptimizedPrompt {
   message: string;
   /** What decided the context: the first intent found, `about_item` or `general` */
   intent: Intent;
+  /** What kind of reply the message needs (reply-mode.ts): it chose the context, and chooses her instructions */
+  mode: ReplyMode;
+  /**
+   * How it was made: `classified` (this file: the context the message's intents and mode chose) or `whole`
+   * (whole-context.ts: the same concise context for every message). Unset: classified
+   */
+  strategy?: 'classified' | 'whole';
   followUp: boolean;
   /** Estimated tokens of each part */
   estimate: { context: number; history: number; message: number };
@@ -64,7 +89,7 @@ export function estimateTokens(text: string): number {
 
 /** What a turn of the history costs beyond its text */
 const TURN_OVERHEAD = 3;
-const historyTokens = (turns: readonly ChatTurn[]): number =>
+export const historyTokens = (turns: readonly ChatTurn[]): number =>
   turns.reduce((sum, turn) => sum + estimateTokens(turn.text) + TURN_OVERHEAD, 0);
 
 /* ===== Personal details ===== */
@@ -92,13 +117,26 @@ const NEEDS: Record<Exclude<ContextIntent, 'answer_seeking'>, readonly Section[]
   progress: ['unit', 'progress'],
   app: ['unit'],
   safety_topic: ['unit'],
-  /* Nothing understood: a little of everything, so the question can still be answered */
-  general: ['unit', 'progress', 'how', 'story', 'seen', 'hints', 'lesson'],
+  /* Nothing understood: what the stage is, so the question can still be answered. Not its hints, which would be
+     answered with whatever was asked ("open another app"), nor the progress */
+  general: ['unit', 'how', 'story', 'seen'],
+};
+/*
+ * Modes whose context is fixed, whatever the intents: the game is not what they ask about. A question about online
+ * safety or a meaning gets the unit's topic, to relate to if it helps; a concern only where the student is (the
+ * place line), so that QueenB can ask whether it happens in the game
+ */
+const MODE_NEEDS: Partial<Record<ReplyMode, readonly Section[]>> = {
+  safety_knowledge: ['unit'],
+  definition: ['unit'],
+  personal_concern: [],
 };
 const HINTS_FOR_HELP = 2;
 const MOST_SEEN = 4;
-const QUEENB_TURN = 200;
-const LAST_TURNS = { usual: 2, followUp: 4 };
+/* Her earlier replies are kept long enough to be understood (a reply is 600 characters at most), and the last two
+   exchanges are kept, three for a follow-up: the budget drops the oldest first when there is no room */
+const QUEENB_TURN = 320;
+const LAST_TURNS = { usual: 4, followUp: 6 };
 
 interface Part {
   section: Section | 'place';
@@ -108,7 +146,7 @@ interface Part {
 }
 
 /** The visible texts of the stage as lines, and the lines about its story */
-function visibleLines(visible: VisibleStage | null): { story: string[]; seen: string[] } {
+export function visibleLines(visible: VisibleStage | null): { story: string[]; seen: string[] } {
   if (!visible) return { story: [], seen: [] };
   switch (visible.gameId) {
     case 'evidence':
@@ -127,7 +165,7 @@ function visibleLines(visible: VisibleStage | null): { story: string[]; seen: st
   }
 }
 
-function placeLine({ place, stage, unit }: GameContext): string {
+export function placeLine({ place, stage, unit }: GameContext): string {
   if (place !== 'stage' || !stage) return `PLACE: ${place}${unit ? ` · unit: ${unit.title}` : ''}`;
   return `PLACE: stage ${String(stage.n)}/4 · ${stage.name} (${stage.game}) · goal: ${stage.goal}${stage.done ? ' · done' : ''}`;
 }
@@ -135,18 +173,36 @@ function placeLine({ place, stage, unit }: GameContext): string {
 const needsOf = (intent: ContextIntent): readonly Section[] =>
   intent === 'answer_seeking' ? ['hints'] : NEEDS[intent];
 
-function contextParts(context: GameContext, intents: readonly ContextIntent[], message: string): Part[] {
+function contextParts(
+  context: GameContext,
+  intents: readonly ContextIntent[],
+  message: string,
+  mode: ReplyMode,
+): Part[] {
   const { unit, stage } = context;
   const primary = intents[0] ?? 'general';
   const answerSeeking = intents.includes('answer_seeking');
+  const fixed = MODE_NEEDS[mode];
   /* A question for the answer gets the hints only, whatever else it asks */
-  const wanted = new Set<Section>(answerSeeking ? needsOf('answer_seeking') : intents.flatMap(needsOf));
+  const wanted = new Set<Section>(
+    fixed ?? (answerSeeking ? needsOf('answer_seeking') : intents.flatMap(needsOf)),
+  );
+  /* What a meaning of the game's own words needs: its guides (מה זה ✋?, מה זה דגל אדום?) */
+  if (
+    mode === 'definition' &&
+    stage &&
+    relevance(contentWords(message), [...stage.instructions, ...stage.hints].join(' ')) > 0
+  )
+    wanted.add('how');
+  /* A text of the game named with nothing else understood: what the stage is, and a hint */
+  if (mode === 'game_help' && primary === 'general') wanted.add('hints');
   /* What the first intent needs is kept before what the others add */
-  const core = new Set<Section>(needsOf(primary));
+  const core = new Set<Section>(fixed ?? needsOf(primary));
   const priority = (section: Section, base = 50) => (core.has(section) ? base + 30 : base);
   const parts: Part[] = [{ section: 'place', text: placeLine(context), priority: Infinity }];
-  /* A text of the game the message names is wanted by any intent, but a question for the answer */
-  if (!answerSeeking) wanted.add('seen');
+  /* A text of the game the message names is wanted by any intent, but a question for the answer, and the modes
+     that are not about the game */
+  if (!answerSeeking && (!fixed || mode === 'definition')) wanted.add('seen');
   const add = (section: Section, text: string, base?: number) => {
     if (wanted.has(section) && text.trim()) parts.push({ section, text, priority: priority(section, base) });
   };
@@ -163,6 +219,8 @@ function contextParts(context: GameContext, intents: readonly ContextIntent[], m
   }
   if (!stage) return parts;
 
+  /* Not the game's facts (stage.facts): they are for the whole strategy (whole-context.ts), and would take most of
+     this budget */
   stage.instructions.forEach((line, i) => {
     add('how', `HOW: ${line}`, 55 - i);
   });
@@ -219,7 +277,7 @@ function historyParts(
   });
 }
 
-const cut = (text: string, max: number): string => {
+export const cut = (text: string, max: number): string => {
   const chars = Array.from(text.trim());
   return chars.length > max ? `${chars.slice(0, max - 1).join('')}…` : text.trim();
 };
@@ -243,9 +301,32 @@ const render = (parts: readonly Part[]): string =>
     .map(({ text }) => text)
     .join('\n');
 
+/**
+ * The mode of the message; a follow-up with nothing of its own ("ولماذا؟", "ואם כן?") keeps the mode of the message it
+ * follows, so a conversation about a concern or a definition is not answered with the game on its second turn
+ */
+function modeOf(
+  message: string,
+  intent: Intent,
+  found: readonly KeywordIntent[],
+  scope: Scope,
+  followed: string | undefined,
+): ReplyMode {
+  if (followed === undefined) return replyModeOf(message, found.length ? found : [intent], scope);
+  /* A follow-up: by its own words first ("ומה זה פישינג?" is a definition), and only with none of its own, by the
+     message it follows, with the intents it took from it */
+  const ownIntents = intentsOf(message, scope);
+  const own = replyModeOf(message, ownIntents.length ? ownIntents : ['general'], scope);
+  return own !== 'general' ? own : replyModeOf(scrub(followed), found.length ? found : ['general'], scope);
+}
+
+/**
+ * The prompt for a message. `budget` is the context budget, or a whole TokenBudget, whose extended budget is then
+ * used for the messages that need it (adaptiveBudget)
+ */
 export function optimizePrompt(
   input: { message: string; history: readonly ChatTurn[]; context: GameContext },
-  budget: number = TOKEN_BUDGET.context,
+  budget: number | TokenBudget = TOKEN_BUDGET,
 ): OptimizedPrompt {
   try {
     return optimize(input, budget);
@@ -256,16 +337,25 @@ export function optimizePrompt(
 
 function optimize(
   { message, history, context }: { message: string; history: readonly ChatTurn[]; context: GameContext },
-  budget: number,
+  given: number | TokenBudget,
 ): OptimizedPrompt {
-  const { intents: found, followUp, anchor } = classify(message, history, scopeOf(context));
+  const scope = scopeOf(context);
+  const { intents: found, followUp, anchor } = classify(message, history, scope);
   const scrubbedMessage = scrub(message).trim();
-  let parts = contextParts(context, found.length ? found : ['general'], scrubbedMessage);
   /* Nothing understood, but it names something the game shows: it is about that. The context stays the general
      one, since knowing the item is not knowing the question */
-  const intent: Intent =
-    found[0] ?? (parts.some((part) => part.section === 'seen') ? 'about_item' : 'general');
-  let turns = historyParts(history, followUp, anchor);
+  const intent: Intent = found[0] ?? (namesAnItem(scrubbedMessage, scope) ? 'about_item' : 'general');
+  const mode = modeOf(
+    scrubbedMessage,
+    intent,
+    found,
+    scope,
+    followUp ? history[anchor ?? -1]?.text : undefined,
+  );
+  let parts = contextParts(context, found.length ? found : ['general'], scrubbedMessage, mode);
+  /* A concern is followed for longer: what the student answers next ("בחיים האמיתיים") is understood by it */
+  let turns = historyParts(history, followUp || mode === 'personal_concern', anchor);
+  const budget = typeof given === 'number' ? given : adaptiveBudget(given, mode, followUp);
 
   /* Drop the least important until it fits; the place, never */
   const cost = () => estimateTokens(render(parts)) + historyTokens(turns);
@@ -289,6 +379,7 @@ function optimize(
     history: kept,
     message: scrubbedMessage,
     intent,
+    mode,
     followUp,
     dropped: before - parts.length - turns.length,
     estimate: {

@@ -12,15 +12,31 @@ import type { OptimizedPrompt } from './optimizer/prompt.ts';
 export interface ChatInput {
   /** The language to answer in, a BCP 47 tag such as he */
   lang: string;
+  /** QueenB's system instructions (safety/instructions.ts): to be sent as the system prompt, never with the data */
+  system: string;
+  /** The data, guarded (safety/safety.ts guardPrompt); safety/instructions.ts renderUserTurn lays it out */
   prompt: OptimizedPrompt;
   /** The most tokens the reply may take */
   maxOutputTokens: number;
 }
 
+/** The tokens a call used, as the AI service counted them (not an estimate). Not logged and not saved */
+export interface ChatUsage {
+  inputTokens: number;
+  outputTokens: number;
+  /** Tokens the model spent thinking, which are billed as output, when it says */
+  thinkingTokens?: number;
+  /** Of inputTokens, those the service read from its cache (OpenAI's prompt caching), which cost less */
+  cachedInputTokens?: number;
+  totalTokens?: number;
+}
+
 export interface ChatReply {
   text: string;
-  /** What the reply cost, when the provider knows. For the token budget to come; not logged and not saved */
-  usage?: { inputTokens: number; outputTokens: number };
+  /** What the reply cost, when the provider knows. Shown only in the local trace (QueenbChatDebug.usage) */
+  usage?: ChatUsage;
+  /** The model that wrote it, when the provider says: a fixed name, safe to show in the trace */
+  model?: string;
 }
 
 export interface ChatProvider {

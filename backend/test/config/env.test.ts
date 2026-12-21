@@ -14,7 +14,57 @@ test('every setting has a default, safe for running on this computer', () => {
     TRUST_PROXY_HOPS: 0,
     LOG_LEVEL: 'info',
     QUEENB_CHAT_ENABLED: false,
+    QUEENB_CHAT_PROVIDER: 'fake',
+    QUEENB_CHAT_CONTEXT: 'whole',
   });
+});
+
+test('QUEENB_CHAT_PROVIDER is fake unless it says openai or gemini, which need their key; the key is never in the error', () => {
+  expect(loadConfig({ QUEENB_CHAT_PROVIDER: '' }).QUEENB_CHAT_PROVIDER).toBe('fake');
+  expect(() => loadConfig({ QUEENB_CHAT_PROVIDER: 'another' })).toThrow(/QUEENB_CHAT_PROVIDER/);
+  expect(() => loadConfig({ QUEENB_CHAT_PROVIDER: 'openai' })).toThrow(/needs OPENAI_API_KEY/);
+  expect(() => loadConfig({ QUEENB_CHAT_PROVIDER: 'gemini' })).toThrow(/needs GEMINI_API_KEY/);
+  expect(() => loadConfig({ QUEENB_CHAT_PROVIDER: 'gemini', GEMINI_API_KEY: '' })).toThrow(
+    /needs GEMINI_API_KEY/,
+  );
+  const key = 'test-key-not-real-0123456789';
+  expect(loadConfig({ QUEENB_CHAT_PROVIDER: 'gemini', GEMINI_API_KEY: key })).toMatchObject({
+    QUEENB_CHAT_PROVIDER: 'gemini',
+    GEMINI_API_KEY: key,
+  });
+  let message = '';
+  try {
+    loadConfig({ QUEENB_CHAT_PROVIDER: 'gemini', GEMINI_API_KEY: key, GEMINI_MODEL: 'not/a model' });
+  } catch (error) {
+    message = String(error);
+  }
+  expect(message).toMatch(/GEMINI_MODEL/);
+  expect(message).not.toContain(key);
+});
+
+test('OPENAI_API_KEY, OPENAI_MODEL and OPENAI_REASONING_EFFORT, and the key never in an error', () => {
+  const key = 'sk-test-not-real-0123456789';
+  expect(loadConfig({ QUEENB_CHAT_PROVIDER: 'openai', OPENAI_API_KEY: key })).toMatchObject({
+    QUEENB_CHAT_PROVIDER: 'openai',
+    OPENAI_API_KEY: key,
+  });
+  expect(() => loadConfig({ QUEENB_CHAT_PROVIDER: 'openai', OPENAI_API_KEY: '' })).toThrow(
+    /needs OPENAI_API_KEY/,
+  );
+  expect(
+    loadConfig({ QUEENB_CHAT_PROVIDER: 'openai', OPENAI_API_KEY: key, OPENAI_REASONING_EFFORT: 'low' })
+      .OPENAI_REASONING_EFFORT,
+  ).toBe('low');
+  for (const wrong of [{ OPENAI_MODEL: 'not/a model' }, { OPENAI_REASONING_EFFORT: 'max' }]) {
+    let message = '';
+    try {
+      loadConfig({ QUEENB_CHAT_PROVIDER: 'openai', OPENAI_API_KEY: key, ...wrong });
+    } catch (error) {
+      message = String(error);
+    }
+    expect(message).toMatch(/OPENAI_/);
+    expect(message).not.toContain(key);
+  }
 });
 
 test('QUEENB_CHAT_ENABLED is off unless set to true, and takes only a yes or a no', () => {
@@ -74,4 +124,10 @@ test("on Render, the site's own address is the client's origin, unless CLIENT_OR
   expect(loadConfig({ ...render, CLIENT_ORIGIN: 'https://beesafe.example' }).CLIENT_ORIGIN).toBe(
     'https://beesafe.example',
   );
+});
+
+test('QUEENB_CHAT_CONTEXT is whole unless it says classified', () => {
+  expect(loadConfig({}).QUEENB_CHAT_CONTEXT).toBe('whole');
+  expect(loadConfig({ QUEENB_CHAT_CONTEXT: 'classified' }).QUEENB_CHAT_CONTEXT).toBe('classified');
+  expect(() => loadConfig({ QUEENB_CHAT_CONTEXT: 'all' })).toThrow(/QUEENB_CHAT_CONTEXT/);
 });

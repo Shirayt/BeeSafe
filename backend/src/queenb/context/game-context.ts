@@ -4,7 +4,7 @@
  * what the client sends, and holding no answer (FIELD_VISIBILITY in @beesafe/shared). The same for students and
  * teachers.
  */
-import type { GameId, StageNumber } from '@beesafe/shared';
+import type { AddressForm, GameId, StageNumber } from '@beesafe/shared';
 
 export interface GameContext {
   place: 'map' | 'closet' | 'stage';
@@ -14,6 +14,8 @@ export interface GameContext {
   unit: UnitContext | null;
   /** Only in a stage */
   stage: StageContext | null;
+  /** How the player chose to be addressed (feminine, masculine, neutral); null or unset when they did not */
+  addressForm?: AddressForm | null;
 }
 
 export interface UnitContext {
@@ -34,12 +36,16 @@ export interface StageSummary {
   game: string;
   /** What the stage teaches */
   goal: string;
+  /** One sentence on what its game is (games/game-facts.ts gameSummary) */
+  about: string;
   done: boolean;
 }
 
 export interface StageContext extends StageSummary {
   /** How the game is played, from the shared guides */
   instructions: string[];
+  /** How the game really works, what the student sees and can do, and why (games/game-facts.ts): no answer */
+  facts: string[];
   /** QueenB's hints for the stage: the unit's own, or the shared ones. Written not to give the answer */
   hints: string[];
   /** What the game shows of the unit's content; null when the unit has none for the stage (a rich unit) */

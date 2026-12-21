@@ -18,6 +18,7 @@ const stageContext: GameContext = {
       name: `שלב ${String(n)}`,
       game: 'משחק',
       goal: 'מטרה',
+      about: '',
       done: n === 1,
     })),
   },
@@ -27,7 +28,9 @@ const stageContext: GameContext = {
     name: 'ממלכת הדבורה',
     game: 'משחק פלטפורמה',
     goal: 'דרכי זיהוי',
+    about: '',
     done: false,
+    facts: [],
     instructions: ['רק ההודעה קובעת.'],
     hints: ['רמז ראשון', 'רמז שני', 'רמז שלישי'],
     visible: {
@@ -60,23 +63,28 @@ test('a message about something the game shows gets that text, best match first'
   expect(context).not.toContain('בגדי ספורט');
 });
 
-test('a message not understood keeps the question and the general context', () => {
+test('a message not understood keeps the question and what the stage is, but not its hints or the progress', () => {
   const message = 'ספרי לי משהו';
   const prompt = optimizePrompt({ message, history: [], context: stageContext });
-  expect(prompt).toMatchObject({ intent: 'general', message });
-  expect(labels(prompt.context)).toEqual(['PLACE', 'UNIT', 'PROGRESS', 'HOW', 'HINT']);
+  expect(prompt).toMatchObject({ intent: 'general', mode: 'general', message });
+  /* A hint is for a student who asks for help: sent with anything else, it was the answer to anything */
+  expect(labels(prompt.context)).toEqual(['PLACE', 'UNIT', 'HOW']);
 });
 
 test('the history keeps the last turns, more for a follow-up, and QueenB’s long replies shortened', () => {
   const history: ChatTurn[] = [
     { from: 'me', text: 'ראשונה' },
     { from: 'queenb', text: 'תשובה ראשונה' },
+    { from: 'me', text: 'שנייה' },
+    { from: 'queenb', text: 'תשובה שנייה' },
     { from: 'me', text: 'איך משחקים?' },
     { from: 'queenb', text: 'א'.repeat(400) },
   ];
+  /* The last two exchanges */
   const usual = optimizePrompt({ message: 'מה המטרה של השלב?', history, context: stageContext });
-  expect(usual.history.map((turn) => turn.from)).toEqual(['me', 'queenb']);
-  expect(Array.from(usual.history[1]?.text ?? '')).toHaveLength(200);
+  expect(usual.history.map((turn) => turn.text.slice(0, 5))).toEqual(['שנייה', 'תשובה', 'איך מ', 'אאאאא']);
+  expect(Array.from(usual.history[3]?.text ?? '')).toHaveLength(320);
+  /* Three for a follow-up */
   const followUp = optimizePrompt({ message: 'ולמה?', history, context: stageContext });
   expect(followUp.followUp).toBe(true);
   expect(followUp.history.map((turn) => turn.text)).toContain('ראשונה');

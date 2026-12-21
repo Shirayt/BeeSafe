@@ -12,10 +12,10 @@ export class QueenbController {
     this.#chat = chat;
   }
 
-  /** POST /api/queenb/chat → 200 { reply }. Students and teachers alike */
+  /** POST /api/queenb/chat → 200 { reply, safety? }. Students and teachers alike */
   chat: RequestHandler = async (req, res) => {
     this.#chat.checkEnabled();
     const { body } = parseRequest(req, { body: queenbChatBody });
-    res.json({ reply: await this.#chat.reply(unitViewerOf(res), body) } satisfies QueenbChatResponse);
+    res.json((await this.#chat.reply(unitViewerOf(res), body)) satisfies QueenbChatResponse);
   };
 }
