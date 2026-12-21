@@ -35,6 +35,9 @@ Element.prototype.scrollIntoView = function scrollIntoView() {
 window.scrollTo = function scrollTo() {
   /* no layout, nothing to scroll */
 };
+Element.prototype.scrollTo = function scrollTo() {
+  /* no layout, nothing to scroll */
+};
 
 /* Nor pointer capture: no real pointer moves, so there is nothing to hold */
 Element.prototype.setPointerCapture = function setPointerCapture() {

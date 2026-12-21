@@ -444,3 +444,29 @@ body {
   --phone-scan-glow: rgba(255, 217, 90, 0.55);
   --phone-scan-shine: #fff3c4;
 }
+
+/* ---- Home Page / Unit Map: the sky and the hive (pages/map/map.css) ----
+   Only what the shared colours above do not have. The honey itself is --honey, --honey-deep, --honey-soft and
+   --honey-line, the cream cards --surface-warm and --comb-empty, and the dark text on honey --deep. */
+:root {
+  --sky-top: light-dark(#ddf1fc, #16203a);
+  --sky-bottom: light-dark(#f4fbff, #17142a);
+  --sky-fill: light-dark(#b8e0fa, #26426b);
+  --sky-fill-soft: light-dark(#e3f4fd, #1e2f50);
+  --sky-line: light-dark(#a9d4ef, #3a5681);
+  --sky-strong: #1d6f9e; /* fills behind white text (5.5:1) */
+  --cloud: light-dark(#fff, rgba(190, 215, 250, 0.14));
+  --hive-cream: #fff9eb; /* the light marks on honey, which is as bright in dark mode */
+  --hive-rich: #f5b83d; /* a finished stage: deeper honey than the open one */
+  --hive-shine: rgba(255, 255, 255, 0.5); /* the light on honey */
+  --hive-glow: light-dark(rgba(255, 196, 46, 0.6), rgba(255, 217, 90, 0.32));
+  --hive-locked: light-dark(#f2f0e9, #2b2740);
+  --hive-locked-line: light-dark(#d9d3c4, #484163);
+  --hive-shadow: light-dark(rgba(120, 85, 10, 0.24), rgba(0, 0, 0, 0.5));
+  /* QueenB's house: straw rings, a wooden door, and the cloud it stands on */
+  --hive-straw: #ffe08a;
+  --house-wood: #c08039;
+  --house-wood-dark: #8a5526;
+  --house-cloud: light-dark(#fffdf8, #26304f);
+  --house-shadow: light-dark(rgba(70, 130, 175, 0.2), rgba(0, 0, 0, 0.4));
+}

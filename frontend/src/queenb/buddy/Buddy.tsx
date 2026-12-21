@@ -116,7 +116,7 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
   const { t } = useTranslation();
   usePageStyles(SHEETS);
   const bus = useBuddyBus();
-  const { look, stats } = useBee();
+  const { look, stats, player } = useBee();
   const { data: lines, lang: linesLangCode } = useContent('queenb');
   const linesLang = useLangAttributes(linesLangCode);
   const { data: stages } = useContent('stages');
@@ -310,10 +310,12 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
     wasOpenRef.current = open;
   }, [open]);
 
-  /* ===== On a phone, in the header of a game, so she does not cover its buttons ===== */
+  /* ===== On a phone, in the header of a game or of the map, so she does not cover its buttons or the bee that goes
+     along the path. Not in the first visit, whose dialog covers the header ===== */
   const phone = usePhone();
   const slot = useSyncExternalStore(noop, findSlot);
-  const docked = stage !== null && DOCKED_STAGES.includes(stage) && phone && slot !== null;
+  const hasPlace = stage !== null ? DOCKED_STAGES.includes(stage) : place.kind === 'map' && player.beeChosen;
+  const docked = hasPlace && phone && slot !== null;
   useEffect(() => {
     if (!docked) return;
     document.documentElement.classList.add('bd-docked');
