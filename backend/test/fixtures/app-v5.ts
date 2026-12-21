@@ -1,5 +1,4 @@
-// The version 5 demo as the server builds it on UNITS_V5_DEMO: a memory store, the ready-made version 5 units, two teachers
-// and two students signed in.
+// The unit API with a memory store, the ready-made catalog, two teachers and two students signed in.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { UserRole } from '@beesafe/shared';

@@ -1,11 +1,11 @@
-// Step 10a: POST /api/units/generate in the version 5 demo, with the mock provider. A teacher asks, a draft comes back, and
+// POST /api/units/generate with the mock provider. A teacher asks, a draft comes back, and
 // nothing is saved until the teacher saves it with POST /api/units like any draft.
 import { checkDraftV5, type GenerateUnitResponse, type UnitViewV5 } from '@beesafe/shared';
 import request from 'supertest';
 import { describe, expect, test } from 'vitest';
 import { GenerationLimits } from '../../src/generation/limits.ts';
 import type { GenerationProvider } from '../../src/generation/provider.ts';
-import { CLIENT_ORIGIN, errorOf, testApp } from '../fixtures/app.ts';
+import { CLIENT_ORIGIN, errorOf } from '../fixtures/app.ts';
 import { testAppV5 } from '../fixtures/app-v5.ts';
 
 const BODY = { topic: 'מסעדת רובוטים בחלל', ageGroup: '10-12', lang: 'he' };
@@ -37,14 +37,16 @@ describe('who may ask', () => {
     await generate().expect(200);
   });
 
-  test('the live app (not the demo) has no such route', async () => {
-    const { app, meCookie } = await testApp();
+  test('the generation route returns 503 when the provider is unavailable', async () => {
+    const { app, teacherCookie } = await testAppV5(undefined, {
+      settings: { GENERATION_PROVIDER: 'unregistered' },
+    });
     const response = await request(app)
       .post('/api/units/generate')
-      .set('Cookie', meCookie)
+      .set('Cookie', teacherCookie)
       .set('Origin', CLIENT_ORIGIN)
       .send(BODY);
-    expect([404, 405]).toContain(response.status);
+    expect(response.status).toBe(503);
   });
 });
 

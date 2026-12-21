@@ -1,12 +1,9 @@
 /**
- * What is wrong in a version 5 unit. Each problem is `{ path, code, params }`, like problems.ts for version 4:
+ * What is wrong in a version 5 unit. Each problem is `{ path, code, params }`:
  *
  * - `path`: where, for example `s1.items.3.threadId`; `''` is the unit itself
  * - `code`: the kind of problem, one of PROBLEM_CODES_V5. The client turns it into a message in the user's language
  * - `params`: the details, each code has its own (ProblemParamsV5)
- *
- * Its own file, with its own codes, because version 5 has problems version 4 cannot have (a reference to an item
- * that is not there, a pair that repeats). The two are merged when the site switches to version 5.
  */
 import type { AppId, ItemTypeId } from './phone-catalog.ts';
 

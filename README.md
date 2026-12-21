@@ -8,7 +8,6 @@
 ![Tailwind](https://img.shields.io/badge/Tailwind-4-38BDF8)
 ![Three.js](https://img.shields.io/badge/Three.js-0.187-black)
 ![PixiJS](https://img.shields.io/badge/PixiJS-8-E72264)
-![Tests](https://img.shields.io/badge/unit%20tests-835%20passing-brightgreen)
 ![E2E](https://img.shields.io/badge/e2e-Playwright-45BA4B)
 ![Status](https://img.shields.io/badge/status-hackathon%20prototype-orange)
 
@@ -21,7 +20,7 @@ BeeSafe is a Duolingo-style learning app about online safety for children, built
 - **Students** follow a map of units, play four games in each, collect XP and a daily streak, dress their bee in the closet, and get a certificate with their name when a unit is done
 - **Teachers** get a class page, a units page where they assign a unit and follow their students' progress, and a flow to create a unit
 - **QueenB** is a chat bee on the map, in the closet and in every game. She gives ready-made hints and answers questions, and has **no AI today**. Every message goes through a safety check first, nothing is sent to the API or saved, and the chat of a visit is in memory only
-- **Units** are JSON, checked against one versioned JSON Schema (the unit template), so any topic plays in all four games
+- **Units** are v5 JSON documents checked by the [shared TypeScript validator](shared/src/unit/validate-v5.ts). Each document supplies the content for all four generic games.
 
 > **⚠️ Not for children yet:** QueenB's chat must not go to children before its safety words are approved, and nothing in the code hides it. See [docs/todo.md](docs/todo.md).
 
@@ -108,17 +107,16 @@ BeeSafe/
 ├── shared/                         # Types and rules for both sides (no build step)
 │   ├── src/
 │   │   ├── stages.ts               # The stages, in order
-│   │   ├── unit/                   # The unit template, its checks and migrations
+│   │   ├── unit/                   # The v5 unit template, validation and translation checks
 │   │   ├── api/                    # Request/response types and error codes
 │   │   └── model/                  # Saved-data types
-│   └── scripts/                    # Generates docs/unit-template.md and the unit types
 │
 ├── e2e/                            # Playwright: the whole app in a browser
 │   ├── tests/                      # One spec per page or game
 │   └── screens/                    # Screenshot comparison of every page
 │
 ├── eslint-rules/                   # no-hardcoded-text: fails on Hebrew written in code
-├── docs/                           # architecture, decisions, development, todo, unit template
+├── docs/                           # Architecture, development and the v5 unit authoring contract
 └── .github/                        # CI workflow and Dependabot
 ```
 
@@ -133,7 +131,7 @@ Every unit has the same four stages, listed once in `shared/src/stages.ts`. The 
 | 3     | Time Machine (`time-machine`)              | Stop at the right moment ("עצור!") | PixiJS     |
 | 4     | The Helping Swarm (`swarm`)                | A bee swarm                        | Canvas 2D  |
 
-A unit written in the template plays stage 1 on a generic page (`phone-generic`); the unit `feed` has its own (`phone-feed`). When every stage of a unit has a score, the certificate opens as a page of its own (`/units/:unitId/certificate`).
+Every unit opens the same four generic games, using the stage data in its unit document. When every stage of a unit has a score, the certificate opens as a page of its own (`/units/:unitId/certificate`).
 
 ### Local login without Supabase
 
@@ -184,7 +182,6 @@ At the repository root:
 | `npm run typecheck`    | Checks the TypeScript in `shared/`, `backend/`, `frontend/` and `e2e/`                            |
 | `npm run lint:fix`     | Fixes the ESLint problems that can be fixed automatically                                         |
 | `npm run format`       | Formats every file with Prettier                                                                  |
-| `npm run generate`     | Writes the unit docs and the unit types from the template                                         |
 | `npm run data:reset`   | Deletes the server's development data                                                             |
 
 To run one package's script, name the package: `npm test -w @beesafe/backend`.
@@ -213,15 +210,16 @@ Interface texts are in `frontend/src/i18n/locales/<lang>.json` and learning cont
 
 ## 🧪 Testing
 
-| Category                     | Where           | Tests         | Description                                                                               |
-| ---------------------------- | --------------- | ------------- | ----------------------------------------------------------------------------------------- |
-| Frontend                     | `frontend/`     | 472           | Components (Testing Library, jsdom), game rules, API mocks (MSW), texts and CSS direction |
-| Backend                      | `backend/`      | 282           | Services, HTTP routes (Supertest), repository contracts                                   |
-| Shared                       | `shared/`       | 80            | The unit template, migrations, problems and generated files                               |
-| Lint rule                    | `eslint-rules/` | 1             | `no-hardcoded-text`                                                                       |
-| **Unit and component total** |                 | **835**       | `npm test`                                                                                |
-| End-to-end                   | `e2e/tests/`    | 15 spec files | The whole app in Chromium: client and server together                                     |
-| Screenshots                  | `e2e/screens/`  | by hand       | Every page, in Hebrew and the test language                                               |
+| Category    | Where           | Description                                                                                      |
+| ----------- | --------------- | ------------------------------------------------------------------------------------------------ |
+| Frontend    | `frontend/`     | Components (Testing Library, jsdom), game rules, API mocks (MSW), localization and CSS direction |
+| Backend     | `backend/`      | Services, HTTP routes (Supertest) and repository contracts                                       |
+| Shared      | `shared/`       | v5 unit validation, authoring examples and the phone catalog                                     |
+| Lint rule   | `eslint-rules/` | `no-hardcoded-text`                                                                              |
+| End-to-end  | `e2e/`          | Chromium tests for the app, generic games and PostgreSQL rehearsal                               |
+| Screenshots | `e2e/screens/`  | Visual checks at desktop and mobile sizes                                                        |
+
+Run `npm test` for the frontend, backend, shared and lint-rule tests.
 
 GitHub runs `npm run check` and the end-to-end tests on every pull request and every push to `main` (`.github/workflows/check.yml`), and Dependabot proposes dependency updates once a week.
 
@@ -272,5 +270,4 @@ No license has been chosen yet.
 - [Deployment](docs/deploy.md) - Putting the site online on Render
 - [Decisions](docs/decisions.md) - What the team decided, with the reasons
 - [Tasks](docs/todo.md) - What is open, and who owns it
-- [Unit Template](docs/unit-template.md) - Every field of a unit and its limits (generated)
 - [Team Guide](CLAUDE.md) - The product, the stack and the way of working

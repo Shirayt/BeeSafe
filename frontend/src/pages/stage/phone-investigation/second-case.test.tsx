@@ -1,7 +1,4 @@
-// The acceptance check of the template: a second investigation, "The missing package", made only of JSON
-// (backend/content/<language>/phone-cases/missing-package.json), played from the brief to the end through the real stage 1 page. The page, the
-// screens and the board are the ones Noa's case uses; the only thing that differs is the unit, and so the case the server
-// sends with it (the unit "missing-package").
+// Play "The missing package" from brief to ending through the generic phone game using the v5 test fixture.
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test } from 'vitest';
@@ -51,14 +48,14 @@ const WHERE = {
   },
   'pay-request': async (user: User) => {
     await user.click(app('הודעות'));
-    await user.click(goTo('msgs', 'delivery'));
+    await user.click(goTo('messages', 'delivery'));
   },
   'official-page': async (user: User) => {
     await user.click(app('דפדפן'));
   },
   'urgent-msg': async (user: User) => {
     await user.click(app('הודעות'));
-    await user.click(goTo('msgs', 'delivery'));
+    await user.click(goTo('messages', 'delivery'));
   },
   'arrived-mail': async (user: User) => {
     await user.click(app('דואר'));
@@ -77,7 +74,7 @@ const WHERE = {
   },
   'ask-parent': async (user: User) => {
     await user.click(app('הודעות'));
-    await user.click(goTo('msgs', 'mom'));
+    await user.click(goTo('messages', 'mom'));
   },
 } as const;
 
@@ -112,7 +109,7 @@ test('the brief is the new case’s, and the phone is the same phone: twelve app
   expect(document.querySelectorAll('#view .home .apps .app')).toHaveLength(12);
   expect(
     [...document.querySelectorAll('#view .home .dock .app')].map((each) => each.getAttribute('data-go')),
-  ).toEqual(['msgs', 'gallery', 'web', 'settings']);
+  ).toEqual(['messages', 'gallery', 'browser', 'settings']);
   /* A case with no Instagram opens the app without it, in the app's name from the defaults */
   await user.click(app('אינסטגרם'));
   expect(document.querySelector('#view .app-bar')).toHaveTextContent('אינסטגרם');
@@ -154,7 +151,7 @@ test('items that are not clues cannot be collected: the order mail, the photos, 
   expect(document.querySelector('#view [data-collect]')).toBeNull();
   await home(user);
   await user.click(app('הודעות'));
-  await user.click(goTo('msgs', 'yuval'));
+  await user.click(goTo('messages', 'yuval'));
   expect(document.querySelector('#view [data-collect]')).toBeNull();
 });
 

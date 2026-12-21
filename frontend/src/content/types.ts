@@ -1,4 +1,4 @@
-import type { BeeSlot, FriendGender, StageNumber } from '@beesafe/shared';
+import type { AppId, BeeSlot, FriendGender, StageNumber } from '@beesafe/shared';
 import type { Expression } from '../queenb/drawing.ts';
 
 /** What people see about a stage. Its number is its place in the list; the rest is in @beesafe/shared STAGES */
@@ -69,19 +69,6 @@ export interface QueenBLines {
 
 /* ===== Stage 1, phone investigations (pages/stage/phone-investigation) ===== */
 
-export type CaseAppId =
-  | 'msgs'
-  | 'pixo'
-  | 'gallery'
-  | 'search'
-  | 'notes'
-  | 'web'
-  | 'time'
-  | 'settings'
-  | 'instagram'
-  | 'mail'
-  | 'calls'
-  | 'calendar';
 /** The drawings of the gallery and the posts (CaseArt) */
 export type CaseArtName =
   'sunset' | 'pizza' | 'drawing' | 'mountains' | 'stars' | 'flowers' | 'bike' | 'cake' | 'notebook' | 'ball';
@@ -230,8 +217,8 @@ export interface PhoneView {
   /** The time on the phone's status bar */
   clock: string;
   homeScreen: { date: string; temperature: string; weather: string };
-  apps: readonly { id: CaseAppId; name: string; color?: string; badge?: number }[];
-  dock: readonly CaseAppId[];
+  apps: readonly { id: AppId; name: string; color?: string; badge?: number }[];
+  dock: readonly AppId[];
   threads: readonly CaseThread[];
   /** The phone owner's own profile, shown as the other profiles are. A case without one has none */
   myProfile?: {

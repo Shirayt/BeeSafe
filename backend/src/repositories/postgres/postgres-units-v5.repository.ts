@@ -128,7 +128,7 @@ export class PostgresUnitsV5Repository implements UnitsV5Repository {
     return row ? this.#toRecord(row) : null;
   }
 
-  /* One broken saved unit is reported and left out, as the version 4 repository does */
+  /* Report an invalid saved unit and omit it from the results */
   #toRecord({
     id,
     createdBy,

@@ -1,16 +1,4 @@
-/**
- * Unit template version 5: the shape of a unit, and the numbers its games need.
- *
- * Version 5 is written here and checked by validate-v5.ts. It is not yet the version the site runs: the live
- * template is still VERSION in schema.ts, and the two switch together (docs/phone-catalog.md, section 11).
- * The phone case (s1) reads its apps and item types from phone-catalog.ts.
- *
- * What changed from version 4:
- * - s1 is a phone case: brief, threads, items, connections, lesson. It replaces the list of clues.
- * - `rich` is gone: every unit is fully data.
- * - Every stage can have `opening` (QueenB's line when the stage starts) and `hints`.
- * - s2 can have `worlds`, s3 can have `script`, s4 can have `friendGender` and its own `lesson`.
- */
+/** The four-stage unit document and the limits used by its games and validator. */
 import type { AppId, CallDirection, ItemTypeId, PictureId, ThreadKind } from './phone-catalog.ts';
 
 export const VERSION_V5 = 5;

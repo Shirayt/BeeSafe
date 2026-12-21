@@ -41,20 +41,20 @@ describe('what a case leaves out', () => {
 
   test('shows the same home screen as every phone: twelve apps in their order, and the dock', () => {
     expect(view.apps.map(({ id }) => id)).toEqual([
-      'msgs',
+      'messages',
       'pixo',
       'gallery',
-      'search',
+      'image-search',
       'notes',
-      'web',
-      'time',
+      'browser',
+      'screen-time',
       'settings',
       'instagram',
       'mail',
       'calls',
       'calendar',
     ]);
-    expect(view.dock).toEqual(['msgs', 'gallery', 'web', 'settings']);
+    expect(view.dock).toEqual(['messages', 'gallery', 'browser', 'settings']);
   });
 
   test('lets a case name an app and give it a badge, and nothing else about the home screen', () => {

@@ -13,16 +13,9 @@
  *   home screen unless the case's own phone lists it.
  * - Every item is known by its id, and a clue can go on the board. Whether a clue is evidence is the connections' business.
  */
-import { APPS, PICTURES, type AppId, type PhoneCase, type PhoneItem, type PictureId } from '@beesafe/shared';
+import { PICTURES, type AppId, type PhoneCase, type PhoneItem, type PictureId } from '@beesafe/shared';
 import type { PhoneBackground } from './background.ts';
-import type {
-  CaseAppId,
-  CaseImagePath,
-  CasePair,
-  CasePixoNotification,
-  CaseVisual,
-  PhoneView,
-} from '../types.ts';
+import type { CaseImagePath, CasePair, CasePixoNotification, CaseVisual, PhoneView } from '../types.ts';
 
 /** What the view says when the case does not. The language of the case is the caller's to know, so it gives them */
 export interface PhoneViewDefaults {
@@ -78,8 +71,6 @@ const HOME_DOCK: readonly AppId[] = ['messages', 'gallery', 'browser', 'settings
 
 /** The first letter of a name, for a round picture with no photo */
 const firstLetter = (text: string): string => Array.from(text)[0] ?? '';
-
-const legacyOf = (app: AppId): CaseAppId => APPS[app].legacyId;
 
 export function buildPhoneView(
   phoneCase: PhoneCase,
@@ -297,12 +288,12 @@ export function buildPhoneView(
   const apps = HOME_APPS.map((app) => {
     const own = shell.apps?.find((entry) => entry.app === app);
     return {
-      id: legacyOf(app),
+      id: app,
       name: own?.name ?? defaults.appNames[app],
       ...(own?.badge !== undefined && { badge: own.badge }),
     };
   });
-  const dock = HOME_DOCK.map(legacyOf);
+  const dock = HOME_DOCK;
   const home = shell.home ?? {};
   const defaultsOfPhone = defaults.phone;
   const [year = 1970, month = 1, day = 1] = today.split('-').map(Number);

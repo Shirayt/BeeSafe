@@ -1,4 +1,4 @@
-// Step 9d of docs/phone-catalog.md: the version 5 demo through its HTTP API. The same paths as the live app, with whole
+// Step 9d of docs/phone-catalog.md: the version 5 API through its HTTP API. The same paths as the live app, with whole
 // version 5 units: the four ready-made ones, and what a teacher creates, edits and previews.
 import { readFileSync } from 'node:fs';
 import type { UnitViewV5 } from '@beesafe/shared';

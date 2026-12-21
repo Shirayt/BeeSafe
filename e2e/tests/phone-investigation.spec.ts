@@ -87,7 +87,7 @@ test('stage 1 of the unit "stranger": any three links solve the case and save th
   /* A post of the grid opens with its picture, likes and comments, and is collected there */
   await open(page, 'instagram', 'birthday');
   await page.locator('[data-collect="birthday"]').click();
-  await open(page, 'msgs', 'dani');
+  await open(page, 'messages', 'dani');
   /* Dragged to the board, as with a mouse */
   await drag(page.locator('[data-item]:has([data-collect="guilt"])'), page.locator('#cards'));
   await page.locator('[data-collect="birthday-msg"]').click();
@@ -122,7 +122,7 @@ test('stage 1 of the unit "stranger": any three links solve the case and save th
   /* Solving it unlocks an item for the closet */
   await page.getByRole('dialog').getByRole('button', { name: 'אחר כך' }).click();
   /* The search goes on after it, and a fourth link adds its XP */
-  await open(page, 'msgs', 'dani');
+  await open(page, 'messages', 'dani');
   await page.locator('[data-collect="secret"]').click();
   await page.locator('[data-collect="move"]').click();
   await link(page, 'secret', 'move', 'דני מנסה להסתיר את הקשר עם נועה ולהקשות על אחרים לדעת מה קורה ביניהם.');

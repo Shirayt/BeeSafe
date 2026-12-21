@@ -35,9 +35,9 @@ The service's address is `https://<name>.onrender.com`. The server reads it from
 | `DATA_STORE=supabase`  | Render's disk is wiped on every deploy, so nothing is kept in a file                                                                                |
 | `healthCheckPath`      | Render sends visitors to a new version only when `/api/health` answers                                                                              |
 
-Production reads approved v5 units from PostgreSQL. The database must contain the four ready units and their eight approved translations before starting the server. Startup validates those rows without importing content.
+Production reads approved v5 units from PostgreSQL. Startup is read-only and requires a valid original for each unit ID and a valid approved translation for each unit and language pair discovered in the bundled catalog. A missing language directory is outside this check, so verify the release includes both reviewed Hebrew and Arabic catalogs.
 
-Deploy the generic server and client together. Once that release is live and the Blueprint has synced, delete `UNITS_V5` and `VITE_UNITS_V5_DEMO` from the Render dashboard. A v4 release must stay disconnected from the converted database.
+Deploy the generic server and client together. Once that release is live and the Blueprint has synced, delete `UNITS_V5` and `VITE_UNITS_V5_DEMO` from the Render dashboard. For rollback, use the archived tools and matching data backup referenced in the [cutover record](phone-catalog.md).
 
 ## After a deploy
 

@@ -4,7 +4,7 @@ import { createApp } from '../../src/app.ts';
 import { identityDigest, sessionDigest } from '../../src/auth/digests.ts';
 import { ACCOUNT_ATTEMPTS, IP_ATTEMPTS, LoginLimits, WINDOW_MS } from '../../src/auth/login-limits.ts';
 import { loadConfig } from '../../src/config/env.ts';
-import { createContainer } from '../../legacy/container.ts';
+import { createContainer } from '../../src/container.ts';
 import { AuthService } from '../../src/services/auth.service.ts';
 import { CLIENT_ORIGIN, memoryLogger } from '../fixtures/app.ts';
 import { FakeAuthProvider } from '../fixtures/fake-auth-provider.ts';
@@ -237,7 +237,7 @@ test('the login limit counts by the address the trusted proxy gives, and ignores
 });
 test('production does not start without the login settings', async () => {
   await expect(createContainer({ ...config, NODE_ENV: 'production' }, memoryLogger().logger)).rejects.toThrow(
-    'Production needs',
+    'The local store cannot run in production',
   );
 });
 test('fake provider cannot start in production', async () => {
@@ -245,5 +245,5 @@ test('fake provider cannot start in production', async () => {
     createContainer({ ...config, NODE_ENV: 'production' }, memoryLogger().logger, {
       testProvider: new FakeAuthProvider(),
     }),
-  ).rejects.toThrow('restricted');
+  ).rejects.toThrow('The local store cannot run in production');
 });

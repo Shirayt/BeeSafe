@@ -1,5 +1,5 @@
 // Every unit plays the same four pages and reads
-// its stages from the unit itself (unit.s1 to unit.s4). Nothing is sent beside it, and nothing asks whether it is rich.
+// its stages from the unit itself (unit.s1 to unit.s4).
 import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
@@ -13,7 +13,6 @@ import generatedHebrew from '../../../../backend/test/fixtures/generated/he.json
 import hebrewStranger from '../../../../backend/content/he/v5-units/stranger.json';
 import unitMinimal from '../../../../docs/examples/unit-minimal.json';
 import { stagesOfUnitV5 } from '../../content/unit-v5.ts';
-import { unit as unitOf } from '../../test/fixtures.ts';
 import { mockStudentApi } from '../../test/student-api.ts';
 import { renderApp } from '../../test/render.tsx';
 import { server } from '../../test/server.ts';
@@ -54,10 +53,6 @@ describe('a unit’s stages are the unit’s own', () => {
     expect(stages.beeKingdom).toBe(document.s2);
     expect(stages.timeMachine).toBe(document.s3);
     expect(stages.swarm).toBe(document.s4);
-  });
-
-  test('a unit of the live app is refused, with the reason', () => {
-    expect(() => stagesOfUnitV5(unitOf({ id: 'bully' }))).toThrow(/all four version 5 stages/);
   });
 
   test.each(['s1', 's2', 's3', 's4'])('rejects an incomplete document at %s', (key) => {

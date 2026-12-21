@@ -14,9 +14,9 @@ export interface UnitsHandlers {
   get: RequestHandler;
   create: RequestHandler;
   validate: RequestHandler;
-  update?: RequestHandler;
-  generate?: RequestHandler;
-  publish?: RequestHandler;
+  update: RequestHandler;
+  generate: RequestHandler;
+  publish: RequestHandler;
 }
 
 /**
@@ -32,15 +32,12 @@ export function carriesUnitDocument(method: string, path: string): boolean {
 
 /** /api/units */
 export const unitsRouter = (units: UnitsHandlers): Router => {
-  const router = Router()
+  return Router()
     .get('/', units.list)
     .post('/', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.create)
     .post('/validate', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.validate)
-    .get('/:unitId', units.get);
-  /* These requests use the application's general JSON parser. */
-  if (units.generate) router.post('/generate', requireTeacher, units.generate);
-  if (units.publish) router.post('/:unitId/publish', requireTeacher, units.publish);
-  if (units.update)
-    router.put('/:unitId', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.update);
-  return router;
+    .get('/:unitId', units.get)
+    .post('/generate', requireTeacher, units.generate)
+    .post('/:unitId/publish', requireTeacher, units.publish)
+    .put('/:unitId', requireTeacher, express.json({ limit: UNIT_BODY_LIMIT }), units.update);
 };

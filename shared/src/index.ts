@@ -15,9 +15,6 @@ export type {
 export { STAGES, STAGE_COUNT, stageOfKey, type GameId, type Stage, type StageKey } from './stages.ts';
 export { deepFreeze, isRecord, type JsonRecord } from './records.ts';
 
-export type { SchemaNode } from './json-schema/schema-node.ts';
-export { at, example, fieldAt, fields, type FieldFilter, type SchemaField } from './json-schema/fields.ts';
-
 export {
   APPS,
   APP_IDS,

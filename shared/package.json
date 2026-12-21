@@ -6,20 +6,13 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts",
-    "./legacy": "./src/legacy.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --project tsconfig.json && tsc --project scripts && tsc --project test",
-    "test": "vitest run",
-    "generate": "tsx scripts/generate.ts"
-  },
-  "dependencies": {
-    "ajv": "^8.20.0"
+    "typecheck": "tsc --project tsconfig.json && tsc --project test",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
-    "json-schema-to-typescript": "^16.0.0",
-    "prettier": "^3.10.2"
+    "@types/node": "^26.6.12"
   }
 }

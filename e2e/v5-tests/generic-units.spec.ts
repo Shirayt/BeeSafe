@@ -1,5 +1,4 @@
-// The version 5 demo with the real server and the real client: the four ready-made units and a brand-new one, made through
-// the API with an ID nobody has heard of, all open the same four game pages, with no game code written for them.
+// Run the same four game pages for the reviewed catalog and new units created through the API.
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { newPlayer } from '../support/player.ts';
@@ -47,7 +46,7 @@ test('a teacher makes, reads, edits and previews a unit written only as v5 JSON'
   }
 });
 
-test('Noa’s phone still opens with its brief in the demo, for a student', async ({ page, request }) => {
+test('Noa’s phone opens with its brief for a student', async ({ page, request }) => {
   const player = await newPlayer(page, request, 'student');
   await player.update({ beeChosen: true });
   for (const id of READY) {

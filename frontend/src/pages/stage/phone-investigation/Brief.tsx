@@ -10,10 +10,10 @@ import { APPEAR } from './motion.ts';
 
 /* The colours of the small phone's apps, as on the phone in the game */
 const MINI_APPS = [
-  APP_COLORS.msgs,
+  APP_COLORS.messages,
   APP_COLORS.pixo,
   APP_COLORS.instagram,
-  APP_COLORS.search,
+  APP_COLORS['image-search'],
   APP_COLORS.settings,
   APP_COLORS.mail,
 ];

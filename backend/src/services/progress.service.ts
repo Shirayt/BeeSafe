@@ -18,19 +18,14 @@ export class ProgressService {
   readonly #scores: ScoresRepository;
   readonly #stageState: StageStateRepository;
   readonly #units: UnitAccess;
-  readonly #client: 'v5' | undefined;
-
   constructor(dependencies: {
     scores: ScoresRepository;
     stageState: StageStateRepository;
     units: UnitAccess;
-    /** The client a save must come from: `v5` on a version 5 server, none on the live one (section 20, B8) */
-    client?: 'v5';
   }) {
     this.#scores = dependencies.scores;
     this.#stageState = dependencies.stageState;
     this.#units = dependencies.units;
-    this.#client = dependencies.client;
   }
 
   /** All of the player's earned scores, including ones whose units are no longer assigned. */
@@ -85,9 +80,9 @@ export class ProgressService {
     client?: unknown,
   ): Promise<StageStateView> {
     /* First, before anything is read or written: a tab running the other build would save a board in the wrong shape */
-    if (client !== this.#client)
+    if (client !== 'v5')
       throw new AppError(409, 'client_outdated', 'This page was built for other units: reload it', {
-        details: { expected: this.#client ?? 'v4', got: describeClient(client) },
+        details: { expected: 'v5', got: describeClient(client) },
       });
     const { playerId } = viewer;
     await this.#units.requireVisible(viewer, unitId);
@@ -97,7 +92,7 @@ export class ProgressService {
 
 /** The marker a refused save came with, short enough to put in the error */
 function describeClient(client: unknown): string {
-  if (client === undefined) return 'v4';
+  if (client === undefined) return 'missing';
   if (typeof client === 'string') return client.slice(0, 20);
   if (client === null || typeof client === 'boolean' || typeof client === 'number') return String(client);
   return 'object';

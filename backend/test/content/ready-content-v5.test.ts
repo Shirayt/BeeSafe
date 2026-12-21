@@ -1,9 +1,9 @@
-// Step 9d: what the version 5 demo loads, and what keeps it apart from the live app.
+// Validate the version 5 catalog bundled with the app.
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { ContentError } from '../../legacy/content/ready-content.ts';
+import { ContentError } from '../../src/content/content-files.ts';
 import { loadReadyContentV5 } from '../../src/content/ready-content-v5.ts';
 
 const CONTENT = new URL('../../content/', import.meta.url);

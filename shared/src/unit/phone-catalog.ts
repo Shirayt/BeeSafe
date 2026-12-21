@@ -66,31 +66,28 @@ export type ItemTypeId = (typeof ITEM_TYPE_IDS)[number];
 export interface AppSpec {
   /** Today's display name (Hebrew). The story may set another, and the id stays */
   name: string;
-  /** The id of this app in the stage 1 code before v5, for moving the units */
-  legacyId: string;
   category: CategoryId | 'none';
   /** The item types it accepts */
   types: readonly ItemTypeId[];
 }
 
 export const APPS = deepFreeze({
-  messages: { name: 'הודעות', legacyId: 'msgs', category: 'messages', types: ['message', 'draft'] },
+  messages: { name: 'הודעות', category: 'messages', types: ['message', 'draft'] },
   instagram: {
     name: 'אינסטגרם',
-    legacyId: 'instagram',
     category: 'social',
     types: ['post', 'profile', 'comment', 'story'],
   },
-  pixo: { name: 'פיקסו', legacyId: 'pixo', category: 'game', types: ['profile', 'notification'] },
-  gallery: { name: 'גלריה', legacyId: 'gallery', category: 'photos', types: ['photo', 'screenshot'] },
-  notes: { name: 'פתקים', legacyId: 'notes', category: 'notes', types: ['note'] },
-  mail: { name: 'דואר', legacyId: 'mail', category: 'notifications', types: ['email'] },
-  calls: { name: 'שיחות', legacyId: 'calls', category: 'notifications', types: ['call'] },
-  browser: { name: 'דפדפן', legacyId: 'web', category: 'browser', types: ['search', 'result'] },
-  'image-search': { name: 'חיפוש תמונה', legacyId: 'search', category: 'browser', types: ['match'] },
-  'screen-time': { name: 'זמן מסך', legacyId: 'time', category: 'notifications', types: ['usage'] },
-  calendar: { name: 'לוח שנה', legacyId: 'calendar', category: 'none', types: ['event'] },
-  settings: { name: 'הגדרות', legacyId: 'settings', category: 'none', types: ['setting'] },
+  pixo: { name: 'פיקסו', category: 'game', types: ['profile', 'notification'] },
+  gallery: { name: 'גלריה', category: 'photos', types: ['photo', 'screenshot'] },
+  notes: { name: 'פתקים', category: 'notes', types: ['note'] },
+  mail: { name: 'דואר', category: 'notifications', types: ['email'] },
+  calls: { name: 'שיחות', category: 'notifications', types: ['call'] },
+  browser: { name: 'דפדפן', category: 'browser', types: ['search', 'result'] },
+  'image-search': { name: 'חיפוש תמונה', category: 'browser', types: ['match'] },
+  'screen-time': { name: 'זמן מסך', category: 'notifications', types: ['usage'] },
+  calendar: { name: 'לוח שנה', category: 'none', types: ['event'] },
+  settings: { name: 'הגדרות', category: 'none', types: ['setting'] },
 } as const satisfies Record<AppId, AppSpec>);
 
 export const isAppId = (value: unknown): value is AppId => APP_IDS.some((id) => id === value);

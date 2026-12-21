@@ -2,9 +2,7 @@
  * Validating a draft: a version 5 unit written by a teacher or the AI, before the site has saved it. One call that the
  * validation endpoint and the editor can share, so both say the same thing.
  *
- * A draft is only content. The fields the site sets (`id`, `n`, `demo`, `mine`) are not the author's to write, and
- * `rich` is not in version 5 at all, so a draft that has any of them is not valid. The rest goes through the same validator
- * the server uses for every unit (`parseUnitV5`).
+ * A draft is only content. The fields the site sets (`id`, `n`, `demo`, `mine`) are filled in when it is saved. The server validates drafts using the same rules as `parseUnitV5`.
  */
 import { isRecord } from '../records.ts';
 import type { AdviceV5, ProblemV5 } from './problems-v5.ts';

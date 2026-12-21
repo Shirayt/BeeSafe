@@ -1,10 +1,11 @@
+import type { AppId } from '@beesafe/shared';
 import { createContext, use, type DragEvent } from 'react';
-import type { CaseAppId } from '../../../content/types.ts';
+
 import type { CaseItem } from './case-items.ts';
 
 /** What the phone shows: the home screen or an app */
 export interface Screen {
-  app: 'home' | CaseAppId;
+  app: 'home' | AppId;
   /** In an app's list: the thread, the profile, the photo (its place) or the note open */
   arg?: string | undefined;
 }

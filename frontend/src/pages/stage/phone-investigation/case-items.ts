@@ -1,5 +1,6 @@
+import type { AppId } from '@beesafe/shared';
 import type { TFunction } from 'i18next';
-import type { CaseAppId, CaseThread, CaseVisual, PhoneView } from '../../../content/types.ts';
+import type { CaseThread, CaseVisual, PhoneView } from '../../../content/types.ts';
 
 /** Something in Noa's phone that can be put on the board */
 export interface CaseItem {
@@ -17,7 +18,7 @@ export interface CaseItem {
 }
 
 /** Where an item is from, for the icon of its card: one of the phone's apps */
-export type EvidenceKind = CaseAppId;
+export type EvidenceKind = AppId;
 
 /** A part of an app that is a place of its own, with its own name: Pixo's notifications, behind its bell */
 export type AppSection = 'notifications';
@@ -50,7 +51,7 @@ export const threadPhoto = (
  */
 export function caseItems(story: PhoneView, t: TFunction): ReadonlyMap<string, CaseItem> {
   const items = new Map<string, CaseItem>();
-  const appName = (id: CaseAppId) => story.apps.find((app) => app.id === id)?.name ?? '';
+  const appName = (id: AppId) => story.apps.find((app) => app.id === id)?.name ?? '';
   const add = (
     { id, clue }: { id: string; clue?: true | undefined },
     place: ItemPlace,
@@ -73,12 +74,12 @@ export function caseItems(story: PhoneView, t: TFunction): ReadonlyMap<string, C
   for (const thread of story.threads) {
     for (const { date, messages } of thread.days)
       for (const message of messages)
-        add(message, { app: 'msgs' }, thread.name, lines(message.text, message.time), { date });
+        add(message, { app: 'messages' }, thread.name, lines(message.text, message.time), { date });
     if (thread.draft) {
       const { text, date, time } = thread.draft;
       add(
         thread.draft,
-        { app: 'msgs' },
+        { app: 'messages' },
         thread.name,
         lines(t('phoneInvestigation.phone.draft'), text, time),
         { date },
@@ -141,20 +142,22 @@ export function caseItems(story: PhoneView, t: TFunction): ReadonlyMap<string, C
 
   for (const { matches } of story.imageSearch)
     for (const match of matches)
-      add(match, { app: 'search' }, undefined, lines(match.source, match.text), { visual: match.visual });
+      add(match, { app: 'image-search' }, undefined, lines(match.source, match.text), {
+        visual: match.visual,
+      });
 
   for (const note of story.notes)
     for (const entry of note.entries) add(entry, { app: 'notes' }, note.name, lines(entry.date, entry.text));
 
   for (const entry of story.webHistory)
-    add(entry, { app: 'web' }, undefined, lines(entry.query, entry.site, entry.time), {
+    add(entry, { app: 'browser' }, undefined, lines(entry.query, entry.site, entry.time), {
       visual: entry.visual,
     });
 
   if (screenTime)
     add(
       screenTime,
-      { app: 'time' },
+      { app: 'screen-time' },
       undefined,
       lines(t('phoneInvestigation.phone.useByHour'), ...CHART_HOURS),
     );
