@@ -395,6 +395,18 @@ body {
   --phone-msg-shadow: rgba(45, 37, 69, 0.06);
   --phone-zoom-shadow: rgba(45, 37, 69, 0.25);
   --avatar: linear-gradient(135deg, var(--mint), var(--blue));
+  /* Chat avatars and calendar dots, by their position in the view */
+  --phone-chat-1: var(--avatar);
+  --phone-chat-2: var(--yel);
+  --phone-chat-3: #e4dbff;
+  --phone-chat-4: #cff5ee;
+  --phone-chat-5: #a2eadf;
+  --phone-event-1: var(--mint);
+  --phone-event-2: var(--phone-today);
+  --phone-event-3: #f2a93b;
+  --phone-event-4: #459fe4;
+  --phone-event-5: #8863d9;
+  --phone-event-6: #d65391;
   /* The home screen: soft cream with a honeycomb that is barely seen, and the dock of glass */
   --phone-home: #fffaf1;
   --phone-home-glow: #fffdf8;
