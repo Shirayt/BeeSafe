@@ -274,3 +274,22 @@ test('a unit in the template plays its own friend, actions and lesson', async ()
   expect(end?.querySelector('.key')).toHaveTextContent('שיעור על עזרה');
   expect(end?.querySelector('#lMore')).toHaveTextContent('לעזור');
 });
+
+test('"how to play" pauses the flight, and the pause stays when it closes, also with Escape', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  await startFlight(user);
+  await run(2000);
+  await user.click(screen.getByRole('button', { name: 'איך משחקים' }));
+  const before = timeLeft();
+  /* On the button: in a browser the focus cannot leave the modal dialog, and jsdom has none */
+  const close = screen.getByRole('button', { name: 'הבנתי' });
+  fireEvent.keyDown(close, { key: 'Escape', code: 'Escape' });
+  await user.click(close);
+  await run(3000);
+  expect(timeLeft()).toBe(before);
+  const paused = screen.getByRole('dialog', { name: 'הפסקה' });
+  await user.click(within(paused).getByRole('button', { name: 'להמשיך' }));
+  await run(3000);
+  expect(timeLeft()).not.toBe(before);
+});

@@ -48,6 +48,8 @@ export interface KingdomArenaProps {
   lens: TruthLens;
   /** The game's section is shown: not the brief, not the end */
   shown: boolean;
+  /** "How to play" is open over the game: its time stands */
+  paused: boolean;
   /** The world chosen on the map */
   chosen: WorldIndex;
   /** How many worlds are finished, and whether the map's switch opens them all */
@@ -76,6 +78,7 @@ export function KingdomArena({
   game,
   lens,
   shown,
+  paused,
   chosen,
   finished,
   allOpen,
@@ -101,11 +104,17 @@ export function KingdomArena({
 
   /* The loop reads the newest of these on every frame */
   const shownRef = useRef(shown);
+  const pausedRef = useRef(paused);
   const chosenRef = useRef(chosen);
   useEffect(() => {
     shownRef.current = shown;
+    pausedRef.current = paused;
     chosenRef.current = chosen;
   });
+  /* A key held when the game stops is let go on the dialog, or not at all */
+  useEffect(() => {
+    if (paused) game.releaseKeys();
+  }, [game, paused]);
   const mapKey = useEffectEvent(onMapKey);
   const lensKey = useEffectEvent(onLensKey);
   const scanned = useEffectEvent(onScanned);
@@ -194,7 +203,7 @@ export function KingdomArena({
     let frame = 0;
     const loop = (now: number) => {
       const steps = clock.advance(now);
-      for (let i = 0; i < steps; i++) game.step();
+      if (!pausedRef.current) for (let i = 0; i < steps; i++) game.step();
       if (view && shownRef.current) {
         view.draw(game, chosenRef.current, lens);
         overlay();

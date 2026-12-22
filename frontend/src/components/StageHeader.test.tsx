@@ -47,7 +47,8 @@ test('the markup is the one its CSS styles', () => {
       (child) => child.tagName.toLowerCase() + (child.id ? `#${child.id}` : ''),
     ),
   ).toEqual(['a', 'div', 'div', 'div', 'div#xp', 'button#extra', 'div']);
-  /* The mute button is the last of the tools every student page has */
+  /* How to play and the mute button are the last of the tools every student page has */
+  expect(header?.querySelector('.header-tools > :nth-last-child(2)')).toHaveAttribute('id', 'help');
   expect(header?.querySelector('.header-tools > :last-child')).toHaveAttribute('id', 'snd');
   expect(within(header as HTMLElement).getByText('נחיל העזרה')).toBeInTheDocument();
 });

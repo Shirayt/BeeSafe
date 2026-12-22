@@ -12,6 +12,7 @@
     "data:reset": "node --env-file-if-exists=.env scripts/reset-data.ts",
     "auth:check": "node --env-file-if-exists=.env scripts/check-auth.ts",
     "db:seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.ts",
+    "db:seed:showcase": "node --env-file-if-exists=.env scripts/seed-showcase.ts",
     "dev:login": "node scripts/dev-login.ts",
     "eval:generation": "node scripts/eval-generation.ts",
     "dev:login:rehearsal": "node scripts/rehearsal-login.ts"
@@ -24,14 +25,14 @@
     "helmet": "^9.0.0",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
-    "postgres": "^3.4.11",
+    "postgres": "^4.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/express-serve-static-core": "^5.1.4",
+    "@types/express-serve-static-core": "^5.1.5",
     "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
     "pino-pretty": "^13.2.0",

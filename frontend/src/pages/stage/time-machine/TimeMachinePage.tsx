@@ -175,7 +175,7 @@ export function TimeMachinePage({ unit, stage, timeMachine }: StagePageProps) {
   return (
     <>
       <title>{t('timeMachine.pageTitle')}</title>
-      <StageHeader unit={unit} stage={stage} xp={xp} done={phase === 'end'} />
+      <StageHeader unit={unit} stage={stage} xp={xp} done={phase === 'end'} onHelp={game.hold} />
       <main className="stage">
         {phase === 'end' && result ? (
           <TimeMachineEnd
