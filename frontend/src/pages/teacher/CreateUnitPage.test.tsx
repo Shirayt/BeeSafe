@@ -1,3 +1,4 @@
+import { GENERATION_LIMITS } from '@beesafe/shared';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -35,5 +36,21 @@ test('a teacher reviews all four generated games before saving a private draft',
   expect(await screen.findByRole('link', { name: /ממלכת הדבורה/ })).toHaveAttribute(
     'href',
     '/units/new-draft/stages/2',
+  );
+});
+
+test('the fields take the limits the server checks, and count what is used, so nothing is cut unseen', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  renderApp('/teacher/create-unit');
+  const topic = await screen.findByLabelText('על מה היחידה?');
+  expect(topic).toHaveAttribute('maxlength', String(GENERATION_LIMITS.topic.max));
+  expect(screen.getByText(`0/${String(GENERATION_LIMITS.topic.max)}`)).toBeInTheDocument();
+  expect(screen.getByText(`0/${String(GENERATION_LIMITS.instructions)}`)).toBeInTheDocument();
+  await user.type(topic, 'בריונות');
+  expect(screen.getByText(`7/${String(GENERATION_LIMITS.topic.max)}`)).toBeInTheDocument();
+  expect(document.getElementById('keys')).toHaveAttribute(
+    'maxlength',
+    String(GENERATION_LIMITS.instructions),
   );
 });

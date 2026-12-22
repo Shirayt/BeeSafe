@@ -10,14 +10,17 @@ import type { UnitV5 } from '../unit/unit-v5.ts';
 export const GENERATION_AGE_GROUPS = ['10-12', '13-15', '16-18'] as const;
 export type GenerationAgeGroup = (typeof GENERATION_AGE_GROUPS)[number];
 
-/** The languages a unit can be generated in. Another language is a translation of one of these (step 10c) */
-export const GENERATION_LANGS = ['he', 'ar'] as const;
+/** The languages a unit can be generated in, the three the product supports. Another language is a translation of one of these */
+export const GENERATION_LANGS = ['he', 'ar', 'en'] as const;
 export type GenerationLang = (typeof GENERATION_LANGS)[number];
 
-/** What the request may hold at most, in characters or items. Checked by the server, and shown by the page */
+/**
+ * What the request may hold at most, in characters or items. The server checks them and the teacher's page takes its
+ * field limits and counters from here, so the two never differ. A topic is one phrase; the instructions are a paragraph
+ */
 export const GENERATION_LIMITS = {
-  topic: { min: 3, max: 200 },
-  instructions: 1000,
+  topic: { min: 3, max: 100 },
+  instructions: 600,
   objectives: { count: 5, length: 200 },
 } as const;
 
@@ -40,6 +43,8 @@ export interface GenerateUnitResponse {
   advice: AdviceV5[];
   /** How many times the provider was asked (1 means the first answer was valid) */
   attempts: number;
+  /** Attempts that hit the provider's output token cap, including retries that later succeeded. */
+  truncatedAttempts?: number;
   /** The name of what wrote the draft, such as `mock` */
   provider: string;
   /** What all the attempts of this request used. `estimated` when the provider did not report it (about 2 characters a token) */
@@ -58,16 +63,21 @@ export interface GenerationPolicyProblem {
   /**
    * `wrong-language` (the text is not in the language asked), `link` (an address of a web page), `long-number` (a number
    * that could be an ID or a phone), `email` (an address that is not a reserved example one) or `flagged` (the moderator
-   * refused it)
+   * refused it), or `missing-field` (a field the template leaves optional but a generated draft must write, so that the
+   * game never fills in a default that does not fit the story)
    */
-  code: 'wrong-language' | 'link' | 'long-number' | 'email' | 'flagged';
+  code: 'wrong-language' | 'link' | 'long-number' | 'email' | 'flagged' | 'missing-field';
 }
 
 /** The `details` of a 502 `generation_failed`: why the last answer was not used. Codes, never the teacher's text */
 export interface GenerationFailureDetails {
   attempts: number;
-  /** `malformed` (not JSON), `invalid` (JSON that does not pass `checkDraftV5`), `policy` (a rule beyond the template) or `provider` */
-  reason: 'malformed' | 'invalid' | 'policy' | 'provider' | 'budget';
+  reason: 'malformed' | 'invalid' | 'policy' | 'provider' | 'budget' | 'truncated' | 'moderation_unavailable';
+  truncatedAttempts?: number;
+  /** Usage includes drafts that were generated but could not be returned. */
+  usage?: GenerationUsage;
+  /** HTTP status of a vendor rejection that should not be retried immediately. */
+  providerStatus?: number;
   problems: ProblemV5[];
   policy: GenerationPolicyProblem[];
 }

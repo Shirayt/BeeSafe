@@ -260,9 +260,19 @@
   background: var(--blue-strong);
   color: #fff;
 }
+.count {
+  font-size: 13px;
+  color: var(--soft);
+  text-align: end;
+  margin-top: 4px;
+}
+/* A full counter speaks like an error: the same colour and weight */
+.count.full,
 .err {
   color: light-dark(#7354d1, #bfadfb);
   font-weight: 700;
+}
+.err {
   font-size: 14px;
   min-height: 20px;
   margin-top: 4px;

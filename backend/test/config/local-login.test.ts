@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
-import { chatEnvOf, localLoginConfig, readChatEnv } from '../../scripts/local-login.ts';
+import { chatEnvOf, generationSettingsOf, localLoginConfig, readChatEnv } from '../../scripts/local-login.ts';
 import { temporaryFolder } from '../fixtures/temporary-folder.ts';
 
 test.each([{ NODE_ENV: 'production' }, { DATA_STORE: 'supabase' }])('refuses a nonlocal runtime', (env) => {
@@ -12,6 +12,35 @@ test.each([{ NODE_ENV: 'production' }, { DATA_STORE: 'supabase' }])('refuses a n
 test('uses loopback and memory storage', () => {
   expect(localLoginConfig({ HOST: '0.0.0.0' })).toMatchObject({ HOST: '127.0.0.1', DATA_STORE: 'memory' });
 });
+
+test('defaults to mock generation and forwards explicit local generation settings', () => {
+  expect(localLoginConfig({}).GENERATION_PROVIDER).toBe('mock');
+  const settings = {
+    GENERATION_PROVIDER: 'example-provider',
+    GENERATION_MODEL: 'example-model',
+    GENERATION_API_KEY: 'test-key',
+    GENERATION_MODERATOR: 'example-moderator',
+    GENERATION_REASONING_EFFORT: 'low',
+  };
+
+  expect(localLoginConfig(settings)).toMatchObject(settings);
+});
+
+test('takes only the generation settings from a .env file, never the database or Supabase ones', () => {
+  const settings = generationSettingsOf(
+    [
+      'NODE_ENV=production',
+      'DATA_STORE=supabase',
+      'DATABASE_URL=postgres://example.invalid/db',
+      'GENERATION_PROVIDER=openai',
+      'GENERATION_MODEL="example-model"',
+      '# GENERATION_API_KEY=commented-out',
+    ].join('\n'),
+  );
+  expect(settings).toEqual({ GENERATION_PROVIDER: 'openai', GENERATION_MODEL: 'example-model' });
+  expect(localLoginConfig(settings)).toMatchObject({ DATA_STORE: 'memory', GENERATION_PROVIDER: 'openai' });
+});
+
 test('the chat is off unless asked for with --chat, and then on with the fake provider', () => {
   expect(localLoginConfig({}).QUEENB_CHAT_ENABLED).toBe(false);
   expect(localLoginConfig({ QUEENB_CHAT_ENABLED: 'true' }).QUEENB_CHAT_ENABLED).toBe(false);

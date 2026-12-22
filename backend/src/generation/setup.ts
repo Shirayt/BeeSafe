@@ -9,10 +9,14 @@
  */
 import { AppError } from '../errors/app-error.ts';
 import type { GenerateUnitResponse, GenerateUnitRequest } from '@beesafe/shared';
+import { z } from 'zod';
 import { MockGenerationProvider } from './mock-provider.ts';
 import { ModelProvider, type ModelTransport } from './model-provider.ts';
 import type { Moderator } from './policy.ts';
 import type { GenerationProvider } from './provider.ts';
+
+const reasoningEffort = z.enum(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
+export type GenerationReasoningEffort = z.infer<typeof reasoningEffort>;
 
 /** The settings that choose the provider (config/env.ts) */
 export interface GenerationSettings {
@@ -22,6 +26,7 @@ export interface GenerationSettings {
   GENERATION_API_KEY?: string | undefined;
   /** The name of a registered moderator */
   GENERATION_MODERATOR?: string | undefined;
+  GENERATION_REASONING_EFFORT?: string | undefined;
 }
 
 /** What a moderator may need: the same vendor, key and model, for a second model call */
@@ -32,14 +37,21 @@ export interface ModeratorContext {
 
 export interface GenerationPlugins {
   /** A vendor's transport, by the name GENERATION_PROVIDER gives it. It gets the key, and keeps it */
-  transports: Readonly<Record<string, (apiKey: string) => ModelTransport>>;
+  transports: Readonly<
+    Record<string, (apiKey: string, effort?: GenerationReasoningEffort) => ModelTransport>
+  >;
   /** A moderator, by the name GENERATION_MODERATOR gives it */
-  moderators: Readonly<Record<string, (context: ModeratorContext) => Moderator>>;
+  moderators: Readonly<Record<string, (context: ModeratorContext) => Moderator | undefined>>;
 }
 
 /** Why generation is off: codes, for the log and for the answer's details */
 export type GenerationOffReason =
-  'unknown_provider' | 'missing_api_key' | 'missing_model' | 'missing_moderator' | 'unknown_moderator';
+  | 'unknown_provider'
+  | 'missing_api_key'
+  | 'missing_model'
+  | 'missing_moderator'
+  | 'unknown_moderator'
+  | 'invalid_reasoning_effort';
 
 export type GenerationSetup =
   | { kind: 'mock'; provider: GenerationProvider }
@@ -69,11 +81,15 @@ export function resolveGeneration(settings: GenerationSettings, plugins: Generat
     ? plugins.moderators[moderatorName]
     : undefined;
   if (!moderatorOf) return off('unknown_moderator');
-  const transport = transportOf(apiKey);
+  const effort = reasoningEffort.optional().safeParse(settings.GENERATION_REASONING_EFFORT);
+  if (!effort.success) return off('invalid_reasoning_effort');
+  const transport = transportOf(apiKey, effort.data);
+  const moderator = moderatorOf({ transport, model });
+  if (!moderator) return off('unknown_moderator');
   return {
     kind: 'model',
-    provider: new ModelProvider(model, transport),
-    moderator: moderatorOf({ transport, model }),
+    provider: new ModelProvider(model, transport, vendor),
+    moderator,
     vendor,
     model,
     moderatorName,

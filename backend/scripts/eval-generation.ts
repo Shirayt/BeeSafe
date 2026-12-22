@@ -4,13 +4,14 @@
  *   node scripts/eval-generation.ts --provider mock --out eval-runs/mock
  *   node scripts/eval-generation.ts --compare eval-runs/a/report.json eval-runs/b/report.json
  *
- * Only the mock provider exists until step 10b, so this costs nothing. A real provider is one more name here, and nothing in the
- * set or the measures changes. The output folder holds `report.json`, `report.md`, `rating-sheet.md` and one draft per case in
- * `drafts/`. Nothing here touches the database, the server or Supabase.
+ * The mock is free. Selecting a real provider explicitly uses the server-side generation settings and can incur charges.
+ * The output folder holds `report.json`, `report.md`, `rating-sheet.md` and one draft per case in `drafts/`.
+ * Nothing here touches the database, the server or Supabase.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { loadConfig } from '../src/config/env.ts';
 import {
   EVAL_SET,
   compareMarkdown,
@@ -22,8 +23,8 @@ import {
   type EvalSummary,
   type Pricing,
 } from '../src/generation/evaluation.ts';
-import { MockGenerationProvider } from '../src/generation/mock-provider.ts';
-import type { GenerationProvider } from '../src/generation/provider.ts';
+import { GENERATION_PLUGINS } from '../src/generation/plugins.ts';
+import { describeGeneration, resolveGeneration } from '../src/generation/setup.ts';
 
 interface SavedReport {
   set: string;
@@ -31,8 +32,6 @@ interface SavedReport {
   summary: EvalSummary;
   rows: Omit<EvalRow, 'draft'>[];
 }
-
-const PROVIDERS: Record<string, () => GenerationProvider> = { mock: () => new MockGenerationProvider() };
 
 export async function main(argv: string[]): Promise<void> {
   const { values } = parseArgs({
@@ -56,18 +55,29 @@ export async function main(argv: string[]): Promise<void> {
     return;
   }
   const name = values.provider;
-  const make = PROVIDERS[name];
-  if (!make)
-    throw new Error(
-      `No provider "${name}". Only ${Object.keys(PROVIDERS).join(', ')} exists until step 10b connects a real one`,
-    );
+  const setup = resolveGeneration(
+    loadConfig({
+      GENERATION_PROVIDER: name,
+      GENERATION_API_KEY: process.env.GENERATION_API_KEY,
+      GENERATION_MODEL: process.env.GENERATION_MODEL,
+      GENERATION_MODERATOR: process.env.GENERATION_MODERATOR,
+      GENERATION_REASONING_EFFORT: process.env.GENERATION_REASONING_EFFORT,
+    }),
+    GENERATION_PLUGINS,
+  );
+  if (setup.kind === 'off') throw new Error(describeGeneration(setup));
   const out = values.out ?? join('eval-runs', name);
-  const label = values.label ?? name;
+  const label = values.label ?? (setup.kind === 'model' ? setup.model : name);
   const pricing: Pricing = {
     inputPerMillion: Number(values['input-price']),
     outputPerMillion: Number(values['output-price']),
   };
-  const rows = await runEvaluation({ provider: make() });
+  const rows = await runEvaluation({
+    provider: setup.provider,
+    ...(setup.kind === 'model' && {
+      service: { moderator: setup.moderator },
+    }),
+  });
   const summary = summarize(rows, pricing);
   await mkdir(join(out, 'drafts'), { recursive: true });
   for (const { caseId, draft } of rows)

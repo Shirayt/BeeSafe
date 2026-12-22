@@ -139,7 +139,7 @@ async function createLocalContainer(
     hmacKey: config.LOGIN_ID_HMAC_KEY,
     production: false,
     now,
-    drafts: draftWriter(config, plugins, generation, ready, logger),
+    drafts: draftWriter(config, plugins, generation, logger),
     chat,
   });
 }
@@ -197,7 +197,7 @@ export async function createContainer(
     hmacKey: config.LOGIN_ID_HMAC_KEY,
     production: config.NODE_ENV === 'production',
     now,
-    drafts: draftWriter(config, plugins, generation, ready, logger),
+    drafts: draftWriter(config, plugins, generation, logger),
     chat,
   });
 }
@@ -290,7 +290,6 @@ function draftWriter(
   config: GenerationConfig,
   plugins: GenerationPlugins | undefined,
   generation: Partial<UnitGenerationOptions> | undefined,
-  ready: ReadyContentV5,
   logger: Logger,
 ): DraftWriter {
   const setup = resolveGeneration(
@@ -305,7 +304,6 @@ function draftWriter(
   logger.info(describeGeneration(setup));
   return new UnitGenerationService({
     ...(setup.kind === 'model' && { moderator: setup.moderator }),
-    reference: (lang) => ready.units.find((unit) => unit.lang === lang),
     logger,
     ...generation,
     provider,

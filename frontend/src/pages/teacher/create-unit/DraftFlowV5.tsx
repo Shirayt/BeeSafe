@@ -1,4 +1,4 @@
-import { STAGES, type StageKey, type UnitV5, type UnitViewV5 } from '@beesafe/shared';
+import { GENERATION_LANGS, STAGES, type StageKey, type UnitV5, type UnitViewV5 } from '@beesafe/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,7 +26,9 @@ function editable(view: UnitViewV5): UnitV5 {
 
 export function DraftFlowV5({ onNew }: { onNew: () => void }) {
   const { t } = useTranslation();
-  const lang = useContentLang() === 'ar' ? 'ar' : 'he';
+  const contentLang = useContentLang();
+  /* A draft is written in the interface's language when it can be generated in it, and in Hebrew otherwise */
+  const lang = GENERATION_LANGS.find((each) => each === contentLang) ?? 'he';
   const { data: stageTexts } = useContent('stages');
   const drafts = useQuery({
     queryKey: [...queryKeys.units.lists, 'my-drafts-v5'],
