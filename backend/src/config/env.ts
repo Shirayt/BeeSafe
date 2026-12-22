@@ -109,6 +109,8 @@ const envSchema = z
   });
 
 export type Config = z.infer<typeof envSchema>;
+/** The name of every setting the server reads: backend/.env.example lists them all (a test checks it) */
+export const SETTING_NAMES: readonly string[] = Object.keys(envSchema.shape);
 export type LogLevel = Config['LOG_LEVEL'];
 
 export class ConfigError extends Error {
