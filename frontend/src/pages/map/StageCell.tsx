@@ -1,7 +1,7 @@
 import { m } from 'motion/react';
 import { useId, type ReactNode } from 'react';
 import type { useLangAttributes } from '../../i18n/lang-attributes.ts';
-import { HEX_PATH } from './hexagon.ts';
+import { HEX_PATH, HONEY_WAVE, honeyDrop } from './hexagon.ts';
 import { HexShape } from './HexShape.tsx';
 import type { StageState } from './units-on-map.ts';
 
@@ -74,8 +74,8 @@ export function StageCell({
             <g clipPath={`url(#${id}-clip)`}>
               <m.path
                 className="hex-honey"
-                d="M0 40C34 24 62 24 100 38S168 52 200 34V226H0Z"
-                initial={justDone ? { y: 200 } : false}
+                d={HONEY_WAVE}
+                initial={justDone ? { y: honeyDrop(0) } : false}
                 animate={{ y: 0 }}
                 transition={FILL}
               />

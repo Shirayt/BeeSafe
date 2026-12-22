@@ -1,59 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { prefersReducedMotion } from '../stage/kit/reduced-motion.ts';
 
-/* The page is settled before the map moves again to a stage that opened while the player was looking */
-const SHOW_AFTER_MS = 150;
-
-/* While the page is still loading (its fonts, QueenB's chat bee) the map and its cells may change their size */
-const SETTLE_MS = 2000;
-
-/* Where the middle of the stop goes in the map's part of the screen: low enough that the stages after it are seen above
-   it, and never so low that its end is cut */
-const PLACE = 0.62;
-const MARGIN = 16;
-
-const scrollerOf = (path: HTMLElement | null) => path?.closest<HTMLElement>('.map-scroll') ?? null;
-
-/** Puts the stop QueenB is at in the lower middle of the map, with the next stages above it. The page does not move */
-function showCurrent(path: HTMLElement | null, behavior: ScrollBehavior) {
-  const scroller = scrollerOf(path);
-  const row = path?.querySelector('.buddy')?.closest('.row');
-  if (!scroller || !row) return;
-  const box = row.getBoundingClientRect();
-  const { top } = scroller.getBoundingClientRect();
-  const place = Math.min(
-    scroller.clientHeight * PLACE - box.height / 2,
-    scroller.clientHeight - box.height - MARGIN,
-  );
-  scroller.scrollTo({ top: scroller.scrollTop + box.top - top - place, behavior });
-}
+/* QueenB leaves the stage just finished when the next one opens (StagePath's FLIGHT): the page goes with her */
+const FOLLOW_AFTER_MS = 1100;
 
 /**
- * The path climbs, so its first stage is at the end of the map: the map opens at the player's current stage, and she
- * scrolls up to see what is next. Once for each unit shown, and never after that by itself, so it does not fight with
- * the player's own scrolling. The one exception is a stage whose score arrives just after the page opened, and only if
- * she has not touched the page yet.
+ * The path goes down from its first stage, so the page opens at its top, with the units and the first stages, and
+ * never moves by itself on the way in. When a stage was just finished, it follows QueenB down to the next one, but only
+ * when that one is out of sight and the player has not touched the page yet, so it never fights with her own scrolling
  */
 export function useShowCurrent(path: RefObject<HTMLElement | null>, progressed: boolean): void {
-  const [progressedAtOpen] = useState(progressed);
   const touchedRef = useRef(false);
-
-  /* Before the first paint, so it is not seen to jump */
-  useLayoutEffect(() => {
-    showCurrent(path.current, 'instant');
-    /* A change of size is heard before it is painted, so the stage stays where it is */
-    const observer = new ResizeObserver(() => {
-      if (!touchedRef.current) showCurrent(path.current, 'instant');
-    });
-    for (const element of [scrollerOf(path.current), path.current]) if (element) observer.observe(element);
-    const settled = setTimeout(() => {
-      observer.disconnect();
-    }, SETTLE_MS);
-    return () => {
-      clearTimeout(settled);
-      observer.disconnect();
-    };
-  }, [path]);
 
   useEffect(() => {
     const touched = () => {
@@ -67,12 +24,16 @@ export function useShowCurrent(path: RefObject<HTMLElement | null>, progressed: 
   }, []);
 
   useEffect(() => {
-    if (!progressed || progressedAtOpen) return;
+    if (!progressed) return undefined;
     const timer = setTimeout(() => {
-      if (!touchedRef.current) showCurrent(path.current, prefersReducedMotion() ? 'instant' : 'smooth');
-    }, SHOW_AFTER_MS);
+      const row = path.current?.querySelector('.buddy')?.closest('.row');
+      if (!row || touchedRef.current) return;
+      const { top, bottom } = row.getBoundingClientRect();
+      if (top >= 0 && bottom <= window.innerHeight) return;
+      row.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    }, FOLLOW_AFTER_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [path, progressed, progressedAtOpen]);
+  }, [path, progressed]);
 }

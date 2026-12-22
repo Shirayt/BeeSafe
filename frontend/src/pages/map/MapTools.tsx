@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useUpdateMe } from '../../api/me.ts';
 import { useResetUnitProgress } from '../../api/progress.ts';
 import { useToast } from '../../components/toast-context.ts';
 
-/** The tools for showing the site: every stage open, starting the unit again, and meeting QueenB again */
+/** The tools for showing the site: every stage open, starting the unit again, and meeting QueenB again (her welcome) */
 export function MapTools({
   unitId,
   allOpen,
@@ -18,6 +18,7 @@ export function MapTools({
   const toast = useToast();
   const { mutate: updateMe } = useUpdateMe();
   const { mutate: resetProgress } = useResetUnitProgress();
+  const navigate = useNavigate();
   return (
     <div className="tools">
       <span>{t('map.tools.label')}</span>
@@ -49,7 +50,7 @@ export function MapTools({
         type="button"
         id="reob"
         onClick={() => {
-          updateMe({ beeChosen: false });
+          void navigate('/welcome?tour=1');
         }}
       >
         {t('map.tools.meetAgain')}

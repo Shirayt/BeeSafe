@@ -54,8 +54,10 @@ function Hive() {
 }
 
 /**
- * QueenB's house, the way to the closet: how many special items are open, which comes next, and "new!" when more
- * opened since the last look. Its door opens for a pointer or the keyboard's focus
+ * QueenB's house on its own small cloud, the way to the closet: how many special items are open, which comes next, and
+ * "new!" when more opened since the last look. Its door opens for a pointer or the keyboard's focus. On a phone it is
+ * between the units and the path; on a wide screen it floats beside the units (map.css). The header has a way to the
+ * closet too, on every page
  */
 export function QueenHouse({ bee }: { bee: Bee }) {
   const { t } = useTranslation();
@@ -73,7 +75,7 @@ export function QueenHouse({ bee }: { bee: Bee }) {
       whileTap="open"
     >
       <svg className="house-cloud" viewBox="0 0 380 150" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M32 148C8 148 2 128 4 98 4 58 16 34 46 36 54 14 84 8 104 22 124 2 168 0 188 18 212 0 256 2 274 20 298 8 330 14 336 38 366 36 378 62 376 100 378 130 368 148 348 148Z" />
+        <path d="M58 146C26 146 8 128 14 104 0 90 4 62 30 56 28 30 60 14 90 26 106 6 150 0 176 18 198 2 244 2 262 22 290 8 330 16 338 44 366 46 382 72 370 98 380 124 354 146 322 146Z" />
       </svg>
       <span className="house-home">
         <Hive />
@@ -83,7 +85,7 @@ export function QueenHouse({ bee }: { bee: Bee }) {
       </span>
       <span className="house-text">
         <b>{t('common.closet')}</b>
-        {open > bee.player.closetSeen && <span className="newb">{t('map.closet.new')}</span>}
+        {open > bee.player.closetSeen && <span className="newb">{t('common.closetNew')}</span>}
         <small>
           {next
             ? t('map.closet.openedNext', { open, total, xp: next.xp })

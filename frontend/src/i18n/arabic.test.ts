@@ -2,7 +2,7 @@
 // digits 0–9. The texts test (test/texts.test.ts) checks that it has every key with the same {{values}} as Hebrew
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { intlLocale } from './format.ts';
-import { createI18n, createLoginI18n } from './i18n.ts';
+import { createI18n } from './i18n.ts';
 import { ARABIC, LANG_STORAGE_KEY } from './languages.ts';
 import ar from './locales/ar.json';
 import he from './locales/he.json';
@@ -131,7 +131,7 @@ describe('Arabic texts', () => {
   });
 
   test('the login page in Arabic shows the login texts of locales/ar.json, right to left', () => {
-    const login = createLoginI18n('ar');
+    const login = createI18n({ lng: 'ar' });
     for (const key of Object.keys(ar.login) as (keyof typeof ar.login)[])
       expect(login.t(`login.${key}`), key).toBe(ar.login[key]);
     expect(login.dir()).toBe('rtl');

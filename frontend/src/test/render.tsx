@@ -24,12 +24,14 @@ export interface ProvidersOptions {
   lang?: string;
   queryClient?: QueryClient;
   role?: UserRole;
+  /** Where the router is, for renderWithProviders: `/` when not given */
+  path?: string;
 }
 
-/** A component inside the app's providers and a router at `/` */
+/** A component inside the app's providers and a router at `path` (`/` when not given) */
 export function renderWithProviders(
   ui: ReactElement,
-  { lang = DEFAULT_LANG, queryClient = testQueryClient() }: ProvidersOptions = {},
+  { lang = DEFAULT_LANG, queryClient = testQueryClient(), path = '/' }: ProvidersOptions = {},
 ): RenderResult & { queryClient: QueryClient } {
   const i18n = createI18n({ lng: lang });
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -37,7 +39,7 @@ export function renderWithProviders(
       <QueryClientProvider client={queryClient}>
         <SoundProvider>
           <ToastProvider>
-            <MemoryRouter>{children}</MemoryRouter>
+            <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>
           </ToastProvider>
         </SoundProvider>
       </QueryClientProvider>
@@ -51,7 +53,8 @@ export function renderApp(
   path: string,
   { lang = DEFAULT_LANG, queryClient = testQueryClient(), role = 'teacher' }: ProvidersOptions = {},
 ) {
-  if (!path.startsWith('/login') && !path.startsWith('/account'))
+  /* The login, the settings and QueenB's welcome are about the session itself: their tests give their own */
+  if (!['/login', '/account', '/welcome'].some((page) => path.startsWith(page)))
     server.use(
       http.get('/api/auth/session', () =>
         HttpResponse.json({

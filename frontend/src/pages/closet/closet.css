@@ -1,9 +1,39 @@
 @import '../../styles/button.css';
-/* VOICE: מזמין, משחקי, עם תחושת התקדמות — "עוד שלב אחד"
-   IDEA: מפת מסלול מתפתלת כמו לוח משחק, עם תחנות שנפתחות
-   PICTURE: השביל עצמו, תחנות עגולות גדולות, ודמות זכוכית מגדלת שמלווה
-   COLOUR+TYPE: אותה שפה כמו ארבעת השלבים · Secular One + Rubik
-   LAYOUT: סרגל עליון, כרטיס יחידה, שביל, יחידות נעולות, כלי הצגה */
+/* QueenB's wardrobe: inside her house. The home page is the sky outside; here are the honeycomb walls of her room,
+   a dressing corner with a mirror framed in wood and a rug under her, and a wardrobe of light wood with shelves.
+   Every colour is a variable of theme.css (QueenB Wardrobe). The sheet is on the page only while the closet is shown
+   (usePageStyles), so its rules, and the shared names it gives the room's colours, do not reach the other pages. */
+
+/* The lavender of the shared sheets gives way to the room's cream and wood, here only: the header and the page */
+.top,
+.wrap,
+.toast {
+  --card: var(--wardrobe-card);
+  --ink: var(--wardrobe-ink);
+  --soft: var(--wardrobe-soft);
+  --line: var(--wardrobe-line);
+  --rule: var(--wardrobe-rule);
+  --bg: var(--wardrobe-card);
+  --pop: var(--wardrobe-pop);
+  --lift: 0 8px 26px -12px var(--wardrobe-shadow);
+}
+
+/* ---- The room: cream walls, and a honeycomb on them that is barely seen ---- */
+body {
+  background-color: var(--wardrobe-room);
+  background-image: linear-gradient(var(--wardrobe-room), var(--wardrobe-room-deep));
+  background-attachment: fixed;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--wardrobe-comb);
+  mask: var(--wardrobe-comb-pattern) 0 0 / 56px 97px repeat;
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -13,69 +43,34 @@ a {
   color: inherit;
 }
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--wardrobe-selected-line);
   outline-offset: 3px;
 }
 
+/* ---- The header (theme.css, .site-header), in the room's colours: cream, with honey, beige and amber for its
+   numbers. It stays at the top as the page scrolls ---- */
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 12px max(4vw, 14px);
-  border-bottom: 1.5px solid var(--line);
-  background: var(--card);
+  --header-bg: var(--wardrobe-header);
+  --tool-ink: var(--wardrobe-icon);
+  --tool-hover: var(--wardrobe-selected);
+  --tool-focus: var(--wardrobe-selected-line);
+  --stat-streak: var(--wardrobe-streak);
+  --stat-streak-icon: var(--wardrobe-streak-icon);
+  --stat-cup: var(--wardrobe-cup);
+  --stat-cup-icon: var(--wardrobe-cup-icon);
   position: sticky;
   top: 0;
   z-index: 5;
 }
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: Fredoka;
-  font-weight: 600;
-  font-size: 26px;
-  margin-inline-end: auto;
-}
-.logo svg {
-  width: 40px;
-  height: 40px;
-}
-.stat {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  border: 1.5px solid var(--line);
-  border-radius: 99px;
-  padding-block: 3px;
-  padding-inline: 12px 10px;
-  box-shadow: 0 3px 0 var(--pop);
-  color: #2d2545;
-}
-.stat svg {
-  width: 22px;
-  height: 22px;
-}
-.stat.fire {
-  background: #e4dbff;
-}
-.stat.xp {
-  background: var(--mint);
-}
-.stat.cup {
-  background: #a2eadf;
-}
 
 .wrap {
-  max-width: 980px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: clamp(18px, 3vw, 30px) max(4vw, 14px) 60px;
 }
 .ch {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 22px;
   align-items: start;
 }
@@ -84,6 +79,8 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---- The dressing corner: QueenB, what she says, her numbers and the buttons ---- */
 .stagec {
   position: sticky;
   top: 90px;
@@ -92,7 +89,8 @@ a {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  border-color: var(--line);
 }
 @media (max-width: 800px) {
   .stagec {
@@ -102,33 +100,87 @@ a {
 }
 .stagec h1 {
   font-size: clamp(28px, 4vw, 38px);
-}
-.mir {
-  width: min(250px, 60vw);
-  aspect-ratio: 200/215;
-  position: relative;
-}
-.mir::before {
-  content: '';
-  position: absolute;
-  inset: 8% 2% 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--yel) 55%, transparent), transparent);
-  z-index: 0;
-}
-.mir > * {
-  position: relative;
-}
-.say {
-  background: var(--bg);
   color: var(--ink);
-  border: 1.5px solid var(--line);
-  border-radius: 16px;
-  padding: 8px 14px;
+}
+/* What she says, in a bubble whose tail points down to her mouth */
+.say {
+  position: relative;
+  max-width: 100%;
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding: 9px 16px;
+  border: 1.5px solid var(--honey-line);
+  border-radius: 18px;
+  background: var(--wardrobe-bubble);
+  color: var(--ink);
   font-weight: 800;
   text-align: center;
-  box-shadow: 0 3px 0 var(--pop);
-  min-height: 44px;
+  box-shadow: 0 4px 12px -6px var(--wardrobe-shadow);
+}
+.say::before,
+.say::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%; /* כיוון קבוע */
+  translate: -50% 0;
+  width: 20px;
+  height: 12px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.say::before {
+  background: var(--honey-line);
+}
+.say::after {
+  top: calc(100% - 2px);
+  width: 16px;
+  height: 10px;
+  background: var(--wardrobe-bubble);
+}
+.corner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(290px, 74vw);
+  padding: 10px 0 18px;
+}
+/* The mirror behind her: a rounded arch of glass in a frame of light wood */
+.mirror {
+  position: absolute;
+  inset: 0 9% 12%;
+  border: 9px solid var(--wardrobe-wood);
+  border-radius: 999px 999px 26px 26px;
+  background:
+    linear-gradient(125deg, transparent 22%, var(--wardrobe-glass-shine) 23% 30%, transparent 31%),
+    linear-gradient(var(--wardrobe-glass), var(--wardrobe-glass-deep));
+  box-shadow:
+    inset 0 0 0 2px var(--wardrobe-wood-dark),
+    0 0 0 2px var(--wardrobe-wood-dark),
+    0 10px 24px -14px var(--wardrobe-shadow);
+}
+/* The rug under her feet: an oval, with a stitched border */
+.rug {
+  position: absolute;
+  bottom: 4px;
+  width: 78%;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--wardrobe-rug);
+  box-shadow:
+    inset 0 0 0 4px var(--wardrobe-rug-edge),
+    0 6px 12px -8px var(--wardrobe-shadow);
+}
+.rug::after {
+  content: '';
+  position: absolute;
+  inset: 8px 12px;
+  border: 1.5px dashed var(--wardrobe-rug-stitch);
+  border-radius: 50%;
+}
+.mir {
+  position: relative;
+  width: min(250px, 60vw);
+  aspect-ratio: 200/215;
 }
 .xpline {
   display: flex;
@@ -142,8 +194,17 @@ a {
   border: 1.5px solid var(--line);
   border-radius: 99px;
   padding: 1px 10px;
-  background: var(--mint);
-  color: #2d2545;
+  background: var(--wardrobe-cup);
+  color: var(--ink);
+}
+/* The special items, on honey: dark text in both looks */
+.xpline span.special {
+  border-color: var(--honey-deep);
+  color: var(--honey-ink-deep);
+}
+.xpline span:first-child {
+  background: var(--honey-soft);
+  border-color: var(--honey-line);
 }
 .nextu {
   width: 100%;
@@ -151,18 +212,23 @@ a {
   text-align: center;
   color: var(--soft);
 }
+.nextu b {
+  color: var(--ink);
+}
 .nextu .bar {
   height: 12px;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--honey-line);
   border-radius: 99px;
-  background: var(--card);
+  background: var(--wardrobe-back);
   overflow: hidden;
   margin-top: 4px;
 }
 .nextu .bar i {
   display: block;
   height: 100%;
-  background: var(--pink);
+  border-radius: 99px;
+  background: linear-gradient(var(--honey), var(--honey-deep));
+  transition: width 0.4s ease-out;
 }
 .acts {
   display: flex;
@@ -170,45 +236,227 @@ a {
   flex-wrap: wrap;
   justify-content: center;
 }
+/* Back to the journey: the one honey button. The surprise: cream, with a honey border */
+.acts .btn {
+  border-color: var(--honey-deep);
+  background: var(--honey);
+  color: var(--honey-ink-deep);
+  box-shadow: 0 4px 0 var(--honey-deep);
+}
+.acts .btn:active {
+  box-shadow: 0 1px 0 var(--honey-deep);
+}
+.acts .btn.alt {
+  border-color: var(--honey-line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--honey-line);
+}
+.acts .btn.alt:active {
+  box-shadow: 0 1px 0 var(--honey-line);
+}
+.acts .btn svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.demob {
+  min-height: 40px;
+  border: 1.5px dashed var(--wardrobe-wood);
+  border-radius: 12px;
+  background: none;
+  padding: 6px 10px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+}
+/* The "for the show" tag: dark wood with cream letters, in both looks */
+.demob .demo {
+  background: var(--honey-wood);
+  color: var(--hive-cream);
+}
+.demob[aria-pressed='true'] {
+  background: var(--wardrobe-selected);
+  border-color: var(--wardrobe-selected-line);
+  border-style: solid;
+}
+
+/* ---- The categories: an icon over a short name, in one row that scrolls to the side ---- */
+/* One frame around the whole row, its arrows and its bar: cream, with a thin border of wood, as the wardrobe under it */
+.tabs-row {
+  position: relative;
+  margin-bottom: 14px;
+  padding: 6px 8px 8px;
+  border: 2px solid var(--wardrobe-wood);
+  border-radius: 20px;
+  background: var(--wardrobe-back);
+  box-shadow:
+    0 0 0 1px var(--wardrobe-wood-dark),
+    var(--lift);
+}
 .tabs {
   display: flex;
-  gap: 8px;
+  gap: 2px;
+  margin: 0;
+  padding: 4px 2px;
   overflow-x: auto;
-  margin-bottom: 14px;
-  padding: 2px 2px 8px;
-  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 36px;
+  scrollbar-width: none;
+  /* An end with more tabs fades out, so the tab cut there reads as one that goes on */
+  --fade-start: 0px;
+  --fade-end: 0px;
+  --fade-left: var(--fade-start);
+  --fade-right: var(--fade-end);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    currentcolor var(--fade-left),
+    currentcolor calc(100% - var(--fade-right)),
+    transparent
+  );
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+[dir='rtl'] .tabs {
+  --fade-left: var(--fade-end);
+  --fade-right: var(--fade-start);
+}
+.tabs[data-before] {
+  --fade-start: 40px;
+}
+.tabs[data-after] {
+  --fade-end: 40px;
 }
 .tab {
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  padding: 4px 12px;
-  font-weight: 800;
-  min-height: 48px;
-  color: var(--ink);
-  white-space: nowrap;
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 2px;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 6px 8px 4px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--soft);
+  font-weight: 700;
+  font-size: 14px;
   line-height: 1.15;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.tab-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--wardrobe-icon);
+}
+.tab-icon svg {
+  width: 24px;
+  height: 24px;
 }
 .tab small {
   font-size: 11px;
-  font-weight: 700;
-  opacity: 0.75;
+  font-weight: 600;
+  opacity: 0.7;
+}
+.tab:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--wardrobe-selected) 50%, transparent);
 }
 .tab[aria-selected='true'] {
-  background: var(--deep);
-  color: var(--yel);
+  background: var(--wardrobe-selected);
+  color: var(--ink);
+  font-weight: 800;
 }
+.tab[aria-selected='true'] .tab-icon {
+  color: var(--honey-ink);
+}
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+.tabs-arrow {
+  position: absolute;
+  z-index: 1;
+  top: 46px;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--honey-line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--wardrobe-icon);
+  box-shadow: 0 3px 8px -4px var(--wardrobe-shadow);
+}
+.tabs-arrow[hidden] {
+  display: none;
+}
+.tabs-arrow:hover:enabled {
+  border-color: var(--honey-deep);
+}
+/* No more tabs on its side */
+.tabs-arrow:disabled {
+  opacity: 0;
+  pointer-events: none; /* the tab under it can still be chosen */
+}
+.tabs-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+.tabs-arrow.is-before {
+  inset-inline-start: 6px;
+}
+.tabs-arrow.is-after {
+  inset-inline-end: 6px;
+}
+/* How much of the row is seen, and where: it moves with the row, from the start of the reading direction */
+.tabs-scroll {
+  position: relative;
+  width: 64px;
+  height: 4px;
+  margin: 4px auto 0;
+  border-radius: 99px;
+  background: var(--wardrobe-line);
+  overflow: hidden;
+}
+.tabs-scroll[hidden] {
+  display: none;
+}
+.tabs-scroll i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--moved, 0) * (1 - var(--seen, 1)) * 100%);
+  width: max(14px, calc(var(--seen, 1) * 100%));
+  border-radius: 99px;
+  background: var(--honey-deep);
+}
+
+/* ---- The wardrobe: a frame of light wood, its back in cream, and a shelf under every row of items ---- */
 .panel {
-  padding: 16px;
+  padding: 18px 16px 8px;
+}
+.wardrobe {
+  border: 10px solid var(--wardrobe-wood);
+  border-radius: 22px;
+  background: var(--wardrobe-back);
+  box-shadow:
+    inset 0 0 0 2px var(--wardrobe-wood-dark),
+    0 0 0 2px var(--wardrobe-wood-dark),
+    var(--lift);
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 12px;
+  gap: 26px 12px;
 }
 .cell {
   position: relative;
@@ -216,6 +464,7 @@ a {
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  flex: 1;
   background: var(--card);
   border: 1.5px solid var(--line);
   border-radius: 16px;
@@ -224,10 +473,32 @@ a {
   font-size: 14px;
   color: var(--ink);
   box-shadow: 0 3px 0 var(--pop);
-  transition: transform 0.12s;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+/* Each item's place, and the shelf it stands on: the planks of a row meet in the gaps between its items. The shelf is
+   the place's, not the item's, so it stays still when a locked item shakes */
+.spot {
+  position: relative;
+  display: flex;
+  padding-bottom: 10px;
+}
+.spot::before {
+  content: '';
+  position: absolute;
+  top: calc(100% - 6px);
+  inset-inline: -7px;
+  height: 7px;
+  border-radius: 2px;
+  background: linear-gradient(var(--wardrobe-wood-light), var(--wardrobe-wood));
+  box-shadow: 0 2px 0 var(--wardrobe-wood-dark);
+  pointer-events: none;
 }
 .cell:hover {
-  transform: translateY(-2px);
+  border-color: var(--honey-line);
+  box-shadow: 0 5px 12px -6px var(--wardrobe-shadow);
 }
 .cell .pv {
   width: 84px;
@@ -239,51 +510,48 @@ a {
   place-items: center;
   overflow: hidden;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--yel) 22%, transparent);
+  background: var(--honey-soft);
 }
 .cell .pv.crop .qb {
   width: 100%;
   height: 100%;
 }
-.demob {
-  border: 1.5px dashed var(--line);
-  border-radius: 12px;
-  background: none;
-  padding: 6px 10px;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--ink);
-}
-.demob[aria-pressed='true'] {
-  background: var(--mint);
-  color: #2d2545;
-  border-style: solid;
-}
+/* Worn now: pale honey, and a check */
 .cell[aria-pressed='true'] {
-  background: var(--yel);
-  color: #2d2545;
+  background: var(--wardrobe-selected);
+  border-color: var(--wardrobe-selected-line);
+  box-shadow:
+    inset 0 0 0 1px var(--wardrobe-selected-line),
+    0 3px 0 var(--pop);
 }
 .cell[aria-pressed='true']::after {
-  content: '✓';
+  content: '';
   position: absolute;
   top: -10px;
   inset-inline-end: -10px;
   width: 28px;
   height: 28px;
+  border: 2px solid var(--card);
   border-radius: 50%;
-  background: var(--mint);
-  border: 1.5px solid var(--line);
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  color: #2d2545;
+  background:
+    var(--wardrobe-check) center / 16px no-repeat,
+    var(--honey);
+  box-shadow: 0 2px 4px var(--wardrobe-shadow);
+  animation: worn 0.25s ease-out;
+}
+@keyframes worn {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
 }
 .cell.lock {
-  background: color-mix(in srgb, var(--card) 70%, var(--line) 8%);
+  background: var(--wardrobe-locked);
+  border-style: dashed;
 }
 .cell.lock .pv {
-  filter: grayscale(1) brightness(0.6);
-  opacity: 0.55;
+  filter: grayscale(1) brightness(0.65);
+  opacity: 0.5;
 }
 .cell.lock small {
   font-size: 11px;
@@ -298,7 +566,8 @@ a {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--deep);
+  background: var(--wardrobe-wood-dark);
+  color: var(--hive-straw);
   display: grid;
   place-items: center;
 }
@@ -312,12 +581,25 @@ a {
   inset-inline-start: -6px;
   font-size: 11px;
   font-weight: 800;
-  background: var(--pink-strong);
-  color: #fff;
-  border: 1.5px solid var(--line);
+  background: var(--honey);
+  color: var(--honey-ink-deep);
+  border: 1.5px solid var(--honey-deep);
   border-radius: 99px;
   padding: 0 7px;
 }
+@media (max-width: 420px) {
+  .wardrobe {
+    border-width: 7px;
+  }
+  .panel {
+    padding-inline: 10px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    column-gap: 10px;
+  }
+}
+
 .toast {
   position: fixed;
   bottom: 22px;
@@ -325,7 +607,8 @@ a {
   transform: translate(-50%, 160%);
   visibility: hidden;
   background: var(--card);
-  border: 1.5px solid var(--line);
+  color: var(--ink);
+  border: 1.5px solid var(--honey-line);
   border-radius: 16px;
   box-shadow: var(--lift);
   padding: 12px 18px;

@@ -1,27 +1,10 @@
-/* The home page: a bee's flight up through the sky, from one cell of honeycomb to the next.
+/* The home page: a bee's flight down through the sky, from one cell of honeycomb to the next.
    The same soft look as stage 1 (phone-investigation.css): cream cards, thin honey borders, dark text, soft shadows.
    Every colour is a variable of theme.css or student.css. The sheet is on the page only while the map is shown
    (usePageStyles), so its rules do not reach the other pages. */
-body {
-  background-color: var(--sky-bottom);
-  background-image: linear-gradient(var(--sky-top), var(--sky-bottom));
-}
-/* The page fills the screen and does not scroll: the header, the unit's card, the map, and QueenB's house. Only the map,
-   which takes the room that is left, scrolls (.map-scroll) */
-.home {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
-}
-/* The chat bee's sheet leaves room for her under a page that scrolls */
-html:has(.home) body:has(.home) {
-  padding-bottom: 0;
-}
 /* The lavender of the shared sheets gives way to the sky, here only */
 .top,
-.wrap,
-.ob {
+.wrap {
   --line: var(--sky-line);
   --bg: var(--sky-top);
   --rule: var(--sky-fill-soft);
@@ -40,148 +23,27 @@ a {
   outline-offset: 3px;
 }
 
+/* The header (theme.css, .site-header) in the sky's colours, the streak and the certificates in two blues */
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 12px max(14px, (100vw - 760px) / 2);
-  border-bottom: 1.5px solid var(--line);
-  background: var(--card);
+  --stat-streak: var(--sky-fill);
+  --stat-cup: var(--sky-fill-soft);
+  --tool-bg: var(--cloud);
+  --tool-hover: var(--sky-fill-soft);
   position: relative;
-  flex: none;
   z-index: 5;
-}
-@media (max-width: 700px) {
-  .top {
-    gap: 6px 14px;
-    padding-block: 8px;
-  }
-}
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: Fredoka;
-  font-weight: 600;
-  font-size: 26px;
-  margin-inline-end: auto;
-}
-.logo svg {
-  width: 40px;
-  height: 40px;
-}
-.stat {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  border: 1.5px solid var(--line);
-  border-radius: 99px;
-  padding-block: 3px;
-  padding-inline: 12px 10px;
-  box-shadow: 0 3px 0 var(--pop);
-  color: var(--deep);
-}
-.stat svg {
-  width: 22px;
-  height: 22px;
-}
-.stat.fire {
-  background: var(--sky-fill);
-  color: var(--ink);
-}
-.stat.fire svg {
-  fill: var(--honey-deep);
-}
-.stat.xp {
-  background: var(--honey);
-  border-color: var(--honey-deep);
-}
-.stat.xp svg {
-  fill: var(--hive-cream);
-}
-.stat.cup {
-  background: var(--sky-fill-soft);
-  color: var(--ink);
-}
-.stat.fire svg,
-.stat.xp svg,
-.stat.cup svg {
-  stroke: var(--honey-ink-deep);
 }
 
 .wrap {
   max-width: 448px; /* the size of a phone, on a computer too */
-  width: 100%;
   margin: 0 auto;
-  padding: 8px 14px 6px;
-  padding-bottom: max(6px, env(safe-area-inset-bottom));
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+  padding: 10px 14px 32px;
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
 }
 
-/* ---- The clouds behind the page ---- */
-.sky {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.cloud {
-  position: absolute;
-  fill: var(--cloud);
-}
-.sky .cloud {
-  opacity: 0.75;
-  animation: drift 26s ease-in-out infinite alternate;
-}
-.sky .c1 {
-  inset-inline-start: 4%;
-  top: 17%;
-  width: 190px;
-}
-.sky .c2 {
-  inset-inline-end: 5%;
-  top: 30%;
-  width: 150px;
-  animation-duration: 32s;
-}
-.sky .c3 {
-  inset-inline-start: 10%;
-  top: 56%;
-  width: 120px;
-  animation-duration: 38s;
-}
-.sky .c4 {
-  inset-inline-end: 12%;
-  top: 66%;
-  width: 200px;
-  animation-duration: 30s;
-}
-.sky .c5 {
-  inset-inline-start: 2%;
-  top: 84%;
-  width: 170px;
-  animation-duration: 34s;
-}
-@keyframes drift {
-  from {
-    transform: translateX(-14px);
-  }
-  to {
-    transform: translateX(22px);
-  }
-}
-
-/* ---- The top: the units, and the one on the map (UnitCard.tsx). It stays while the map scrolls under it ---- */
+/* ---- The top: the units, and the one on the map (UnitCard.tsx). It scrolls with the page ---- */
 .unit {
   position: relative;
   z-index: 2;
-  flex: none;
   overflow: hidden;
   padding: 8px 14px 10px;
   background: linear-gradient(170deg, var(--sky-fill), var(--sky-fill-soft));
@@ -224,110 +86,165 @@ a {
   stroke-width: 4;
   stroke-linecap: round;
 }
+/* The units (UnitPicker.tsx): a card for each, all the same size, in one row that scrolls to the side */
+.units-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-end: 54px; /* the honey running down the corner */
+}
 .units h2 {
   font-size: 15px;
   line-height: 1.25;
 }
-/* Spread evenly while they fit; from the start, and scrolling to the side, when there are many */
+.units-count {
+  flex: none;
+  padding: 0 8px;
+  border: 1px solid var(--sky-line);
+  border-radius: 99px;
+  background: var(--cloud);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+/* As wide as the card, with an arrow in its own column at each side, so no arrow covers a card */
+.unit-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2px;
+  margin: 4px -14px 0;
+  padding-inline: 6px;
+}
 .unit-picks {
+  grid-row: 1;
+  grid-column: 2;
   display: flex;
-  margin: 0 -10px;
-  padding: 2px 0 3px;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 6px 6px;
+  /* The cards are sized by the room between the arrows */
+  container-type: inline-size;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 6px;
   scrollbar-width: none;
+  /* An end with more cards fades out, so the card cut there reads as one that goes on */
+  --fade-start: 0px;
+  --fade-end: 0px;
+  --fade-left: var(--fade-start);
+  --fade-right: var(--fade-end);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    currentcolor var(--fade-left),
+    currentcolor calc(100% - var(--fade-right)),
+    transparent
+  );
 }
-@media (pointer: fine) {
-  .unit-picks {
-    scrollbar-width: thin;
-    scrollbar-color: var(--honey-deep) transparent;
-  }
+[dir='rtl'] .unit-picks {
+  --fade-left: var(--fade-end);
+  --fade-right: var(--fade-start);
 }
-/* Four and a half in the row, so with more than four the next one is seen in part and says that the row scrolls */
+.unit-picks[data-before] {
+  --fade-start: 12px;
+}
+.unit-picks[data-after] {
+  --fade-end: 12px;
+}
 .unit-picks li {
-  flex: 1 0 calc(100% / 4.5);
-  min-width: 0;
-}
-@media (max-width: 360px) {
-  .unit-picks li {
-    flex-basis: calc(100% / 4);
-  }
-  .unit-picks:has(li:nth-child(5)) li {
-    flex-basis: calc(100% / 3.5);
-  }
+  display: flex;
+  flex: none;
+  scroll-snap-align: start;
 }
 .unit-pick {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  max-width: 104px;
-  margin-inline: auto;
-  padding: 0 2px;
-  background: none;
+  gap: 4px;
+  /* The same for every card, and as wide as makes a row of 2 or 3 and a half: when there are more units than that,
+     about half of the next card is always seen. 8px is the gap after each card */
+  width: calc((100cqi - 2 * 8px) / 2.5);
+  /* No card: the cell and the name stand on the sky. The whole of it, the name too, is the button */
+  padding: 7px 4px 6px;
   border: 0;
+  border-radius: 16px;
+  background: none;
   color: var(--ink);
+  transition: background-color 0.25s;
+}
+@container (min-width: 300px) {
+  .unit-pick {
+    width: calc((100cqi - 3 * 8px) / 3.5);
+  }
+  /* Up to 4 units fit whole, with nothing to scroll */
+  .unit-picks:not(:has(> li:nth-child(5))) .unit-pick {
+    width: calc((100cqi - 3 * 8px) / 4);
+  }
+}
+.unit-pick:hover {
+  background: var(--unit-hover);
+}
+/* The chosen unit: only a soft pale honey behind it, and a stronger edge to its cell */
+.unit-pick[aria-current] {
+  background: var(--unit-selected);
 }
 .unit-pick:focus-visible {
-  outline-offset: -3px;
-  border-radius: 14px;
+  outline-offset: 2px;
 }
-.unit-pick-n {
+/* The cell: empty, then full of honey from the bottom as the unit is done */
+.unit-hex {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 44px;
-  font-family: Fredoka, Rubik, Nunito, sans-serif;
-  font-weight: 600;
-  font-size: 18px;
+  display: block;
+  width: 56px;
+  height: 63px;
 }
-.unit-pick-n .hex {
-  inset: 1px;
-  width: 38px;
-  height: 42px;
+.unit-hex .hex {
+  overflow: visible;
 }
-.unit-pick-n span {
-  position: relative;
-}
-.unit-pick .hex-base {
+.unit-hex .hex-base {
   fill: var(--comb-empty);
+}
+.unit-hex .hex-edge {
   stroke: var(--honey-line);
-  stroke-width: 7;
-  transition:
-    fill 0.25s,
-    stroke 0.25s;
+  stroke-width: 9;
 }
-.unit-pick:hover .hex-base {
-  stroke: var(--honey-deep);
-}
-.unit-pick[aria-current] .unit-pick-n {
-  color: var(--deep);
-}
-.unit-pick[aria-current] .hex-base {
-  fill: var(--honey);
+.unit-pick[aria-current] .hex-edge {
   stroke: var(--honey-deep);
   stroke-width: 11;
 }
-/* Every stage of it is done */
-.unit-pick-n > svg:not(.hex) {
+.unit-hex-text {
   position: absolute;
-  bottom: -1px;
-  inset-inline-end: -3px;
-  width: 17px;
-  height: 17px;
-  padding: 2px;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  line-height: 1;
+  pointer-events: none;
+}
+.unit-hex-text.is-on-honey {
   color: var(--deep);
-  background: var(--hive-rich);
-  border: 1.5px solid var(--hive-cream);
-  border-radius: 99px;
+}
+.unit-hex-text b {
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 21px;
+}
+.unit-hex-text small {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
 }
 .unit-pick-name {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  min-height: 2.4em;
   max-width: 100%;
   font-size: 12px;
   font-weight: 500;
@@ -337,7 +254,63 @@ a {
   overflow-wrap: anywhere;
 }
 .unit-pick[aria-current] .unit-pick-name {
-  font-weight: 800;
+  font-weight: 700;
+}
+/* A quiet blue-grey chevron at each side, always there; it works when there are more units at its end. The icon is
+   small, the place to press is not. Its middle is level with the honey cells */
+.unit-arrow {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 44px;
+  margin-top: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--unit-chevron);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.unit-arrow:hover:enabled {
+  background: var(--unit-chevron-hover);
+}
+/* No more units on its side: faded */
+.unit-arrow:disabled {
+  color: var(--unit-chevron-off);
+  cursor: default;
+}
+.unit-arrow svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.6;
+}
+.unit-arrow.is-before {
+  grid-column: 1;
+}
+.unit-arrow.is-after {
+  grid-column: 3;
+}
+/* How much of the row is seen, and where: it moves with the row, from the start of the reading direction */
+.unit-scroll {
+  position: relative;
+  width: 56px;
+  height: 3px;
+  margin: 1px auto 2px;
+  border-radius: 99px;
+  background: var(--unit-track);
+  overflow: hidden;
+}
+.unit-scroll i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--moved, 0) * (1 - var(--seen, 1)) * 100%);
+  width: max(12px, calc(var(--seen, 1) * 100%));
+  border-radius: 99px;
+  background: var(--unit-thumb);
 }
 .unit-now {
   display: grid;
@@ -348,7 +321,21 @@ a {
   padding-top: 6px;
   border-top: 1px solid var(--sky-line);
 }
+/* The title and the class's pill in one row, which wraps when both do not fit */
+.unit-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+}
+/* Without the row of units above it (a teacher), the title is at the top, beside the honey in the corner */
+.unit > svg + .unit-now .unit-title {
+  padding-inline-end: 54px;
+}
 .unit-now h1 {
+  /* It may go to a second line to leave the pill room beside it */
+  flex: 1 1 6em;
   font-size: 20px;
   font-weight: 700;
   line-height: 1.2;
@@ -371,7 +358,7 @@ a {
   align-items: center;
   gap: 8px;
   width: 100%;
-  margin: 5px 0 6px;
+  margin: 5px 0 0;
 }
 /* A cell for each stage, full of honey when the stage is done */
 .unit-cells {
@@ -389,20 +376,6 @@ a {
 }
 .unit-cells .is-full .hex-base {
   fill: var(--hive-rich);
-}
-.ubar {
-  flex: 1;
-  height: 10px;
-  border: 1px solid var(--honey-line);
-  border-radius: 99px;
-  background: var(--comb-empty);
-  overflow: hidden;
-}
-.ubar i {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(var(--honey), var(--hive-rich));
 }
 .unit-count {
   flex: none;
@@ -432,78 +405,65 @@ a {
   margin: 4px 0 0;
 }
 
-/* ---- The middle: the map, the only part that scrolls. It goes a little under the card and the house, whose corners
-   are round ---- */
-.map-scroll {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  margin: -12px -14px;
-  padding: 26px 14px 24px;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scroll-padding-block: 28px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--honey-line) transparent;
-  scrollbar-gutter: stable both-edges;
-  /* It fades out behind the house, whose cloud is not a straight edge */
-  mask-image: linear-gradient(to top, transparent 4px, currentcolor 24px);
-}
-.map-scroll:hover {
-  scrollbar-color: var(--honey-deep) transparent;
+/* ---- Under the card: the map, in the page ---- */
+.unit-map {
+  margin-top: 18px;
 }
 
 .qbm {
   animation: none;
   width: 96px;
 }
-.stat.bee {
-  background: var(--card);
-  padding: 0 6px;
-  text-decoration: none;
-  height: 40px;
-  display: inline-flex;
-  align-items: center;
-}
-.stat.bee #hbee {
-  width: 34px;
-  display: block;
-  margin-top: -4px;
-}
-/* ---- The bottom: QueenB's house, the way to the closet: a small hive on a cloud. It stays while the map scrolls ---- */
+/* ---- QueenB's house, the way to the closet: a small hive on its own cloud, which floats. It is in the page and
+   scrolls with it: under the units on a phone, beside them on a wide screen ---- */
 .house {
+  /* How far down the cloud starts: the top of the hive rises above it, and its base rests on it */
+  --cloud-top: 34px;
   position: relative;
   z-index: 2;
-  flex: none;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 10px;
-  padding: 0 16px 4px;
+  margin-top: 22px;
+  padding: 0 22px 12px;
   color: var(--ink);
   text-decoration: none;
+}
+/* The cloud floats with all that is on it. The link itself stays, so where it is pressed does not move */
+.house > * {
+  animation: cloud-float 6s ease-in-out infinite;
+}
+@keyframes cloud-float {
+  50% {
+    transform: translateY(-6px);
+  }
 }
 .house:focus-visible {
   border-radius: 40px;
 }
 .house-cloud {
   position: absolute;
-  inset: 4px 0 0;
+  inset: var(--cloud-top) 0 0;
   width: 100%;
-  height: calc(100% - 4px);
+  height: calc(100% - var(--cloud-top));
   overflow: visible;
   filter: drop-shadow(0 6px 8px var(--house-shadow));
 }
 .house-cloud path {
   fill: var(--house-cloud);
 }
+/* The hive stands on the cloud, its upper part above it: a little above the link's own box, which the link's margin
+   leaves room for */
 .house-home {
   position: relative;
   flex: none;
-  width: 104px;
+  align-self: flex-start;
+  margin-top: -12px;
+  width: 132px;
 }
 .hive {
   display: block;
-  width: 88px;
+  width: 112px;
   overflow: visible;
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   transform-origin: 50% 100%;
@@ -581,13 +541,14 @@ a {
   position: absolute;
   inset-inline-end: 0;
   bottom: -2px;
-  width: 34px;
+  width: 40px;
 }
 .house-text {
   position: relative;
   flex: 1;
   min-width: 0;
-  padding-top: 14px;
+  /* Under the top of the cloud, which is low at its ends */
+  padding-block: calc(var(--cloud-top) + 10px) 2px;
 }
 .house b {
   font-family: Fredoka, Rubik, Nunito, sans-serif;
@@ -638,21 +599,74 @@ a {
   padding: 0 8px;
 }
 @media (max-width: 360px) {
+  /* A little lower all round, so most of the first stage is still seen under it */
   .house {
+    --cloud-top: 26px;
     gap: 4px;
+    margin-top: 18px;
     padding-inline: 8px 10px;
+    padding-bottom: 8px;
   }
   .house-home {
-    width: 88px;
+    width: 112px;
   }
   .hive {
-    width: 76px;
+    width: 96px;
   }
   .house-bee {
-    width: 30px;
+    width: 34px;
   }
   .house b {
     font-size: 15px;
+  }
+  /* The units' cells, a little smaller than on wider screens (still more than before) */
+  .unit-hex {
+    width: 50px;
+    height: 56px;
+  }
+}
+
+/* A wide screen has room beside the units: the house floats there, on the side the page starts from, at the height of
+   the units. Out of the column's flow, so the units and the path keep their places */
+@media (min-width: 980px) {
+  .wrap {
+    position: relative;
+  }
+  /* The rail goes down the whole column, so the house stays in sight as the page scrolls, while the page is there */
+  .house-rail {
+    position: absolute;
+    top: 22px;
+    bottom: 0;
+    inset-inline-end: calc(100% + 8px);
+    width: 236px;
+  }
+  .house {
+    --cloud-top: 64px;
+    position: sticky;
+    top: 16px;
+    margin: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0 24px 22px;
+    text-align: center;
+  }
+  .house-home {
+    align-self: auto;
+    margin-top: 0;
+    width: 146px;
+  }
+  .hive {
+    width: 122px;
+  }
+  .house-bee {
+    width: 42px;
+  }
+  .house-text {
+    padding-top: 0;
+  }
+  .house-row {
+    justify-content: center;
   }
 }
 
@@ -661,6 +675,7 @@ a {
 @media (max-width: 700px) {
   /* Her place is kept before she is loaded, so the page does not move when she comes */
   .student-header .bd-slot {
+    display: block;
     flex: none;
     width: 40px;
     height: 44px;
@@ -700,266 +715,8 @@ html.bd-docked .bd-say {
     display: none;
   }
 }
-/* A screen too short for the three parts one above the other. On its side, the map is beside the card and the house; on
-   a narrow one (a very large zoom) the page scrolls as well, so nothing is lost */
-@media (max-height: 540px) {
-  .wrap {
-    min-height: min-content;
-  }
-  .home {
-    height: auto;
-    min-height: 100dvh;
-  }
-  .map-scroll {
-    flex: none;
-    height: 240px;
-  }
-}
-@media (max-height: 540px) and (min-width: 640px) {
-  .home {
-    height: 100dvh;
-  }
-  .wrap:has(.map-scroll) {
-    display: grid;
-    grid-template: minmax(0, 1fr) auto / 1fr 1fr;
-    column-gap: 14px;
-    max-width: 860px;
-    padding-inline-end: 104px; /* the chat bee's corner */
-    min-height: 0;
-  }
-  .unit {
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--honey-deep) transparent;
-  }
-  .map-scroll {
-    grid-area: 1 / 2 / 3 / 3;
-    height: auto;
-    margin: -8px 0 0;
-  }
-  .house {
-    grid-area: 2 / 1;
-  }
-}
-/* כניסה ראשונה */
-.ob {
-  --pink: var(--sky-strong);
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: var(--bg);
-  display: none;
-  overflow-y: auto;
-}
-.ob.on {
-  display: grid;
-  place-items: center;
-  animation: obIn 0.4s ease;
-}
-@keyframes obIn {
-  from {
-    opacity: 0;
-  }
-}
-.ob-in {
-  width: min(720px, 100%);
-  padding: 28px 18px 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-}
-.ob-dots {
-  display: flex;
-  gap: 7px;
-}
-.ob-dots i {
-  width: 10px;
-  height: 10px;
-  border-radius: 99px;
-  border: 1.5px solid var(--line);
-  background: var(--card);
-  transition: width 0.3s;
-}
-.ob-dots i.on {
-  width: 30px;
-  background: var(--pink);
-}
-.ob-dots i.past {
-  background: var(--deep);
-}
-.ob-stage {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  justify-content: center;
-}
-.ob-bee {
-  width: clamp(120px, 22vw, 170px);
-  flex: none;
-}
-.ob-say {
-  position: relative;
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 18px;
-  box-shadow: 0 4px 0 var(--pop);
-  padding: 12px 16px;
-  font-weight: 800;
-  font-size: clamp(16px, 2.2vw, 20px);
-  max-width: 380px;
-  animation: sayIn 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
-}
-.ob-say::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  inset-inline-end: -12px;
-  width: 16px;
-  height: 16px;
-  background: var(--card);
-  border-top: 1.5px solid var(--line);
-  border-inline-end: 1.5px solid var(--line);
-  transform: translateY(-50%) rotate(45deg);
-}
-[dir='rtl'] .ob-say::before {
-  transform: translateY(-50%) rotate(-45deg);
-}
-@keyframes sayIn {
-  from {
-    transform: scale(0.85);
-    opacity: 0;
-  }
-}
-.ob-card {
-  width: 100%;
-  padding: 18px;
-}
-.ob-opts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  min-height: 20px;
-}
-.sw {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  background: none;
-  border: 0;
-  padding: 6px;
-  border-radius: 14px;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--ink);
-  min-width: 62px;
-}
-.sw i {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1.5px solid var(--line);
-  display: block;
-  transition: transform 0.15s;
-}
-.sw[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--pink) 18%, transparent);
-  outline: 3px solid var(--line);
-}
-.sw[aria-pressed='true'] i {
-  transform: scale(1.12);
-}
-.it {
-  width: 104px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 16px;
-  padding: 6px 6px 8px;
-  font-weight: 800;
-  font-size: 13px;
-  color: var(--ink);
-  box-shadow: 0 3px 0 var(--pop);
-}
-.it .pv {
-  width: 72px;
-}
-.it[aria-pressed='true'] {
-  background: var(--yel);
-  color: var(--deep);
-}
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 50px;
-  padding: 10px 20px;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  background: var(--honey);
-  border-color: var(--honey-deep);
-  color: var(--on-honey);
-  font-weight: 800;
-  font-size: 18px;
-  box-shadow: 0 4px 0 var(--honey-deep);
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s;
-}
-.btn:hover {
-  transform: translateY(-2px);
-  background: var(--honey-hover);
-}
-.btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--honey-deep);
-}
-.btn.alt {
-  background: var(--card);
-  border-color: var(--line);
-  color: var(--ink);
-  box-shadow: 0 4px 0 var(--pop);
-}
-.ob-row {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-}
-.ob-row .btn {
-  flex: 1;
-}
-.ob-row #obBack {
-  flex: 0 0 auto;
-}
-.ob-foot {
-  margin: 0;
-  font-size: 14px;
-  color: var(--soft);
-}
-.ob-hint {
-  width: 100%;
-  text-align: center;
-  font-size: 13px;
-  color: var(--soft);
-  margin-top: 10px;
-}
-@media (max-width: 560px) {
-  .ob-stage {
-    flex-direction: column;
-  }
-  .ob-say::before {
-    display: none;
-  }
-}
 
-/* ---- The path: cells of honeycomb, from the first stage at the bottom up to the certificate ---- */
+/* ---- The path: cells of honeycomb, from the first stage at the top down to the certificate ---- */
 .path {
   /* A cell, how far the next one is to its side, and the open sky left on each side of the two columns */
   --cell: clamp(138px, 36vw, 152px);
@@ -969,7 +726,7 @@ html.bd-docked .bd-say {
   max-width: 380px;
   margin: 0 auto;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
 }
 .road {
   position: absolute;
@@ -990,6 +747,7 @@ html.bd-docked .bd-say {
   position: relative;
   display: flex;
   padding-inline: var(--side);
+  scroll-margin-block: 16px;
 }
 /* The rows alternate between two columns that overlap, so each cell sits between the points of its neighbours as in
    a comb. The cells do not touch: their sloped sides leave a little more room than this takes */
@@ -997,7 +755,7 @@ html.bd-docked .bd-say {
   justify-content: flex-end;
 }
 .row + .row {
-  margin-bottom: calc(var(--cell) * -0.3);
+  margin-top: calc(var(--cell) * -0.3);
 }
 .node {
   position: relative;

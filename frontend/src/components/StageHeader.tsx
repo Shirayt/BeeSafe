@@ -1,11 +1,11 @@
 import { STAGE_COUNT, type StageNumber, type UnitV5 } from '@beesafe/shared';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { useContent } from '../content/content.ts';
 import { useLangAttributes } from '../i18n/lang-attributes.ts';
 import { useSound } from '../sound/sound-context.ts';
-import { MapIcon, SoundIcon } from './icons.tsx';
+import { HeaderTools, MapTool } from './HeaderTools.tsx';
+import { SoundIcon } from './icons.tsx';
 import { ProgressDots } from './ProgressDots.tsx';
 
 /* Stands for the unit's title in the translated heading, so the title can keep its own language */
@@ -47,8 +47,10 @@ export interface StageHeaderProps {
 }
 
 /**
- * The bar at the top of a stage: a link to the map, the unit, "stage N of 4" and its goal, the progress dots, the
- * XP and the mute button. styles/stage-header.css and each stage's CSS style it by its element, <stage-header>
+ * The bar at the top of a stage, laid out as the other student pages' (StudentHeader, theme.css .site-header): the way
+ * back to the map first, the unit, "stage N of 4" and its goal, the progress dots, the XP, and at the end the tools
+ * of every student page (the closet, the language, the look) with the mute button last. styles/stage-header.css gives
+ * it the stages' colours
  */
 export function StageHeader({
   unit,
@@ -68,16 +70,9 @@ export function StageHeader({
   /* "Unit: …", around the title in the unit's language */
   const [beforeTitle, afterTitle = ''] = t('units.heading', { title: TITLE_MARK }).split(TITLE_MARK);
   return (
-    <header className="top">
-      <Link
-        className="icon-btn back-link"
-        to="/"
-        aria-label={t('common.backToMap')}
-        title={t('common.backToMap')}
-      >
-        <MapIcon />
-      </Link>
-      <div>
+    <header className="top site-header stage-top">
+      <MapTool />
+      <div className="stage-title">
         {withStageName && (
           <span className="brand">
             <span {...stageLang}>{stageText?.name}</span> ✿
@@ -100,16 +95,21 @@ export function StageHeader({
         {t('common.xp', { xp })}
       </div>
       {children}
-      <button
-        type="button"
-        className="icon-btn"
-        id="snd"
-        aria-label={t('stage.mute')}
-        aria-pressed={muted}
-        onClick={toggleMuted}
-      >
-        <SoundIcon />
-      </button>
+      <HeaderTools
+        last={
+          <button
+            type="button"
+            className="header-tool header-sound"
+            id="snd"
+            aria-label={t('stage.mute')}
+            title={t('stage.mute')}
+            aria-pressed={muted}
+            onClick={toggleMuted}
+          >
+            <SoundIcon />
+          </button>
+        }
+      />
     </header>
   );
 }
