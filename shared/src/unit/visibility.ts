@@ -5,13 +5,14 @@
  * - `unlabeled`: a text the game shows, but whose list is the answer (a clue among ordinary messages, a warning
  *   among tricky ones, a helpful action among harmful ones). It may be given only mixed with the other texts the
  *   game shows with it, in an order of their own, never saying which list it came from
+ * - `lookup`: used to look up what the game shows, never copied into the context
  * - `answer`: the solution, or what gives it away. Never given
  * - `afterStage`: shown when the stage ends. Given only once the player has finished the stage
  * - `hint`: QueenB's hints, written not to give the answer
  */
 import type { GameId } from '../stages.ts';
 
-export type FieldVisibility = 'visible' | 'unlabeled' | 'answer' | 'afterStage' | 'hint';
+export type FieldVisibility = 'visible' | 'unlabeled' | 'lookup' | 'answer' | 'afterStage' | 'hint';
 
 /** Each game's fields, by their path in its part of the unit; `[]` = each item of a list */
 export const FIELD_VISIBILITY = {
@@ -58,6 +59,9 @@ export const FIELD_VISIBILITY = {
     'tricky[].screen': 'visible',
     'tricky[].text': 'unlabeled',
     'tricky[].why': 'answer',
+    'script[].messages[].kind': 'lookup',
+    'script[].messages[].ref': 'lookup',
+    'script[].messages[].text': 'unlabeled',
     'story.plea': 'visible',
     'story.thanks': 'afterStage',
     'story.afterReplay': 'afterStage',

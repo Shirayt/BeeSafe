@@ -130,6 +130,50 @@ test('the time machine: a text tells nothing of whether it is a warning or a tri
   expect(JSON.stringify(one)).not.toContain('someone');
 });
 
+test('the time machine uses only the messages a v5 script plays and drops their labels', () => {
+  const game = GAME_ADAPTERS['time-machine'];
+  const { s3 } = newUnit();
+  const result = game.visible({
+    ...s3,
+    warnings: [
+      { id: 'played', text: 'An on-screen alert', sign: 'sign', why: 'why', reply: 'reply' },
+      { id: 'unused', text: 'An unused alert', sign: 'sign', why: 'why', reply: 'reply' },
+    ],
+    tricky: [{ id: 'decoy', text: 'An on-screen decoy', why: 'why' }],
+    script: [
+      {
+        screen: 'chat',
+        day: 1,
+        messages: [
+          { kind: 'tricky', ref: 'decoy' },
+          { kind: 'plain', text: 'Ordinary conversation' },
+          { kind: 'warning', ref: 'played' },
+        ],
+      },
+    ],
+  });
+  expect(result.texts).toEqual(['An on-screen alert', 'An on-screen decoy', 'Ordinary conversation']);
+  expect(JSON.stringify(result)).not.toContain('played');
+  expect(JSON.stringify(result)).not.toContain('sign');
+});
+
+test('the time machine omits a warnings-only list', () => {
+  const { s3 } = newUnit();
+  expect(GAME_ADAPTERS['time-machine'].visible({ ...s3, tricky: [] }).texts).toEqual([]);
+  expect(
+    GAME_ADAPTERS['time-machine'].visible({
+      ...s3,
+      script: [
+        {
+          screen: 'chat',
+          day: 1,
+          messages: s3.warnings.map(({ id }) => ({ kind: 'warning', ref: id })),
+        },
+      ],
+    }).texts,
+  ).toEqual([]);
+});
+
 test('the swarm: a bubble tells nothing of whether it helps', () => {
   const { s4 } = newUnit();
   const texts = [...s4.helpful, ...s4.harmful].map(({ text }) => text);
