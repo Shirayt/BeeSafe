@@ -26,7 +26,7 @@ window.DECK_TEXTS = {
 
     slides: {
       opening: {
-        seconds: 12,
+        seconds: 11,
         name: 'BeeSafe',
         tagline: 'מתאמנים לשמור על עצמנו ברשת',
         event: 'האקתון BeSafe של QueenB · 23.12.2026',
@@ -53,7 +53,7 @@ window.DECK_TEXTS = {
       },
 
       solution: {
-        seconds: 16,
+        seconds: 15,
         title: 'מתאמנים במקום בטוח',
         shotAlt: 'מפת היחידות של BeeSafe',
         path: ['חוקרים', 'מזהים', 'עוצרים', 'עוזרים'],
@@ -97,7 +97,7 @@ window.DECK_TEXTS = {
       },
 
       generator: {
-        seconds: 40,
+        seconds: 42,
         title: 'ה־AI כותב. אנחנו לא סומכים עליו.',
         teacherIn: { title: 'המורה', text: 'נושא וגיל' },
         model: { title: 'מודל שפה', text: 'כותב טיוטה' },
@@ -113,7 +113,7 @@ window.DECK_TEXTS = {
       },
 
       architecture: {
-        seconds: 30,
+        seconds: 28,
         title: 'לכל שכבה תפקיד אחד',
         client: { name: 'דפדפן', tech: ['React', 'TypeScript', 'PixiJS', 'three.js'] },
         serverLabel: 'שרת Node.js + Express',
@@ -130,7 +130,7 @@ window.DECK_TEXTS = {
       },
 
       security: {
-        seconds: 22,
+        seconds: 23,
         title: 'מדובר בילדים. מתחילים מאבטחה.',
         core: 'רק השרת ניגש למסד',
         items: [
@@ -159,7 +159,7 @@ window.DECK_TEXTS = {
       },
 
       next: {
-        seconds: 8,
+        seconds: 9,
         title: 'לאן עפים מכאן',
         steps: ['אישור בטיחות לצ׳אט', 'אנגלית מלאה', 'בחירת משחקים ליחידה'],
         speech:

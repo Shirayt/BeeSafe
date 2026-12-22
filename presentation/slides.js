@@ -131,6 +131,7 @@ window.DECK_SLIDES = (() => {
           ctx
             .fly(drops[i], part, cells[i], 1000)
             .then(() => {
+              ctx.vanish(drops[i]);
               flash(cells[i], 'fed');
             })
             .catch(() => {});
@@ -191,6 +192,7 @@ window.DECK_SLIDES = (() => {
           }
         }
         await ctx.fly(drop, gates[2], $('.teacher-out'), 900);
+        ctx.vanish(drop);
         for (const step of steps) {
           step.classList.add('on');
           await ctx.wait(650);

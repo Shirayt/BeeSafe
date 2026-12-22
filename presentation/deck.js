@@ -81,7 +81,10 @@
       signal.addEventListener('abort', () => move.cancel());
       await wait(ms);
     };
-    return { t: slide.t, wait, fly };
+    const vanish = (el) => {
+      for (const move of el.getAnimations()) move.cancel();
+    };
+    return { t: slide.t, wait, fly, vanish };
   };
 
   /* ---- ניווט ---- */
@@ -164,7 +167,7 @@
   let speakerWindow = null;
   let speakerRoot = null;
   const speakerHtml = `
-    <header><b data-el="count"></b><span class="clock" data-el="total" dir="ltr"></span>
+    <header><b data-el="count" dir="ltr"></b><span class="clock" data-el="total" dir="ltr"></span>
       <span class="slide-clock"><small>${words.slide}</small><b data-el="slide" dir="ltr"></b><small>${words.planned}</small><b data-el="planned" dir="ltr"></b></span>
       <button type="button" data-do="timer"></button><button type="button" data-do="reset">${words.reset}</button></header>
     <h1 data-el="name"></h1><p class="speech" data-el="speech"></p>
