@@ -445,3 +445,23 @@ test('each step of the tour lights the part of the machine it speaks of: the scr
   await click('הבנתי, מתחילים ▸');
   expect(lit()).toEqual([]);
 });
+
+test('"how to play" stops the time: the message stays, nothing is caught, and it goes on from there', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  await open();
+  await toTheGame();
+  await untilLive(FIRST_SIGN);
+  await click('איך משחקים');
+  await tick(60_000);
+  expect(live()).toBe(FIRST_SIGN);
+  /* The space key, on the page itself */
+  fireEvent.keyDown(document.body, { code: 'Space' });
+  expect(lamps()).toBe('0/13');
+  await click('הבנתי');
+  await tick(TICK_MS);
+  expect(live()).toBe(FIRST_SIGN);
+  stop();
+  expect(lamps()).toBe('1/13');
+  await tick(20_000);
+  expect(live()).not.toBe(FIRST_SIGN);
+});

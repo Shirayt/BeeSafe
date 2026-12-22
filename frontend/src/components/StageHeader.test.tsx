@@ -44,7 +44,7 @@ test('the markup is the one its CSS styles', () => {
     [...(header?.children ?? [])].map(
       (child) => child.tagName.toLowerCase() + (child.id ? `#${child.id}` : ''),
     ),
-  ).toEqual(['a', 'div', 'div', 'div', 'div#xp', 'button#extra', 'button#snd']);
+  ).toEqual(['a', 'div', 'div', 'div', 'div#xp', 'button#extra', 'button#help', 'button#snd']);
   expect(within(header as HTMLElement).getByText('נחיל העזרה')).toBeInTheDocument();
 });
 

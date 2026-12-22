@@ -83,6 +83,7 @@ export function BeeKingdomPage({ unit, stage, beeKingdom }: StagePageProps) {
   const finished = finishedWorlds(savedWorlds?.value);
   const allOpen = player.allStagesOpen;
 
+  const [helpOpen, setHelpOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('brief');
   const [level, setLevel] = useState<Level>('easy');
   const [screen, setScreen] = useState<Screen>({ kind: 'map' });
@@ -324,7 +325,7 @@ export function BeeKingdomPage({ unit, stage, beeKingdom }: StagePageProps) {
   return (
     <>
       <title>{t('beeKingdom.pageTitle')}</title>
-      <StageHeader unit={unit} stage={stage} xp={xp} />
+      <StageHeader unit={unit} stage={stage} xp={xp} onHelp={setHelpOpen} />
       <main className="stage">
         {phase === 'brief' && (
           <KingdomBrief
@@ -344,6 +345,7 @@ export function BeeKingdomPage({ unit, stage, beeKingdom }: StagePageProps) {
               game={game}
               lens={lens}
               shown={phase === 'game'}
+              paused={helpOpen}
               chosen={chosen}
               finished={finished}
               allOpen={allOpen}
