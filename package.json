@@ -26,6 +26,7 @@
     "data:reset": "npm run data:reset --workspace @beesafe/backend",
     "auth:check": "npm run auth:check --workspace @beesafe/backend",
     "db:seed:demo": "npm run db:seed:demo --workspace @beesafe/backend",
+    "db:seed:showcase": "npm run db:seed:showcase --workspace @beesafe/backend --",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "dev:login": "concurrently --names backend,frontend --kill-others-on-fail \"npm:dev:login:backend\" \"npm:dev:frontend\"",
     "dev:login:empty": "concurrently --names backend,frontend --kill-others-on-fail \"npm:dev:login:backend:empty\" \"npm:dev:frontend\"",
