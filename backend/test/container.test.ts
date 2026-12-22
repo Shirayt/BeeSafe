@@ -49,24 +49,10 @@ describe('the chat’s provider', () => {
     expect(JSON.stringify(lines)).not.toContain(KEY);
   });
 
-  test('OpenAI needs its key, and is refused in production until the chat is approved', async () => {
+  test('OpenAI needs its key', async () => {
     await expect(
       createContainer({ ...chatOn, QUEENB_CHAT_PROVIDER: 'openai' }, memoryLogger().logger),
     ).rejects.toThrow('needs OPENAI_API_KEY');
-    await expect(
-      createContainer(
-        {
-          ...chatOn,
-          NODE_ENV: 'production',
-          SUPABASE_URL: 'https://example.invalid',
-          SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
-          LOGIN_ID_HMAC_KEY: '0'.repeat(64),
-          QUEENB_CHAT_PROVIDER: 'openai',
-          OPENAI_API_KEY: KEY,
-        },
-        memoryLogger().logger,
-      ),
-    ).rejects.toThrow('QUEENB_CHAT_PROVIDER=openai is for local testing');
   });
 
   test('Gemini needs its key, and is refused in production', async () => {

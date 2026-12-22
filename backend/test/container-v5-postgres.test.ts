@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import type { UnitViewV5, UserRole } from '@beesafe/shared';
 import request from 'supertest';
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createApp } from '../src/app.ts';
 import { sessionDigest } from '../src/auth/digests.ts';
 import { loadReadyContentV5 } from '../src/content/ready-content-v5.ts';
@@ -26,9 +26,9 @@ const translations = () =>
   );
 
 /** Start the server against the test database and sign in two teachers. */
-async function start() {
+async function start(settings: Parameters<typeof createContainer>[0] = {}) {
   const { logger, lines } = memoryLogger();
-  const container = await createContainer({}, logger, { db });
+  const container = await createContainer(settings, logger, { db });
   const { players, accounts, sessions } = container.repositories;
   async function signIn(playerId: string, role: UserRole) {
     await players.findOrCreate(playerId);
@@ -42,7 +42,7 @@ async function start() {
     });
     const token = randomBytes(32).toString('base64url');
     await sessions.create(sessionDigest(token), playerId, new Date());
-    return 'beesafe=' + token;
+    return (settings.NODE_ENV === 'production' ? '__Host-beesafe=' : 'beesafe=') + token;
   }
   const app = createApp({
     config: { CLIENT_ORIGIN, TRUST_PROXY_HOPS: 0 },
@@ -110,6 +110,43 @@ describe('in production, every reviewed document must be ready', () => {
     const { logger, lines } = memoryLogger();
     await createContainer({}, logger, { db });
     expect(JSON.stringify(lines)).not.toMatch(/not ready in the database/);
+  });
+
+  test('OpenAI works in production only when chat is enabled', async () => {
+    await seedContent(db, v5);
+    const settings = {
+      NODE_ENV: 'production',
+      DATA_STORE: 'supabase',
+      SUPABASE_URL: 'https://example.invalid',
+      SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+      LOGIN_ID_HMAC_KEY: '0'.repeat(64),
+      QUEENB_CHAT_PROVIDER: 'openai',
+      OPENAI_API_KEY: 'test-key-not-real',
+    } as const;
+    const message = { message: 'שאלת בדיקה סינתטית מספר שבע', lang: 'he', place: { kind: 'closet' } };
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
+      Response.json({
+        status: 'completed',
+        output: [{ type: 'message', content: [{ type: 'output_text', text: 'זו תשובת ניסיון.' }] }],
+      }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    try {
+      const disabled = await start(settings);
+      await disabled.teacher.post('/api/queenb/chat').send(message).expect(503);
+      expect(fetch).not.toHaveBeenCalled();
+
+      const enabled = await start({ ...settings, QUEENB_CHAT_ENABLED: true });
+      await enabled.teacher.post('/api/queenb/chat').send(message).expect(200, { reply: 'זו תשובת ניסיון.' });
+      expect(fetch).toHaveBeenCalledTimes(1);
+      const [endpoint, options] = fetch.mock.calls[0] ?? [];
+      expect(endpoint).toBe('https://api.openai.com/v1/responses');
+      expect(options?.method).toBe('POST');
+      expect(options?.body).toContain('"store":false');
+      expect(JSON.stringify(enabled.lines)).not.toContain(settings.OPENAI_API_KEY);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test('outside production it starts, and warns with the same list', async () => {

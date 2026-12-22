@@ -313,15 +313,11 @@ function draftWriter(
 }
 
 /**
- * The provider QUEENB_CHAT_PROVIDER names: the fake one unless it says openai or gemini. Gemini is for local tests
- * only (its free tier may use what it is sent), and OpenAI is too until the chat is approved for students, so
- * production refuses both, whether the chat is on or not
+ * OpenAI is available in production. Gemini is restricted to local tests, and the fake provider is the default.
+ * QUEENB_CHAT_ENABLED controls whether the configured provider can receive chat requests.
  */
 function chatProviderFor(config: ChatConfig): ChatProvider {
   if (config.QUEENB_CHAT_PROVIDER === 'openai') {
-    /* Not yet for students: remove this line only after the chat is approved (docs/todo.md) */
-    if (config.NODE_ENV === 'production')
-      throw new Error('QUEENB_CHAT_PROVIDER=openai is for local testing until the chat is approved');
     if (!config.OPENAI_API_KEY) throw new Error('QUEENB_CHAT_PROVIDER=openai needs OPENAI_API_KEY');
     return new OpenAIChatProvider({
       apiKey: config.OPENAI_API_KEY,
