@@ -97,7 +97,9 @@ export class KingdomView {
   /** Puts the canvas first in `host`. Throws when the browser can't draw WebGL */
   constructor(host: HTMLElement) {
     this.host = host;
-    const renderer = new WebGLRenderer({ antialias: true });
+    /* The lens is cut out with the stencil, which three.js leaves out unless asked: without it the hologram covers the
+       whole screen */
+    const renderer = new WebGLRenderer({ antialias: true, stencil: true });
     this.renderer = renderer;
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
     renderer.outputColorSpace = SRGBColorSpace;
