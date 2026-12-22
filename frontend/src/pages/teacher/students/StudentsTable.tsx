@@ -89,7 +89,11 @@ export function StudentsTable({ rows, today, labelledBy }: StudentsTableProps) {
                     </th>
                     <td className={CELL}>
                       <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-x-3 tw:gap-y-1">
-                        <div role="group" aria-label={completedLabel(stages)} className="tw:flex tw:gap-[3px]">
+                        <div
+                          role="group"
+                          aria-label={completedLabel(stages)}
+                          className="tw:flex tw:gap-[3px]"
+                        >
                           {STAGES.map(({ n }) => (
                             <ProgressHexagon
                               key={n}

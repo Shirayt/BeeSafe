@@ -13,7 +13,18 @@ import student from './student.css?inline';
 import teacher from './teacher.css?inline';
 import theme from './theme.css?inline';
 
-export const sheets = { base, effects, honeyButton, says, sky, skyScope, stageHeader, student, teacher, theme };
+export const sheets = {
+  base,
+  effects,
+  honeyButton,
+  says,
+  sky,
+  skyScope,
+  stageHeader,
+  student,
+  teacher,
+  theme,
+};
 
 /* The usual sets. A page adds its own sheet at the end, which may change the shared look */
 export const STUDENT_PAGE = [base, student, theme] as const;

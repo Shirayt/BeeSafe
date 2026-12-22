@@ -55,7 +55,12 @@ export function ClassProgress({ classroom }: { classroom: TeacherClassView }) {
                   >
                     <bdi>{name}</bdi>
                     <div className="tw:flex tw:items-center tw:gap-2">
-                      <progress aria-hidden="true" className="tw:sr-only" max={STAGE_COUNT} value={stagesCompleted} />
+                      <progress
+                        aria-hidden="true"
+                        className="tw:sr-only"
+                        max={STAGE_COUNT}
+                        value={stagesCompleted}
+                      />
                       <ProgressHexagon
                         value={stagesCompleted}
                         total={STAGE_COUNT}
