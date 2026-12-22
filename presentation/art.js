@@ -1,0 +1,90 @@
+/* הציורים. QueenB, הכוורת, העננים והמשושה הועתקו מהאפליקציה (frontend/src/queenb, frontend/src/pages/map). */
+window.DECK_ART = (() => {
+  let count = 0;
+
+  const HEX =
+    'M78.9 15.5Q100 4 121.1 15.5L174.9 45.0Q196 56.5 196.0 80.5L196.0 145.5Q196 169.5 174.9 181.0L121.1 210.5Q100 222 78.9 210.5L25.1 181.0Q4 169.5 4.0 145.5L4.0 80.5Q4 56.5 25.1 45.0Z';
+  const BODY =
+    'M100 46C146 46 162 86 162 124C162 166 138 190 100 190C62 190 38 166 38 124C38 86 54 46 100 46Z';
+
+  const queenb = (className = '') => {
+    count += 1;
+    const id = `bee${count}`;
+    return `<svg class="qb ${className}" viewBox="0 0 200 215" aria-hidden="true">
+      <defs><clipPath id="${id}"><path d="${BODY}"/></clipPath></defs>
+      <ellipse class="qb-sh" cx="100" cy="204" rx="46" ry="7" fill="#2D2545" opacity=".12"/>
+      <g class="qb-all">
+        <g class="qb-wl"><ellipse cx="54" cy="84" rx="26" ry="18" transform="rotate(-28 54 84)" fill="#EAF4FF" stroke="#C9DEF5" stroke-width="2.5"/></g>
+        <g class="qb-wr"><ellipse cx="146" cy="84" rx="26" ry="18" transform="rotate(28 146 84)" fill="#EAF4FF" stroke="#C9DEF5" stroke-width="2.5"/></g>
+        <path d="M86 50Q80 30 70 24M114 50Q120 30 130 24" stroke-width="4" stroke="#2D2545" fill="none" stroke-linecap="round"/>
+        <circle cx="69" cy="23" r="7" fill="#c7a431"/><circle cx="131" cy="23" r="7" fill="#c7a431"/>
+        <path d="${BODY}" fill="#FFD23F"/>
+        <g clip-path="url(#${id})">
+          <rect x="30" y="152" width="140" height="13" fill="#2B2D6E"/><rect x="30" y="174" width="140" height="30" fill="#2B2D6E"/>
+          <ellipse cx="78" cy="78" rx="30" ry="20" fill="#ffe695" opacity=".55"/>
+        </g>
+        <ellipse cx="78" cy="192" rx="13" ry="8" fill="#2D2545"/><ellipse cx="122" cy="192" rx="13" ry="8" fill="#2D2545"/>
+        <ellipse cx="40" cy="130" rx="8" ry="11" fill="#c7a431"/><ellipse cx="160" cy="130" rx="8" ry="11" fill="#c7a431"/>
+        <g class="qb-eyes">
+          <ellipse cx="82" cy="112" rx="7.5" ry="9.5" fill="#2D2545"/><circle cx="84.5" cy="108" r="2.8" fill="#fff"/>
+          <ellipse cx="118" cy="112" rx="7.5" ry="9.5" fill="#2D2545"/><circle cx="120.5" cy="108" r="2.8" fill="#fff"/>
+        </g>
+        <ellipse cx="68" cy="126" rx="9" ry="5.5" fill="#FF8FB1" opacity=".75"/><ellipse cx="132" cy="126" rx="9" ry="5.5" fill="#FF8FB1" opacity=".75"/>
+        <path d="M92 128q8 8 16 0" stroke-width="4" stroke="#2D2545" fill="none" stroke-linecap="round"/>
+      </g></svg>`;
+  };
+
+  const hive = () => `<svg class="hive" viewBox="0 0 160 152" aria-hidden="true">
+      <ellipse class="hive-ground" cx="80" cy="145" rx="74" ry="6"/>
+      <g class="hive-rings"><rect x="56" y="5" width="48" height="24" rx="12"/><rect x="38" y="23" width="84" height="26" rx="13"/><rect x="25" y="43" width="110" height="28" rx="14"/><rect x="15" y="65" width="130" height="29" rx="14.5"/><rect x="9" y="88" width="142" height="30" rx="15"/><rect x="13" y="112" width="134" height="32" rx="15"/></g>
+      <path class="hive-honey" d="M55 16C55 3 105 3 105 16 113 18 121 24 121 34 121 44 112 44 111 36 110 31 104 32 104 38 104 58 93 58 92 42 91 34 84 35 84 41 84 48 76 48 75 41 74 34 67 35 67 45 66 64 54 62 54 46 54 36 49 34 48 38 46 46 39 43 39 34 39 24 47 18 55 16Z"/>
+      <path class="hive-shine" d="M66 13C72 9 82 8 88 9M28 76C27 79 27 82 28 85M22 99C21 102 21 105 22 108"/>
+      <path class="hive-frame" d="M56 144V114a24 24 0 0 1 48 0V144Z"/><path class="hive-inside" d="M61 144V114a19 19 0 0 1 38 0V144Z"/><path class="hive-lamp" d="M66 144V126a14 14 0 0 1 28 0V144Z"/>
+      <g class="hive-door"><path class="hive-wood" d="M61 144V114a19 19 0 0 1 38 0V144Z"/><path class="hive-grain" d="M73.5 98V144M86.5 98V144"/><circle class="hive-knob" cx="93" cy="124" r="2.6"/></g>
+    </svg>`;
+
+  const hex = (className = '') =>
+    `<svg class="hex ${className}" viewBox="0 0 200 226" preserveAspectRatio="none" aria-hidden="true"><path d="${HEX}"/></svg>`;
+
+  const drop = () =>
+    '<svg class="drop" viewBox="0 0 40 52" aria-hidden="true"><path class="drop-body" d="M20 2C24 14 37 21 37 34A17 17 0 0 1 3 34C3 21 16 14 20 2Z"/><path class="drop-shine" d="M11 33a9 9 0 0 0 6 9"/><circle cx="15" cy="31" r="1.900"/><circle cx="25" cy="31" r="1.900"/><path class="drop-smile" d="M17 36q3 3 6 0"/></svg>';
+
+  const drip = () =>
+    '<svg class="drip" viewBox="0 0 210 104" aria-hidden="true"><path class="drip-honey" d="M0 0H210C207 13 197 17 186 17 172 17 171 38 159 38 147 38 149 22 137 22 123 22 127 60 113 60 99 60 103 28 89 28 75 28 80 92 64 92 48 92 53 42 39 42 28 42 31 68 18 68 8 68 5 60 0 56Z"/><path class="drip-shine" d="M12 12H92M108 12h12M64 48v26M113 36v10M18 48v6"/></svg>';
+
+  const cloud = (className) =>
+    `<svg class="cloud ${className}" viewBox="0 0 120 56" aria-hidden="true"><path d="M22 54a18 18 0 0 1-2-36A24 24 0 0 1 64 12a18 18 0 0 1 30 12 15 15 0 0 1 4 30z"/></svg>`;
+
+  const line = (body, box = 32) =>
+    `<svg class="icon" viewBox="0 0 ${box} ${box}" aria-hidden="true">${body}</svg>`;
+  /* סמלי המשחקים, לפי הסדר */
+  const games = [
+    line(
+      '<rect x="5" y="2.5" width="15" height="26" rx="3.5"/><path d="M10.5 6h4"/><circle cx="20" cy="17" r="6"/><path d="M24.5 21.5 29 26"/>',
+    ),
+    line(
+      '<path d="M5 24 3 10l7.5 5.5L16 6l5.5 9.5L29 10l-2 14z"/><path d="M6 28.5h20"/><circle cx="16" cy="19.5" r="1.2"/>',
+    ),
+    line(
+      '<circle cx="17" cy="16.5" r="11.5"/><path d="M17 9.5v7l4.5 3"/><path fill="none" d="M2.5 9.5 5.7 14l4.3-3.6"/>',
+    ),
+    line(
+      '<path d="M8 9h16c3 2.5 4 5 4 9 0 7-3 11-6 11H10c-3 0-6-4-6-11 0-4 1-6.5 4-9z"/><rect x="7" y="3" width="18" height="6" rx="2.5"/><path d="M16 13.5l4.3 2.5v5L16 23.5 11.700 21v-5z"/>',
+    ),
+  ];
+  const icons = {
+    table: line('<rect x="4" y="6" width="24" height="20" rx="3"/><path d="M4 13h24M12 13v13"/>'),
+    print: line(
+      '<path d="M8 24c2-3 2-6 2-8a6 6 0 0 1 12 0c0 4-.5 8-2 11M14 27c2-4 2-7 2-11M5 18v-2a11 11 0 0 1 22 0c0 2 0 4-.5 6"/>',
+    ),
+    chart: line('<path d="M5 27h22M9 27V17M16 27V8M23 27V13"/>'),
+    shield: line(
+      '<path d="M16 3l11 4v8c0 7-5 11.500-11 14C10 26.500 5 22 5 15V7z"/><path d="M11 16l3.500 3.500L21 13"/>',
+    ),
+    lock: line(
+      '<rect x="6" y="14" width="20" height="14" rx="4"/><path d="M10 14v-4a6 6 0 0 1 12 0v4M16 20v3"/>',
+    ),
+  };
+
+  return { queenb, hive, hex, drop, drip, cloud, games, icons };
+})();
