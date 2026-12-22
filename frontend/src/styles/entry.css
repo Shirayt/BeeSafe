@@ -860,3 +860,46 @@ a.setting:hover,
 .confirm-actions .btn {
   flex: 1 1 130px;
 }
+
+/* ---- The bee's name (components/BeeNameInput.tsx): in the welcome's last step, and in the settings ---- */
+.bee-name {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid var(--honey-line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  text-align: start;
+}
+.bee-name:hover {
+  border-color: var(--honey);
+}
+.bee-name::placeholder {
+  color: var(--soft);
+  font-weight: 600;
+}
+.bee-name-hint {
+  color: var(--soft);
+  font-size: 14px;
+}
+.ready-name {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 360px);
+  margin-inline: auto;
+}
+.ready-name > label {
+  font-weight: 700;
+}
+.ready-name .ready {
+  margin-block-start: 6px;
+}
+/* In the settings, the field takes the row's whole width, under its label */
+.bee-name-field {
+  display: grid;
+  gap: 6px;
+  grid-column: 1 / -1;
+}

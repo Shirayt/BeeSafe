@@ -4,9 +4,10 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 import { isApiError } from '../../api/http.ts';
-import { meQuery } from '../../api/me.ts';
+import { meQuery, useUpdateMe } from '../../api/me.ts';
 import { sessionQuery, useSessionActions } from '../../api/session.ts';
 import { homeFor } from '../../app/session-routes.ts';
+import { BeeNameInput } from '../../components/BeeNameInput.tsx';
 import { keepTabInside } from '../../components/focus-trap.ts';
 import {
   ArrowForwardIcon,
@@ -26,6 +27,7 @@ import { useThemeSwitch } from '../../hooks/use-theme-switch.ts';
 import { ADDRESS_FORMS } from '../../i18n/address.ts';
 import { keepLang } from '../../i18n/choose-lang.ts';
 import { DEFAULT_LANG, STUDENT_LANGS } from '../../i18n/languages.ts';
+import { savedBeeName } from '../../queenb/bee-name.ts';
 import { QueenB } from '../../queenb/QueenB.tsx';
 import { useSound } from '../../sound/sound-context.ts';
 import entry from '../../styles/entry.css?inline';
@@ -104,6 +106,48 @@ function Row({
       </span>
       {children(id)}
     </li>
+  );
+}
+
+/**
+ * A student's name for her bee, saved when she leaves the field or presses Enter. Emptied, she is QueenB again. A name
+ * the server refuses (a way to reach someone) goes back to the saved one
+ */
+function BeeNameRow({ saved, onFailed }: { saved: string | null; onFailed: (failed: boolean) => void }) {
+  const { t } = useTranslation();
+  const { mutateAsync: saveMe, isPending } = useUpdateMe();
+  const [typed, setTyped] = useState(saved ?? '');
+  const hintId = useId();
+  async function save() {
+    const name = savedBeeName(typed);
+    setTyped(name ?? '');
+    if (name === saved || isPending) return;
+    onFailed(false);
+    try {
+      await saveMe({ beeName: name });
+    } catch {
+      setTyped(saved ?? '');
+      onFailed(true);
+    }
+  }
+  return (
+    <Row icon={<HiveIcon />} label={t('account.beeName')}>
+      {(labelId) => (
+        <span className="bee-name-field">
+          <BeeNameInput
+            id={`${labelId}-input`}
+            labelledBy={labelId}
+            describedBy={hintId}
+            value={typed}
+            onChange={setTyped}
+            onDone={() => void save()}
+          />
+          <span id={hintId} className="bee-name-hint">
+            {t('account.beeNameHint')}
+          </span>
+        </span>
+      )}
+    </Row>
   );
 }
 
@@ -206,6 +250,7 @@ function Settings({
         </p>
       </div>
       <ul className="settings">
+        {student && player.data && <BeeNameRow saved={player.data.beeName} onFailed={setFailed} />}
         <Row icon={<SpeechIcon />} label={t('account.address')}>
           {(labelId) => (
             <Segments

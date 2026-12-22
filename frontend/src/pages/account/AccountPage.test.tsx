@@ -145,3 +145,45 @@ test('no session goes to the login, and no way to be spoken to yet goes to Queen
     expect(second.router.state.location.pathname).toBe('/welcome');
   });
 });
+
+test('a student names her bee: saved trimmed when she leaves the field, and emptied she is QueenB again', async () => {
+  signedIn(student);
+  const api = mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  renderApp('/account');
+  const name = await screen.findByRole('textbox', { name: he.account.beeName });
+  expect(name).toHaveValue('');
+  expect(name).toHaveAttribute('placeholder', 'QueenB');
+  await user.type(name, ' דבורית {Enter}');
+  await waitFor(() => {
+    expect(api.player.beeName).toBe('דבורית');
+  });
+  expect(name).toHaveValue('דבורית');
+  await user.clear(name);
+  await user.tab();
+  await waitFor(() => {
+    expect(api.player.beeName).toBeNull();
+  });
+});
+
+test('a name the server refuses goes back to the saved one, and says so', async () => {
+  signedIn(student);
+  mockStudentApi({ player: { beeChosen: true, beeName: 'זוזו' } });
+  server.use(http.patch('/api/me', () => failure(400), { once: true }));
+  const user = userEvent.setup();
+  renderApp('/account');
+  const name = await screen.findByRole('textbox', { name: he.account.beeName });
+  expect(name).toHaveValue('זוזו');
+  await user.clear(name);
+  await user.type(name, 'www.example.com{Enter}');
+  expect(await screen.findByRole('alert')).toHaveTextContent(he.account.failed);
+  expect(name).toHaveValue('זוזו');
+});
+
+test('a teacher has no bee to name', async () => {
+  signedIn({ ...student, role: 'teacher' });
+  mockStudentApi();
+  renderApp('/account');
+  expect(await screen.findByRole('heading', { level: 1, name: he.login.account })).toBeVisible();
+  expect(screen.queryByRole('textbox', { name: he.account.beeName })).not.toBeInTheDocument();
+});

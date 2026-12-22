@@ -20,6 +20,8 @@ const player = (id: string) => ({
   lastVisit: null,
   beeLook: {},
   beeChosen: false,
+  beeName: null,
+  welcomeStep: null,
   allBeeItemsOpen: false,
   allStagesOpen: false,
   closetSeen: 0,

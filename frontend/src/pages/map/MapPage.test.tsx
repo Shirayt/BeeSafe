@@ -276,3 +276,17 @@ test('a stage finished since the map was last seen plays its change once, and th
   await act(() => router.navigate('/'));
   expect((await stageButton(/^התחילי · שלב 2/)).querySelector('.hex-veil')).toBeNull();
 });
+
+test('the student is greeted by her own name, and her bee’s name is on the house', async () => {
+  mockStudentApi({ player: { beeChosen: true, beeName: 'זוזו' } });
+  renderApp('/', { role: 'student' });
+  expect(await screen.findByText('שלום, Student!')).toBeVisible();
+  expect(document.querySelector('.hive-name')).toHaveTextContent('זוזו');
+});
+
+test('a bee with no name of her own is QueenB on the house', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  renderApp('/', { role: 'student' });
+  await screen.findByText('שלום, Student!');
+  expect(document.querySelector('.hive-name')).toHaveTextContent('QueenB');
+});

@@ -1,4 +1,12 @@
-import { BEE_SLOTS, type AddressForm, type BeeSlot, type SessionResponse } from '@beesafe/shared';
+import {
+  BEE_SLOTS,
+  WELCOME_STEPS,
+  type AddressForm,
+  type BeeSlot,
+  type SessionResponse,
+  type UpdatePlayerRequest,
+  type WelcomeStep,
+} from '@beesafe/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +21,7 @@ import { QueenSays } from '../../components/QueenSays.tsx';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
 import { useTyping } from '../../hooks/use-typing.ts';
 import { formOf } from '../../i18n/address.ts';
+import { savedBeeName } from '../../queenb/bee-name.ts';
 import type { Expression } from '../../queenb/drawing.ts';
 import type { FullLook } from '../../queenb/items.ts';
 import { useBee } from '../../queenb/use-bee.ts';
@@ -32,10 +41,12 @@ const TEACHER_STEPS = ['language', 'address'] as const satisfies readonly Step[]
 
 /**
  * /welcome: QueenB meets the student, in five steps, before the first map. She asks the language and the way to be
- * spoken to, is dressed, tells what BeeSafe is, and sets off. What is chosen is saved as the student goes on, so a
- * student who leaves comes back to the first step not done: the language and the way to be spoken to are saved when
- * chosen, her look when the dressing step is left, and the welcome is done (`beeChosen`) at its end. ?tour=1 goes
- * through it again from the settings; the separate chat bee is not here, so only one QueenB is on the page
+ * spoken to, is dressed, tells what BeeSafe is, is given a name, and sets off. What is chosen is saved as the student
+ * goes on, so a student who leaves comes back to the furthest step she reached: the language and the way to be spoken
+ * to are saved when chosen, and after them the step reached (`welcomeStep`) and her look when the dressing step is
+ * left. Her name and the end of the welcome (`beeChosen`) are saved at its end. A student from before `welcomeStep`
+ * comes back to the dressing, as before. ?tour=1 goes through it again from the settings; the separate chat bee is
+ * not here, so only one QueenB is on the page
  */
 export function WelcomePage() {
   usePageStyles(SHEETS);
@@ -75,7 +86,7 @@ function Welcome({
     const tour = params.has('tour');
     return {
       steps,
-      first: tour || fresh ? 0 : steps.indexOf('dress'),
+      first: tour || fresh ? 0 : steps.indexOf(bee.player.welcomeStep ?? 'dress'),
       before: bee.look,
       again: tour && bee.player.beeChosen,
     };
@@ -86,6 +97,16 @@ function Welcome({
   const [form, setForm] = useState<AddressForm | null>(user.addressForm);
   const [formPicked, setFormPicked] = useState(false);
   const [look, setLook] = useState<FullLook>(bee.look);
+  const [beeName, setBeeName] = useState(bee.player.beeName ?? '');
+  const student = user.role === 'student';
+  /* The furthest step a student reached, to come back to; nothing is kept once the welcome was done */
+  const reached = (next: Step): Pick<UpdatePlayerRequest, 'welcomeStep'> => {
+    const saved = bee.player.welcomeStep;
+    const known = WELCOME_STEPS.find((name): name is WelcomeStep => name === next);
+    if (!student || bee.player.beeChosen || !known) return {};
+    if (saved && WELCOME_STEPS.indexOf(saved) >= WELCOME_STEPS.indexOf(known)) return {};
+    return { welcomeStep: known };
+  };
   const [pops, setPops] = useState(0);
   const [tab, setTab] = useState<DressTab>('color');
   const [tile, setTile] = useState<Tile | null>(null);
@@ -147,11 +168,14 @@ function Welcome({
         setBusy(false);
       }
     }
-    if (step === 'dress' && !sameLook(look, bee.look)) updateMe({ beeLook: look });
+    const ahead = reached(steps[index + 1] ?? step);
+    const lookChanged = step === 'dress' && !sameLook(look, bee.look);
+    if (step !== 'start' && (lookChanged || ahead.welcomeStep))
+      updateMe({ ...(lookChanged && { beeLook: look }), ...ahead });
     if (step === 'start') {
       setBusy(true);
       try {
-        await saveMe({ beeLook: look, beeChosen: true });
+        await saveMe({ beeLook: look, beeChosen: true, ...(student && { beeName: savedBeeName(beeName) }) });
       } catch {
         setFailed(true);
         setBusy(false);
@@ -254,6 +278,8 @@ function Welcome({
                 onRandom={randomLook}
                 onSkip={() => {
                   setLook(setup.before);
+                  const ahead = reached(steps[index + 1] ?? step);
+                  if (ahead.welcomeStep) updateMe(ahead);
                   goTo(index + 1);
                 }}
               />
@@ -268,7 +294,12 @@ function Welcome({
                 }}
               />
             )}
-            {step === 'start' && <ReadyStep form={speak} />}
+            {step === 'start' &&
+              (student ? (
+                <ReadyStep form={speak} name={beeName} onName={setBeeName} />
+              ) : (
+                <ReadyStep form={speak} />
+              ))}
           </div>
           {failed && <p role="alert">{t('account.failed')}</p>}
           {/* Back and on keep their places on every step; on the first, back is there but unseen */}

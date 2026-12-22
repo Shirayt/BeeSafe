@@ -18,6 +18,16 @@ export type BeeSlot = (typeof BEE_SLOTS)[number];
 /** The items the player chose. A slot that is not here shows the client's default item */
 export type BeeLook = Partial<Record<BeeSlot, string>>;
 
+/**
+ * The steps of the welcome (/welcome) a student comes back to: the language and the way to be spoken to are known by
+ * the account's address form, so only the steps after them are kept
+ */
+export const WELCOME_STEPS = ['dress', 'discover', 'start'] as const;
+export type WelcomeStep = (typeof WELCOME_STEPS)[number];
+
+/** The longest name a player gives the bee, in characters */
+export const BEE_NAME_MAX = 20;
+
 export interface Player {
   /** A UUID, made by the client */
   id: string;
@@ -30,6 +40,10 @@ export interface Player {
   beeLook: BeeLook;
   /** The player went through choosing the bee on the first visit */
   beeChosen: boolean;
+  /** The name the player gave the bee; null = QueenB */
+  beeName: string | null;
+  /** The welcome step the student reached and comes back to; null = from the dressing, or not started */
+  welcomeStep: WelcomeStep | null;
   /** Demo switch: every closet item is open, whatever the progress */
   allBeeItemsOpen: boolean;
   /** Demo switch: every stage is open, not only the next one */

@@ -85,7 +85,10 @@ export {
 } from './unit/translation.ts';
 
 export {
+  BEE_NAME_MAX,
   BEE_SLOTS,
+  WELCOME_STEPS,
+  type WelcomeStep,
   type BeeLook,
   type BeeLookPatch,
   type BeeSlot,

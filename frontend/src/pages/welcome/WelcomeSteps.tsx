@@ -1,6 +1,7 @@
 import type { AddressForm, BeeSlot } from '@beesafe/shared';
 import { useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BeeNameInput } from '../../components/BeeNameInput.tsx';
 import {
   BoltIcon,
   CheckIcon,
@@ -277,12 +278,24 @@ export function DiscoverStep({
   );
 }
 
-/** Step 5: what was chosen, under QueenB's joy */
-export function ReadyStep({ form }: { form: AddressForm }) {
+/**
+ * Step 5: what was chosen, under QueenB's joy, and for a student the name she gives her bee (`name`), saved with the
+ * end of the welcome. Left empty, she stays QueenB
+ */
+export function ReadyStep({
+  form,
+  name,
+  onName,
+}: {
+  form: AddressForm;
+  name?: string;
+  onName?: (name: string) => void;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage ?? DEFAULT_LANG;
   const language = STUDENT_LANGS.find((option) => option === lang);
-  return (
+  const nameId = useId();
+  const list = (
     <ul className="ready">
       {language && (
         <li lang={language}>
@@ -295,5 +308,16 @@ export function ReadyStep({ form }: { form: AddressForm }) {
         {t(`account.form.${form}`)}
       </li>
     </ul>
+  );
+  if (name === undefined || !onName) return list;
+  return (
+    <div className="ready-name">
+      <label htmlFor={nameId}>{t(`welcome.name.label.${form}`)}</label>
+      <BeeNameInput id={nameId} value={name} describedBy={`${nameId}-hint`} onChange={onName} />
+      <span id={`${nameId}-hint`} className="bee-name-hint">
+        {t('welcome.name.hint')}
+      </span>
+      {list}
+    </div>
   );
 }

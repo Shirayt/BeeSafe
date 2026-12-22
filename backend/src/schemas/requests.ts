@@ -4,7 +4,9 @@
  * check a request with them through parseRequest().
  */
 import {
+  BEE_NAME_MAX,
   BEE_SLOTS,
+  WELCOME_STEPS,
   GENERATION_AGE_GROUPS,
   GENERATION_LANGS,
   GENERATION_LIMITS,
@@ -90,6 +92,17 @@ export const updatePlayerBody = z.strictObject({
   currentUnitId: id.nullable().exactOptional(),
   beeLook: z.partialRecord(z.enum(BEE_SLOTS), id.nullable()).exactOptional(),
   beeChosen: z.boolean().exactOptional(),
+  /* A name, not a way to reach someone: no web address, long number, email or handle, and no control characters */
+  beeName: z
+    .string()
+    .trim()
+    .min(1)
+    .max(BEE_NAME_MAX)
+    .regex(/^[^\p{Cc}]+$/u)
+    .refine((text) => !holdsPersonalDetail(text), 'No web addresses or long numbers')
+    .nullable()
+    .exactOptional(),
+  welcomeStep: z.enum(WELCOME_STEPS).nullable().exactOptional(),
   allBeeItemsOpen: z.boolean().exactOptional(),
   allStagesOpen: z.boolean().exactOptional(),
   closetSeen: z.int().nonnegative().max(10_000).exactOptional(),

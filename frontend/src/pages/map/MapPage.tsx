@@ -29,7 +29,10 @@ const SHEETS = [...SKY_PAGE, map];
     stages. A player who has not met QueenB yet meets her first, on /welcome */
 export function MapPage() {
   const { t } = useTranslation();
-  const teacher = useQuery({ ...sessionQuery(), enabled: false }).data?.role === 'teacher';
+  const session = useQuery({ ...sessionQuery(), enabled: false }).data;
+  const teacher = session?.role === 'teacher';
+  /* The student's own name, as her account has it */
+  const name = session?.displayName.trim();
   usePageStyles(SHEETS);
   useDailyVisit();
   useBuddyPlace('map');
@@ -44,7 +47,10 @@ export function MapPage() {
       <StudentHeader />
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">
-          <main className="wrap">{teacher ? <TeacherMap bee={bee} /> : <AssignedMap bee={bee} />}</main>
+          <main className="wrap">
+            {!teacher && name && <p className="hello">{t('map.hello', { name })}</p>}
+            {teacher ? <TeacherMap bee={bee} /> : <AssignedMap bee={bee} />}
+          </main>
         </MotionConfig>
       </LazyMotion>
     </div>

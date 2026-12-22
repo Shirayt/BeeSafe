@@ -40,6 +40,15 @@ a {
   padding-bottom: max(32px, env(safe-area-inset-bottom));
 }
 
+/* The student's own name, over her units (MapPage.tsx) */
+.hello {
+  margin: 0 4px 8px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
 /* ---- The top: the units, and the one on the map (UnitCard.tsx). It scrolls with the page ---- */
 .unit {
   position: relative;
@@ -1048,4 +1057,29 @@ html.bd-docked .bd-say {
 .toast.on {
   transform: translate(-50%, 0);
   visibility: visible;
+}
+
+/* The smallest phones: the greeting and the house a little smaller, so the first stage is still mostly in sight */
+@media (max-width: 360px) {
+  .wrap {
+    padding-top: 6px;
+  }
+  .hello {
+    margin-bottom: 2px;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .house {
+    --cloud-top: 20px;
+    margin-top: 10px;
+  }
+  .house-home {
+    width: 112px;
+  }
+  .hive {
+    width: 92px;
+  }
+  .house-text {
+    padding-top: calc(var(--cloud-top) + 4px);
+  }
 }

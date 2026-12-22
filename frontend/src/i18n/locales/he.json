@@ -309,7 +309,8 @@
       "opened": "{{open}} מתוך {{total}} פריטים מיוחדים נפתחו",
       "openedNext": "{{open}} מתוך {{total}} פריטים מיוחדים נפתחו · הבא ב־{{xp, number}} XP",
       "dress": "להלביש"
-    }
+    },
+    "hello": "שלום, {{name}}!"
   },
   "closet": {
     "pageTitle": "BeeSafe · הארון של QueenB",
@@ -1079,7 +1080,15 @@
     },
     "start": "יוצאים למסע",
     "forTeachers": "מורים או צוות בית הספר?",
-    "toTeachers": "לממשק המורות"
+    "toTeachers": "לממשק המורות",
+    "name": {
+      "label": {
+        "feminine": "איך תקראי לדבורה שלך?",
+        "masculine": "איך תקרא לדבורה שלך?",
+        "neutral": "איך לקרוא לדבורה שלך?"
+      },
+      "hint": "אפשר להשאיר QueenB, ולשנות אחר כך בהגדרות"
+    }
   },
   "account": {
     "pageTitle": "BeeSafe · הגדרות חשבון",
@@ -1107,6 +1116,8 @@
     "logoutAsk": "לצאת מהחשבון?",
     "logoutText": "כל ההתקדמות שמורה בחשבון. אפשר להיכנס שוב בכל זמן.",
     "logoutYes": "כן, לצאת",
-    "cancel": "ביטול"
+    "cancel": "ביטול",
+    "beeName": "שם הדבורה",
+    "beeNameHint": "עד 20 תווים. בלי שם היא QueenB"
   }
 }

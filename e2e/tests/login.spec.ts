@@ -159,9 +159,11 @@ test('a student who leaves the welcome comes back to it where it was, and return
   await page.getByRole('button', { name: 'המשך' }).click();
   await expect(page.getByText('שלב 4 מתוך 5')).toBeVisible();
 
-  /* Left here: the look chosen was kept, and the welcome goes on from dressing her */
+  /* Left here: the welcome goes on from the step she reached, and the look chosen was kept */
   await page.goto('/');
   await expect(page).toHaveURL('/welcome');
+  await expect(page.getByText('שלב 4 מתוך 5')).toBeVisible();
+  await page.getByRole('button', { name: 'חזרה', exact: true }).click();
   await expect(page.getByText('שלב 3 מתוך 5')).toBeVisible();
   await expect(page.getByRole('button', { name: 'ורוד' })).toHaveAttribute('aria-pressed', 'true');
 

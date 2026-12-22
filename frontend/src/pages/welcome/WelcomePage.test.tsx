@@ -121,19 +121,28 @@ test('a first visit: QueenB asks the language and the way to be spoken to, is dr
   );
   await user.click(next());
 
-  /* Step 5: she sets off; the look and the welcome are saved, and the map opens */
+  /* Step 5: she is given a name, in the chosen form, and sets off; the look, the name and the welcome are saved */
   expect(await screen.findByText('שלב 5 מתוך 5')).toBeVisible();
   expect(say()).toBe(text.say.start.masculine);
+  const name = screen.getByRole('textbox', { name: text.name.label.masculine });
+  expect(name).toHaveAttribute('placeholder', 'QueenB');
+  await user.type(name, '  זוזו ');
   await user.click(screen.getByRole('button', { name: text.start }));
   await waitFor(() => {
     expect(router.state.location.pathname).toBe('/');
   });
   const saved = patches(api.changes);
-  /* Her look when the dressing was left, then everything at the end */
-  expect(Object.keys(saved[0] ?? {})).toEqual(['beeLook']);
-  expect(saved[0]).toMatchObject({ beeLook: { color: 'pink', head: 'crown', neck: 'bow' } });
+  /* Each step reached once, her look with the step after the dressing, then everything at the end */
+  expect(saved.map((change) => ('welcomeStep' in change ? change.welcomeStep : null))).toEqual([
+    'dress',
+    'discover',
+    'start',
+    null,
+  ]);
+  expect(saved[1]).toMatchObject({ beeLook: { color: 'pink', head: 'crown', neck: 'bow' } });
   expect(saved.at(-1)).toMatchObject({
     beeChosen: true,
+    beeName: 'זוזו',
     beeLook: { color: 'pink', head: 'crown', neck: 'bow', face: 'none' },
   });
   expect(api.player.beeChosen).toBe(true);
@@ -148,7 +157,7 @@ test('a student who left in the middle comes back to dressing QueenB, as she was
   expect(screen.getByRole('button', { name: 'ורוד' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('skipping the dressing keeps her look as it was, and saves nothing', async () => {
+test('skipping the dressing keeps her look as it was, and saves only the step reached', async () => {
   const api = mockStudentApi({ player: { beeChosen: false } });
   signedIn({ addressForm: 'neutral' });
   const user = userEvent.setup();
@@ -157,9 +166,34 @@ test('skipping the dressing keeps her look as it was, and saves nothing', async 
   await user.click(screen.getByRole('button', { name: text.dress.randomLabel }));
   await user.click(screen.getByRole('button', { name: text.dress.skip }));
   expect(await screen.findByText('שלב 4 מתוך 5')).toBeVisible();
-  expect(api.changes).toEqual([]);
+  expect(patches(api.changes)).toEqual([{ welcomeStep: 'discover' }]);
   await user.click(back());
   expect(screen.getByRole('button', { name: 'שמש' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a student who left after the dressing comes back to the step she reached', async () => {
+  mockStudentApi({ player: { beeChosen: false, welcomeStep: 'discover' } });
+  signedIn({ addressForm: 'feminine' });
+  renderApp('/welcome', { role: 'student' });
+  expect(await screen.findByText('שלב 4 מתוך 5')).toBeVisible();
+  expect(say()).toBe(text.say.discover.feminine);
+});
+
+test('at the last step, a name left empty keeps her QueenB, and going back saves no step again', async () => {
+  const api = mockStudentApi({ player: { beeChosen: false, welcomeStep: 'start' } });
+  signedIn({ addressForm: 'feminine' });
+  const user = userEvent.setup();
+  const { router } = renderApp('/welcome', { role: 'student' });
+  expect(await screen.findByText('שלב 5 מתוך 5')).toBeVisible();
+  await user.click(back());
+  await user.click(next());
+  await user.click(screen.getByRole('button', { name: text.start }));
+  await waitFor(() => {
+    expect(router.state.location.pathname).toBe('/');
+  });
+  const saved = patches(api.changes);
+  expect(saved).toHaveLength(1);
+  expect(saved[0]).toMatchObject({ beeChosen: true, beeName: null });
 });
 
 test('a choice pressed again is taken off', async () => {
@@ -176,7 +210,7 @@ test('a choice pressed again is taken off', async () => {
 });
 
 test('a teacher’s first sign-in asks only the language and the way to be spoken to', async () => {
-  mockStudentApi();
+  const api = mockStudentApi();
   signedIn({ addressForm: null, role: 'teacher' });
   const user = userEvent.setup();
   const { router } = renderApp('/welcome');
@@ -187,6 +221,8 @@ test('a teacher’s first sign-in asks only the language and the way to be spoke
   await waitFor(() => {
     expect(router.state.location.pathname).toBe('/teacher/dashboard');
   });
+  /* Nothing of a student's welcome is kept for her */
+  expect(patches(api.changes)).toEqual([]);
 });
 
 test('from the settings, the welcome starts again from the language, with the way back to the journey', async () => {
