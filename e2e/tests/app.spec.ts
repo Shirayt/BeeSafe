@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 import { newPlayer } from '../support/player.ts';
 
 test('the app opens in Hebrew, right to left, with the map', async ({ page, request }) => {
-  await newPlayer(page, request);
+  const player = await newPlayer(page, request);
+  /* A student who has met QueenB: a new one starts at the welcome */
+  await player.update({ beeChosen: true });
   await page.goto('/');
   await expect(page).toHaveTitle('BeeSafe · המסלול שלי');
   await expect(page.locator('html')).toHaveAttribute('lang', 'he');

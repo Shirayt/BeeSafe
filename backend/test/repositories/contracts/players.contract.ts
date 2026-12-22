@@ -20,6 +20,8 @@ export function playersRepositoryContract(setUp: SetUp): void {
         lastVisit: null,
         beeLook: {},
         beeChosen: false,
+        beeName: null,
+        welcomeStep: null,
         allBeeItemsOpen: false,
         allStagesOpen: false,
         closetSeen: 0,
@@ -46,6 +48,18 @@ export function playersRepositoryContract(setUp: SetUp): void {
       expect(updated).toEqual({ ...created, streak: 3, lastVisit: '2026-12-14', beeLook: { color: 'mint' } });
       expect(await players.findById(ID)).toEqual(updated);
       expect(await players.update('no-such-player', { streak: 1 })).toBeNull();
+    });
+
+    test('update saves the bee’s name and the welcome step, and null takes them back', async () => {
+      const { players } = await setUp();
+      await players.findOrCreate(ID);
+      const named = await players.update(ID, { beeName: 'דבורית', welcomeStep: 'discover' });
+      expect(named).toMatchObject({ beeName: 'דבורית', welcomeStep: 'discover' });
+      expect(await players.findById(ID)).toEqual(named);
+      expect(await players.update(ID, { beeName: null, welcomeStep: null })).toMatchObject({
+        beeName: null,
+        welcomeStep: null,
+      });
     });
 
     test('update changes the bee’s look by slot: a slot given as null is removed, the others stay', async () => {

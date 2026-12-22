@@ -20,23 +20,12 @@
     "unavailable": "Sign-in is temporarily unavailable. Try again later.",
     "network": "Can’t reach the server. Check your connection and try again.",
     "retry": "Try again",
-    "prompt": "How should we address you?",
-    "info": "For Hebrew and Arabic. You can skip this and change it later in account settings.",
-    "feminine": "Feminine",
-    "masculine": "Masculine",
-    "skip": "Skip",
-    "cancel": "Cancel",
-    "neutral": "Neutral wording",
-    "failed": "Couldn’t save. Please try again.",
     "account": "Account settings",
-    "settings": "Change form of address",
     "logout": "Sign out",
     "loading": "Checking session…",
     "expired": "Your session ended. Sign in again.",
     "expiredGame": "Your session ended. Unsaved game progress may have been lost. Sign in again.",
-    "continue": "Continue",
     "he": "עברית",
-    "ar": "العربية",
-    "en": "English"
+    "ar": "العربية"
   }
 }

@@ -1,0 +1,59 @@
+/* The sky of the student pages that have it: the map, the login, QueenB's welcome and the settings. Its colours are
+   in theme.css (Home Page / Unit Map); the clouds are pages/map/SkyDecor.tsx */
+body {
+  background-color: var(--sky-bottom);
+  background-image: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+/* ---- The clouds behind the page ---- */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cloud {
+  position: absolute;
+  fill: var(--cloud);
+}
+.sky .cloud {
+  opacity: 0.75;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.sky .c1 {
+  inset-inline-start: 4%;
+  top: 17%;
+  width: 190px;
+}
+.sky .c2 {
+  inset-inline-end: 5%;
+  top: 30%;
+  width: 150px;
+  animation-duration: 32s;
+}
+.sky .c3 {
+  inset-inline-start: 10%;
+  top: 56%;
+  width: 120px;
+  animation-duration: 38s;
+}
+.sky .c4 {
+  inset-inline-end: 12%;
+  top: 66%;
+  width: 200px;
+  animation-duration: 30s;
+}
+.sky .c5 {
+  inset-inline-start: 2%;
+  top: 84%;
+  width: 170px;
+  animation-duration: 34s;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(22px);
+  }
+}

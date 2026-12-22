@@ -314,12 +314,259 @@
   inline-size: 20px;
   block-size: 20px;
 }
+/* ---- The student pages' header (components/StudentHeader.tsx and StageHeader.tsx, .site-header) ----
+   One layout for the map, the closet, the certificate and the four stages, so a student finds everything in the same
+   place from page to page: the way back to the map first, then the page's own (the logo, or the unit and the stage),
+   its numbers (the streak, the XP and the certificates, or the stage's dots and XP), and at the end the tools every
+   page has, all of one size: the closet, the language, the look, and the account's settings or a stage's sound.
+   Each page gives it its colours by the variables below, in its own sheet; these are what it has when a page does not */
+.site-header {
+  --header-bg: var(--card);
+  --header-line: var(--line);
+  --tool-bg: var(--bg);
+  --tool-line: var(--line);
+  --tool-ink: var(--ink);
+  --tool-pop: var(--pop);
+  --tool-hover: var(--rule);
+  /* The tool of the page shown: the map on the map, the closet in the closet */
+  --tool-on-bg: var(--honey);
+  --tool-on-line: var(--honey-deep);
+  --tool-on-ink: var(--honey-ink-deep);
+  --tool-focus: var(--blue);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-block-size: 84px;
+  padding: 12px max(4vw, 14px);
+  border-bottom: 1.5px solid var(--header-line);
+  background: var(--header-bg);
+  color: var(--ink);
+}
+.site-header > .header-map {
+  order: -1;
+}
+/* Where QueenB's chat bee sits on a phone (queenb/buddy): empty, it takes no room. The map keeps its place (map.css) */
+.bd-slot {
+  display: contents;
+}
+/* The page's own, at the start: the logo, or the unit and the stage. It takes the room the rest does not need */
+.site-header .logo,
+.site-header .stage-title {
+  margin-inline-end: auto;
+}
+.site-header .logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 26px;
+}
+.site-header .logo svg {
+  width: 40px;
+  height: 40px;
+}
+/* The student's numbers: the streak, the XP and the certificates */
+.site-header .stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 36px;
+  font-weight: 800;
+  border: 1.5px solid var(--stat-line, var(--tool-line));
+  border-radius: 99px;
+  padding-block: 3px;
+  padding-inline: 12px 10px;
+  box-shadow: 0 3px 0 var(--tool-pop);
+  color: var(--stat-ink, var(--ink));
+}
+.site-header .stat svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--honey-ink-deep);
+}
+.site-header .stat.fire {
+  background: var(--stat-streak, var(--tool-bg));
+}
+.site-header .stat.fire svg {
+  fill: var(--stat-streak-icon, var(--honey-deep));
+}
+.site-header .stat.xp {
+  border-color: var(--honey-deep);
+  background: var(--honey);
+  color: var(--honey-ink-deep);
+}
+.site-header .stat.xp svg {
+  fill: var(--hive-cream);
+}
+.site-header .stat.cup {
+  background: var(--stat-cup, var(--tool-bg));
+}
+.site-header .stat.cup svg {
+  fill: var(--stat-cup-icon, var(--honey));
+}
+
+/* The tools: on every student page's header, and the language and the look on the login and the welcome too */
+.header-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.header-tool {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  margin: 0;
+  padding-inline: 11px;
+  border: 1.5px solid var(--tool-line, var(--line));
+  border-radius: 12px;
+  background: var(--tool-bg, var(--bg));
+  color: var(--tool-ink, var(--ink));
+  box-shadow: 0 3px 0 var(--tool-pop, var(--pop));
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.header-tool:hover {
+  background: var(--tool-hover, var(--rule));
+}
+.header-tool:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--tool-pop, var(--pop));
+}
+.header-tool:focus-visible {
+  outline: 3px solid var(--tool-focus, var(--blue));
+  outline-offset: 3px;
+}
+.header-tool svg {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+}
+/* Only the language says its name beside its icon; the others say it in their label and tooltip */
+.header-closet .header-tool-text {
+  display: none;
+}
+.header-tool[aria-current='page'] {
+  border-color: var(--tool-on-line, var(--honey-deep));
+  background: var(--tool-on-bg, var(--honey-soft));
+  color: var(--tool-on-ink, var(--ink));
+}
+.combs-fill {
+  fill: color-mix(in srgb, currentcolor 16%, transparent);
+}
+.header-sound[aria-pressed='true'] .sound-waves {
+  display: none;
+}
+.hive-icon-rings rect {
+  fill: var(--honey);
+  stroke: var(--honey-deep);
+  stroke-width: 1.2;
+}
+.hive-icon-door {
+  fill: var(--honey-wood);
+}
+/* Items opened since the closet was last seen */
+.header-new {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
+  inline-size: 12px;
+  block-size: 12px;
+  border: 2px solid var(--tool-bg, var(--bg));
+  border-radius: 50%;
+  background: var(--pink-strong);
+}
+/* The browser's own list lies over the whole tool, unseen: a finger, a pointer or the keyboard open it there */
+.header-lang select {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px; /* a phone does not zoom in when it opens */
+}
+.header-lang:has(select:focus-visible) {
+  outline: 3px solid var(--tool-focus, var(--blue));
+  outline-offset: 3px;
+}
+/* On a tablet the page's own and its numbers have the first row, and the tools a row of their own, at its end */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .site-header .header-tools {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+/* On a phone: the way to the map and the page's own in the first row, and the tools always at the end of the last */
 @media (max-width: 600px) {
-  .header-account span {
+  .header-account span,
+  .header-tool-text {
     display: none;
   }
-  .top.student-header {
-    column-gap: 8px;
+  /* Small enough that a phone's header stays in two rows, and still easy to press */
+  .header-tool {
+    min-inline-size: 40px;
+    min-block-size: 40px;
+    padding-inline: 9px;
+  }
+  .header-tools {
+    gap: 5px;
+  }
+  .site-header {
+    gap: 8px;
+    min-block-size: 0;
+    padding-block: 8px;
+  }
+  .site-header .header-tools {
+    margin-inline-start: auto;
+  }
+  .site-header .logo {
+    font-size: 22px;
+  }
+  .site-header .logo svg {
+    width: 34px;
+    height: 34px;
+  }
+  .site-header .stat {
+    min-block-size: 32px;
+    padding-inline: 10px 8px;
+  }
+}
+/* On the smallest phones the numbers and the tools still share the second row */
+@media (max-width: 360px) {
+  .site-header {
+    gap: 8px 4px;
+    padding-inline: 10px;
+  }
+  .header-tool {
+    min-inline-size: 34px;
+    min-block-size: 34px;
+    padding-inline: 6px;
+  }
+  .header-tools {
+    gap: 4px;
+  }
+  .site-header .stat {
+    gap: 3px;
+    padding-inline: 7px 6px;
+  }
+  .site-header .stat svg {
+    width: 18px;
+    height: 18px;
   }
 }
 
@@ -360,7 +607,10 @@ body {
     0 2px 4px light-dark(rgba(70, 50, 10, 0.06), rgba(0, 0, 0, 0.35)),
     0 16px 36px -18px light-dark(rgba(70, 50, 10, 0.3), rgba(0, 0, 0, 0.7));
   --focus: var(--blue-strong);
-  --opening-bg: light-dark(#f3efff, #2a2443); /* the opening message in the brief */
+  /* The opening message in the brief (every unit's): soft sky, as the home page's */
+  --opening-bg: light-dark(#eaf6fd, #1c2a44);
+  --opening-line: light-dark(#bfe0f4, #34507a);
+  --opening-heading: light-dark(#1d6f9e, #9fd2f2); /* who it is from (5.5:1, 8:1) */
   --hud-bg: light-dark(rgba(255, 255, 255, 0.78), rgba(35, 31, 54, 0.88));
   --selected-ring: light-dark(
     rgba(226, 162, 36, 0.22),
@@ -475,12 +725,173 @@ body {
   --hive-locked: light-dark(#f2f0e9, #2b2740);
   --hive-locked-line: light-dark(#d9d3c4, #484163);
   --hive-shadow: light-dark(rgba(120, 85, 10, 0.24), rgba(0, 0, 0, 0.5));
-  /* QueenB's house: straw rings, a wooden door, and the cloud it stands on */
+  /* QueenB's house: straw rings, a wooden door, and the cloud it floats on */
   --hive-straw: #ffe08a;
   --house-wood: #c08039;
   --house-wood-dark: #8a5526;
   --house-cloud: light-dark(#fffdf8, #26304f);
   --house-shadow: light-dark(rgba(70, 130, 175, 0.2), rgba(0, 0, 0, 0.4));
+  /* The row of units: the cells right on the sky, the chosen one on pale honey, quiet blue-grey chevrons */
+  --unit-selected: light-dark(#fff4d2, rgba(255, 217, 90, 0.13));
+  --unit-hover: light-dark(rgba(255, 255, 255, 0.55), rgba(190, 215, 250, 0.08));
+  --unit-chevron: light-dark(#5b7590, #a9bfd8); /* an arrow that works (4.6:1 on the sky, 7:1) */
+  --unit-chevron-off: light-dark(rgba(91, 117, 144, 0.3), rgba(169, 191, 216, 0.28));
+  --unit-chevron-hover: light-dark(rgba(91, 117, 144, 0.12), rgba(169, 191, 216, 0.14));
+  --unit-track: light-dark(rgba(91, 117, 144, 0.16), rgba(169, 191, 216, 0.18)); /* the bar under the row */
+  --unit-thumb: light-dark(#e2b552, #c99a3a); /* muted gold */
+}
+
+/* ---- Entry pages: the login, QueenB's welcome and the account settings (styles/entry.css) ----
+   The sky and the honey of the home page (above). Only what those do not have: */
+:root {
+  --entry-card: light-dark(rgba(255, 255, 255, 0.94), rgba(35, 31, 54, 0.94)); /* the card over the sky */
+  --entry-bubble: light-dark(#fff, #2a3556); /* QueenB's speech bubble */
+  --entry-muted: light-dark(#e8edf3, #2c3350); /* a button that cannot be pressed yet */
+  --entry-muted-ink: light-dark(#5f6b7e, #9aa4c0); /* its text (4.9:1, 5.6:1) */
+  --entry-danger: light-dark(#b3261e, #ff9b93); /* signing out: its text and border (6.5:1, 7.4:1) */
+  --entry-danger-soft: light-dark(#fdeeed, #3b2228);
+  /* Signing out (the settings and its question): a soft, muted red */
+  --logout-bg: light-dark(#f9e6e3, #3a2529);
+  --logout-hover: light-dark(#f4d9d5, #452c31);
+  --logout-line: light-dark(#e4b7b1, #6e4046);
+  --logout-ink: light-dark(#9a3f38, #f0b3ad); /* its text (6.1:1, 7.5:1) */
+  --entry-scrim: light-dark(rgba(29, 52, 82, 0.42), rgba(0, 0, 0, 0.62)); /* behind the sign-out question */
+  --avatar-bg: light-dark(#fff1c4, #3b3221); /* the student's QueenB in the settings: a soft honey hexagon */
+  --avatar-line: light-dark(#e8b83d, #8a6a2a); /* and its golden border */
+}
+
+/* ---- QueenB Wardrobe: inside QueenB's house (pages/closet/closet.css) ----
+   The home page is the sky outside; the closet is the room inside, of honeycomb walls, light wood and cream. The sheet
+   gives these to the shared names (--card, --ink, --line…) on its own page only, so no other page changes. Dark mode
+   is the same room at night: dark brown wood, muted honey and dark cream. */
+:root {
+  /* The room: cream walls, and a honeycomb on them that is barely seen */
+  --wardrobe-room: light-dark(#fbf4e4, #1f1811);
+  --wardrobe-room-deep: light-dark(#f4e6c8, #17110b);
+  --wardrobe-comb: light-dark(rgba(196, 140, 52, 0.16), rgba(232, 184, 106, 0.08));
+  --wardrobe-comb-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 1 54 16v30L28 61 2 46V16zM28 61v36' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E");
+  /* What stands in it: cards, text, borders and shadows */
+  --wardrobe-card: light-dark(#fffaf0, #2e241a);
+  --wardrobe-ink: light-dark(#4a3217, #f6e7cc);
+  --wardrobe-soft: light-dark(#7a5a35, #d2b78f); /* 6:1 and 7:1 on the cards */
+  --wardrobe-line: light-dark(#ead7b0, #554230);
+  --wardrobe-rule: light-dark(#f5ead2, #3a2e21);
+  --wardrobe-pop: light-dark(rgba(140, 95, 30, 0.18), rgba(0, 0, 0, 0.4));
+  --wardrobe-shadow: light-dark(rgba(110, 70, 20, 0.2), rgba(0, 0, 0, 0.5));
+  --wardrobe-icon: light-dark(#9a6a2e, #e8b86a); /* the outline icons of the categories */
+  --wardrobe-selected: light-dark(#fff0b8, #4d3b17); /* the chosen category and item */
+  --wardrobe-selected-line: light-dark(#e2a224, #c99a3c);
+  /* The check on the item worn: dark brown on honey, which is as bright in dark mode */
+  --wardrobe-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c3b08' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --wardrobe-locked: light-dark(#f1eadc, #262019);
+  /* The wardrobe: light wood, and the darker wood of its edges and shelves */
+  --wardrobe-wood: light-dark(#e3bb85, #6e4a2c);
+  --wardrobe-wood-light: light-dark(#f0d4a6, #85603c);
+  --wardrobe-wood-dark: light-dark(#b98446, #4c311c);
+  --wardrobe-back: light-dark(#fdf5e4, #251d15); /* the inside of the wardrobe, behind the items */
+  /* The dressing corner: a mirror framed in wood, and a warm rug under QueenB */
+  --wardrobe-glass: light-dark(#eef6f5, #2a3238);
+  --wardrobe-glass-deep: light-dark(#d9eaea, #222a30);
+  --wardrobe-glass-shine: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.08));
+  --wardrobe-rug: light-dark(#f4b26c, #8a5230);
+  --wardrobe-rug-edge: light-dark(#e3904a, #6c3c22);
+  --wardrobe-rug-stitch: light-dark(rgba(255, 248, 230, 0.8), rgba(255, 220, 170, 0.35));
+  --wardrobe-bubble: light-dark(#fff, #3a2e21);
+  /* The header on this page: cream, with honey, beige and amber for its numbers */
+  --wardrobe-header: light-dark(#fff8ea, #271e15);
+  --wardrobe-streak: light-dark(#ffd7a8, #5b3a1c); /* the streak: warm amber */
+  --wardrobe-streak-icon: light-dark(#e0782a, #ffad5e);
+  --wardrobe-cup: light-dark(#f2e2c0, #43341f); /* the certificates: beige */
+  --wardrobe-cup-icon: light-dark(#c99a3c, #e8c070);
+}
+
+/* ---- The new-items dialog of the stages (pages/stage/kit/stage-queenb.css, .qbu) ----
+   Cream and honey, as QueenB's house; the honey itself is --honey, --honey-deep, --honey-soft and --honey-line */
+:root {
+  --reward-scrim: light-dark(rgba(74, 50, 18, 0.45), rgba(0, 0, 0, 0.62));
+  --reward-card: light-dark(#fffaf0, #2a2117);
+  --reward-glow: light-dark(#ffefb8, #4a3a1a); /* the soft light behind QueenB */
+  --reward-ink: light-dark(#4a3217, #f6e7cc);
+  --reward-comb: light-dark(rgba(226, 162, 36, 0.2), rgba(255, 217, 90, 0.12));
+  --reward-comb-line: light-dark(rgba(226, 162, 36, 0.45), rgba(255, 217, 90, 0.3));
+  --reward-sparkle: light-dark(#f2b233, #ffd95a);
+  --reward-shadow: light-dark(rgba(110, 70, 20, 0.28), rgba(0, 0, 0, 0.6));
+  /* "Later": the quietest of the three */
+  --reward-quiet: light-dark(#f3ede1, #352a1e);
+  --reward-quiet-line: light-dark(#e2d6bf, #4d3e2c);
+  --reward-quiet-ink: light-dark(#6b5434, #d8c6a6); /* 6:1, 7:1 */
+}
+
+/* ---- The stages' header (styles/stage-header.css): cream and honey, as their games ---- */
+:root {
+  --stage-header-bg: light-dark(#fffdf7, #211d2f);
+  --stage-header-line: light-dark(#f0e2bd, #3a3352);
+  --stage-tool-bg: light-dark(#fff8e6, #2b2540);
+  --stage-tool-line: light-dark(#f0d48a, #4b4266);
+  --stage-tool-ink: light-dark(#5c3b08, #ffe7a3);
+  --stage-tool-pop: light-dark(rgba(170, 120, 20, 0.2), rgba(0, 0, 0, 0.35));
+  --stage-tool-hover: light-dark(#fff1c4, #3a3352);
+  --stage-dot-done: light-dark(#bfe6d0, #2f6a4f); /* a stage done: soft green */
+  --stage-dot-done-line: light-dark(#87c4a0, #4c8f6c);
+}
+
+/* ---- The certificate page (pages/certificate/certificate.css): the home page's sky, the entry pages' card, and gold
+   for the achievement. The certificate itself (certificate.ts) has its own colours, one value each: it is light paper
+   in both looks, ready to print ---- */
+:root {
+  --cert-gold: light-dark(#fff1c4, #3b3221); /* "the unit is done" */
+  --cert-gold-line: light-dark(#e8b83d, #8a6a2a);
+  --cert-gold-ink: light-dark(#6b4a0c, #ffe7a3);
+  --cert-spark: light-dark(#f2b233, #ffd95a);
+  --certificate-paper: #fffdf6; /* warm ivory */
+  --certificate-band: #f8ebc4; /* the band of the frame, and its honeycomb */
+  --certificate-comb: rgba(190, 138, 34, 0.3);
+  --certificate-frame: #d6a23a; /* gold */
+  --certificate-frame-deep: #b07d1e;
+  --certificate-ink: #2f2a3d;
+  --certificate-soft: #6b6478;
+  --certificate-name: #8a5a12; /* warm golden brown */
+  --certificate-honey: #fff1c4;
+  --certificate-honey-line: #ecc56a;
+  --certificate-sky: #e6f4fd;
+  --certificate-sky-line: #a9d4ef;
+  --certificate-medal: #f5c24a;
+  --certificate-medal-light: #fde3a0;
+  --certificate-medal-ink: #5c3b08;
+}
+
+/* ---- QueenB's chat (queenb/buddy/buddy.css, .bdp): a plain messaging app in honey and cream. Her messages are
+   white, the student's soft honey ---- */
+:root {
+  --chat-panel: light-dark(#fffdf7, #231f36); /* the panel, behind the field and the notice */
+  --chat-line: light-dark(#eadfc6, #463d58); /* subtle beige borders */
+  --chat-shadow: 0 14px 36px -14px light-dark(rgba(90, 60, 10, 0.35), rgba(0, 0, 0, 0.7));
+  --chat-head: light-dark(#ffe7a0, #3b3221); /* soft honey */
+  --chat-head-ink: light-dark(#4a2f0a, #ffe7a3);
+  --chat-head-soft: light-dark(#7a5418, #d9c48e); /* where she is, under her name (5.6:1, 8:1) */
+  --chat-head-hover: light-dark(rgba(122, 84, 24, 0.12), rgba(255, 231, 163, 0.14));
+  --chat-avatar: light-dark(#fff, #2b2640);
+  --chat-bg: light-dark(#fff8e8, #1b1829); /* the conversation: plain warm cream */
+  --chat-ink: light-dark(#2d2545, #f6f3ff);
+  --chat-ink-soft: light-dark(#6b6478, #b9b2cc);
+  --chat-in: light-dark(#fff, #2d2842); /* her messages */
+  --chat-in-line: light-dark(#efe3c8, #423b58);
+  --chat-out: light-dark(#ffe9a8, #4a3d1c); /* the student's */
+  --chat-out-line: light-dark(#f0d48a, #6b5a2c);
+  --chat-safe: light-dark(#ffe9ee, #3d2232); /* a safety answer */
+  --chat-safe-line: light-dark(#e58aa5, #8a3a55);
+  /* The call to make first, with --chat-call-ink on it */
+  --chat-call: light-dark(#b3214f, #e85d86);
+  --chat-call-ink: light-dark(#fff, #1b1829);
+  --chat-chip: light-dark(#fff8e6, #2b2640); /* the questions ready to press */
+  --chat-chip-line: light-dark(#ecc56a, #6b5a2c);
+  --chat-chip-ink: light-dark(#6b4a0c, #ffe7a3);
+  --chat-chip-hover: light-dark(#fff1c4, #3b3221);
+  --chat-field: light-dark(#fff, #1b1829);
+  --chat-focus: light-dark(#e2a224, #ffd95a); /* a soft honey ring */
+  --chat-send: #ffd95a; /* honey, the same in both looks */
+  --chat-send-line: #e2a224;
+  --chat-send-ink: #5c3b08;
 }
 
 /* ---- The Bee Kingdom's brief (stage 2): the floating islands of its world, as bright in dark mode ---- */

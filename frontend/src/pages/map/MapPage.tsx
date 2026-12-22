@@ -3,6 +3,7 @@ import { domAnimation, LazyMotion, m, MotionConfig } from 'motion/react';
 import { useState } from 'react';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Navigate } from 'react-router';
 import { currentUnitQuery, unitsQuery } from '../../api/units.ts';
 import { sessionQuery } from '../../api/session.ts';
 import { StudentHeader } from '../../components/StudentHeader.tsx';
@@ -12,11 +13,9 @@ import { DEFAULT_LANG } from '../../i18n/languages.ts';
 import { isUnitFinished } from '../../lib/finished-units.ts';
 import { useBuddyPlace } from '../../queenb/buddy/use-buddy.ts';
 import { useBee } from '../../queenb/use-bee.ts';
-import { STUDENT_PAGE } from '../../styles/sheets.ts';
-import mapExtra from './map-extra.css?inline';
+import { SKY_PAGE } from '../../styles/sheets.ts';
 import map from './map.css?inline';
 import { MapTools } from './MapTools.tsx';
-import { Onboarding } from './Onboarding.tsx';
 import { QueenHouse } from './QueenHouse.tsx';
 import { Sky } from './SkyDecor.tsx';
 import { StagePath } from './StagePath.tsx';
@@ -24,32 +23,36 @@ import { UnitCard } from './UnitCard.tsx';
 import { stageScores, stageStates, unitsOnMap } from './units-on-map.ts';
 import { useNewlyDone } from './use-newly-done.ts';
 
-const SHEETS = [...STUDENT_PAGE, map, mapExtra];
+const SHEETS = [...SKY_PAGE, map];
 
-/** / : the player's current unit and its stages, the way to QueenB's closet, and QueenB herself on the first visit */
+/** / : the player's units, QueenB's house (the way to her closet, which the header has too) and the current unit's
+    stages. A player who has not met QueenB yet meets her first, on /welcome */
 export function MapPage() {
   const { t } = useTranslation();
-  const teacher = useQuery({ ...sessionQuery(), enabled: false }).data?.role === 'teacher';
+  const session = useQuery({ ...sessionQuery(), enabled: false }).data;
+  const teacher = session?.role === 'teacher';
+  /* The student's own name, as her account has it */
+  const name = session?.displayName.trim();
   usePageStyles(SHEETS);
   useDailyVisit();
   useBuddyPlace('map');
   const bee = useBee();
   const { player } = bee;
-  const onboarding = !player.beeChosen;
 
+  if (!player.beeChosen) return <Navigate to="/welcome" replace />;
   return (
     <div className="home">
       <title>{t('map.pageTitle')}</title>
       <Sky />
-      <StudentHeader inert={onboarding} />
+      <StudentHeader />
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user">
-          <main className="wrap" inert={onboarding}>
+          <main className="wrap">
+            {!teacher && name && <p className="hello">{t('map.hello', { name })}</p>}
             {teacher ? <TeacherMap bee={bee} /> : <AssignedMap bee={bee} />}
           </main>
         </MotionConfig>
       </LazyMotion>
-      {onboarding && <Onboarding bee={bee} teacher={teacher} />}
     </div>
   );
 }
@@ -78,13 +81,12 @@ function TeacherMap({ bee }: { bee: MapBee }) {
   return <UnitMap bee={bee} listed={listed} current={current} teacher />;
 }
 
-/* Only the opacity: a map that also moved would be measured in the wrong place (use-show-current) */
+/* Only the opacity: a map that also moved would be measured in the wrong place (useTrail, use-show-current) */
 const FADE = { duration: 0.28, ease: 'easeOut' } as const;
 
 /**
- * Three parts that fill the screen: the unit's card, the map, and QueenB's house. Only the map scrolls. The card stays as
- * it is when another unit is chosen, with the focus in its row; the map is keyed by the unit, so it starts fresh and
- * fades in
+ * The unit's card, QueenB's house, and the map under them, in one page that scrolls. The card stays as it is when another unit is chosen,
+ * with the focus in its row; the map is keyed by the unit, so it starts fresh and fades in
  */
 function UnitMap({
   bee,
@@ -107,8 +109,12 @@ function UnitMap({
   return (
     <>
       <UnitCard units={units} current={current} scores={scores} canSwitch={!teacher} doneBefore={before} />
+      {/* On a wide screen, the room beside the units down the whole page, where the house stays in sight (map.css) */}
+      <div className="house-rail">
+        <QueenHouse bee={bee} />
+      </div>
       <m.div
-        className="map-scroll"
+        className="unit-map"
         key={current.unit.id}
         initial={switched && { opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -125,7 +131,6 @@ function UnitMap({
         />
         <MapTools unitId={current.unit.id} allOpen={player.allStagesOpen} teacher={teacher} />
       </m.div>
-      <QueenHouse bee={bee} />
     </>
   );
 }

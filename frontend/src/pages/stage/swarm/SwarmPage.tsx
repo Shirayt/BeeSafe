@@ -27,8 +27,7 @@ import { SwarmArena } from './SwarmArena.tsx';
 import type { Sprites } from './swarm-draw.ts';
 import { SwarmEnd } from './SwarmEnd.tsx';
 import { bloomsOpen, collectXp, LEVELS, SwarmGame, type SwarmEvent, type SwarmResult } from './swarm-game.ts';
-import { ThemeButton } from './ThemeButton.tsx';
-import { useThemeSwitch } from './use-theme-switch.ts';
+import { useThemeSwitch } from '../../../hooks/use-theme-switch.ts';
 
 const SHEETS = stageSheets(page);
 
@@ -241,9 +240,7 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
         onHelp={(open) => {
           if (open) pause();
         }}
-      >
-        <ThemeButton dark={theme.dark} onToggle={theme.toggle} />
-      </StageHeader>
+      />
       <main className="stage">
         {phase === 'brief' && (
           <div className="brief-scene" id="briefScene">

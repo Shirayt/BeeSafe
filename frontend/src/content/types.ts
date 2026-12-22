@@ -1,18 +1,7 @@
 import type { AppId, BeeSlot, FriendGender, StageGuide, StageNumber } from '@beesafe/shared';
-import type { Expression } from '../queenb/drawing.ts';
 
 /** What people see about a stage (@beesafe/shared GAME_GUIDES). Its number is its place in the list */
 export type StageText = StageGuide;
-
-/** One step of QueenB's first-visit onboarding on the map */
-export interface OnboardingStep {
-  say: string;
-  /** The slot chosen in this step; none = she only talks */
-  kind?: 'color' | 'head' | 'neck';
-  expression?: Expression;
-  /** The text of the button that goes on; without it, "continue" */
-  next?: string;
-}
 
 /** What QueenB says */
 export interface QueenBLines {
@@ -20,7 +9,6 @@ export interface QueenBLines {
   mapLines: readonly string[];
   /** On the map, when every stage is done */
   unitFinished: string;
-  onboarding: readonly OnboardingStep[];
   /** When she is dressed in an item: one of these, at random, by slot */
   closet: Record<BeeSlot, readonly string[]>;
   /** At the top of each stage's brief, when the stage has no `opening` of its own */

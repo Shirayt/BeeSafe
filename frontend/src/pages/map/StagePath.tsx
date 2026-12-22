@@ -34,8 +34,8 @@ export interface StagePathProps {
 const SWING = 0.6;
 
 /**
- * The bee's flight behind the cells: out of the top of each one, around through the open sky at its side, and into the
- * side of the next. The cells are close together, so it swings out by part of the way to the next one to be seen. Measured after layout, and again whenever the path or a row changes size
+ * The bee's flight behind the cells: out of the bottom of each one, around through the open sky at its side, and into
+ * the side of the next one under it. The cells are close together, so it swings out by part of the way to the next one to be seen. Measured after layout, and again whenever the path or a row changes size
  */
 function useTrail(path: RefObject<HTMLDivElement | null>): string | null {
   const [trail, setTrail] = useState<string | null>(null);
@@ -76,7 +76,7 @@ function useTrail(path: RefObject<HTMLDivElement | null>): string | null {
 /* The shake of the certificate, which is not a stage: it has no number of its own */
 const CERTIFICATE_STOP = STAGE_COUNT + 1;
 
-/* The bee waits for the next stage to open, then flies up to it from the one just finished */
+/* The bee waits for the next stage to open, then flies down to it from the one just finished, above it */
 const FLIGHT = { duration: 1, delay: 1.1, ease: [0.4, 0, 0.2, 1] } as const;
 
 /** QueenB beside the stop that is next, with her line */
@@ -95,7 +95,7 @@ function Companion({
   return (
     <m.span
       className="buddy"
-      initial={arrives ? { opacity: 0, y: 110 } : false}
+      initial={arrives ? { opacity: 0, y: -110 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={FLIGHT}
     >
@@ -110,9 +110,8 @@ function Companion({
 }
 
 /**
- * The unit's stages as cells of honeycomb, from the first one at the bottom up to the certificate: each one opens its
- * stage, or shakes when it is still locked. In the document they are in the order they are played; the sheet turns
- * the column over
+ * The unit's stages as cells of honeycomb, from the first one at the top down to the certificate, in the order they
+ * are played: each one opens its stage, or shakes when it is still locked
  */
 export function StagePath({ unitId, states, done, fresh, look, finished, allOpen }: StagePathProps) {
   const { t } = useTranslation();

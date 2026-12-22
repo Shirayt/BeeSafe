@@ -10,14 +10,6 @@ export const queenb: QueenBLines = {
   /* The line next to the next stage on the map, in stage order */
   mapLines: ['בואי נתחיל בחקירה!', 'קדימה לממלכה שלי!', 'מכונת הזמן מחכה לך', 'חברה צריכה אותך'],
   unitFinished: 'סיימת את כל היחידה!',
-  /* The first visit: say = what she says · kind = what is chosen · expression = her face · next = the button */
-  onboarding: [
-    { say: 'היי! אני QueenB. אני אלווה אותך לאורך כל המסע ברשת.', expression: 'joy', next: 'נעים להכיר' },
-    { say: 'רוצה לבחור לי צבע? אפשר לשנות את הסטייל שלי בכל זמן!', kind: 'color' },
-    { say: 'ומה אני חובשת על הראש?', kind: 'head', expression: 'think' },
-    { say: 'ואביזר אחד אחרון. מה מתאים לי?', kind: 'neck' },
-    { say: 'מושלם! ככה אני מוכנה לצאת איתך לדרך.', expression: 'joy', next: 'יוצאות לדרך' },
-  ],
   /* What she says about an item she was dressed in, by slot */
   closet: {
     color: ['צבע חדש, אני מרגישה חדשה!', 'איזה יופי של צבע', 'מתאים לי, נכון?'],
