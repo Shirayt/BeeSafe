@@ -60,12 +60,12 @@ export function AppBar({
   );
 }
 
-/** A chat's profile picture: its photo, or its initial on its position's tone */
+/** A chat's profile picture: its photo, or its initial on its position's tone. A photo has no tone behind it */
 export function Avatar({ thread, pictures }: { thread: CaseThread; pictures: StoryPictures }) {
   const photo = threadPhoto(pictures, thread);
   if (photo)
     return (
-      <span className="ava" data-tone={thread.tone}>
+      <span className="ava">
         <Visual name={photo} pictures={pictures} className="photo-fill" />
       </span>
     );

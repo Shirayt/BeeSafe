@@ -28,7 +28,7 @@ export interface ProblemParamsV5 {
   'out-of-range': { min: number; max: number };
   'not-allowed': { allowed: (string | number | boolean)[] };
   /** A value written in a form it must have: an ID in English, a date as 14.03, a time as 18:05 */
-  'bad-format': { expected: 'id' | 'date' | 'time' | 'color' | 'iso-date' };
+  'bad-format': { expected: 'id' | 'date' | 'time' | 'iso-date' };
   'unknown-field': { suggestion?: string };
   /** A field the catalog has, for another type of item */
   'not-for-type': { type: ItemTypeId };
