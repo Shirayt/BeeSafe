@@ -1,5 +1,6 @@
-/* The time machine (stage 3): a camera screen drawn in PixiJS, and QueenB's guide and buttons beside it.
-   The colours and fonts are the theme's (styles/theme.css); only the screen's own frame is written here */
+/* The time machine (stage 3): QueenB's hive on a cloud. Its door is a camera screen drawn in PixiJS, and her guide and
+   the buttons are beside it. The colours and fonts are the theme's (styles/theme.css), the sky and the hive those of
+   the home page (map/map.css) */
 button,
 input {
   font: inherit;
@@ -42,116 +43,131 @@ input:focus-visible {
 }
 
 .stage {
-  padding: clamp(14px, 3vw, 32px) max(3vw, 10px) 48px;
-  max-width: 1080px;
+  padding: 14px max(3vw, 10px) 32px;
+  max-width: 1120px;
   margin: 0 auto;
+  overflow-x: clip;
 }
 
-/* ---- The machine: a honey device, its parts on one side, the screen, and the guide and buttons ---- */
+/* ---- The machine: the hive, with the window over the door, the dial and the jar on its two sides, and the guide and
+   the buttons in the open sky beside it ---- */
 .machine {
+  /* The screen is as wide as the height left for it allows, so the whole hive is in view */
+  --screen: clamp(250px, calc((100dvh - 334px) * 0.643), 360px);
   position: relative;
   display: grid;
-  grid-template-columns: 172px auto minmax(0, 1fr);
+  grid-template-columns: 128px auto 128px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   grid-template-areas:
-    'top top top'
-    'parts screen side';
-  gap: 18px;
-  align-items: start;
-  margin-block-start: 30px;
-  padding: 16px 18px 20px;
-  border: 2px solid var(--honey-line);
-  border-radius: 28px;
-  background: var(--surface-warm);
-  box-shadow:
-    var(--lift),
-    inset 0 -6px 0 var(--honey-soft);
-}
-/* The screws in its corners */
-.machine::before,
-.machine::after {
-  content: '';
-  position: absolute;
-  inset-block-end: 10px;
-  inline-size: 9px;
-  block-size: 9px;
-  border-radius: 50%;
-  background: var(--honey-line);
-}
-.machine::before {
-  inset-inline-start: 12px;
-}
-.machine::after {
-  inset-inline-end: 12px;
+    '. photo . side'
+    'dial screen jar side';
+  column-gap: 8px;
+  justify-items: center;
+  padding-block-end: 34px;
 }
 
-.device-top {
-  grid-area: top;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+/* ---- The hive: rings of straw, one over the other, narrow at the roof ---- */
+.hive {
+  grid-column: 1 / 4;
+  grid-row: 1 / 3;
   position: relative;
+  inline-size: 100%;
+  margin-block: 22px -16px;
 }
-.plate {
-  padding: 4px 14px;
-  border: 1.5px solid var(--honey-line);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--honey-ink);
-  font-weight: 800;
-}
-.model {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--honey-ink);
-}
-/* The antenna and its light: dim, blinking honey while the week runs, green while the microphone listens */
-.antenna {
+.hive-rings {
   position: absolute;
-  inset-block-end: calc(100% + 16px);
-  inset-inline-start: 36px;
-  inline-size: 3px;
-  block-size: 26px;
-  background: var(--honey-ink);
-  border-radius: 2px;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-.antenna::after {
-  content: '';
+.hive-rings span {
+  flex: 1;
+  margin-block-end: -7px;
+  border: 2.5px solid var(--honey-deep);
+  border-radius: 40px;
+  background: var(--honey);
+  box-shadow: inset 0 -7px 0 color-mix(in srgb, var(--honey-deep) 22%, transparent);
+}
+.hive-rings span:nth-child(even) {
+  background: var(--hive-straw);
+}
+.hive-rings span:nth-child(1) {
+  inline-size: 50%;
+}
+.hive-rings span:nth-child(2) {
+  inline-size: 74%;
+}
+.hive-rings span:nth-child(3) {
+  inline-size: 89%;
+}
+.hive-rings span:nth-child(4) {
+  inline-size: 97%;
+}
+.hive-rings span:nth-child(n + 5) {
+  inline-size: 100%;
+}
+.hive-rings span:nth-child(8) {
+  inline-size: 95%;
+}
+.hive-roof {
   position: absolute;
-  inset-block-start: -12px;
-  inset-inline-start: -6px;
-  inline-size: 15px;
-  block-size: 15px;
-  border-radius: 50%;
-  border: 2px solid var(--honey-ink);
-  background: var(--comb-empty);
+  inset-block-start: -10px;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: 62%;
 }
-.machine[data-phase='play'] .antenna::after {
-  background: var(--honey-deep);
-  animation: blink 1.2s steps(2) infinite;
+.hive-honey {
+  fill: var(--hive-rich);
+  stroke: var(--honey-deep);
+  stroke-width: 0.7;
 }
-.machine[data-mic='listening'] .antenna::after {
-  background: var(--mint);
-  animation: none;
+.hive-shine {
+  fill: none;
+  stroke: var(--hive-shine);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
-@keyframes blink {
-  50% {
-    opacity: 0.35;
-  }
+.hive-cloud {
+  position: absolute;
+  inset-block-end: -30px;
+  inset-inline-start: -5%;
+  inline-size: 110%;
+  block-size: 92px;
+  filter: drop-shadow(0 6px 8px var(--house-shadow));
+}
+.hive-cloud path {
+  fill: var(--house-cloud);
 }
 
-/* ---- The screen in its bezel: the canvas is 360 × 560 and shrinks to the width it has ---- */
+/* ---- The door: a wooden arch with the machine's sign, and the screen in it. The canvas is 360 × 560 and shrinks to
+   the width it has ---- */
 .bezel {
   grid-area: screen;
-  inline-size: min(372px, 100%);
-  padding: 6px;
-  border-radius: 26px;
-  background: var(--honey-wood);
-  box-shadow: 0 6px 0 var(--honey-line);
+  position: relative;
+  align-self: start;
+  inline-size: calc(var(--screen) + 24px);
+  padding: 9px 12px 12px;
+  border: 2.5px solid var(--house-wood-dark);
+  border-radius: 50% 50% 20px 20px / 84px 84px 20px 20px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 44px, var(--house-wood-dark) 44px 45.5px),
+    var(--house-wood);
+  text-align: center;
+}
+.plate {
+  display: inline-block;
+  margin-block-end: 8px;
+  padding: 3px 18px;
+  border: 2px solid var(--house-wood-dark);
+  border-radius: 999px;
+  background: var(--hive-cream);
+  color: var(--honey-ink-deep);
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
+  font-weight: 600;
 }
 .screen {
-  border-radius: 20px;
+  border-radius: 14px;
   overflow: hidden;
   background: var(--machine-screen);
 }
@@ -162,47 +178,110 @@ input:focus-visible {
 }
 
 /* ---- The parts ---- */
-.parts {
-  grid-area: parts;
-  user-select: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
 .part {
+  position: relative;
   margin: 0;
-  padding: 8px;
-  border: 1.5px solid var(--honey-line);
-  border-radius: 16px;
-  background: var(--card);
+  user-select: none;
   text-align: center;
 }
 .part figcaption {
   margin-block-start: 4px;
   font-size: 13px;
   font-weight: 800;
-  color: var(--honey-ink);
+  line-height: 1.25;
+  color: var(--honey-ink-deep);
+}
+.dial,
+.jar {
+  align-self: center;
+}
+.dial {
+  grid-area: dial;
 }
 
-/* The photo: a polaroid; the rain fades and the sun rises as --clear goes from 0 to 1 */
+/* The jar: honey rises in the glass */
+.jar {
+  grid-area: jar;
+  inline-size: 92px;
+}
+.jar-glass {
+  position: relative;
+}
+.jar svg {
+  display: block;
+  inline-size: 100%;
+}
+.jar-back {
+  fill: var(--hive-cream);
+}
+.jar-honey {
+  fill: var(--hive-rich);
+  transition: translate 0.6s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.jar-edge {
+  fill: none;
+  stroke: var(--house-wood-dark);
+  stroke-width: 2.5;
+}
+.jar-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.jar-lid {
+  fill: var(--house-wood);
+  stroke: var(--house-wood-dark);
+  stroke-width: 2.5;
+}
+#lamps {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--honey-ink-deep);
+  animation: pop 0.25s ease-out;
+}
+
+/* The photo from the future, the hive's round window; the rain fades and the sun rises as --clear goes from 0 to 1 */
 .photo {
-  rotate: -2deg;
-  padding-block-end: 4px;
+  grid-area: photo;
+  margin-block-end: 8px;
 }
 .photo-sky {
   position: relative;
+  inline-size: 104px;
   block-size: 104px;
+  margin-inline: auto;
   overflow: hidden;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--honey-soft) calc(var(--clear) * 100%), var(--rain-sky));
+  border: 6px solid var(--house-wood);
+  outline: 2.5px solid var(--house-wood-dark);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sky-fill) calc(var(--clear) * 100%), var(--rain-sky));
   transition: background 0.6s;
 }
 .photo-sky svg {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: -6px;
+  inset-block-end: -8px;
   margin-inline: auto;
-  block-size: 96px;
+  block-size: 78px;
+}
+.photo figcaption {
+  position: absolute;
+  inset-block-end: -7px;
+  inset-inline: -30px;
+  inline-size: fit-content;
+  margin: 0 auto;
+  padding: 1px 10px;
+  border: 1.5px solid var(--house-wood-dark);
+  border-radius: 999px;
+  background: var(--hive-cream);
+  font-size: 12px;
+  white-space: nowrap;
 }
 .sun {
   position: absolute;
@@ -233,45 +312,6 @@ input:focus-visible {
   }
 }
 
-/* The tape: its reels turn while the week runs */
-.tape svg {
-  display: block;
-  inline-size: 100%;
-}
-.tape-body {
-  fill: var(--honey-wood);
-}
-.tape-label {
-  fill: var(--honey);
-}
-.tape-name {
-  font-size: 10px;
-  font-weight: 800;
-  fill: var(--honey-wood);
-}
-.tape-window {
-  fill: var(--machine-screen);
-}
-.tape-roll {
-  fill: var(--honey-deep);
-  transition: r 0.6s;
-}
-.reel circle {
-  fill: var(--comb-empty);
-}
-.reel path {
-  stroke: var(--honey-wood);
-  stroke-width: 3;
-}
-.tape[data-running='true'] .reel {
-  animation: spin 2.4s linear infinite;
-}
-@keyframes spin {
-  to {
-    rotate: -360deg;
-  }
-}
-
 /* The dial: the notches round it, the knob with its needle, and the day in the middle */
 .dial-face {
   position: relative;
@@ -279,8 +319,8 @@ input:focus-visible {
   block-size: 112px;
   margin-inline: auto;
   border-radius: 50%;
-  background: var(--honey-soft);
-  border: 3px solid var(--honey-deep);
+  background: var(--house-wood);
+  border: 3px solid var(--house-wood-dark);
   touch-action: none;
 }
 .notch {
@@ -297,7 +337,7 @@ input:focus-visible {
   inset-inline: 0;
   block-size: 9px;
   border-radius: 2px;
-  background: var(--honey-ink);
+  background: var(--hive-cream);
 }
 .notch[data-past='true']::before {
   background: var(--pink-strong);
@@ -307,8 +347,8 @@ input:focus-visible {
   position: absolute;
   inset: 22px;
   border-radius: 50%;
-  background: var(--card);
-  box-shadow: 0 3px 0 var(--honey-line);
+  background: var(--hive-cream);
+  box-shadow: 0 3px 0 var(--house-wood-dark);
 }
 .needle {
   position: absolute;
@@ -325,14 +365,10 @@ input:focus-visible {
   margin-block-start: 6px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: var(--honey-soft);
+  background: var(--hive-cream);
   font-size: 13px;
   font-weight: 800;
-  color: var(--honey-ink);
-}
-.dial[data-active='true'] {
-  border-color: var(--pink-strong);
-  box-shadow: 0 0 0 4px var(--honey-soft);
+  color: var(--honey-ink-deep);
 }
 .dial[data-active='true'] .dial-face {
   cursor: grab;
@@ -510,16 +546,20 @@ input:focus-visible {
 /* ---- The guide and the buttons ---- */
 .side {
   grid-area: side;
+  align-self: center;
+  justify-self: stretch;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
+  margin-inline-start: 26px;
 }
 .guide,
 .panel {
   padding: 14px 18px;
-  border: 1.5px solid var(--honey-line);
-  border-radius: 18px;
-  background: var(--card);
+  border: 1px solid var(--honey-line);
+  border-radius: 22px;
+  background: var(--surface-warm);
+  box-shadow: var(--lift);
 }
 .guide small,
 .panel small {
@@ -565,130 +605,122 @@ input:focus-visible {
   align-items: center;
   gap: 14px 22px;
 }
-/* The stop button: a big round arcade button */
-.stop {
-  inline-size: 128px;
-  block-size: 128px;
-  border: 4px solid var(--deep);
-  border-radius: 50%;
-  background: var(--pink-strong);
-  color: #fff;
-  font-size: 24px;
-  font-weight: 800;
-  box-shadow:
-    0 8px 0 var(--deep),
-    inset 0 -8px 0 rgb(0 0 0 / 0.18);
-  transition:
-    translate 0.08s,
-    box-shadow 0.08s;
+/* The buttons: two cells of honeycomb, drawn as the stages on the home page (HoneyKey.tsx) */
+.honey-key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--cell);
+  block-size: calc(var(--cell) * 1.13);
+  padding: 0;
+  border: 0;
+  /* What can be clicked follows the hexagon more or less, and not the empty corners around it */
+  border-radius: 50% / 27%;
+  background: none;
+  transition: transform 0.1s;
 }
-.stop:active {
-  translate: 0 6px;
-  box-shadow:
-    0 2px 0 var(--deep),
-    inset 0 -4px 0 rgb(0 0 0 / 0.18);
+.honey-key .hex {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 4px var(--hive-shadow));
 }
-/* The microphone: a round grille */
-.mic {
-  inline-size: 96px;
-  block-size: 96px;
-  padding: 8px;
-  border: 2px solid var(--honey-line);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, var(--honey-line) 1.5px, transparent 2px) 0 0 / 9px 9px,
-    var(--honey-soft);
-  color: var(--honey-ink);
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1.25;
+.hex-base {
+  fill: var(--honey);
 }
-.mic {
+.hex-edge {
+  fill: none;
+  stroke: var(--honey-deep);
+  stroke-width: 3.5;
+}
+.honey-key:hover {
+  transform: translateY(-3px) scale(1.02);
+}
+.honey-key:active {
+  transform: translateY(3px) scale(0.97);
+}
+.honey-key-text {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 2px;
+  max-inline-size: 84%;
+  text-align: center;
+}
+/* Stop, the main one: a big cell full of honey. It does not pulse, so it never looks like a hint to press now */
+.stop {
+  --cell: 136px;
+  color: var(--deep);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.stop .honey-key-text {
+  max-inline-size: 70%;
+}
+.stop .hex-edge {
+  stroke-width: 6;
+}
+/* The microphone: an empty cell, and honey rises in it when it listens */
+.mic {
+  --cell: 104px;
+  color: var(--honey-ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.mic .hex-base {
+  fill: var(--comb-empty);
+}
+.hex-honey {
+  fill: var(--honey);
+  translate: 0 200px;
+  transition: translate 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.mic[aria-pressed='true'] {
+  color: var(--deep);
+}
+.mic[aria-pressed='true'] .hex-base {
+  fill: var(--honey-hover);
+}
+.mic[aria-pressed='true'] .hex-honey {
+  translate: 0 0;
+}
+.machine[data-mic='waiting'] .mic .hex-honey {
+  translate: 0 90px;
 }
 .mic-icon {
   font-size: 24px;
   line-height: 1;
 }
-.mic[aria-pressed='true'] {
-  border-color: var(--mint);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 35%, transparent);
-}
 .controls .note {
   grid-column: 1 / -1;
-}
-.lamps {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-weight: 800;
-  color: var(--honey-ink);
-}
-.lamps small {
-  font-size: 13px;
-}
-#lamps {
-  font-size: 18px;
-}
-.comb {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 3px;
-}
-.cell {
-  inline-size: 18px;
-  block-size: 20px;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  background: var(--honey-line);
-  position: relative;
-}
-.cell::after {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  clip-path: inherit;
-  background: var(--comb-empty);
-}
-.cell[data-on='true']::after {
-  background: var(--honey);
-}
-/* A cell that fills gives a little bump, as a card counted in stage 1 does */
-.cell[data-on='true'] {
-  animation: bump 0.3s ease-out;
-}
-@keyframes bump {
-  50% {
-    scale: 1.18;
-  }
 }
 
 /* ---- The tour: the part each step speaks of glows, and the rest of the machine steps back ---- */
 .machine[data-phase='tour'] :is(.bezel, .part, .controls) {
   transition:
-    opacity 0.3s,
+    filter 0.3s,
     box-shadow 0.3s;
 }
 .machine[data-phase='tour'] :is(.bezel, .part, .controls):not([data-spot='true']) {
-  opacity: 0.4;
+  filter: saturate(0.35) brightness(0.8);
 }
 [data-spot='true'] {
   position: relative;
   z-index: 1;
-  border-radius: 22px;
   box-shadow:
     0 0 0 4px var(--honey-deep),
     0 0 0 9px var(--honey-soft);
   animation: spot 1.4s ease-in-out infinite;
 }
-.bezel[data-spot='true'] {
-  border-radius: 26px;
+.dial[data-spot='true'],
+.controls[data-spot='true'] {
+  border-radius: 22px;
 }
 .controls[data-spot='true'] {
   padding: 12px;
@@ -701,82 +733,160 @@ input:focus-visible {
   }
 }
 
-/* ---- A narrow screen: the screen first and the stop button right under it, then the parts in a row ---- */
-@media (max-width: 760px) {
-  .machine {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'top' 'screen' 'side' 'parts';
-    gap: 12px;
-    padding: 12px 10px 18px;
-    margin-block-start: 26px;
+/* ---- A narrow screen: the hive is as wide as the screen, and under it, in one row, the jar, the stop button with the
+   microphone, and the dial; so all the game is in view with no scrolling ---- */
+@media (max-width: 860px) {
+  .stage {
+    padding-block: 4px 8px;
   }
-  .machine[data-phase='send'] {
-    grid-template-areas: 'top' 'screen' 'parts' 'side';
+  .machine {
+    --screen: clamp(216px, calc((100dvh - 455px) * 0.643), 300px);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: none;
+    grid-template-areas:
+      'photo photo photo'
+      'screen screen screen'
+      'jar controls dial'
+      'side side side';
+    gap: 0 6px;
+    max-inline-size: 460px;
+    margin-inline: auto;
+    padding: 0;
+  }
+  .hive {
+    margin-block: 14px -10px;
+  }
+  .hive-cloud {
+    inset-block-end: -22px;
+    block-size: 56px;
   }
   .bezel {
-    justify-self: center;
-    inline-size: min(272px, 100%);
+    margin-block-end: 16px;
   }
-  .parts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+  .plate {
+    margin-block-end: 5px;
+    padding-block: 1px;
+    font-size: 14px;
   }
-  .machine[data-phase='send'] .parts {
-    grid-template-columns: 1fr 1fr;
+  .photo-sky {
+    inline-size: 64px;
+    block-size: 64px;
+    border-width: 4px;
   }
-  /* Turning back: the dial comes right under the screen, its button beside it, so both are in view */
-  .machine[data-phase='send'] .dial {
+  .photo-sky svg {
+    block-size: 48px;
+  }
+  /* Before the messages run the screen is only the room at night: it is smaller, and the words come right under it */
+  .machine:is([data-phase='brief'], [data-phase='tour']) {
+    --screen: 160px;
+  }
+  .machine:is([data-phase='brief'], [data-phase='plea']) .bezel {
+    margin-block-end: 34px;
+  }
+  .machine:is([data-phase='brief'], [data-phase='plea']) :is(.jar, .dial) {
+    display: none;
+  }
+  .side {
+    display: contents;
+  }
+  .side > * {
+    position: relative;
     grid-column: 1 / -1;
-    grid-row: 1;
+    justify-self: stretch;
+    margin-block-start: 10px;
+  }
+  .side > .btn {
+    justify-self: center;
+  }
+  .side > .controls {
+    grid-area: controls;
+    align-self: center;
+    margin: 0;
+    gap: 4px;
+  }
+  .guide {
+    padding: 8px 16px 10px;
+  }
+  .guide p {
+    font-size: 16px;
+  }
+  .part figcaption {
+    font-size: 12px;
+    color: var(--honey-ink);
+  }
+  .photo figcaption {
+    color: var(--honey-ink-deep);
+  }
+  .jar {
+    inline-size: 66px;
+  }
+  #lamps {
+    font-size: 17px;
+  }
+  .dial-face {
+    inline-size: 74px;
+    block-size: 74px;
+  }
+  .knob {
+    inset: 14px;
+  }
+  .stop {
+    --cell: 100px;
+    font-size: 20px;
+  }
+  .mic {
+    --cell: 76px;
+    font-size: 11px;
+  }
+  .mic .honey-key-text {
+    max-inline-size: 76%;
+  }
+  .mic-icon {
+    font-size: 18px;
+  }
+  /* The day under the dial is enough; its name is said when it is time to turn it */
+  .dial[data-active='false'] figcaption {
+    display: none;
+  }
+  /* Turning back: the dial is the one thing to do, big in the middle of the row */
+  .machine[data-phase='send'] {
+    grid-template-areas:
+      'photo photo photo'
+      'screen screen screen'
+      'jar dial dial'
+      'side side side';
+  }
+  .dial[data-active='true'] {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas: 'face day' 'face caption' 'face button';
     align-items: center;
-    column-gap: 14px;
-  }
-  .machine[data-phase='send'] .dial-face {
-    grid-area: face;
-  }
-  .machine[data-phase='send'] .dial-day {
-    grid-area: day;
-    justify-self: center;
-  }
-  .machine[data-phase='send'] .dial figcaption {
-    grid-area: caption;
-  }
-  .machine[data-phase='send'] .btn.back {
-    grid-area: button;
-  }
-  .photo-sky {
-    block-size: 76px;
-  }
-  .photo-sky svg {
-    block-size: 72px;
-  }
-  .dial-face {
-    inline-size: 84px;
-    block-size: 84px;
+    column-gap: 18px;
   }
   .dial[data-active='true'] .dial-face {
+    grid-area: face;
     inline-size: 112px;
     block-size: 112px;
   }
-  .knob {
-    inset: 16px;
+  .dial[data-active='true'] .dial-day {
+    grid-area: day;
+    justify-self: center;
   }
-  /* While the messages run, the stop button comes right under the screen, before the guide */
-  .controls {
-    order: -1;
+  .dial[data-active='true'] figcaption {
+    grid-area: caption;
   }
-  .stop {
-    inline-size: 104px;
-    block-size: 104px;
-    font-size: 21px;
+  .btn.back {
+    grid-area: button;
   }
-  .mic {
-    inline-size: 84px;
-    block-size: 84px;
+}
+
+/* A short phone: the window and the sign give their place to the stop button */
+@media (max-width: 860px) and (max-height: 700px) {
+  .machine[data-phase='play'] :is(.photo, .plate) {
+    display: none;
+  }
+  .machine[data-phase='play'] .bezel {
+    border-radius: 24px;
   }
 }
 
@@ -842,23 +952,22 @@ input:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .stop,
+  .honey-key,
+  .hex-honey,
   .knob,
   .photo-sky,
   .sun,
   .rain,
-  .tape-roll {
+  .jar-honey {
     transition: none;
   }
   .rain,
-  .tape[data-running='true'] .reel,
-  .machine[data-phase='play'] .antenna::after,
   .dial[data-active='true'] .dial-face,
   .dial[data-active='true'] .knob .grip,
   .dial[data-active='true'] .notch::before,
   .dial[data-active='true'] .dial-day,
   .dial-way-line,
-  .cell[data-on='true'],
+  #lamps,
   [data-spot='true'] {
     animation: none;
   }

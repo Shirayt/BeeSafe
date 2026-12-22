@@ -11,9 +11,11 @@ import { useTimeouts } from '../../../hooks/use-timeouts.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import { useBee } from '../../../queenb/use-bee.ts';
 import { useSound } from '../../../sound/sound-context.ts';
+import { Sky } from '../../map/SkyDecor.tsx';
 import { GameCard } from '../kit/GameCard.tsx';
 import type { Level } from '../kit/LevelButtons.tsx';
 import { stageSheets } from '../kit/stage-sheets.ts';
+import sky from '../kit/stage-sky.css?inline';
 import { UnlockDialog } from '../kit/UnlockDialog.tsx';
 import { useStageXp } from '../kit/use-stage-xp.ts';
 import { prefersReducedMotion } from '../kit/reduced-motion.ts';
@@ -35,7 +37,7 @@ import { finishedWorlds, isWorldOpen, lastOpenWorld } from './world-progress.ts'
 import { WorldMapBar } from './WorldMapBar.tsx';
 import { WORLD_COUNT, type WorldIndex } from './worlds.ts';
 
-const SHEETS = stageSheets(page);
+const SHEETS = stageSheets(sky, page);
 
 /* XP for each message decided right, and at the end (with the nectar) */
 const RIGHT_XP = 15;
@@ -325,6 +327,7 @@ export function BeeKingdomPage({ unit, stage, beeKingdom }: StagePageProps) {
   return (
     <>
       <title>{t('beeKingdom.pageTitle')}</title>
+      <Sky />
       <StageHeader unit={unit} stage={stage} xp={xp} onHelp={setHelpOpen} />
       <main className="stage">
         {phase === 'brief' && (

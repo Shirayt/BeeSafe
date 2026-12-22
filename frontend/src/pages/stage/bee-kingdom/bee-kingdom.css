@@ -244,100 +244,373 @@ button:focus-visible {
   max-width: 1080px;
   margin: 0 auto;
 }
+/* ---- The brief: the kingdom's islands float in the sky of the home page, and on each QueenB shows one of the two
+   ways to answer a message ---- */
 .brief {
-  max-width: 720px;
-  margin: 2vh auto 0;
-  padding: clamp(20px, 4vw, 36px);
-  position: relative;
+  display: grid;
+  justify-items: center;
+  max-width: 860px;
+  margin: 0 auto;
+  text-align: center;
 }
 .brief .tag {
-  position: absolute;
-  top: -18px;
-  inset-inline-start: 24px;
-  background: var(--blue-strong);
-  color: #fff;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  padding: 4px 14px;
+  padding: 3px 20px;
+  border: 2px solid var(--house-wood-dark);
+  border-radius: 999px;
+  background: var(--hive-cream);
+  color: var(--honey-ink-deep);
   font-weight: 800;
-  transform: rotate(-3deg);
 }
 .brief h2 {
+  margin: 6px 0 4px;
   font-size: clamp(30px, 5vw, 46px);
-  margin: 8px 0 10px;
+  line-height: 1.15;
 }
 .brief p {
+  margin: 0;
   font-size: 17px;
-  margin: 0 0 12px;
 }
+.brief > p {
+  max-width: 56ch;
+}
+.brief .qbb {
+  margin: 0 0 10px;
+}
+.brief .qbb-bee {
+  width: 74px;
+}
+.brief #go {
+  min-width: 220px;
+}
+
 .acts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 14px 0;
+  gap: 8px clamp(12px, 5vw, 56px);
+  width: 100%;
+  margin: 6px 0 16px;
 }
 .act {
-  border: 1.5px solid var(--line);
-  border-radius: 16px;
-  padding: 12px;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  color: #2d2545;
-}
-.act svg {
-  width: 96px;
-  height: 72px;
-  flex: none;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  margin: 0;
 }
 .act b {
   display: block;
   font-family: Fredoka;
   font-weight: 600;
-  font-size: 20px;
+  font-size: 21px;
+  line-height: 1.2;
 }
-.act:nth-child(1) {
-  background: #e4dbff;
+/* A scene is a drawing of 240 by 170, the same way round in every language */
+.isle {
+  position: relative;
+  direction: ltr;
+  width: min(100%, 290px);
+  aspect-ratio: 240 / 170;
 }
-.act:nth-child(2) {
-  background: #cff5ee;
+.isle > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-.keys {
-  font-size: 14px;
-  color: var(--soft);
+.isle-shade {
+  fill: var(--house-shadow);
+}
+.isle-earth {
+  fill: var(--house-wood);
+  stroke: var(--house-wood-dark);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.isle-stone {
+  fill: var(--house-wood-dark);
+  opacity: 0.45;
+}
+.isle-grass {
+  fill: var(--meadow-grass);
+  stroke: var(--meadow-grass-deep);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.isle-stem {
+  fill: none;
+  stroke: var(--meadow-grass-deep);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.isle-petals {
+  fill: var(--meadow-petal);
+}
+.isle-heart {
+  fill: var(--honey);
+}
+.isle-creature {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.isle-shell {
+  fill: var(--creature);
+  stroke: var(--creature-ink);
+  stroke-width: 3;
+}
+.isle-ink {
+  fill: var(--creature-ink);
+}
+.isle-line {
+  fill: none;
+  stroke: var(--creature-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.isle-eye,
+.isle-note {
+  fill: #fff;
+}
+.isle-note {
+  stroke: var(--sky-line);
+  stroke-width: 2;
+}
+.isle-text {
+  fill: none;
+  stroke: var(--sky-line);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.isle-flag {
+  fill: var(--creature);
+}
+.isle-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.isle-mark circle {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.isle-mark path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.act-land .isle-mark circle {
+  fill: var(--creature);
+}
+.act-touch .isle-mark circle {
+  fill: var(--blue-strong);
+}
+.isle-bee {
+  position: absolute;
+  width: 25%;
+}
+.act-land .isle-bee {
+  inset-inline-start: 37.5%;
+  inset-block-end: 52%;
+}
+.act-touch .isle-bee {
+  inset-inline-start: 21%;
+  inset-block-end: 33%;
+}
+/* Each scene plays a few times and rests on its answer, so nothing keeps moving beside the text */
+.isle-bee,
+.isle-creature,
+.isle-mark {
+  animation: 3.6s ease-in-out 0.6s 4 both;
+}
+.act-land .isle-bee {
+  animation-name: isle-land;
+}
+.act-land .isle-creature {
+  animation-name: isle-squash;
+}
+.act-touch .isle-bee {
+  animation-name: isle-touch;
+}
+.act-touch .isle-creature {
+  animation-name: isle-nudge;
+}
+.isle-mark {
+  animation-name: isle-answer;
+}
+@keyframes isle-land {
+  14%,
+  38% {
+    transform: translateY(-46%);
+  }
+  50% {
+    transform: translateY(7%);
+  }
+  58% {
+    transform: translateY(-8%);
+  }
+  66% {
+    transform: none;
+  }
+}
+@keyframes isle-squash {
+  45% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.12, 0.78);
+  }
+  60% {
+    transform: none;
+  }
+}
+@keyframes isle-touch {
+  14%,
+  38% {
+    transform: translateX(-62%);
+  }
+  52% {
+    transform: translateX(6%);
+  }
+  62% {
+    transform: none;
+  }
+}
+@keyframes isle-nudge {
+  49% {
+    transform: none;
+  }
+  54% {
+    transform: translateX(5px) rotate(3deg);
+  }
+  64% {
+    transform: none;
+  }
+}
+@keyframes isle-answer {
+  8%,
+  54% {
+    transform: scale(0);
+  }
+  64% {
+    transform: scale(1.2);
+  }
+  72% {
+    transform: none;
+  }
+}
+
+.diff {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 660px);
   margin: 0 0 14px;
 }
-.diff {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 0 0 18px;
-}
 .diff button {
-  flex: 1 1 200px;
-  text-align: start;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 10px 14px;
-  background: var(--card);
-  box-shadow: 0 3px 0 var(--pop);
+  position: relative;
   min-height: 48px;
+  padding: 10px 16px;
+  padding-inline-end: 46px;
+  border: 2px solid var(--honey-line);
+  border-radius: 20px;
+  background: var(--surface-warm);
+  text-align: start;
+  font-weight: 800;
+}
+.diff button::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 14px;
+  inset-block-start: 50%;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--honey-deep);
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  translate: 0 -50%;
 }
 .diff button[aria-pressed='true'] {
-  background: var(--blue-strong);
-  color: #fff;
+  border-color: var(--honey-deep);
+  background: var(--honey);
+  color: var(--deep);
+}
+.diff button[aria-pressed='true']::after {
+  content: '✓' / '';
+  border-color: var(--deep);
+  background: var(--deep);
+  color: var(--honey);
 }
 .diff small {
   display: block;
   font-size: 13px;
-  opacity: 0.85;
+  font-weight: 500;
 }
-.diff button[aria-pressed='true'] small {
-  opacity: 1;
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.keys kbd {
+  padding: 2px 9px;
+  border: 1.5px solid var(--sky-line);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 2px 0 var(--sky-line);
+  font: inherit;
+  font-weight: 700;
+}
+.keys .touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .keys li {
+    display: none;
+  }
+  .keys .touch {
+    display: block;
+  }
 }
 @media (max-width: 600px) {
-  .acts {
-    grid-template-columns: minmax(0, 1fr);
+  .brief .qbb-bee {
+    width: 60px;
+  }
+  .brief p {
+    font-size: 16px;
+  }
+  .act b {
+    font-size: 18px;
+  }
+  .act > span {
+    font-size: 14px;
+  }
+  .diff {
+    gap: 8px;
+  }
+  .diff button {
+    padding: 8px 12px;
+  }
+  .diff button::after {
+    inset-block-start: 9px;
+    inset-inline-end: 10px;
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+    translate: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .isle-bee,
+  .isle-creature,
+  .isle-mark {
+    animation: none;
   }
 }
 
