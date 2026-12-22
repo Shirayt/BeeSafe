@@ -73,3 +73,87 @@ stage-header {
 .icon-btn[aria-pressed='true'] .sound-waves {
   display: none;
 }
+
+/* "איך משחקים" (components/HowToPlayDialog.tsx): אותו חלון בכל השלבים */
+dialog.how-to {
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: rgb(20 20 20 / 0.55);
+}
+dialog.how-to:not([open]) {
+  display: none;
+}
+dialog.how-to:focus {
+  outline: none;
+}
+dialog.how-to::backdrop {
+  background: transparent;
+}
+.how-to-card {
+  inline-size: min(520px, 100%);
+  padding: 22px;
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: start;
+  line-height: 1.55;
+}
+.how-to-card h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+.how-to-goal {
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+.how-to-card ol {
+  margin: 0 0 14px;
+  padding-inline-start: 24px;
+}
+.how-to-card li {
+  margin-block-end: 6px;
+}
+.how-to-card dl {
+  margin: 0 0 18px;
+}
+.how-to-card dt {
+  font-weight: 800;
+}
+.how-to-card dd {
+  margin: 0 0 8px;
+}
+.how-to-card .btn {
+  inline-size: 100%;
+}
+
+/* בטלפון נקודות ההתקדמות, ה־XP והכפתורים בשורה אחת, גם עם כפתור נוסף של הדף (שלב 4) */
+@media (max-width: 480px) {
+  .top {
+    column-gap: 8px;
+  }
+  .top .path {
+    gap: 4px;
+  }
+  .top .path i {
+    width: 14px;
+  }
+  .top .xp {
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+  .top .icon-btn {
+    width: 42px;
+    height: 42px;
+  }
+}
