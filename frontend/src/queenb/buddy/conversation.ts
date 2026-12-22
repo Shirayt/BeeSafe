@@ -1,6 +1,7 @@
 /**
- * The chat as data: the messages of this visit, which live in memory only. Nothing here is saved or sent anywhere,
- * so a reload starts a new chat
+ * The chat as data: the messages of this visit, which live in memory only. Nothing here is saved, so a reload
+ * starts a new chat. Only a question she has no ready answer to is sent, with the last turns that may go with it
+ * (`shared`), to the chat on the server (server-chat.ts), when it is on
  */
 import type { Call, Reply } from './answers.ts';
 
@@ -12,6 +13,11 @@ export interface Message {
   /** A safety reply about being hurt or afraid */
   safe: boolean;
   calls: readonly Call[];
+  /**
+   * Whether it may be sent as history with a later question. Not a message a safety reply answered, nor that reply:
+   * what a child disclosed stays here
+   */
+  shared: boolean;
 }
 
 export interface Conversation {
@@ -22,7 +28,10 @@ export interface Conversation {
 }
 
 export type ConversationAction =
-  /** The child sent a message. `thinking`: a ready-made answer comes after a moment; a safety reply at once */
+  /**
+   * The child sent a message. `thinking`: a ready-made answer comes after a moment, the server's when it comes; a
+   * safety reply at once
+   */
   { type: 'asked'; text: string; thinking: boolean } | { type: 'answered'; reply: Reply };
 
 export const EMPTY_CONVERSATION: Conversation = { messages: [], thinking: false, nextId: 0 };
@@ -38,10 +47,24 @@ export function conversationReducer(state: Conversation, action: ConversationAct
   });
   switch (action.type) {
     case 'asked':
-      return add({ from: 'me', text: action.text, safe: false, calls: [] }, action.thinking);
+      return add({ from: 'me', text: action.text, safe: false, calls: [], shared: true }, action.thinking);
     case 'answered': {
-      const { text, safe, calls } = action.reply;
-      return add({ from: 'queenb', text, safe, calls }, false);
+      const { text, safe, calls, source } = action.reply;
+      /* Her question after a concern is not sent; the message it answered is, once, with the child's answer, so
+         the server can tell "yes, for real" from "no, in the game" */
+      const answered = add(
+        { from: 'queenb', text, safe, calls, shared: source !== 'safety' && source !== 'concern' },
+        false,
+      );
+      if (source !== 'safety') return answered;
+      /* A safety reply, hers or the server's: the message it answered is not sent again either */
+      const asked = answered.messages.findLastIndex((message) => message.from === 'me');
+      return {
+        ...answered,
+        messages: answered.messages.map((message, i) =>
+          i === asked ? { ...message, shared: false } : message,
+        ),
+      };
     }
   }
 }

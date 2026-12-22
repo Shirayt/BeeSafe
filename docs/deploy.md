@@ -39,6 +39,17 @@ Production reads approved v5 units from PostgreSQL. Startup is read-only and req
 
 Deploy the generic server and client together. Once that release is live and the Blueprint has synced, delete `UNITS_V5` and `VITE_UNITS_V5_DEMO` from the Render dashboard. For rollback, use the archived tools and matching data backup referenced in the [cutover record](phone-catalog.md).
 
+## Enabling QueenB AI chat
+
+After deploying a commit that supports OpenAI in production, set these environment variables on the Render web service:
+
+- `QUEENB_CHAT_ENABLED=true` enables the backend chat endpoint.
+- `QUEENB_CHAT_PROVIDER=openai` selects the OpenAI provider.
+- `OPENAI_API_KEY` is the backend secret from your OpenAI project.
+- `VITE_QUEENB_CHAT=on` enables the client at build time.
+
+Save and redeploy so Render rebuilds the client. To disable the chat, set `QUEENB_CHAT_ENABLED=false` and redeploy.
+
 ## After a deploy
 
 - `https://<name>.onrender.com/api/health` answers `{"status":"ok"}`.

@@ -31,7 +31,10 @@
     "dev:login": "concurrently --names backend,frontend --kill-others-on-fail \"npm:dev:login:backend\" \"npm:dev:frontend\"",
     "dev:login:empty": "concurrently --names backend,frontend --kill-others-on-fail \"npm:dev:login:backend:empty\" \"npm:dev:frontend\"",
     "dev:login:backend:empty": "npm run dev:login --workspace @beesafe/backend -- --empty-assignments",
-    "dev:login:backend": "npm run dev:login --workspace @beesafe/backend"
+    "dev:login:backend": "npm run dev:login --workspace @beesafe/backend",
+    "dev:chat": "concurrently --names backend,frontend --kill-others-on-fail \"npm:dev:chat:backend\" \"npm:dev:chat:frontend\"",
+    "dev:chat:backend": "npm run dev:login --workspace @beesafe/backend -- --chat",
+    "dev:chat:frontend": "npm run dev --workspace @beesafe/frontend -- --mode chat"
   },
   "engines": {
     "node": "^22.22.0 || >=24"

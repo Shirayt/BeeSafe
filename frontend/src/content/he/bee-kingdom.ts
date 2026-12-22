@@ -1,3 +1,4 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { BeeKingdomText } from '../types.ts';
 
 /* The texts of stage 2, The Bee Kingdom, that every unit shares. The messages, and the lens's marks, are the unit's own.
@@ -51,8 +52,7 @@ export const beeKingdom: BeeKingdomText = {
   /* ===== The brief and the end ===== */
   brief: {
     tag: 'ממלכת הדבורה',
-    title: 'הדבורה יוצאת למסע',
-    text: 'הדבורה של QueenB עפה דרך ממלכת הפרחים. בדרך פוגשות אותה דמויות, וכל אחת מביאה הודעה. אל תסמכי על איך שהן נראות. רק ההודעה קובעת.',
+    ...GAME_GUIDES.he.games.sort.brief,
   },
   /* key = the sentence to remember, at the end, for a unit whose s2 has no lesson of its own */
   end: { key: 'אל תסמכי על איך שזה נראה. רק ההודעה קובעת.' },

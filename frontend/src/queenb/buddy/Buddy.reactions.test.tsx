@@ -14,7 +14,7 @@ import { useBuddyReport, useBuddyStagePlace } from './use-buddy.ts';
 const page: { report: (event: BuddyEvent) => void } = { report: () => undefined };
 
 function Page() {
-  useBuddyStagePlace(2, undefined);
+  useBuddyStagePlace(2, 'stranger', undefined);
   const report = useBuddyReport();
   useEffect(() => {
     page.report = report;

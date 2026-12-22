@@ -49,7 +49,7 @@ export function StageRoute() {
       stageLines: [stages.phoneCase, stages.beeKingdom, stages.timeMachine, stages.swarm][stage - 1],
     };
   }, [stage, unit]);
-  useBuddyStagePlace(stage, stageLines, stage !== TIME_MACHINE_STAGE);
+  useBuddyStagePlace(stage, unitId, stageLines, stage !== TIME_MACHINE_STAGE);
   const StagePage = STAGE_PAGES[stagePageFor(stage)];
   const { phoneCase, beeKingdom, timeMachine, swarm } = stages;
   return (

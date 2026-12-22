@@ -1,9 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { StageText } from '../types.ts';
 
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.ar;
+
 /* The stages, in order, as people see them (in Arabic) */
-export const stages: readonly StageText[] = [
-  { name: 'ملف التحقيق', game: 'تحقيق في الهاتف', goal: 'فهم المشكلة' },
-  { name: 'مملكة النحلة', game: 'لعبة منصّات', goal: 'طرق الاكتشاف' },
-  { name: 'آلة الزمن', game: 'التوقف في الوقت المناسب', goal: 'التصرّف' },
-  { name: 'سرب المساعدة', game: 'لعبة السرب', goal: 'دور المحيطين' },
-];
+export const stages: readonly StageText[] = guides.stages;

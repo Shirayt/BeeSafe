@@ -6,6 +6,8 @@ import type { FullLook } from '../items.ts';
 import { QueenB } from '../QueenB.tsx';
 import { CALL_NUMBERS, type Call } from './answers.ts';
 import type { Conversation } from './conversation.ts';
+import { ChatTracePanel } from './ChatTracePanel.tsx';
+import type { ChatTrace } from './server-chat.ts';
 
 export interface BuddyChatProps {
   look: FullLook;
@@ -18,7 +20,10 @@ export interface BuddyChatProps {
   questions: readonly string[];
   /** The language of her lines, for a screen reader */
   linesLang: LangAttributes;
-  onSend: (text: string) => void;
+  /** How the last reply was made: shown under the chat in development only, null otherwise */
+  trace?: ChatTrace | null;
+  /** False when the message was not taken (a reply is still awaited): it then stays in the field */
+  onSend: (text: string) => boolean;
   onClose: () => void;
 }
 
@@ -38,6 +43,7 @@ export function BuddyChat({
   welcome,
   questions,
   linesLang,
+  trace = null,
   onSend,
   onClose,
 }: BuddyChatProps) {
@@ -69,8 +75,7 @@ export function BuddyChat({
     event.preventDefault();
     const typed = text.trim();
     if (!typed) return;
-    setText('');
-    onSend(typed);
+    if (onSend(typed)) setText('');
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -188,6 +193,7 @@ export function BuddyChat({
         </button>
       </form>
       <div className="bdp-n">{t('buddy.chat.note')}</div>
+      {trace && <ChatTracePanel trace={trace} />}
     </section>
   );
 }

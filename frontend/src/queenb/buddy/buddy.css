@@ -310,6 +310,38 @@
   padding: 0 12px 8px;
   text-align: center;
 }
+/* For developers only (ChatTracePanel.tsx, in `npm run dev`): how the last reply was made */
+.bdp-dev {
+  margin: 0 10px 8px;
+  padding: 4px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  font:
+    11px/1.4 ui-monospace,
+    monospace;
+  color: #5f5a78;
+  max-height: 24vh;
+  overflow: auto;
+}
+.bdp-dev summary {
+  cursor: pointer;
+}
+.bdp-dev dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 8px;
+  margin: 4px 0;
+}
+.bdp-dev dt {
+  font-weight: 700;
+}
+.bdp-dev dd {
+  margin: 0;
+}
+.bdp-dev pre {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
 @media (max-width: 700px) {
   .bd {
     width: 62px;
