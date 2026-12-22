@@ -111,11 +111,42 @@ function missingStage3Fields({ s3 }: UnitV5): GenerationPolicyProblem[] {
   return found;
 }
 
+/** Stage 3 opens with the story's plea, so only stages 1, 2 and 4 take an opening */
+const OPENING_STAGES = ['s1', 's2', 's4'] as const;
+const GUIDED_STAGES = ['s1', 's2', 's3', 's4'] as const;
+
+/** QueenB's own lines in each stage of a generated unit: an opening (not in stage 3) and at least one hint */
+function missingQueenBLines(unit: UnitV5): GenerationPolicyProblem[] {
+  const found: GenerationPolicyProblem[] = [];
+  for (const stage of OPENING_STAGES)
+    if (!unit[stage].opening?.trim()) found.push({ path: `${stage}.opening`, code: 'missing-field' });
+  for (const stage of GUIDED_STAGES)
+    if (!unit[stage].hints?.some((hint) => hint.trim()))
+      found.push({ path: `${stage}.hints`, code: 'missing-field' });
+  return found;
+}
+
+/**
+ * Where QueenB's lines of a stage must be in the language asked for: the opening on its own, since it is a whole sentence,
+ * and the hints as one text, since one short hint may rightly be most of a name such as Instagram
+ */
+function queenBLanguage(unit: UnitV5, lang: GenerationLang): GenerationPolicyProblem[] {
+  const found: GenerationPolicyProblem[] = [];
+  for (const stage of OPENING_STAGES)
+    if (scriptShare(unit[stage].opening ?? '', lang) < MIN_SHARE)
+      found.push({ path: `${stage}.opening`, code: 'wrong-language' });
+  for (const stage of GUIDED_STAGES)
+    if (scriptShare((unit[stage].hints ?? []).join(' '), lang) < MIN_SHARE)
+      found.push({ path: `${stage}.hints`, code: 'wrong-language' });
+  return found;
+}
+
 export function policyProblems(unit: UnitV5, lang: GenerationLang): GenerationPolicyProblem[] {
-  const found: GenerationPolicyProblem[] = missingStage3Fields(unit);
+  const found: GenerationPolicyProblem[] = [...missingStage3Fields(unit), ...missingQueenBLines(unit)];
   if (unit.lang !== lang) found.push({ path: 'lang', code: 'wrong-language' });
   for (const path of LANGUAGE_PATHS)
     if (scriptShare(textAt(unit, path), lang) < MIN_SHARE) found.push({ path, code: 'wrong-language' });
+  found.push(...queenBLanguage(unit, lang));
   for (const [path, text] of strings(unit, '')) {
     if (path !== 'lang' && LINK.test(text)) found.push({ path, code: 'link' });
     if (holdsLongNumber(text)) found.push({ path, code: 'long-number' });

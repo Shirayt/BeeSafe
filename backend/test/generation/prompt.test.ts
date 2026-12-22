@@ -204,11 +204,20 @@ describe('the field formats', () => {
   });
   test('asks stage 3 for every screen, sender, app and chat name, so no default shows', () => {
     expect(prompt).toContain('Each: id, from, app, screen (chat, group, alerts), text, sign, why, reply');
-    expect(prompt).toContain('each id, from, app, screen, text, why. Also chatName and groupName.');
+    expect(prompt).toContain('each id, from, app, screen, text, why. Also chatName, groupName and hints.');
     expect(prompt).toContain(
       'Write from, app and screen on every warning and tricky message, and write chatName and groupName',
     );
     expect(prompt).not.toMatch(/optional from, app, screen|Optional chatName/);
+  });
+  test("asks every stage for QueenB's hints, and stages 1, 2 and 4 for an opening", () => {
+    expect(prompt).toContain('lesson, opening, hints, and optionally threads');
+    expect(prompt).toContain('Also s2.opening and s2.hints. Optional s2.lesson and worlds');
+    expect(prompt).toContain('Also chatName, groupName and hints. Optional lesson and story');
+    expect(prompt).toContain('Also opening and hints. Optional lesson.');
+    expect(prompt).not.toMatch(
+      /Optional (s\d\.)?(lesson, )?(opening|hints)|optionally[^.]*\b(opening|hints)\b/,
+    );
   });
   test('describes the parts with a shape of their own', () => {
     expect(prompt).toMatch(/marks \(up to 8 more signs .*each \{ sign, words \}/);

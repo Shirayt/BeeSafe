@@ -104,3 +104,50 @@ describe('the stage 3 fields a generated draft must write', () => {
     ]);
   });
 });
+
+describe("QueenB's lines a generated draft must write", () => {
+  const request = { topic: 'abc', ageGroup: '13-15', lang: 'he' } as const;
+  test('a missing opening, or a stage with no hint, is sent back with its place', () => {
+    const draft = structuredClone(mockUnit(request));
+    delete draft.s1.opening;
+    draft.s4.opening = ' ';
+    draft.s2.hints = [];
+    draft.s3.hints = [' '];
+    delete draft.s4.hints;
+    expect(policyProblems(draft, 'he').filter(({ code }) => code === 'missing-field')).toEqual([
+      { path: 's1.opening', code: 'missing-field' },
+      { path: 's4.opening', code: 'missing-field' },
+      { path: 's2.hints', code: 'missing-field' },
+      { path: 's3.hints', code: 'missing-field' },
+      { path: 's4.hints', code: 'missing-field' },
+    ]);
+  });
+  test('one hint is enough: three to five is what the prompt aims for, not a reason to retry', () => {
+    const draft = structuredClone(mockUnit(request));
+    draft.s1.hints = ['בדקו מי שלח.'];
+    expect(policyProblems(draft, 'he')).toEqual([]);
+  });
+  test('an opening in another language is sent back at the opening, and hints at the hints', () => {
+    const draft = structuredClone(mockUnit(request));
+    draft.s2.opening = 'Let us help sort the messages together.';
+    expect(policyProblems(draft, 'he').filter(({ code }) => code === 'wrong-language')).toEqual([
+      { path: 's2.opening', code: 'wrong-language' },
+    ]);
+    const hints = structuredClone(mockUnit(request));
+    hints.s4.hints = ['Look at who is asking.', 'Notice the hurry.'];
+    expect(policyProblems(hints, 'he').filter(({ code }) => code === 'wrong-language')).toEqual([
+      { path: 's4.hints', code: 'wrong-language' },
+    ]);
+  });
+  test('a long opening in the right language does not carry hints in another one', () => {
+    const draft = structuredClone(mockUnit(request));
+    draft.s1.opening = 'בואו נחקור יחד את הטלפון, נקרא כל הודעה בעיון ונחשוב מי באמת עומד מאחורי כל חשבון.';
+    draft.s1.hints = ['Check who sent it.'];
+    expect(policyProblems(draft, 'he')).toContainEqual({ path: 's1.hints', code: 'wrong-language' });
+  });
+  test('a hint that is only an app name passes beside hints in the language', () => {
+    const draft = structuredClone(mockUnit(request));
+    draft.s3.hints = ['Instagram', 'בדקו מי באמת שלח את ההודעה ולמה הוא ממהר.'];
+    expect(policyProblems(draft, 'he')).toEqual([]);
+  });
+});
