@@ -59,6 +59,7 @@ export async function main(argv: string[]): Promise<void> {
     loadConfig({
       GENERATION_PROVIDER: name,
       GENERATION_API_KEY: process.env.GENERATION_API_KEY,
+      OPENAI_API_KEY: process.env.OPENAI_API_KEY,
       GENERATION_MODEL: process.env.GENERATION_MODEL,
       GENERATION_MODERATOR: process.env.GENERATION_MODERATOR,
       GENERATION_REASONING_EFFORT: process.env.GENERATION_REASONING_EFFORT,

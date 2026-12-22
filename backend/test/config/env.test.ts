@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { expect, test } from 'vitest';
-import { ConfigError, loadConfig } from '../../src/config/env.ts';
+import { parseEnv } from 'node:util';
+import { describe, expect, test } from 'vitest';
+import { ConfigError, SETTING_NAMES, loadConfig } from '../../src/config/env.ts';
 import { DEFAULT_DATA_FILE } from '../../src/config/paths.ts';
 
 test('every setting has a default, safe for running on this computer', () => {
@@ -134,4 +136,25 @@ test('QUEENB_CHAT_CONTEXT is whole unless it says classified', () => {
   expect(loadConfig({}).QUEENB_CHAT_CONTEXT).toBe('whole');
   expect(loadConfig({ QUEENB_CHAT_CONTEXT: 'classified' }).QUEENB_CHAT_CONTEXT).toBe('classified');
   expect(() => loadConfig({ QUEENB_CHAT_CONTEXT: 'all' })).toThrow(/QUEENB_CHAT_CONTEXT/);
+});
+
+describe('backend/.env.example', () => {
+  const text = readFileSync(new URL('../../.env.example', import.meta.url), 'utf8');
+  /* Every name written as a setting, set or left in a comment */
+  const listed = new Set(
+    [...text.matchAll(/^#? ?([A-Z][A-Z0-9_]*)=/gm)].flatMap(([, name]) => (name ? [name] : [])),
+  );
+  /* Read by scripts (db:seed:demo, auth:check), never by the server */
+  const SCRIPT_SETTINGS = ['SUPABASE_SECRET_KEY', 'DEMO_PROJECT_REF'];
+
+  test('lists every setting the server reads', () => {
+    expect(SETTING_NAMES.filter((name) => !listed.has(name))).toEqual([]);
+  });
+  test('lists nothing the server or its scripts do not read', () => {
+    const known = new Set([...SETTING_NAMES, ...SCRIPT_SETTINGS]);
+    expect([...listed].filter((name) => !known.has(name))).toEqual([]);
+  });
+  test('copied as it is, it starts the server', () => {
+    expect(() => loadConfig(parseEnv(text))).not.toThrow();
+  });
 });

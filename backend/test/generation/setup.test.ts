@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { loadConfig } from '../../src/config/env.ts';
 import type { ModelTransport } from '../../src/generation/model-provider.ts';
 import { MockGenerationProvider } from '../../src/generation/mock-provider.ts';
+import { openAITransport } from '../../src/generation/openai.ts';
 import { GENERATION_PLUGINS } from '../../src/generation/plugins.ts';
 import { systemPrompt } from '../../src/generation/prompt.ts';
 import {
@@ -92,6 +93,50 @@ describe('the settings', () => {
         reason: 'missing_api_key',
       },
     );
+  });
+
+  describe('the key OpenAI shares with the chat', () => {
+    /* OpenAI's transport, recording the key it is given */
+    const keys: string[] = [];
+    const plugins: GenerationPlugins = {
+      transports: {
+        openai: (apiKey) => {
+          keys.push(apiKey);
+          return openAITransport(apiKey);
+        },
+      },
+      moderators: GENERATION_PLUGINS.moderators,
+    };
+    const shared = { ...OPENAI, GENERATION_API_KEY: undefined, OPENAI_API_KEY: 'sk-shared' };
+    afterEach(() => {
+      keys.length = 0;
+    });
+
+    test('without GENERATION_API_KEY, OpenAI uses OPENAI_API_KEY', () => {
+      expect(resolveGeneration(shared, plugins)).toMatchObject({ kind: 'model', vendor: 'openai' });
+      expect(keys).toEqual(['sk-shared']);
+    });
+    test('GENERATION_API_KEY, when set, is used instead', () => {
+      resolveGeneration({ ...shared, GENERATION_API_KEY: 'sk-generation' }, plugins);
+      expect(keys).toEqual(['sk-generation']);
+    });
+    test('a blank GENERATION_API_KEY counts as not set', () => {
+      resolveGeneration({ ...shared, GENERATION_API_KEY: '  ' }, plugins);
+      expect(keys).toEqual(['sk-shared']);
+    });
+    test('another vendor never takes the OpenAI key', () => {
+      expect(
+        resolveGeneration(
+          { ...COMPLETE, GENERATION_API_KEY: undefined, OPENAI_API_KEY: 'sk-shared' },
+          acme(() => '{}').plugins,
+        ),
+      ).toMatchObject({ kind: 'off', reason: 'missing_api_key' });
+    });
+    test('the server passes the chat key on to generation', () => {
+      const config = loadConfig({ ...shared, OPENAI_API_KEY: 'sk-shared' });
+      expect(resolveGeneration(config, plugins)).toMatchObject({ kind: 'model' });
+      expect(keys).toEqual(['sk-shared']);
+    });
   });
 });
 
