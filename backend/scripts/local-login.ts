@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { parseEnv } from 'node:util';
 import express from 'express';
 import type { UserRole } from '@beesafe/shared';
 import { createApp } from '../src/app.ts';
@@ -10,6 +11,18 @@ import type { Db } from '../src/repositories/postgres/db.ts';
 import { startServer } from '../src/server.ts';
 import { DEMO_LOGIN_IDS } from './demo-data.ts';
 
+/**
+ * The generation settings of a .env file, and nothing else: local login never takes the database or Supabase settings
+ * from it (it refuses them), but a teacher trying a real model keeps the key in backend/.env like the server does
+ */
+export function generationSettingsOf(envText: string): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(parseEnv(envText)).filter(
+      (entry): entry is [string, string] => entry[0].startsWith('GENERATION_') && entry[1] !== undefined,
+    ),
+  );
+}
+
 export function localLoginConfig(env: NodeJS.ProcessEnv) {
   if (env.NODE_ENV === 'production' || env.DATA_STORE === 'supabase')
     throw new Error('Local login cannot run in production or with Supabase storage');
@@ -20,6 +33,11 @@ export function localLoginConfig(env: NodeJS.ProcessEnv) {
     CLIENT_ORIGIN: env.CLIENT_ORIGIN,
     CLIENT_DIR: env.CLIENT_DIR,
     LOG_LEVEL: env.LOG_LEVEL,
+    GENERATION_PROVIDER: env.GENERATION_PROVIDER,
+    GENERATION_MODEL: env.GENERATION_MODEL,
+    GENERATION_API_KEY: env.GENERATION_API_KEY,
+    GENERATION_MODERATOR: env.GENERATION_MODERATOR,
+    GENERATION_REASONING_EFFORT: env.GENERATION_REASONING_EFFORT,
     DATA_STORE: 'memory',
     LOGIN_ID_HMAC_KEY: randomBytes(32).toString('hex'),
   });

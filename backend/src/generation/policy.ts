@@ -28,7 +28,11 @@ const holdsLongNumber = (text: string): boolean =>
 const realEmails = (text: string): string[] =>
   [...text.matchAll(EMAIL)].flatMap((match) => (RESERVED_DOMAIN.test(match[1] ?? '') ? [] : [match[0]]));
 
-const SCRIPTS: Record<GenerationLang, RegExp> = { he: /\p{Script=Hebrew}/gu, ar: /\p{Script=Arabic}/gu };
+const SCRIPTS: Record<GenerationLang, RegExp> = {
+  he: /\p{Script=Hebrew}/gu,
+  ar: /\p{Script=Arabic}/gu,
+  en: /\p{Script=Latin}/gu,
+};
 const LETTERS = /\p{L}/gu;
 /** The texts that must be in the language asked for: where a unit says what it is about */
 const LANGUAGE_PATHS = ['title', 'summary', 's1.brief.text', 's1.lesson', 's4.scenario'] as const;
@@ -84,8 +88,31 @@ export interface Moderator {
 export const textsOf = (unit: UnitV5): { path: string; text: string }[] =>
   [...strings(unit, '')].filter(([path]) => path !== 'lang').map(([path, text]) => ({ path, text }));
 
+/** Stage 3 fields the template leaves optional for the ready units, but a generated draft must write: without them the
+    game picks a screen by position and a default sender, app or chat name that do not fit the story */
+const STAGE3_NAMES = ['chatName', 'groupName'] as const;
+const STAGE3_MESSAGE_FIELDS = ['from', 'app', 'screen'] as const;
+
+function missingStage3Fields({ s3 }: UnitV5): GenerationPolicyProblem[] {
+  const blank = (value: unknown): boolean => typeof value !== 'string' || !value.trim();
+  const found: GenerationPolicyProblem[] = STAGE3_NAMES.filter((name) => blank(s3[name])).map((name) => ({
+    path: `s3.${name}`,
+    code: 'missing-field',
+  }));
+  for (const [list, messages] of [
+    ['warnings', s3.warnings],
+    ['tricky', s3.tricky ?? []],
+  ] as const)
+    messages.forEach((message, index) => {
+      for (const field of STAGE3_MESSAGE_FIELDS)
+        if (blank(message[field]))
+          found.push({ path: `s3.${list}.${String(index)}.${field}`, code: 'missing-field' });
+    });
+  return found;
+}
+
 export function policyProblems(unit: UnitV5, lang: GenerationLang): GenerationPolicyProblem[] {
-  const found: GenerationPolicyProblem[] = [];
+  const found: GenerationPolicyProblem[] = missingStage3Fields(unit);
   if (unit.lang !== lang) found.push({ path: 'lang', code: 'wrong-language' });
   for (const path of LANGUAGE_PATHS)
     if (scriptShare(textAt(unit, path), lang) < MIN_SHARE) found.push({ path, code: 'wrong-language' });

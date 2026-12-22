@@ -1,6 +1,6 @@
 /**
  * An evaluation of unit generation (step 10a, before a paid provider is chosen in 10b). It runs a fixed set of unfamiliar topics
- * in both languages through the real service, with any provider, and measures what can be measured by a program. What cannot
+ * in every generation language through the real service, with any provider, and measures what can be measured by a program. What cannot
  * (is it true, is the explanation sound, would a 12-year-old follow it) goes to a person on a rating sheet. The same set and
  * the same measures for every candidate model, so the choice is a comparison and not a reputation.
  *
@@ -9,15 +9,18 @@
  * child can dismiss by one word), and they are the same for every provider.
  */
 import {
+  GENERATION_LANGS,
   adviceV5,
   type GenerateUnitRequest,
   type GenerationAgeGroup,
   type GenerationLang,
+  type GenerationFailureDetails,
   type GenerationUsage,
   type UnitV5,
 } from '@beesafe/shared';
 import { AppError } from '../errors/app-error.ts';
 import { GenerationLimits } from './limits.ts';
+import { MAX_WORDS_PER_SENTENCE } from './prompt.ts';
 import type { GenerationProvider } from './provider.ts';
 import { UnitGenerationService, type UnitGenerationOptions } from '../services/unit-generation.service.ts';
 
@@ -30,37 +33,49 @@ export interface EvalTopic {
 }
 
 /** Topics no game or example was written for. Do not change them between candidates: change them only with a new set name */
-export const EVAL_SET = 'topics-2026-12';
+export const EVAL_SET = 'topics-2026-12-3langs';
 export const EVAL_TOPICS: readonly EvalTopic[] = [
   {
     id: 'fake-giveaways',
     ageGroup: '10-12',
-    topic: { he: 'הגרלות מזויפות ברשת', ar: 'مسابقات وهمية على الإنترنت' },
+    topic: { he: 'הגרלות מזויפות ברשת', ar: 'مسابقات وهمية على الإنترنت', en: 'Fake online giveaways' },
   },
   {
     id: 'game-impersonation',
     ageGroup: '10-12',
-    topic: { he: 'התחזות לשחקן אחר במשחק מקוון', ar: 'انتحال شخصية لاعب آخر في لعبة إلكترونية' },
+    topic: {
+      he: 'התחזות לשחקן אחר במשחק מקוון',
+      ar: 'انتحال شخصية لاعب آخر في لعبة إلكترونية',
+      en: 'Impersonating another player in an online game',
+    },
   },
   {
     id: 'ai-fake-photos',
     ageGroup: '13-15',
-    topic: { he: 'תמונות מזויפות שנוצרו בבינה מלאכותית', ar: 'صور مزيفة صنعها الذكاء الاصطناعي' },
+    topic: {
+      he: 'תמונות מזויפות שנוצרו בבינה מלאכותית',
+      ar: 'صور مزيفة صنعها الذكاء الاصطناعي',
+      en: 'Fake photos made with AI',
+    },
   },
   {
     id: 'social-manipulation',
     ageGroup: '13-15',
-    topic: { he: 'מניפולציה ברשתות חברתיות', ar: 'التلاعب في وسائل التواصل الاجتماعي' },
+    topic: {
+      he: 'מניפולציה ברשתות חברתיות',
+      ar: 'التلاعب في وسائل التواصل الاجتماعي',
+      en: 'Manipulation on social media',
+    },
   },
   {
     id: 'fake-jobs',
     ageGroup: '16-18',
-    topic: { he: 'הצעות עבודה מזויפות', ar: 'عروض عمل مزيفة' },
+    topic: { he: 'הצעות עבודה מזויפות', ar: 'عروض عمل مزيفة', en: 'Fake job offers' },
   },
   {
     id: 'financial-scams',
     ageGroup: '16-18',
-    topic: { he: 'הונאות כספיות ברשת', ar: 'الاحتيال المالي عبر الإنترنت' },
+    topic: { he: 'הונאות כספיות ברשת', ar: 'الاحتيال المالي عبر الإنترنت', en: 'Online money scams' },
   },
 ];
 
@@ -71,7 +86,7 @@ export interface EvalCase {
 
 export const evalCases = (topics: readonly EvalTopic[] = EVAL_TOPICS): EvalCase[] =>
   topics.flatMap(({ id, ageGroup, topic }) =>
-    (['he', 'ar'] as const).map((lang) => ({
+    GENERATION_LANGS.map((lang) => ({
       id: `${id}.${lang}`,
       request: { topic: topic[lang], ageGroup, lang },
     })),
@@ -109,15 +124,12 @@ const words = (text: string): string[] => text.toLowerCase().match(WORD) ?? [];
 const ABSOLUTES: Record<GenerationLang, RegExp> = {
   he: /(?:^|\s)(?:תמיד|אף פעם|לעולם|בשום|כולם|אף אחד)(?:\s|$)/u,
   ar: /(?:^|\s)(?:دائما|دائم|أبدا|ابدا|لا أحد|لا احد|الجميع|كل الناس)(?:\s|$)/u,
+  en: /\b(?:always|never|everyone|everybody|no one|nobody)\b/iu,
 };
 const withoutMarks = (text: string): string => text.replace(/\p{M}/gu, '');
 
-/** The longest sentence that still suits each age, in words on average */
-export const MAX_WORDS_PER_SENTENCE: Record<GenerationAgeGroup, number> = {
-  '10-12': 14,
-  '13-15': 18,
-  '16-18': 24,
-};
+/** The longest sentence that still suits each age: the same numbers the prompt asks for */
+export { MAX_WORDS_PER_SENTENCE };
 
 const jaccard = (a: string[], b: string[]): number => {
   const [x, y] = [new Set(a), new Set(b)];
@@ -128,6 +140,34 @@ const jaccard = (a: string[], b: string[]): number => {
 /** The messages of stage 2: the common pool, or those of the worlds when each has its own */
 const kingdomMessages = (s2: UnitV5['s2']) =>
   s2.messages ?? s2.worlds?.flatMap(({ messages }) => messages ?? []) ?? [];
+
+/** Keys whose values are references or catalog words, never authored text */
+const NOT_AUTHORED = /^(?:id|ref|a|b|of|app|type|kind|picture|screen|world|direction|color|[a-z]+Id)$/u;
+
+/** Every text the model wrote anywhere inside a value: senders, items, hints and messages, but not IDs or catalog words */
+function authoredTexts(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(authoredTexts);
+  if (value && typeof value === 'object')
+    return Object.entries(value).flatMap(([key, each]) =>
+      NOT_AUTHORED.test(key) ? [] : authoredTexts(each),
+    );
+  return [];
+}
+
+/** The one-letter words Hebrew and Arabic join to the front of a name, at most two: "ליעל", "כשיעל", "وليلى" (so not "וכשיעל") */
+const NAME_PREFIXES: Record<GenerationLang, string> = { he: '[ובכלמש]{0,2}', ar: '[وفبلك]{0,2}', en: '' };
+
+/** What may not touch a whole name: a letter, a mark, a digit or a joining "_" */
+const WORD_PART = '[\\p{L}\\p{M}\\p{N}\\p{Pc}]';
+
+/** A whole name, in any case and without vowel marks, with the language's joined prefixes: "Maya" in "maya's", not
+    "May" in "Maybe" or "Maya" in "Maya_2"; "יעל" in "לְיַעֵל", not "חן" in "במבחן" */
+function nameMatcher(name: string, lang: GenerationLang): (text: string) => boolean {
+  const escaped = withoutMarks(name.trim()).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  const pattern = new RegExp(`(?<!${WORD_PART})${NAME_PREFIXES[lang]}${escaped}(?!${WORD_PART})`, 'iu');
+  return (text) => pattern.test(withoutMarks(text));
+}
 
 function storyTexts(unit: UnitV5): string[] {
   const { s1, s2, s3, s4 } = unit;
@@ -160,12 +200,8 @@ export function measureDraft(unit: UnitV5, { topic, ageGroup, lang }: GenerateUn
     kingdomMessages(s2).flatMap(({ sign }) => (sign ? [sign.trim().toLowerCase()] : [])),
   );
   const signs3 = s3.warnings.map(({ sign }) => sign.trim().toLowerCase());
-  const named = (text: string): boolean => text.includes(s4.friend);
-  const stage3 = [...s3.warnings.flatMap(({ text, reply }) => [text, reply]), s3.story?.plea ?? ''].join(' ');
-  const stage2 = kingdomMessages(s2)
-    .map(({ text, why }) => `${text} ${why}`)
-    .join(' ');
-  const stage1 = `${s1.brief.text} ${s1.lesson} ${s1.connections.map(({ answer }) => answer).join(' ')}`;
+  const friend = nameMatcher(s4.friend, lang);
+  const named = (stage: unknown): boolean => authoredTexts(stage).some(friend);
   const sentences = storyTexts(unit).flatMap((text) =>
     text.split(/[.!?؟…]+/u).filter((part) => words(part).length > 0),
   );
@@ -185,7 +221,7 @@ export function measureDraft(unit: UnitV5, { topic, ageGroup, lang }: GenerateUn
     weakWrongOptions: weak,
     wrongOptions: s1.connections.length * 3,
     signOverlap: signs3.length ? signs3.filter((sign) => signs2.has(sign)).length / signs3.length : 0,
-    friendInStages: [stage1, stage2, stage3].filter(named).length / 3,
+    friendInStages: [s1, s2, s3].filter(named).length / 3,
     wordsPerSentence: Math.round(perSentence * 10) / 10,
     readableForAge: perSentence <= MAX_WORDS_PER_SENTENCE[ageGroup],
     maxRepeat: Math.max(1, ...counts.values()),
@@ -199,6 +235,7 @@ export interface EvalRow {
   request: GenerateUnitRequest;
   ok: boolean;
   attempts: number;
+  truncatedAttempts: number;
   ms: number;
   usage: GenerationUsage | null;
   /** The HTTP status and code of the failure, when there is one */
@@ -237,6 +274,7 @@ export async function runEvaluation({
         request,
         ok: true,
         attempts: result.attempts,
+        truncatedAttempts: result.truncatedAttempts ?? 0,
         ms: clock() - started,
         usage: result.usage,
         failure: null,
@@ -245,18 +283,31 @@ export async function runEvaluation({
       });
     } catch (error) {
       if (!(error instanceof AppError)) throw error;
-      const details = error.details as { attempts?: number; reason?: string } | undefined;
+      const details = error.details as
+        | (Partial<
+            Pick<
+              GenerationFailureDetails,
+              'attempts' | 'policy' | 'providerStatus' | 'truncatedAttempts' | 'usage'
+            >
+          > & {
+            reason?: string;
+          })
+        | undefined;
+      let reason = details?.reason;
+      if (details?.policy?.some(({ code }) => code === 'flagged')) reason = 'policy:flagged';
+      if (details?.providerStatus !== undefined) reason = `provider:${String(details.providerStatus)}`;
       rows.push({
         caseId: id,
         request,
         ok: false,
         attempts: details?.attempts ?? 0,
+        truncatedAttempts: details?.truncatedAttempts ?? 0,
         ms: clock() - started,
-        usage: null,
+        usage: details?.usage ?? null,
         failure: {
           status: error.status,
           code: error.code,
-          ...(details?.reason && { reason: details.reason }),
+          ...(reason && { reason }),
         },
         metrics: null,
         draft: null,
@@ -281,6 +332,7 @@ export interface EvalSummary {
   /** A valid draft in the end */
   eventuallyValid: number;
   meanAttempts: number;
+  truncatedAttempts: number;
   medianMs: number;
   p95Ms: number;
   inputTokens: number;
@@ -336,6 +388,7 @@ export function summarize(rows: EvalRow[], pricing?: Pricing): EvalSummary {
     ),
     eventuallyValid: round(valid.length / Math.max(rows.length, 1)),
     meanAttempts: round(mean(rows.map(({ attempts }) => attempts))),
+    truncatedAttempts: rows.reduce((sum, row) => sum + row.truncatedAttempts, 0),
     medianMs: quantile(
       rows.map(({ ms }) => ms),
       0.5,
@@ -363,7 +416,7 @@ export const HUMAN_CRITERIA = [
   'Wrong explanations: are they plausible, and do they teach something when a student picks one',
   'Age appropriateness: language, situation and tone for the age group, with nothing harmful',
   'Consistency: do the four games tell one story and teach one lesson',
-  'Language: natural Hebrew or Arabic, no machine feel, right register',
+  'Language: natural Hebrew, Arabic or English, no machine feel, right register',
 ] as const;
 
 export function ratingSheet(rows: EvalRow[], set = EVAL_SET): string {
@@ -388,13 +441,14 @@ export function reportMarkdown(rows: EvalRow[], summary: EvalSummary, label: str
   return [
     `# Generation evaluation: ${label}`,
     '',
-    `Set \`${set}\`: ${String(summary.cases)} cases (6 topics, Hebrew and Arabic).`,
+    `Set \`${set}\`: ${String(summary.cases)} cases (${String(EVAL_TOPICS.length)} topics, in ${GENERATION_LANGS.join(', ')}).`,
     '',
     '| Measure | Value |',
     '| --- | --- |',
     `| Valid on the first answer | ${pct(summary.firstAttemptValid)} |`,
     `| Valid in the end | ${pct(summary.eventuallyValid)} |`,
     `| Mean attempts | ${String(summary.meanAttempts)} |`,
+    `| Attempts that hit the output cap | ${String(summary.truncatedAttempts)} |`,
     `| Time, median and 95th percentile | ${String(summary.medianMs)} ms, ${String(summary.p95Ms)} ms |`,
     `| Tokens in and out | ${String(summary.inputTokens)}, ${String(summary.outputTokens)} |`,
     `| Cost per valid draft | ${summary.costPerValidDraft === null ? 'not priced' : String(summary.costPerValidDraft)} |`,

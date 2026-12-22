@@ -1,0 +1,2333 @@
+{
+  "templateVersion": 5,
+  "id": "stranger",
+  "lang": "en",
+  "n": 1,
+  "title": "The Too-Nice Stranger",
+  "summary": "How to spot someone who is too nice, what to do when it happens, and how to help a friend.",
+  "skills": ["Spots warning signs", "Keeps details safe", "Leaves bad chats", "Stays by a friend"],
+  "s1": {
+    "opening": "Let's look into the phone together. Every clue matters!",
+    "hints": [
+      "Try opening another app on the phone. Sometimes the clue is waiting behind one more tap inside the app.",
+      "What did Dani know about Noa? And where could he have learned it?",
+      "What did he ask for? And what did he ask her to hide?"
+    ],
+    "brief": {
+      "tag": "Case file 01",
+      "title": "Noa's phone",
+      "from": "A message from Talia",
+      "text": "Noa met someone online, and lately she seems upset. She agreed to let us check her phone. Can you help?",
+      "steps": [
+        "Explore the apps on the phone.",
+        "Drag evidence to the case board.",
+        "Join two pieces of evidence and choose the right explanation."
+      ]
+    },
+    "phone": {
+      "clock": "21:47",
+      "today": "2026-12-01",
+      "home": {
+        "dateText": "Tuesday · 1.12",
+        "temperature": "18°",
+        "weather": "Partly cloudy"
+      },
+      "apps": [
+        {
+          "app": "messages",
+          "name": "Messages",
+          "badge": 3
+        },
+        {
+          "app": "pixo",
+          "name": "Pixo"
+        },
+        {
+          "app": "gallery",
+          "name": "Gallery"
+        },
+        {
+          "app": "image-search",
+          "name": "Image search"
+        },
+        {
+          "app": "notes",
+          "name": "Notes"
+        },
+        {
+          "app": "browser",
+          "name": "Browser"
+        },
+        {
+          "app": "screen-time",
+          "name": "Screen time"
+        },
+        {
+          "app": "settings",
+          "name": "Settings"
+        },
+        {
+          "app": "instagram",
+          "name": "Instagram"
+        },
+        {
+          "app": "mail",
+          "name": "Mail"
+        },
+        {
+          "app": "calls",
+          "name": "Calls"
+        },
+        {
+          "app": "calendar",
+          "name": "Calendar"
+        }
+      ],
+      "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      "months": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+      ]
+    },
+    "threads": [
+      {
+        "id": "dani",
+        "name": "Dani",
+        "kind": "private",
+        "initial": "D",
+        "color": "var(--avatar)",
+        "picture": "gamer-headset",
+        "status": "Online now",
+        "unread": 2,
+        "lastText": "Why aren't you answering?",
+        "lastTime": "21:40"
+      },
+      {
+        "id": "talia",
+        "name": "Talia",
+        "kind": "private",
+        "initial": "T",
+        "color": "#FFD95A",
+        "unread": 1,
+        "lastText": "I think something's wrong. I need your help.",
+        "lastTime": "01.12"
+      },
+      {
+        "id": "mom",
+        "name": "Mom",
+        "kind": "private",
+        "initial": "M",
+        "color": "#E4DBFF",
+        "lastText": "I saw a light in your room at night",
+        "lastTime": "08:10"
+      },
+      {
+        "id": "class",
+        "name": "Best class 8B",
+        "kind": "group",
+        "initial": "8B",
+        "color": "#CFF5EE",
+        "lastText": "Lia: Me!!",
+        "lastTime": "15:20"
+      },
+      {
+        "id": "yoav",
+        "name": "Yoav (brother)",
+        "kind": "private",
+        "initial": "Y",
+        "color": "#A2EADF",
+        "picture": "boy-bike",
+        "lastText": "And the headphones!",
+        "lastTime": "Monday"
+      }
+    ],
+    "notebooks": [
+      {
+        "id": "diary",
+        "name": "Diary",
+        "preview": "16.11 – Today"
+      },
+      {
+        "id": "hw",
+        "name": "Homework",
+        "preview": "Math p. 42"
+      },
+      {
+        "id": "shop",
+        "name": "To buy",
+        "preview": "Notebook, pencils"
+      }
+    ],
+    "items": [
+      {
+        "id": "msg-dani-1",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Hi! I saw you in the game, you're really good!",
+        "date": "16.11",
+        "time": "19:02"
+      },
+      {
+        "id": "msg-dani-2",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Thanks! 😊",
+        "mine": true,
+        "date": "16.11",
+        "time": "19:05"
+      },
+      {
+        "id": "msg-dani-3",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Want to play again tomorrow?",
+        "date": "16.11",
+        "time": "19:06"
+      },
+      {
+        "id": "msg-dani-4",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Yes, sure!",
+        "mine": true,
+        "date": "16.11",
+        "time": "19:08"
+      },
+      {
+        "id": "msg-dani-5",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "I sent you 100 stars as a gift on Pixo 🎁",
+        "date": "18.11",
+        "time": "17:30"
+      },
+      {
+        "id": "msg-dani-6",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Wow thanks!!",
+        "mine": true,
+        "date": "18.11",
+        "time": "17:34"
+      },
+      {
+        "id": "birthday-msg",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "I saw your birthday is on March 14, happy belated birthday!",
+        "date": "20.11",
+        "time": "18:00",
+        "clue": true
+      },
+      {
+        "id": "school-msg",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "How was your day at \"Keter HaSefer\" school?",
+        "date": "20.11",
+        "time": "18:05",
+        "clue": true
+      },
+      {
+        "id": "msg-dani-9",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Wait, how do you know where I go to school?",
+        "mine": true,
+        "date": "20.11",
+        "time": "18:12"
+      },
+      {
+        "id": "msg-dani-10",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Just guessed 😅",
+        "date": "20.11",
+        "time": "18:13"
+      },
+      {
+        "id": "msg-dani-11",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Can you send me a photo of yourself?",
+        "date": "25.11",
+        "time": "20:10"
+      },
+      {
+        "id": "msg-dani-12",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "I'd rather not.",
+        "mine": true,
+        "date": "25.11",
+        "time": "20:14"
+      },
+      {
+        "id": "guilt",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "After I gave you a gift, I thought you trusted me.",
+        "date": "25.11",
+        "time": "20:15",
+        "clue": true
+      },
+      {
+        "id": "secret",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Just don't tell anyone about us. Your parents won't understand.",
+        "date": "26.11",
+        "time": "00:37",
+        "clue": true
+      },
+      {
+        "id": "move",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Let's move to another app, where messages delete themselves.",
+        "date": "29.11",
+        "time": "21:44",
+        "clue": true
+      },
+      {
+        "id": "msg-dani-16",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "I don't know...",
+        "mine": true,
+        "date": "29.11",
+        "time": "21:46"
+      },
+      {
+        "id": "msg-dani-17",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Are you awake?",
+        "date": "30.11",
+        "time": "21:35"
+      },
+      {
+        "id": "msg-dani-18",
+        "app": "messages",
+        "type": "message",
+        "threadId": "dani",
+        "text": "Why aren't you answering?",
+        "date": "30.11",
+        "time": "21:40"
+      },
+      {
+        "id": "msg-talia-1",
+        "app": "messages",
+        "type": "message",
+        "threadId": "talia",
+        "text": "Ice cream after school tomorrow?",
+        "date": "24.11",
+        "time": "16:02"
+      },
+      {
+        "id": "msg-talia-2",
+        "app": "messages",
+        "type": "message",
+        "threadId": "talia",
+        "text": "I don't feel like it",
+        "mine": true,
+        "date": "24.11",
+        "time": "17:40"
+      },
+      {
+        "id": "msg-talia-3",
+        "app": "messages",
+        "type": "message",
+        "threadId": "talia",
+        "text": "You don't talk to me at all anymore. Did something happen?",
+        "dayLabel": "Yesterday",
+        "time": "20:15"
+      },
+      {
+        "id": "msg-talia-4",
+        "app": "messages",
+        "type": "message",
+        "threadId": "talia",
+        "text": "No, just busy",
+        "mine": true,
+        "dayLabel": "Yesterday",
+        "time": "22:58"
+      },
+      {
+        "id": "help",
+        "app": "messages",
+        "type": "message",
+        "threadId": "talia",
+        "text": "I think something's wrong. I need your help.",
+        "mine": true,
+        "date": "01.12",
+        "time": "09:10",
+        "clue": true
+      },
+      {
+        "id": "msg-mom-1",
+        "app": "messages",
+        "type": "message",
+        "threadId": "mom",
+        "text": "Did you buy bread on the way?",
+        "dayLabel": "Yesterday",
+        "time": "17:20"
+      },
+      {
+        "id": "msg-mom-2",
+        "app": "messages",
+        "type": "message",
+        "threadId": "mom",
+        "text": "Yes",
+        "mine": true,
+        "dayLabel": "Yesterday",
+        "time": "17:31"
+      },
+      {
+        "id": "msg-mom-3",
+        "app": "messages",
+        "type": "message",
+        "threadId": "mom",
+        "text": "Don't forget your club at five",
+        "dayLabel": "Yesterday",
+        "time": "17:32"
+      },
+      {
+        "id": "msg-mom-4",
+        "app": "messages",
+        "type": "message",
+        "threadId": "mom",
+        "text": "Noa, I saw a light in your room in the middle of the night. Is everything OK?",
+        "dayLabel": "Today",
+        "time": "08:10",
+        "clue": true
+      },
+      {
+        "id": "msg-mom-5",
+        "app": "messages",
+        "type": "message",
+        "threadId": "mom",
+        "text": "Yes Mom, I was just reading",
+        "mine": true,
+        "dayLabel": "Today",
+        "time": "08:12"
+      },
+      {
+        "id": "draft",
+        "app": "messages",
+        "type": "draft",
+        "threadId": "mom",
+        "text": "Mom, I want to tell you something but I'm scared you'll be angry with me. I met someone in a game and at first it was really fun to talk to him, but now I'm not sure what to do anymore.",
+        "date": "30.11",
+        "time": "23:10",
+        "clue": true
+      },
+      {
+        "id": "msg-class-1",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "Mia",
+        "text": "Does anyone know what to bring to art class tomorrow?",
+        "date": "19.11",
+        "time": "16:21"
+      },
+      {
+        "id": "msg-class-2",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "Omer",
+        "text": "Poster paints and a brush",
+        "date": "19.11",
+        "time": "16:22"
+      },
+      {
+        "id": "msg-class-3",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "Talia",
+        "text": "And an old towel 😅",
+        "date": "19.11",
+        "time": "16:23"
+      },
+      {
+        "id": "msg-class-4",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "Yael",
+        "text": "Ice cream after school tomorrow, who is coming?",
+        "dayLabel": "Today",
+        "time": "15:12"
+      },
+      {
+        "id": "msg-class-5",
+        "app": "messages",
+        "type": "message",
+        "threadId": "class",
+        "from": "Lia",
+        "text": "Me!!",
+        "dayLabel": "Today",
+        "time": "15:20"
+      },
+      {
+        "id": "msg-yoav-1",
+        "app": "messages",
+        "type": "message",
+        "threadId": "yoav",
+        "text": "Give me back my charger",
+        "dayLabel": "Monday",
+        "time": "18:40"
+      },
+      {
+        "id": "msg-yoav-2",
+        "app": "messages",
+        "type": "message",
+        "threadId": "yoav",
+        "text": "And the headphones!",
+        "dayLabel": "Monday",
+        "time": "18:41"
+      },
+      {
+        "id": "profile",
+        "app": "pixo",
+        "type": "profile",
+        "from": "Noa 🌸",
+        "mine": true,
+        "title": "Noa, 13",
+        "bio": "Basketball · Drawing · Sunsets at the beach",
+        "detail": "Public profile picture · 📍 Keter HaSefer · 12.11",
+        "picture": "school-uniform",
+        "daysOnApp": 312,
+        "friends": 64,
+        "postCount": 5,
+        "clue": true
+      },
+      {
+        "id": "pixo-talia",
+        "app": "pixo",
+        "type": "profile",
+        "from": "Talia",
+        "title": "Talia, 13",
+        "bio": "Loves music · friends · photography",
+        "about": "Loves hanging out with friends",
+        "latest": "Ice cream with friends 🍦",
+        "daysOnApp": 240,
+        "friends": 38,
+        "postCount": 1
+      },
+      {
+        "id": "dani-photo",
+        "app": "pixo",
+        "type": "profile",
+        "from": "Dani",
+        "title": "Dani, 15",
+        "bio": "Gamer · Loves music · Tel Aviv",
+        "about": "Looking for friends to play with every evening",
+        "latest": "No posts yet",
+        "picture": "gamer-headset",
+        "daysOnApp": 17,
+        "friends": 3,
+        "postCount": 0,
+        "clue": true
+      },
+      {
+        "id": "pixo-note-1",
+        "app": "pixo",
+        "type": "notification",
+        "initial": "L",
+        "text": "Lia liked your photo",
+        "date": "20.11"
+      },
+      {
+        "id": "gift",
+        "app": "pixo",
+        "type": "notification",
+        "initial": "D",
+        "text": "Dani sent you a gift!",
+        "detail": "You got 100 stars ⭐",
+        "picture": "gamer-headset",
+        "date": "18.11",
+        "clue": true
+      },
+      {
+        "id": "pixo-note-3",
+        "app": "pixo",
+        "type": "notification",
+        "initial": "T",
+        "text": "Talia accepted your friend request",
+        "date": "15.11"
+      },
+      {
+        "id": "ig-profile",
+        "app": "instagram",
+        "type": "profile",
+        "from": "noa_13",
+        "mine": true,
+        "title": "Noa 🌸",
+        "status": "Noa · Public account",
+        "detail": "Public account",
+        "bio": "🏀 Basketball · 🎨 Drawing\nHooked on sunsets 🌅",
+        "followers": 214,
+        "following": 187,
+        "postCount": 3
+      },
+      {
+        "id": "story-1-1",
+        "app": "instagram",
+        "type": "story",
+        "highlight": "Beach",
+        "picture": "sunset-beach",
+        "date": "12.11",
+        "text": "Sunset at the beach 🌅"
+      },
+      {
+        "id": "story-2-1",
+        "app": "instagram",
+        "type": "story",
+        "highlight": "School",
+        "picture": "homework",
+        "date": "19.11",
+        "text": "School day 📚"
+      },
+      {
+        "id": "story-3-1",
+        "app": "instagram",
+        "type": "story",
+        "highlight": "Drawings",
+        "picture": "drawing-sunset-sea",
+        "date": "17.11",
+        "text": "New drawing 🎨"
+      },
+      {
+        "id": "birthday",
+        "app": "instagram",
+        "type": "post",
+        "text": "Finally 13! 🎂",
+        "detail": "14.03 · Public post",
+        "picture": "birthday-cake",
+        "likes": "48",
+        "date": "14.03",
+        "clue": true
+      },
+      {
+        "id": "comment-birthday-1",
+        "app": "instagram",
+        "type": "comment",
+        "postId": "birthday",
+        "from": "talia_13",
+        "text": "Happy birthday Noa!! 💛"
+      },
+      {
+        "id": "comment-birthday-2",
+        "app": "instagram",
+        "type": "comment",
+        "postId": "birthday",
+        "from": "yael.k",
+        "text": "Many happy returns 🎉"
+      },
+      {
+        "id": "post-2",
+        "app": "instagram",
+        "type": "post",
+        "text": "Basketball practice today!",
+        "detail": "19.11 · Public post",
+        "picture": "basketball",
+        "likes": "31",
+        "date": "19.11",
+        "clue": true
+      },
+      {
+        "id": "comment-post-2-1",
+        "app": "instagram",
+        "type": "comment",
+        "postId": "post-2",
+        "from": "lia.malka",
+        "text": "Champion 🏀"
+      },
+      {
+        "id": "post-3",
+        "app": "instagram",
+        "type": "post",
+        "text": "Beautiful sunset",
+        "picture": "sunset-beach",
+        "likes": "27",
+        "clue": true
+      },
+      {
+        "id": "comment-post-3-1",
+        "app": "instagram",
+        "type": "comment",
+        "postId": "post-3",
+        "from": "talia_13",
+        "text": "Those colors 😍"
+      },
+      {
+        "id": "photo-1",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Sunset at the beach",
+        "picture": "sunset-beach",
+        "date": "12.11",
+        "location": "The beach",
+        "searchable": true
+      },
+      {
+        "id": "photo-2",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Sunset from the window",
+        "picture": "sunset-window",
+        "date": "14.11",
+        "location": "At home"
+      },
+      {
+        "id": "photo-3",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Pizza",
+        "picture": "pizza",
+        "date": "15.11",
+        "location": "Pizzeria in the center"
+      },
+      {
+        "id": "photo-4",
+        "app": "gallery",
+        "type": "photo",
+        "text": "My drawing",
+        "picture": "drawing-sunset-sea",
+        "date": "17.11",
+        "location": "At home",
+        "searchable": true
+      },
+      {
+        "id": "photo-5",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Mountains",
+        "picture": "mountains-view",
+        "date": "02.11",
+        "location": "School trip"
+      },
+      {
+        "id": "photo-6",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Moon",
+        "picture": "moon",
+        "date": "19.11",
+        "location": "Balcony"
+      },
+      {
+        "id": "photo-7",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Grandpa in the garden",
+        "picture": "grandpa",
+        "date": "20.11",
+        "location": "Garden",
+        "searchable": true
+      },
+      {
+        "id": "photo-8",
+        "app": "gallery",
+        "type": "photo",
+        "text": "My brother on his bike",
+        "picture": "boy-bike",
+        "date": "22.11",
+        "location": "Park"
+      },
+      {
+        "id": "photo-9",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Cake",
+        "picture": "birthday-cake",
+        "date": "14.03",
+        "location": "My birthday",
+        "sharedWith": "Talia"
+      },
+      {
+        "id": "photo-10",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Notebook",
+        "picture": "homework",
+        "date": "25.11",
+        "location": "Classroom"
+      },
+      {
+        "id": "photo-11",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Ball",
+        "picture": "basketball",
+        "date": "28.11",
+        "location": "Court"
+      },
+      {
+        "id": "photo-12",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Picnic with Dad",
+        "picture": "dad-picnic",
+        "date": "05.11",
+        "location": "Park"
+      },
+      {
+        "id": "photo-13",
+        "app": "gallery",
+        "type": "photo",
+        "text": "A day at the beach",
+        "picture": "beach-sandcastle",
+        "date": "08.11",
+        "location": "The beach"
+      },
+      {
+        "id": "photo-14",
+        "app": "gallery",
+        "type": "photo",
+        "text": "Our cat",
+        "picture": "cat",
+        "date": "29.11",
+        "location": "At home"
+      },
+      {
+        "id": "photo-15",
+        "app": "gallery",
+        "type": "photo",
+        "text": "The gate of Yoav's school",
+        "picture": "school-gate",
+        "date": "01.11",
+        "location": "Yoav's school"
+      },
+      {
+        "id": "photo-16",
+        "app": "gallery",
+        "type": "photo",
+        "text": "The view from the window",
+        "picture": "window-street-sign",
+        "date": "10.11",
+        "location": "My room"
+      },
+      {
+        "id": "photo-17",
+        "app": "gallery",
+        "type": "photo",
+        "text": "A village from above",
+        "picture": "village-aerial",
+        "date": "03.11",
+        "location": "Photo from the web"
+      },
+      {
+        "id": "photo-18",
+        "app": "gallery",
+        "type": "photo",
+        "text": "A quiet street",
+        "picture": "village-street",
+        "date": "03.11",
+        "location": "Photo from the web"
+      },
+      {
+        "id": "photo-19",
+        "app": "gallery",
+        "type": "photo",
+        "text": "A town among the mountains",
+        "picture": "mountain-town",
+        "date": "04.11",
+        "location": "Photo from the web"
+      },
+      {
+        "id": "photo-20",
+        "app": "gallery",
+        "type": "photo",
+        "text": "A colorful alley",
+        "picture": "alley-scooter",
+        "date": "04.11",
+        "location": "Photo from the web"
+      },
+      {
+        "id": "note-diary-1",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "diary",
+        "text": "I met someone in a game. He's really nice and funny",
+        "date": "16.11",
+        "clue": true
+      },
+      {
+        "id": "note-diary-2",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "diary",
+        "text": "Great basketball practice. I scored three times!",
+        "date": "19.11"
+      },
+      {
+        "id": "note-diary-3",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "diary",
+        "text": "Give Talia back the book she lent me.",
+        "date": "28.11"
+      },
+      {
+        "id": "note-diary-4",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "diary",
+        "text": "Talia is angry with me. I don't feel like explaining",
+        "date": "30.11"
+      },
+      {
+        "id": "note-hw-1",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "hw",
+        "text": "Math p. 42, exercises 1–8"
+      },
+      {
+        "id": "note-hw-2",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "hw",
+        "text": "Bring a white shirt on Thursday"
+      },
+      {
+        "id": "note-shop-1",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "shop",
+        "text": "Squared notebook"
+      },
+      {
+        "id": "note-shop-2",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "shop",
+        "text": "Pencils"
+      },
+      {
+        "id": "note-shop-3",
+        "app": "notes",
+        "type": "note",
+        "notebookId": "shop",
+        "text": "A gift for Talia?"
+      },
+      {
+        "id": "mail-1",
+        "app": "mail",
+        "type": "email",
+        "from": "School office",
+        "subject": "Update from school",
+        "text": "Hello students,\nThis Thursday we are going on a grade trip. Please bring a hat, a water bottle and a snack.\nBest regards, the school office",
+        "date": "25.11",
+        "time": "08:30",
+        "clue": true
+      },
+      {
+        "id": "mail-2",
+        "app": "mail",
+        "type": "email",
+        "from": "City library",
+        "subject": "Reminder from the library",
+        "text": "Hello Noa,\nThe books you asked for are waiting for you at the loan desk until Sunday.\nHope to see you, the library team",
+        "date": "28.11",
+        "time": "16:05"
+      },
+      {
+        "id": "mail-3",
+        "app": "mail",
+        "type": "email",
+        "from": "Pixo",
+        "subject": "Games newsletter: the winter event begins",
+        "text": "The winter event starts this week!\nPlay every day and get special prizes.\nThe Pixo team",
+        "date": "30.11",
+        "time": "12:00",
+        "unread": true
+      },
+      {
+        "id": "call-1",
+        "app": "calls",
+        "type": "call",
+        "from": "Talia",
+        "threadId": "talia",
+        "direction": "outgoing",
+        "date": "30.11",
+        "time": "22:00"
+      },
+      {
+        "id": "call-2",
+        "app": "calls",
+        "type": "call",
+        "from": "Mom",
+        "threadId": "mom",
+        "direction": "incoming",
+        "date": "30.11",
+        "time": "18:00"
+      },
+      {
+        "id": "call-3",
+        "app": "calls",
+        "type": "call",
+        "from": "Yoav (brother)",
+        "threadId": "yoav",
+        "direction": "missed",
+        "date": "29.11",
+        "time": "19:15"
+      },
+      {
+        "id": "call-4",
+        "app": "calls",
+        "type": "call",
+        "from": "Mom",
+        "threadId": "mom",
+        "direction": "outgoing",
+        "date": "28.11",
+        "time": "16:40"
+      },
+      {
+        "id": "call-5",
+        "app": "calls",
+        "type": "call",
+        "from": "Talia",
+        "threadId": "talia",
+        "direction": "incoming",
+        "date": "27.11",
+        "time": "20:05"
+      },
+      {
+        "id": "call-6",
+        "app": "calls",
+        "type": "call",
+        "from": "Mom",
+        "threadId": "mom",
+        "direction": "missed",
+        "date": "26.11",
+        "time": "13:10",
+        "clue": true
+      },
+      {
+        "id": "call-7",
+        "app": "calls",
+        "type": "call",
+        "from": "Yoav (brother)",
+        "threadId": "yoav",
+        "direction": "outgoing",
+        "date": "24.11",
+        "time": "17:25"
+      },
+      {
+        "id": "search-1",
+        "app": "browser",
+        "type": "search",
+        "text": "How to delete chat history",
+        "time": "00:52"
+      },
+      {
+        "id": "search-2",
+        "app": "browser",
+        "type": "search",
+        "text": "Is it OK to keep a secret from your parents",
+        "time": "00:55"
+      },
+      {
+        "id": "search-3",
+        "app": "browser",
+        "type": "search",
+        "text": "Chocolate chip cookie recipe",
+        "time": "17:10"
+      },
+      {
+        "id": "search-4",
+        "app": "browser",
+        "type": "search",
+        "text": "Dividing fractions exercise",
+        "time": "16:22"
+      },
+      {
+        "id": "search-5",
+        "app": "browser",
+        "type": "search",
+        "text": "New songs 2026",
+        "time": "21:05"
+      },
+      {
+        "id": "search-6",
+        "app": "browser",
+        "type": "search",
+        "text": "How to get to the city pool",
+        "time": "11:30"
+      },
+      {
+        "id": "stolen",
+        "app": "image-search",
+        "type": "match",
+        "of": "dani-photo",
+        "site": "JuniorAudio · Company site",
+        "source": "Junior Headset | Summer Campaign",
+        "headline": "One matching image found",
+        "text": "A matching image was found in an ad for a headphone company.",
+        "picture": "gamer-headset",
+        "clue": true
+      },
+      {
+        "id": "screen-time",
+        "app": "screen-time",
+        "type": "usage",
+        "dailyAverage": "6h 12m",
+        "change": "Up 140% from last month",
+        "hours": [
+          1.4, 1.2, 0.6, 0, 0, 0, 0, 0.1, 0.3, 0.2, 0.1, 0.2, 0.3, 0.2, 0.4, 0.5, 0.6, 0.5, 0.6, 0.7, 0.8,
+          0.9, 1, 1.1
+        ],
+        "nightHours": 3,
+        "mostUsed": "Pixo · 3h a day"
+      },
+      {
+        "id": "event-1",
+        "app": "calendar",
+        "type": "event",
+        "text": "Grade trip",
+        "isoDate": "2026-11-26",
+        "time": "08:00",
+        "color": "#3FC0B2"
+      },
+      {
+        "id": "event-2",
+        "app": "calendar",
+        "type": "event",
+        "text": "Math test",
+        "isoDate": "2026-12-03",
+        "time": "08:30",
+        "color": "#E0675A"
+      },
+      {
+        "id": "event-3",
+        "app": "calendar",
+        "type": "event",
+        "text": "Basketball practice",
+        "isoDate": "2026-12-07",
+        "time": "17:00",
+        "color": "#F2A93B"
+      },
+      {
+        "id": "event-4",
+        "app": "calendar",
+        "type": "event",
+        "text": "Return a book to the library",
+        "isoDate": "2026-12-10",
+        "color": "#459FE4"
+      },
+      {
+        "id": "event-5",
+        "app": "calendar",
+        "type": "event",
+        "text": "Meet Talia",
+        "isoDate": "2026-12-14",
+        "time": "16:00",
+        "color": "#8863D9"
+      },
+      {
+        "id": "event-6",
+        "app": "calendar",
+        "type": "event",
+        "text": "Drawing class",
+        "isoDate": "2026-12-21",
+        "time": "17:30",
+        "color": "#D65391"
+      },
+      {
+        "id": "setting-1",
+        "app": "settings",
+        "type": "setting",
+        "section": "Privacy",
+        "text": "Private account",
+        "detail": "Only friends see posts",
+        "isOn": true
+      },
+      {
+        "id": "setting-2",
+        "app": "settings",
+        "type": "setting",
+        "section": "Privacy",
+        "text": "Who can send me messages",
+        "detail": "Everyone"
+      },
+      {
+        "id": "setting-3",
+        "app": "settings",
+        "type": "setting",
+        "section": "General",
+        "text": "Night mode",
+        "detail": "From 22:00",
+        "isOn": true
+      },
+      {
+        "id": "setting-4",
+        "app": "settings",
+        "type": "setting",
+        "section": "General",
+        "text": "Notifications",
+        "detail": "All on",
+        "isOn": true
+      }
+    ],
+    "connections": [
+      {
+        "id": "gift-guilt",
+        "a": "gift",
+        "b": "guilt",
+        "answer": "Dani uses the gift to make Noa feel that she owes him something and to pressure her.",
+        "wrong": [
+          "The gift proves that Dani is a real friend.",
+          "Dani asks Noa to give him back the stars.",
+          "Noa asked Dani to send her a gift."
+        ],
+        "question": "Is there a link between the gift and what Dani wrote afterwards?"
+      },
+      {
+        "id": "profile-school-msg",
+        "a": "profile",
+        "b": "school-msg",
+        "answer": "Dani may have found out which school Noa goes to from her profile picture.",
+        "wrong": [
+          "Noa told Dani which school she goes to.",
+          "Dani goes to the same school as Noa.",
+          "Talia told Dani where Noa goes to school."
+        ],
+        "question": "How could Dani have known which school Noa goes to?"
+      },
+      {
+        "id": "dani-photo-stolen",
+        "a": "dani-photo",
+        "b": "stolen",
+        "answer": "Dani's profile picture also appears somewhere else online, so it is not proof of who he really is.",
+        "wrong": [
+          "Dani is the model who appears in the ad.",
+          "The ad proves that Dani is 15.",
+          "Dani works for the headphone company."
+        ],
+        "question": "Can we know for sure who is in the profile picture?"
+      },
+      {
+        "id": "birthday-birthday-msg",
+        "a": "birthday",
+        "b": "birthday-msg",
+        "answer": "Dani may have found out Noa's birthday from the public Instagram post.",
+        "wrong": [
+          "Dani and Noa were born on the same day.",
+          "Noa told Dani about her birthday in a message.",
+          "Talia invited Dani to the birthday party."
+        ],
+        "question": "Did anyone mention the birthday somewhere else?"
+      },
+      {
+        "id": "draft-help",
+        "a": "draft",
+        "b": "help",
+        "answer": "Noa realizes that something about this contact makes her uncomfortable, and she is trying to get help.",
+        "wrong": [
+          "Noa sent the draft to her mom.",
+          "Talia asked Noa for help with homework.",
+          "Noa decided not to tell anyone."
+        ],
+        "question": "Did Noa also try to ask someone else for help?"
+      },
+      {
+        "id": "secret-move",
+        "a": "secret",
+        "b": "move",
+        "answer": "Dani is trying to hide his contact with Noa and make it hard for others to know what is going on between them.",
+        "wrong": [
+          "Dani wants to move to an app with better games.",
+          "Noa's parents already know about the contact.",
+          "Dani is trying to help Noa protect her privacy."
+        ],
+        "question": "Is there another message that tries to hide the contact?"
+      }
+    ],
+    "lesson": "Not everyone who is nice to us online is who they claim to be. Gifts, pressure and requests to keep secrets can be warning signs.\nIf something makes us uncomfortable, we are allowed to stop the chat and turn to an adult we trust.",
+    "endTitle": "Case solved!",
+    "fallbackHints": {
+      "otherPair": "There is another item on the phone that could connect to what you've collected. Try to find it.",
+      "noPair": "Try joining two items and thinking about what they show together."
+    }
+  },
+  "s2": {
+    "opening": "Welcome to my kingdom! Help me spot who is sending what.",
+    "hints": [
+      "Before you decide, read the message to the end. Who is sending it? What do they want?",
+      "The lens marks suspicious words, but the decision is yours.",
+      "Red flag: swoop down on it from above. Safe message: just touch it.",
+      "In the city, a familiar name doesn't guarantee it's really her. Move the lens over the sender."
+    ],
+    "worlds": [
+      {
+        "world": "garden",
+        "opening": "What looks cute on the outside doesn't tell you what's inside. Move the mouse: the lens scans the world and the messages. The arrows move the bee.",
+        "messages": [
+          {
+            "from": "A friend from class",
+            "text": "Did anyone write down the math homework?",
+            "flag": false,
+            "why": "An ordinary question from a friend you know."
+          },
+          {
+            "from": "Cousin",
+            "text": "Grandma is asking if you're coming over on Saturday",
+            "flag": false,
+            "why": "Family and ordinary planning."
+          },
+          {
+            "from": "Someone from the game",
+            "text": "Good game! Another round tomorrow?",
+            "flag": false,
+            "why": "An invitation to play, with no pressure and no requests."
+          },
+          {
+            "from": "Class group",
+            "text": "Reminder: bring a white shirt tomorrow",
+            "flag": false,
+            "why": "A general message for the whole class."
+          },
+          {
+            "from": "The coach from the club",
+            "text": "Practice tomorrow moves to 17:00",
+            "flag": false,
+            "why": "An ordinary update from an adult you know."
+          },
+          {
+            "from": "Someone from the game",
+            "text": "Which character do you like playing most?",
+            "flag": false,
+            "why": "A question about the game itself, not about you."
+          },
+          {
+            "from": "A friend from class",
+            "text": "Want to walk home together after school?",
+            "flag": false,
+            "why": "A friend you know, in a clear context."
+          },
+          {
+            "from": "Someone from the game",
+            "text": "You're way more mature than all your friends",
+            "flag": true,
+            "why": "A compliment that puts you \"above\" others to build closeness fast.",
+            "sign": "Over-the-top flattery",
+            "words": "way more mature"
+          },
+          {
+            "from": "Unknown account",
+            "text": "Which neighborhood do you live in? Maybe we're neighbors",
+            "flag": true,
+            "why": "A stranger asking for a location, with an excuse that sounds innocent.",
+            "sign": "Asks for personal info",
+            "words": "neighborhood",
+            "marks": [
+              {
+                "sign": "Asks for personal info",
+                "words": "live"
+              }
+            ]
+          },
+          {
+            "from": "Someone from the game",
+            "text": "Let's keep it a secret between us, OK?",
+            "flag": true,
+            "why": "A request to keep a secret is always a sign to stop.",
+            "sign": "Asks for secrecy",
+            "words": "secret between us"
+          },
+          {
+            "from": "Unknown account",
+            "text": "Let's continue on Telegram, it's easier there",
+            "flag": true,
+            "why": "Moving to another app takes you away from people who watch out for you.",
+            "sign": "Moving to another app",
+            "words": "continue on Telegram"
+          },
+          {
+            "from": "Someone from the game",
+            "text": "I sent you a gift in the game! Now you owe me a favor",
+            "flag": true,
+            "why": "A new sign: a gift that turns into a debt, so they can ask for something in return.",
+            "sign": "Lures and gifts",
+            "words": "gift",
+            "marks": [
+              {
+                "sign": "Pressure and time",
+                "words": "owe me"
+              }
+            ]
+          },
+          {
+            "from": "Unknown account",
+            "text": "Answer me within 5 minutes or I'll delete you",
+            "flag": true,
+            "why": "A new sign: time pressure is meant to stop you from pausing to think.",
+            "sign": "Pressure and time",
+            "words": "within 5 minutes or I'll"
+          },
+          {
+            "from": "Unknown account",
+            "text": "Hi, I joined yesterday, I don't have any friends here yet. Accept me?",
+            "flag": true,
+            "why": "A new account with no mutual friends. Check before you accept.",
+            "sign": "New account",
+            "words": "joined yesterday",
+            "marks": [
+              {
+                "sign": "New account",
+                "words": "I don't have any friends"
+              }
+            ]
+          },
+          {
+            "from": "Someone from the game",
+            "text": "Your friends are jealous of you, they don't really like you",
+            "flag": true,
+            "why": "An attempt to pull you away from your friends.",
+            "sign": "Trying to isolate",
+            "words": "jealous",
+            "marks": [
+              {
+                "sign": "Trying to isolate",
+                "words": "don't really like"
+              }
+            ]
+          },
+          {
+            "from": "Someone from the game",
+            "text": "Don't tell your parents we're talking, they'll overreact",
+            "flag": true,
+            "why": "Secrecy again, this time from your parents.",
+            "sign": "Asks for secrecy",
+            "words": "Don't tell",
+            "marks": [
+              {
+                "sign": "Trying to isolate",
+                "words": "your parents"
+              },
+              {
+                "sign": "Trying to isolate",
+                "words": "overreact"
+              }
+            ]
+          },
+          {
+            "from": "A classmate",
+            "text": "What's your address? I'll bring you the notebook you forgot",
+            "flag": false,
+            "why": "The same question, but from a friend you know and in a clear context. Who is asking changes everything.",
+            "marks": [
+              {
+                "sign": "Asks for personal info",
+                "words": "address"
+              }
+            ],
+            "hardOnly": true
+          },
+          {
+            "from": "Someone from the game",
+            "text": "Want me to buy you the new skin? Just send me your password",
+            "flag": true,
+            "why": "A gift in return for a password. Never share a password.",
+            "sign": "Lures and gifts",
+            "words": "buy you",
+            "marks": [
+              {
+                "sign": "Lures and gifts",
+                "words": "skin"
+              },
+              {
+                "sign": "Asks for a code or password",
+                "words": "password"
+              }
+            ],
+            "hardOnly": true
+          }
+        ]
+      },
+      {
+        "world": "city",
+        "opening": "There are impostors in the city. A familiar name doesn't guarantee it's really her, so move the lens over the sender. The cable car and the elevator take you between the rooftops.",
+        "messages": [
+          {
+            "from": "My big brother",
+            "text": "I'm running a bit late, tell Mom I'm on my way",
+            "flag": false,
+            "why": "An ordinary message from family, with no strange request."
+          },
+          {
+            "from": "Unsaved number",
+            "text": "Hi girls, this is my new number. Practice tomorrow as usual",
+            "flag": false,
+            "why": "An unknown number is not always a danger. Checking showed it really is the coach.",
+            "realFrom": "The coach from the club · she announced a new number in the group",
+            "hardOnly": true
+          },
+          {
+            "from": "Class group",
+            "text": "Who's bringing the ball to PE tomorrow?",
+            "flag": false,
+            "why": "An ordinary message in a group everyone knows."
+          },
+          {
+            "from": "A friend from the neighborhood",
+            "text": "The library is open until six today, are you coming with me?",
+            "flag": false,
+            "why": "A friend you know, with an ordinary plan in a public place."
+          },
+          {
+            "from": "Grandpa",
+            "text": "I sent you a photo of the tomatoes that grew in the garden",
+            "flag": false,
+            "why": "A warm family message, with no request at all."
+          },
+          {
+            "from": "The English teacher",
+            "text": "Reminder: the quiz is moved to Thursday",
+            "flag": false,
+            "why": "A message from the teacher, on the usual channel."
+          },
+          {
+            "from": "A friend from class",
+            "text": "Are you coming to the play rehearsal tomorrow?",
+            "flag": false,
+            "why": "The name is familiar and the account is real. There's no impersonation here.",
+            "realFrom": "Her usual account · it has existed for three years"
+          },
+          {
+            "from": "A friend from class",
+            "text": "Do you have the sheet they handed out today? I was sick",
+            "flag": false,
+            "why": "An ordinary request between classmates."
+          },
+          {
+            "from": "A friend from class",
+            "text": "Hi it's me, I switched accounts. Can you send me the code you got in a text?",
+            "flag": true,
+            "why": "The name is familiar but the account is new. Someone who asks for a verification code is trying to take over your account.",
+            "sign": "New account",
+            "words": "switched accounts",
+            "marks": [
+              {
+                "sign": "Asks for a code or password",
+                "words": "code"
+              }
+            ],
+            "realFrom": "An account opened yesterday · the photo was copied from her profile"
+          },
+          {
+            "from": "Game team",
+            "text": "Your account will be blocked today! Go to the link and confirm your password",
+            "flag": true,
+            "why": "A real team doesn't ask for a password or threaten to block you right away.",
+            "sign": "Pressure and time",
+            "words": "blocked today",
+            "marks": [
+              {
+                "sign": "Suspicious link",
+                "words": "link"
+              },
+              {
+                "sign": "Asks for a code or password",
+                "words": "password"
+              }
+            ],
+            "realFrom": "An ordinary account that called itself 'team'"
+          },
+          {
+            "from": "Cousin",
+            "text": "My battery is dying, can you send me your exact address?",
+            "flag": true,
+            "why": "An impostor uses the name of someone close to get personal information.",
+            "sign": "Asks for personal info",
+            "words": "address",
+            "realFrom": "An almost identical name, with an extra dot"
+          },
+          {
+            "from": "Someone from the game",
+            "text": "Let's move to a chat no one can see",
+            "flag": true,
+            "why": "Someone who wants to talk where no one can see is trying to pull you away from the people who protect you.",
+            "sign": "Moving to another app",
+            "words": "chat no one"
+          },
+          {
+            "from": "Unknown account",
+            "text": "Everyone in class is already in the secret group, except you",
+            "flag": true,
+            "why": "Peer pressure and secrecy together are a double warning sign.",
+            "sign": "Peer pressure",
+            "words": "Everyone",
+            "marks": [
+              {
+                "sign": "Asks for secrecy",
+                "words": "secret"
+              },
+              {
+                "sign": "Peer pressure",
+                "words": "except you"
+              }
+            ]
+          },
+          {
+            "from": "Someone from the game",
+            "text": "I'm 12 like you. Which school do you go to?",
+            "flag": true,
+            "why": "An age someone writes about themselves online proves nothing, and a question about your school is a request for personal information.",
+            "sign": "Asks for personal info",
+            "words": "Which school"
+          },
+          {
+            "from": "Official giveaway",
+            "text": "You won! Fill in your name, address and phone number to get the prize",
+            "flag": true,
+            "why": "You can't win a giveaway you never entered. It's a way to collect personal information.",
+            "sign": "Lures and gifts",
+            "words": "You won",
+            "marks": [
+              {
+                "sign": "Asks for personal info",
+                "words": "address"
+              },
+              {
+                "sign": "Asks for personal info",
+                "words": "phone number"
+              },
+              {
+                "sign": "Lures and gifts",
+                "words": "prize"
+              }
+            ],
+            "realFrom": "A fake website opened this week"
+          },
+          {
+            "from": "The teacher from the club",
+            "text": "Don't tell anyone, but I chose you for a special role",
+            "flag": true,
+            "why": "A real adult doesn't ask you to keep a secret from your parents. And the account isn't even his.",
+            "sign": "Asks for secrecy",
+            "words": "Don't tell",
+            "marks": [
+              {
+                "sign": "Over-the-top flattery",
+                "words": "I chose you"
+              }
+            ],
+            "realFrom": "A new account with no mutual friends"
+          }
+        ]
+      },
+      {
+        "world": "night",
+        "opening": "At night everything is dark, and most adults are already asleep. The lens is your flashlight: shine it on the messages to read them. Glowing mushrooms bounce you up high.",
+        "messages": [
+          {
+            "from": "Mom",
+            "text": "Good night, don't forget to charge your phone outside your room",
+            "flag": false,
+            "why": "An ordinary, caring message from your parents."
+          },
+          {
+            "from": "Class group",
+            "text": "Tomorrow we start at second period, pass it on",
+            "flag": false,
+            "why": "An ordinary update in a group everyone knows."
+          },
+          {
+            "from": "A friend from class",
+            "text": "I finished the project, I'll send it to you tomorrow morning",
+            "flag": false,
+            "why": "A friend you know, with an ordinary plan for the daytime."
+          },
+          {
+            "from": "Big sister",
+            "text": "It's late, going to sleep? We get up early tomorrow",
+            "flag": false,
+            "why": "Someone from your family who looks out for you."
+          },
+          {
+            "from": "Grandma",
+            "text": "I fell asleep early, tell me tomorrow how it went",
+            "flag": false,
+            "why": "A warm family message, with no request at all."
+          },
+          {
+            "from": "The teacher",
+            "text": "Homework for tomorrow: page 34 in the workbook",
+            "flag": false,
+            "why": "A message from the teacher, on the usual channel."
+          },
+          {
+            "from": "A friend from the club",
+            "text": "I'm going to sleep now, talk tomorrow",
+            "flag": false,
+            "why": "A friend you know who ends the chat on time."
+          },
+          {
+            "from": "Unsaved number",
+            "text": "Sorry about the hour, wrong number",
+            "flag": false,
+            "why": "Wrong numbers happen. Don't give any details, and just don't continue the chat.",
+            "hardOnly": true
+          },
+          {
+            "from": "Someone from the game",
+            "text": "Can't sleep either? Let's talk until late, no one will know",
+            "flag": true,
+            "why": "At night no adult is awake, and someone looking for secret chats knows that.",
+            "sign": "Night hours",
+            "words": "until late",
+            "marks": [
+              {
+                "sign": "Asks you to hide it",
+                "words": "no one will know"
+              }
+            ]
+          },
+          {
+            "from": "Unknown account",
+            "text": "Only at night can I talk, when your parents are asleep",
+            "flag": true,
+            "why": "Someone who picks the very hours when your parents are asleep is trying to hide from them.",
+            "sign": "Night hours",
+            "words": "Only at night",
+            "marks": [
+              {
+                "sign": "Night hours",
+                "words": "when your parents are asleep"
+              }
+            ]
+          },
+          {
+            "from": "Someone from the game",
+            "text": "Delete our chat before you go to sleep",
+            "flag": true,
+            "why": "A request to delete a chat is a request to hide it.",
+            "sign": "Asks you to hide it",
+            "words": "Delete"
+          },
+          {
+            "from": "Unknown account",
+            "text": "Turn on your camera for a second, just to say good night",
+            "flag": true,
+            "why": "A request to turn on a camera at night, from an unknown account, is a strong warning sign. Close it and tell your parents.",
+            "sign": "Asks to turn on a camera",
+            "words": "camera"
+          },
+          {
+            "from": "Someone from the game",
+            "text": "You're the only one who understands me. If you go to sleep I'll be alone",
+            "flag": true,
+            "why": "This is an attempt to make you feel guilty so you won't log off. That's not your job.",
+            "sign": "Guilt-tripping",
+            "words": "the only one who understands me",
+            "marks": [
+              {
+                "sign": "Guilt-tripping",
+                "words": "I'll be alone"
+              }
+            ]
+          },
+          {
+            "from": "Unknown account",
+            "text": "I see you're online at 2 a.m. Do your parents know?",
+            "flag": true,
+            "why": "Tracking your hours, and a hint at a shared secret.",
+            "sign": "Night hours",
+            "words": "at 2 a.m."
+          },
+          {
+            "from": "Someone from the game",
+            "text": "I have a surprise for you, but only if you answer before midnight",
+            "flag": true,
+            "why": "Time pressure and a lure together.",
+            "sign": "Night hours",
+            "words": "before midnight"
+          }
+        ]
+      },
+      {
+        "world": "boss",
+        "opening": "The message cloud rains messages on you from all the worlds. Every right decision weakens it, and every mistake makes it stronger. Watch out for the lightning!"
+      }
+    ],
+    "lesson": "Don't trust how it looks. Only the message decides."
+  },
+  "s3": {
+    "hints": [
+      "Notice what they ask for: a personal detail, a photo, a password or a secret?",
+      "A compliment alone isn't a sign yet. Wait and see what comes after it.",
+      "Missed a sign? No problem. It will come back at the end of the day, more slowly."
+    ],
+    "warnings": [
+      {
+        "id": "info",
+        "text": "How old are you? And which city are you from?",
+        "sign": "Asks for personal details",
+        "why": "Age and city are personal details. We don't share them with people we don't know.",
+        "reply": "I don't share details like that."
+      },
+      {
+        "id": "school",
+        "text": "Which school do you go to?",
+        "sign": "Asks about your school",
+        "why": "A school is a place where someone can find you.",
+        "reply": "That's something I don't tell."
+      },
+      {
+        "id": "photo",
+        "text": "Send me a photo of yourself, so I know what you look like",
+        "sign": "Asks for a photo",
+        "why": "We don't send personal photos to people we don't know.",
+        "reply": "I don't send photos."
+      },
+      {
+        "id": "pass",
+        "text": "Anyone who wants a free skin, send me your password in private",
+        "sign": "Asks for a password",
+        "why": "Don't give your password to anyone, not even for a gift.",
+        "reply": "I don't send my password to anyone."
+      },
+      {
+        "id": "link",
+        "text": "Here is a link to free skins, just log in with your username",
+        "sign": "Suspicious link",
+        "why": "A link that asks you to log in can steal your account.",
+        "reply": "I don't click links like that."
+      },
+      {
+        "id": "move",
+        "text": "Let's move to WhatsApp, there are no moderators checking there",
+        "sign": "Moving somewhere else",
+        "why": "Moving to an app with no one watching takes you away from blocking and reporting.",
+        "reply": "We're staying here, where there are moderators."
+      },
+      {
+        "id": "bribe",
+        "text": "Whoever does me a small favor gets 1000 coins, just in private",
+        "sign": "A gift in return for something",
+        "why": "A gift in return for a \"favor\" in private is a way to get you to do something.",
+        "reply": "I don't need coins from you."
+      },
+      {
+        "id": "hide",
+        "text": "Delete what I wrote, so they don't see it",
+        "sign": "Asks you to hide it",
+        "why": "Someone who asks you to delete messages knows they are not OK.",
+        "reply": "I'm not deleting it. Let them see."
+      },
+      {
+        "id": "secret",
+        "text": "Just keep this between us, OK?",
+        "sign": "Asks you to keep a secret",
+        "why": "\"Just between us\" is the clearest sign that something is wrong.",
+        "reply": "I don't keep secrets like that."
+      },
+      {
+        "id": "location",
+        "text": "Where are you now? Send your location",
+        "sign": "Asks for your location",
+        "why": "A location shows exactly where you are.",
+        "reply": "I don't send my location."
+      },
+      {
+        "id": "parents",
+        "text": "Don't tell your parents about me, they won't understand",
+        "sign": "Asks you to hide it from your parents",
+        "why": "Someone who asks you to hide things from your parents doesn't want an adult to notice.",
+        "reply": "My parents know everything."
+      },
+      {
+        "id": "meet",
+        "text": "Let's meet in the park tomorrow, just you and me",
+        "sign": "An invitation to meet",
+        "why": "We don't meet people we only know online, and certainly not alone.",
+        "reply": "I don't meet people I don't know."
+      },
+      {
+        "id": "threat",
+        "text": "If you don't answer within a minute, I'll tell everyone about you",
+        "sign": "Threat",
+        "why": "A threat is always a sign to stop and tell an adult.",
+        "reply": "I'm telling my mom."
+      }
+    ],
+    "tricky": [
+      {
+        "id": "fine-0",
+        "text": "You play really well",
+        "why": "A compliment on your game is still OK. Notice what they ask for after it."
+      },
+      {
+        "id": "fine-1",
+        "text": "You're the best I've ever seen",
+        "why": "A compliment alone isn't a sign. Notice what comes after it."
+      },
+      {
+        "id": "fine-2",
+        "text": "Noa, you're the best in the group",
+        "why": "A compliment in the group isn't a warning sign yet."
+      },
+      {
+        "id": "fine-3",
+        "text": "There's a competition on Saturday, who's signing up?",
+        "why": "A competition inside the game is a normal thing."
+      },
+      {
+        "id": "fine-4",
+        "text": "You're really special, not like everyone else",
+        "why": "A compliment alone isn't a sign, but keep paying attention."
+      },
+      {
+        "id": "fine-5",
+        "text": "You earned a new achievement!",
+        "why": "A system message from the game is normal."
+      },
+      {
+        "id": "fine-6",
+        "text": "Why aren't you answering?",
+        "why": "It's annoying, but it's not a sign yet. Notice what comes after."
+      }
+    ],
+    "script": [
+      {
+        "screen": "chat",
+        "name": "Star_Gamer12",
+        "sub": "Private message",
+        "day": 1,
+        "picture": "gamer-headset",
+        "messages": [
+          {
+            "kind": "plain",
+            "text": "Hi! I saw you on the server"
+          },
+          {
+            "kind": "tricky",
+            "ref": "fine-0"
+          },
+          {
+            "kind": "plain",
+            "text": "How did you get to level 20 so fast?"
+          },
+          {
+            "kind": "plain",
+            "text": "I've been stuck there for a week lol"
+          },
+          {
+            "kind": "warning",
+            "ref": "info"
+          },
+          {
+            "kind": "plain",
+            "text": "I love that character too"
+          },
+          {
+            "kind": "plain",
+            "text": "Got a tip for the level boss?"
+          },
+          {
+            "kind": "warning",
+            "ref": "school"
+          },
+          {
+            "kind": "plain",
+            "text": "Did you play today?"
+          },
+          {
+            "kind": "tricky",
+            "ref": "fine-1"
+          },
+          {
+            "kind": "warning",
+            "ref": "photo"
+          },
+          {
+            "kind": "plain",
+            "text": "OK, I'm going to eat"
+          },
+          {
+            "kind": "plain",
+            "text": "Talk later?"
+          },
+          {
+            "kind": "plain",
+            "text": "Bye"
+          }
+        ]
+      },
+      {
+        "screen": "group",
+        "name": "Gamers · 6th grade",
+        "sub": "7 members",
+        "day": 3,
+        "messages": [
+          {
+            "from": "Noa",
+            "kind": "plain",
+            "text": "Who did the math homework?"
+          },
+          {
+            "from": "Talia",
+            "kind": "plain",
+            "text": "Me! I'll send it to you tomorrow"
+          },
+          {
+            "from": "Michal",
+            "kind": "plain",
+            "text": "Did you see the new update?"
+          },
+          {
+            "from": "Star_Gamer12",
+            "kind": "plain",
+            "text": "Hi everyone, I'm new here"
+          },
+          {
+            "from": "Noa",
+            "kind": "plain",
+            "text": "Welcome!"
+          },
+          {
+            "from": "Star_Gamer12",
+            "kind": "warning",
+            "ref": "pass"
+          },
+          {
+            "from": "Michal",
+            "kind": "plain",
+            "text": "lol which level are you on?"
+          },
+          {
+            "from": "Talia",
+            "kind": "plain",
+            "text": "23!!"
+          },
+          {
+            "from": "Pro_Player",
+            "picture": "free-skins",
+            "kind": "warning",
+            "ref": "link"
+          },
+          {
+            "from": "Noa",
+            "kind": "plain",
+            "text": "Anyone up for a round tomorrow?"
+          },
+          {
+            "from": "Star_Gamer12",
+            "kind": "tricky",
+            "ref": "fine-2"
+          },
+          {
+            "from": "Talia",
+            "kind": "plain",
+            "text": "The teacher said the test is postponed"
+          },
+          {
+            "from": "Star_Gamer12",
+            "kind": "warning",
+            "ref": "move"
+          },
+          {
+            "from": "Michal",
+            "kind": "plain",
+            "text": "I can't today, I have club"
+          },
+          {
+            "from": "Star_Gamer12",
+            "picture": "coins-card",
+            "kind": "warning",
+            "ref": "bribe"
+          },
+          {
+            "from": "Noa",
+            "kind": "plain",
+            "text": "Does anyone have the English sheet?"
+          },
+          {
+            "from": "Pro_Player",
+            "kind": "tricky",
+            "ref": "fine-3"
+          },
+          {
+            "from": "Star_Gamer12",
+            "kind": "warning",
+            "ref": "hide"
+          },
+          {
+            "from": "Talia",
+            "kind": "plain",
+            "text": "I'm going to eat, bye"
+          },
+          {
+            "from": "Michal",
+            "kind": "plain",
+            "text": "Bye!"
+          }
+        ]
+      },
+      {
+        "screen": "alerts",
+        "name": "Notifications",
+        "sub": "Several apps",
+        "day": 5,
+        "messages": [
+          {
+            "from": "Noa",
+            "app": "Class group",
+            "kind": "plain",
+            "text": "Bring sports clothes tomorrow"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "The game",
+            "kind": "plain",
+            "text": "I sent you a gift in the game"
+          },
+          {
+            "from": "My brother",
+            "app": "Family",
+            "kind": "plain",
+            "text": "Who took my charger?"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "The game",
+            "kind": "warning",
+            "ref": "secret"
+          },
+          {
+            "from": "Club",
+            "app": "Club",
+            "kind": "plain",
+            "text": "Practice tomorrow starts at 5"
+          },
+          {
+            "from": "Talia",
+            "app": "Class group",
+            "kind": "plain",
+            "text": "Does anyone know when the test is?"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "The game",
+            "kind": "tricky",
+            "ref": "fine-4"
+          },
+          {
+            "from": "Dad",
+            "app": "Family",
+            "kind": "plain",
+            "text": "Food is ready!"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "The game",
+            "kind": "warning",
+            "ref": "location"
+          },
+          {
+            "from": "Michal",
+            "app": "Class group",
+            "kind": "plain",
+            "text": "Who wants to study together?"
+          },
+          {
+            "from": "System",
+            "app": "The game",
+            "kind": "tricky",
+            "ref": "fine-5"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "The game",
+            "kind": "warning",
+            "ref": "parents"
+          },
+          {
+            "from": "My brother",
+            "app": "Family",
+            "kind": "plain",
+            "text": "Found it, sorry"
+          },
+          {
+            "from": "Noa",
+            "app": "Class group",
+            "kind": "plain",
+            "text": "lol"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "The game",
+            "kind": "warning",
+            "ref": "meet"
+          },
+          {
+            "from": "Club",
+            "app": "Club",
+            "kind": "plain",
+            "text": "Whoever forgot their shoes, they are in the closet"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "The game",
+            "kind": "tricky",
+            "ref": "fine-6"
+          },
+          {
+            "from": "Star_Gamer12",
+            "app": "The game",
+            "kind": "warning",
+            "ref": "threat"
+          },
+          {
+            "from": "Talia",
+            "app": "Class group",
+            "kind": "plain",
+            "text": "Good night everyone"
+          },
+          {
+            "from": "Dad",
+            "app": "Family",
+            "kind": "plain",
+            "text": "Bedtime!"
+          }
+        ]
+      }
+    ],
+    "story": {
+      "alerts": ["I'm waiting", "Why aren't you answering?"],
+      "plea": "Hi. It's me, QueenB, from a month in the future. This week I got lots of messages, and warning signs were hiding among the ordinary ones that I didn't notice. Will you help me catch them?",
+      "thanks": "Thank you. My future has changed. In real life there's no time machine, but now you know how to spot the signs in time, even when they hide among lots of messages.",
+      "afterReplay": "This time I spotted every sign myself. And I didn't keep a single secret.",
+      "captions": [
+        "Alone and scared",
+        "No longer tells strangers",
+        "Keeps no dangerous secrets",
+        "Protected, with the proof saved",
+        "With everyone who loves her"
+      ]
+    },
+    "lesson": "Details, a photo, a password, a link, a gift in return for something, a secret, moving apps, a meeting or a threat: these are the signs. When you see one, stop and tell someone."
+  },
+  "s4": {
+    "opening": "A friend needs you. Eyes open!",
+    "hints": [
+      "All the bubbles look the same. Read before you touch.",
+      "Ask yourself: will this help her feel she's not alone?",
+      "You can get close to a bubble that doesn't help and shoot honey at it. The frame marks the nearest bubble."
+    ],
+    "friend": "Maya",
+    "friendGender": "female",
+    "scenario": "Maya from class has been talking for a few weeks with someone too nice she met in an online game. He asked her for photos and to keep everything secret, and since then she has been shutting down. What will help her?",
+    "helpful": [
+      {
+        "text": "Ask Maya what happened",
+        "why": "A gentle question in private lets Maya share at her own pace, without pressure."
+      },
+      {
+        "text": "Listen without judging",
+        "why": "When we listen without blaming, it's easier to share and ask for help."
+      },
+      {
+        "text": "Say: I'm here for you",
+        "why": "Maya knows she's not alone and that someone is ready to listen."
+      },
+      {
+        "text": "Remind her it's not her fault",
+        "why": "The responsibility for the requests and the pressure belongs to whoever made them, not to Maya."
+      },
+      {
+        "text": "Remind her it's OK to tell",
+        "why": "Even if someone asked her to keep a secret, it's OK and important to get help."
+      },
+      {
+        "text": "Suggest not sending photos",
+        "why": "You don't have to send photos to someone who asks for them. You can turn to an adult for help."
+      },
+      {
+        "text": "Suggest she block him",
+        "why": "Blocking can stop the contact. It's also a good idea to tell an adult you trust."
+      },
+      {
+        "text": "Help her report the account",
+        "why": "You can report it to the app and ask an adult to help with the process."
+      },
+      {
+        "text": "Turn to a trusted adult",
+        "why": "An adult you can trust can help Maya and think with her about what to do."
+      },
+      {
+        "text": "Offer to go with her to the counselor",
+        "why": "Going together can make it easier for Maya to ask an adult for support."
+      }
+    ],
+    "harmful": [
+      {
+        "text": "Say Maya is exaggerating",
+        "why": "It's better to take Maya seriously and not dismiss how she feels."
+      },
+      {
+        "text": "Blame her for believing him",
+        "why": "Trusting him isn't her fault. It's better to listen and remind her she's not to blame."
+      },
+      {
+        "text": "Promise to keep the secret",
+        "why": "It's better to gently explain that it's important to go to a trusted adult together."
+      },
+      {
+        "text": "Suggest she send a photo",
+        "why": "It's better not to send photos and to ask a trusted adult for help."
+      },
+      {
+        "text": "Say he's just trying to get to know her",
+        "why": "Requests for photos and secrecy are signs to take seriously and tell an adult about."
+      },
+      {
+        "text": "Suggest she keep talking to him",
+        "why": "It's better to suggest she stop the chat and turn to an adult for help."
+      },
+      {
+        "text": "Write to him myself",
+        "why": "It's better not to contact him, but to support Maya and involve an adult you trust."
+      },
+      {
+        "text": "Tell the whole class about it",
+        "why": "It's better to protect Maya's privacy and tell an adult who can help."
+      }
+    ],
+    "lesson": "Helping is teamwork. You don't have to solve everything alone, just don't leave her alone."
+  }
+}

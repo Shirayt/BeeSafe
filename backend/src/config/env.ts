@@ -58,6 +58,7 @@ const envSchema = z
     GENERATION_MODEL: z.string().min(1).optional(),
     GENERATION_API_KEY: z.string().min(1).optional(),
     GENERATION_MODERATOR: z.string().trim().min(1).optional(),
+    GENERATION_REASONING_EFFORT: z.string().optional(),
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.DATA_STORE === 'supabase', {
     error: 'Production needs DATA_STORE=supabase',

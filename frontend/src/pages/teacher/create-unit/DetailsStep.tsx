@@ -1,4 +1,4 @@
-import { STAGES, GENERATION_AGE_GROUPS, type GenerationAgeGroup } from '@beesafe/shared';
+import { STAGES, GENERATION_AGE_GROUPS, GENERATION_LIMITS, type GenerationAgeGroup } from '@beesafe/shared';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useContent } from '../../../content/content.ts';
@@ -18,6 +18,15 @@ export interface DetailsStepProps {
   /** The teacher is typing a new topic: an old error no longer fits */
   onTopicChange: () => void;
 }
+
+/** How much of a field's room is used, so a pasted text is never cut without the teacher seeing it */
+const Counter = ({ id, length, max }: { id: string; length: number; max: number }) => (
+  <div className={length >= max ? 'count full' : 'count'} id={id}>
+    <bdi dir="ltr">
+      {length}/{max}
+    </bdi>
+  </div>
+);
 
 const SafetyIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="#2D2545" strokeWidth="2.2" aria-hidden="true">
@@ -75,12 +84,12 @@ export function DetailsStep({
           <input
             type="text"
             id="topic"
-            maxLength={60}
+            maxLength={GENERATION_LIMITS.topic.max}
             autoComplete="off"
             placeholder={t('createUnit.form.topicExample')}
             value={topic}
             aria-invalid={error ? true : undefined}
-            aria-describedby="topic-error"
+            aria-describedby="topic-error topic-count"
             onChange={(event) => {
               setTopic(event.target.value);
               setEmptyTopic(false);
@@ -102,6 +111,7 @@ export function DetailsStep({
               </button>
             ))}
           </div>
+          <Counter id="topic-count" length={topic.length} max={GENERATION_LIMITS.topic.max} />
           <div className="err" id="topic-error" aria-live="polite">
             {error}
           </div>
@@ -131,7 +141,8 @@ export function DetailsStep({
           </label>
           <textarea
             id="keys"
-            maxLength={300}
+            maxLength={GENERATION_LIMITS.instructions}
+            aria-describedby="keys-count"
             placeholder={t('createUnit.form.keysExample')}
             value={keys}
             onChange={(event) => {
@@ -139,6 +150,7 @@ export function DetailsStep({
               onTopicChange();
             }}
           />
+          <Counter id="keys-count" length={keys.length} max={GENERATION_LIMITS.instructions} />
         </div>
         <div className="safe">
           <SafetyIcon />

@@ -25,7 +25,13 @@ import { ModelProvider } from '../generation/model-provider.ts';
 import { GenerationLimits } from '../generation/limits.ts';
 import { policyProblems, textsOf, type Moderator } from '../generation/policy.ts';
 import { correctionMessage, requestMessage, systemPrompt } from '../generation/prompt.ts';
-import type { GenerationCallOptions, GenerationProvider, ProviderMessage } from '../generation/provider.ts';
+import {
+  ProviderRejected,
+  ProviderTruncated,
+  type GenerationCallOptions,
+  type GenerationProvider,
+  type ProviderMessage,
+} from '../generation/provider.ts';
 import type { Logger } from '../logger.ts';
 
 export interface UnitGenerationOptions {
@@ -43,16 +49,16 @@ export interface UnitGenerationOptions {
   maxTotalTokens?: number;
   /** A second opinion on the draft, on top of the rules (policy.ts). None by default */
   moderator?: Moderator;
-  /** A finished unit of the app in `lang`, shown to the model as a cut-down shape of the format. Optional */
-  reference?: (lang: GenerateUnitRequest['lang']) => UnitV5 | undefined;
   logger?: Pick<Logger, 'info' | 'warn'>;
   /** For the elapsed time in the log */
   clock?: () => number;
 }
 
 export const DEFAULT_MAX_ATTEMPTS = 3;
-export const DEFAULT_TIMEOUT_MS = 45_000;
-export const DEFAULT_DEADLINE_MS = 90_000;
+/* A whole unit is thousands of tokens of JSON: a real model needs well over a minute for one. Measured with gpt-6.1-terra
+   on 2026-12-21, two attempts of 45 s each both ran out before any answer */
+export const DEFAULT_TIMEOUT_MS = 150_000;
+export const DEFAULT_DEADLINE_MS = 240_000;
 export const DEFAULT_MAX_OUTPUT_TOKENS = 16_000;
 export const DEFAULT_MAX_TOTAL_TOKENS = 60_000;
 /** Hebrew and Arabic cost about one token for every two characters: an estimate when the provider does not report */
@@ -64,6 +70,8 @@ const MAX_ANSWER_CHARS = 600_000;
 
 type Failure =
   | { reason: 'malformed' }
+  | { reason: 'truncated' }
+  | { reason: 'moderation_unavailable'; timedOut: boolean }
   | { reason: 'invalid'; problems: ProblemV5[] }
   | { reason: 'policy'; policy: GenerationPolicyProblem[] }
   | { reason: 'provider'; timedOut: boolean };
@@ -97,7 +105,6 @@ export class UnitGenerationService {
   readonly #maxOutputTokens: number;
   readonly #maxTotalTokens: number;
   readonly #moderator: Moderator | undefined;
-  readonly #reference: UnitGenerationOptions['reference'];
   readonly #logger: UnitGenerationOptions['logger'];
   readonly #clock: () => number;
 
@@ -112,7 +119,6 @@ export class UnitGenerationService {
     this.#maxOutputTokens = options.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS;
     this.#maxTotalTokens = options.maxTotalTokens ?? DEFAULT_MAX_TOTAL_TOKENS;
     this.#moderator = options.moderator;
-    this.#reference = options.reference;
     this.#logger = options.logger;
     this.#clock = options.clock ?? Date.now;
   }
@@ -126,13 +132,17 @@ export class UnitGenerationService {
     const started = this.#clock();
     const deadline = started + this.#deadlineMs;
     const usage: GenerationUsage = { inputTokens: 0, outputTokens: 0, estimated: false };
+    let attempts = 0;
+    let truncatedAttempts = 0;
+    /* Each attempt that failed and why, for the log (a request may stop after it, so these are not all retries): reasons and codes, never the text */
+    const failedAttempts: string[] = [];
+    const stats = () => ({ attempts, usage, ...(truncatedAttempts > 0 && { truncatedAttempts }) });
     try {
-      const system = systemPrompt(request.lang, this.#reference?.(request.lang));
+      const system = systemPrompt(request.lang);
       const messages: ProviderMessage[] = [requestMessage(request)];
       let last: Failure = { reason: 'provider', timedOut: false };
       let onlyTimeouts = true;
       let stopped: 'budget' | 'deadline' | undefined;
-      let attempts = 0;
       for (let attempt = 1; attempt <= this.#maxAttempts; attempt += 1) {
         const remaining = deadline - this.#clock();
         if (remaining < MIN_ATTEMPT_MS && attempt > 1) {
@@ -157,17 +167,24 @@ export class UnitGenerationService {
           deadline,
         );
         if (answer.failure === undefined) {
-          this.#log('ok', attempt, started, usage);
+          this.#log('ok', attempt, started, usage, failedAttempts);
           return {
             draft: answer.unit,
             advice: adviceV5(answer.unit),
-            attempts: attempt,
+            ...stats(),
             provider: this.#provider.name,
-            usage: { ...usage },
           };
         }
         last = answer.failure;
+        failedAttempts.push(failureSummary(last));
         onlyTimeouts &&= last.reason === 'provider' && last.timedOut;
+        /* The same request again would be just as slow, and the call that ran out may be charged anyway */
+        if (last.reason === 'provider' && last.timedOut) break;
+        if (last.reason === 'truncated') truncatedAttempts += 1;
+        if (last.reason === 'moderation_unavailable') {
+          if (last.timedOut) stopped = 'deadline';
+          break;
+        }
         /* The model is shown its own answer and what was wrong with it, and nothing else of ours */
         if (answer.text !== undefined)
           messages.push(
@@ -180,17 +197,29 @@ export class UnitGenerationService {
           );
       }
       const outcome = stopped ?? (onlyTimeouts ? 'timeout' : last.reason);
-      this.#log(outcome, attempts, started, usage);
+      this.#log(outcome, attempts, started, usage, failedAttempts);
       if (stopped === 'deadline' || (stopped === undefined && onlyTimeouts))
         throw new AppError(504, 'generation_timeout', 'The draft took too long to write', {
-          details: { attempts, reason: stopped ?? 'timeout' },
+          details: { ...stats(), reason: stopped ?? 'timeout' },
         });
       throw new AppError(502, 'generation_failed', 'No valid draft could be written', {
         details: {
-          attempts,
+          ...stats(),
           reason: stopped ?? last.reason,
           problems: last.reason === 'invalid' ? last.problems : [],
           policy: last.reason === 'policy' ? last.policy : [],
+        } satisfies GenerationFailureDetails,
+      });
+    } catch (error) {
+      if (!(error instanceof ProviderRejected)) throw error;
+      this.#log('provider', attempts, started, usage, failedAttempts, error.status);
+      throw new AppError(502, 'generation_failed', 'The generation provider rejected the request', {
+        details: {
+          ...stats(),
+          reason: 'provider',
+          providerStatus: error.status,
+          problems: [],
+          policy: [],
         } satisfies GenerationFailureDetails,
       });
     } finally {
@@ -229,11 +258,13 @@ export class UnitGenerationService {
           });
         }),
       ]);
-    } catch {
+    } catch (error) {
       /* A call that did not finish is charged as what was sent: the answer, if any, was never seen */
       usage.inputTokens += reported?.inputTokens ?? estimatedInput;
       usage.outputTokens += reported?.outputTokens ?? 0;
       usage.estimated ||= reported === undefined;
+      if (error instanceof ProviderRejected) throw error;
+      if (error instanceof ProviderTruncated) return { failure: { reason: 'truncated' } };
       return { failure: { reason: 'provider', timedOut: controller.signal.aborted } };
     } finally {
       clearTimeout(timer);
@@ -250,8 +281,9 @@ export class UnitGenerationService {
     if (this.#moderator && !policy.length) {
       const refused = await this.#moderate(this.#moderator, parsed.unit, input.request.lang, deadline);
       /* A moderator that cannot answer in time is not a yes: the draft is not returned */
-      if (refused === undefined) policy.push({ path: '', code: 'flagged' });
-      else for (const path of refused) policy.push({ path, code: 'flagged' });
+      if (refused === undefined)
+        return { failure: { reason: 'moderation_unavailable', timedOut: this.#clock() >= deadline } };
+      for (const path of refused) policy.push({ path, code: 'flagged' });
     }
     if (policy.length) return { failure: { reason: 'policy', policy }, text };
     return { unit: parsed.unit };
@@ -282,19 +314,29 @@ export class UnitGenerationService {
           });
         }),
       ]);
-    } catch {
+    } catch (error) {
+      if (error instanceof ProviderRejected) throw error;
       return undefined;
     } finally {
       clearTimeout(timer);
     }
   }
 
-  #log(outcome: string, attempts: number, started: number, usage: GenerationUsage): void {
+  #log(
+    outcome: string,
+    attempts: number,
+    started: number,
+    usage: GenerationUsage,
+    failedAttempts: readonly string[],
+    providerStatus?: number,
+  ): void {
     this.#logger?.info(
       {
         provider: this.#provider.name,
         outcome,
+        ...(providerStatus !== undefined && { providerStatus }),
         attempts,
+        ...(failedAttempts.length > 0 && { failedAttempts }),
         ms: this.#clock() - started,
         inputTokens: usage.inputTokens,
         outputTokens: usage.outputTokens,
@@ -303,4 +345,16 @@ export class UnitGenerationService {
       'unit generation',
     );
   }
+}
+
+/** One failed attempt as "reason" or "reason:code,code" (each code once): what the log may say, never the text */
+function failureSummary(failure: {
+  reason: string;
+  problems?: readonly { code: string }[];
+  policy?: readonly { code: string }[];
+}): string {
+  const codes = [
+    ...new Set([...(failure.problems ?? []), ...(failure.policy ?? [])].map(({ code }) => code)),
+  ];
+  return codes.length ? `${failure.reason}:${codes.join(',')}` : failure.reason;
 }

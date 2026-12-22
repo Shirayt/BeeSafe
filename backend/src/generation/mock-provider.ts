@@ -32,6 +32,8 @@ interface Words {
   s2Hints: string[];
   s3: { text: string; sign: string; why: string; reply: string }[];
   s3Plea: string;
+  /** The private chat (its other participant writes the first warning) and the group (a member writes the rest) */
+  s3Chat: { name: string; group: string; groupSender: string };
   s3Hints: string[];
   s3Captions: string[];
   s4: {
@@ -130,22 +132,23 @@ const HE: Words = {
     { from: 'המורה', text: 'שיעורי הבית בעמוד שתים עשרה.', flag: false, why: 'הודעה רגילה מבית הספר.' },
     { from: 'חבר', text: 'בא לך לשחק אחרי הלימודים?', flag: false, why: 'חבר שמזמין לשחק.' },
   ],
-  s2Opening: 'מי שולח את ההודעה, ומה הוא רוצה ממך?',
+  s2Opening: 'בואו נעזור לליאור למיין את ההודעות שקיבל: מה כל הודעה מבקשת?',
   s2Hints: ['חפשו הודעות שדוחקות או מבקשות פרטים.', 'הודעה ממישהו מוכר יכולה להיות בטוחה.'],
   s3: [
     {
-      text: 'ההזמנה שלך נעצרה. שלם עכשיו!',
+      text: 'ההזמנה נעצרה. יש לשלם עכשיו!',
       sign: 'לחץ',
-      why: 'ההודעה דוחקת בך לשלם מהר.',
-      reply: 'אני שואל מבוגר לפני שאני עושה משהו.',
+      why: 'ההודעה דוחקת לשלם מהר.',
+      reply: 'אשאל מבוגר לפני שאעשה משהו.',
     },
     {
-      text: 'שלח לי תמונה של הכרטיס.',
+      text: 'אפשר לקבל תמונה של הכרטיס?',
       sign: 'בקשת פרטים',
-      why: 'אף אחד בטוח לא מבקש את זה.',
-      reply: 'לא, אני לא שולח.',
+      why: 'תמונה של כרטיס חושפת פרטים פרטיים.',
+      reply: 'לא, לא אשלח.',
     },
   ],
+  s3Chat: { name: 'נועם', group: 'הכיתה', groupSender: 'דניאל' },
   s3Plea: 'חזרנו אחורה בזמן. עזרו לליאור לעצור את סימני האזהרה לפני שיגיעו אליו.',
   s3Hints: ['עצרו הודעה שדוחקת בכם.', 'לא כל הודעה מטרידה היא מסוכנת, בדקו קודם.'],
   s3Captions: ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי'],
@@ -241,22 +244,23 @@ const AR: Words = {
     { from: 'المعلمة', text: 'الواجب في الصفحة اثنتي عشرة.', flag: false, why: 'رسالة مدرسية عادية.' },
     { from: 'صديق', text: 'هل تريد أن نلعب بعد المدرسة؟', flag: false, why: 'صديق يدعوك للعب.' },
   ],
-  s2Opening: 'من يرسل الرسالة، وماذا يريد منك؟',
+  s2Opening: 'هيّا نساعد سامر على فرز الرسائل التي وصلته: ماذا تطلب كل رسالة؟',
   s2Hints: ['ابحثوا عن رسائل تستعجل أو تطلب بيانات.', 'رسالة من شخص تعرفه قد تكون آمنة.'],
   s3: [
     {
-      text: 'تم إيقاف طلبك. ادفع الآن!',
+      text: 'تم إيقاف الطلب. يجب الدفع الآن!',
       sign: 'ضغط',
-      why: 'الرسالة تستعجلك للدفع.',
+      why: 'الرسالة تستعجل الدفع.',
       reply: 'سأسأل شخصًا بالغًا قبل أن أفعل شيئًا.',
     },
     {
-      text: 'أرسل لي صورة البطاقة.',
+      text: 'هل يمكن إرسال صورة البطاقة؟',
       sign: 'طلب بيانات',
-      why: 'لا أحد آمن يطلب ذلك.',
+      why: 'صورة البطاقة تكشف تفاصيل خاصة.',
       reply: 'لا، لن أرسلها.',
     },
   ],
+  s3Chat: { name: 'كريم', group: 'الصف', groupSender: 'يوسف' },
   s3Plea: 'عدنا بالزمن إلى الوراء. ساعدوا سامر على إيقاف علامات التحذير قبل أن تصل إليه.',
   s3Hints: ['أوقفوا الرسالة التي تستعجلكم.', 'ليست كل رسالة مزعجة خطيرة، تحققوا أولًا.'],
   s3Captions: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'],
@@ -271,7 +275,139 @@ const AR: Words = {
   lesson: 'عندما يستعجلك شيء، نتوقف ونتحقق ونسأل شخصًا بالغًا.',
 };
 
-const WORDS: Record<GenerationLang, Words> = { he: HE, ar: AR };
+const EN: Words = {
+  titlePrefix: 'Sample unit',
+  summary: (topic) => `Leo runs into a situation about the topic: ${topic}, and learns what to do.`,
+  friend: 'Leo',
+  skills: ['Stop and think', 'Ask an adult', "Don't click", 'Keep it private'],
+  s1: {
+    from: "Leo's mom",
+    briefTitle: "Leo's case",
+    briefText: (topic) =>
+      `Leo recently ran into something about the topic: ${topic}, and he seems stressed. He agreed to let us look at his phone. Can you help?`,
+    noteOrder: 'I ordered a new game online. It should arrive in three days.',
+    mailFrom: 'delivery-help@mail.example',
+    mailSubject: 'Your order is on hold',
+    mailText: 'Your order is on hold. Pay now to release it, or it will be sent back.',
+    callFrom: 'Unknown number',
+    searchText: (topic) => `${topic}: what to do`,
+    noteCard: "Mom's card is in the drawer.",
+    connections: [
+      {
+        answer: 'The sender knew about the order, so this may be a trick.',
+        wrong: [
+          'Shops usually ask for more money after an order.',
+          'The order got lost because Leo waited too long.',
+          'Nothing is strange here, orders get stuck sometimes.',
+        ],
+      },
+      {
+        answer: 'Two messages rushing Leo to act are pressure, a warning sign.',
+        wrong: [
+          'Calls from unknown numbers are mostly from friends.',
+          'Emails that mention an order are safe to open.',
+          'Leo should have answered the call right away.',
+        ],
+      },
+      {
+        answer: 'Leo checks the claim before he pays, which is a smart step.',
+        wrong: [
+          'Searching online is risky and best avoided.',
+          'Leo does not need to check anything himself.',
+          'The missed call proves that the charge is real.',
+        ],
+      },
+      {
+        answer: "Paying with Mom's card without asking her is risky.",
+        wrong: [
+          'Cards are safe to use on any website.',
+          'Leo should pay fast so the order is not lost.',
+          'Mom will not mind if Leo uses her card.',
+        ],
+      },
+    ],
+    lesson: 'A message that rushes you to pay is a warning sign: stop and ask an adult.',
+    opening: "Let's look into the phone together. Every clue matters!",
+    hints: [
+      'Look at what Leo wrote to himself.',
+      'Look for messages that rush him.',
+      'Join two clues that tell a story together.',
+    ],
+  },
+  s2: [
+    {
+      from: 'Delivery company',
+      text: 'Pay now, or your order goes back!',
+      flag: true,
+      sign: 'Pressure',
+      why: 'The message rushes you to decide fast.',
+    },
+    {
+      from: 'Unknown',
+      text: 'Tap here and type your card number.',
+      flag: true,
+      sign: 'Asks for details',
+      why: 'A trusted company does not ask for this in a message.',
+    },
+    {
+      from: 'Stranger',
+      text: 'You won a prize! Send us your address.',
+      flag: true,
+      sign: 'Too good to be true',
+      why: 'A prize you never entered for is a trick.',
+    },
+    { from: 'Mom', text: 'Dinner is at six.', flag: false, why: 'A normal message from someone you know.' },
+    { from: 'Teacher', text: 'Homework is on page twelve.', flag: false, why: 'A normal school message.' },
+    {
+      from: 'Friend',
+      text: 'Want to play after school?',
+      flag: false,
+      why: 'A friend inviting you to play.',
+    },
+  ],
+  s2Opening: "Let's help Leo sort the messages he got: what does each one ask for?",
+  s2Hints: [
+    'Look for messages that rush you or ask for details.',
+    'A message from someone you know can be safe.',
+  ],
+  s3: [
+    {
+      text: 'Your order is on hold. Pay now!',
+      sign: 'Pressure',
+      why: 'The message rushes you to pay.',
+      reply: "I'll ask an adult before I do anything.",
+    },
+    {
+      text: 'Send me a photo of the card.',
+      sign: 'Asks for details',
+      why: 'A photo of a card shows private details.',
+      reply: "No, I won't send it.",
+    },
+  ],
+  s3Chat: { name: 'Sam', group: 'The class', groupSender: 'Noah' },
+  s3Plea: 'We went back in time. Help Leo stop the warning signs before they reach him.',
+  s3Hints: ['Stop a message that rushes you.', 'Not every worrying message is dangerous, check first.'],
+  s3Captions: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+  s4: {
+    scenario: (topic) =>
+      `Leo ran into something about the topic: ${topic}. What helps him, and what harms him?`,
+    helpful: [
+      'Ask an adult',
+      "Don't click",
+      'Check with the shop',
+      'Show the message',
+      'Block the sender',
+      'Stop and think',
+    ],
+    harmful: ['Pay right away', 'Click the link', 'Send the card', 'Keep it secret'],
+    why: ['This keeps Leo safe.', 'This could harm Leo.'],
+    opening: 'Leo needs help. Hit what harms him with honey!',
+    hints: ['Hit only what harms.', 'Let what helps go by.'],
+  },
+  lesson: 'When something rushes you, stop, check and ask an adult.',
+};
+
+const WORDS: Record<GenerationLang, Words> = { he: HE, ar: AR, en: EN };
 
 /** The unit for a request: valid for every topic, because the topic only goes into free text */
 export function mockUnit({ topic, lang }: GenerateUnitRequest): UnitV5 {
@@ -323,7 +459,15 @@ export function mockUnit({ topic, lang }: GenerateUnitRequest): UnitV5 {
       hints: w.s2Hints,
     },
     s3: {
-      warnings: w.s3.map((warning, index) => ({ id: `warning-${String(index + 1)}`, ...warning })),
+      warnings: w.s3.map((warning, index) => ({
+        id: `warning-${String(index + 1)}`,
+        from: index === 0 ? w.s3Chat.name : w.s3Chat.groupSender,
+        app: 'messages',
+        screen: index === 0 ? ('chat' as const) : ('group' as const),
+        ...warning,
+      })),
+      chatName: w.s3Chat.name,
+      groupName: w.s3Chat.group,
       story: { plea: w.s3Plea, captions: w.s3Captions, alerts: [w.s3[0]?.text ?? ''] },
       lesson: w.lesson,
       hints: w.s3Hints,

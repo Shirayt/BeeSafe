@@ -47,11 +47,15 @@ const failure = async (promise: Promise<unknown>): Promise<AppError> => {
 };
 
 describe('with the mock provider', () => {
-  test.each(['he', 'ar'] as const)(
+  test.each(['he', 'ar', 'en'] as const)(
     'writes a draft in %s that the validator accepts, for a topic nobody planned for',
     async (lang) => {
       const service = new UnitGenerationService({ provider: new MockGenerationProvider() });
-      const topic = lang === 'he' ? 'מסעדת רובוטים בחלל' : 'مطعم الروبوتات في الفضاء';
+      const topic = {
+        he: 'מסעדת רובוטים בחלל',
+        ar: 'مطعم الروبوتات في الفضاء',
+        en: 'A robot restaurant in space',
+      }[lang];
       const result = await service.generate('teacher-1', request({ lang, topic }));
       expect(result.attempts).toBe(1);
       expect(result.provider).toBe('mock');
@@ -183,10 +187,13 @@ describe('what goes wrong', () => {
     }
   });
 
-  test('a timeout followed by a valid answer succeeds on the second attempt', async () => {
-    const { provider } = scripted(hangs, valid());
-    const result = await new UnitGenerationService({ provider, timeoutMs: 30 }).generate('t', request());
-    expect(result.attempts).toBe(2);
+  test('a timeout stops the request: no second call, which would be just as slow', async () => {
+    const { provider, calls } = scripted(hangs, valid());
+    const error = await failure(
+      new UnitGenerationService({ provider, timeoutMs: 30 }).generate('t', request()),
+    );
+    expect(error).toMatchObject({ status: 504, code: 'generation_timeout', details: { attempts: 1 } });
+    expect(calls).toHaveLength(1);
   });
 });
 
@@ -244,6 +251,41 @@ describe('limits, privacy and the prompt', () => {
     expect(logged).toContain('"provider":"mock"');
     expect(logged).not.toContain('סודי');
     expect(logged).not.toContain('title');
+  });
+
+  test('a success on a later attempt logs each failed attempt and why, as codes only', async () => {
+    const info = vi.fn();
+    const missing = mockUnit(request());
+    delete missing.s3.warnings[0]?.from;
+    const { provider } = scripted(JSON.stringify(missing), valid());
+    await new UnitGenerationService({ provider, logger: { info, warn: vi.fn() } }).generate('t', request());
+    expect(info).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: 'ok', attempts: 2, failedAttempts: ['policy:missing-field'] }),
+      'unit generation',
+    );
+  });
+
+  test('a single attempt that fails logs that one failed attempt, and a first-time success logs none', async () => {
+    const info = vi.fn();
+    const missing = mockUnit(request());
+    delete missing.s3.warnings[0]?.from;
+    const once = scripted(JSON.stringify(missing));
+    await failure(
+      new UnitGenerationService({
+        provider: once.provider,
+        maxAttempts: 1,
+        logger: { info, warn: vi.fn() },
+      }).generate('t', request()),
+    );
+    expect(info).toHaveBeenLastCalledWith(
+      expect.objectContaining({ attempts: 1, failedAttempts: ['policy:missing-field'] }),
+      'unit generation',
+    );
+    await new UnitGenerationService({
+      provider: scripted(valid()).provider,
+      logger: { info, warn: vi.fn() },
+    }).generate('t', request());
+    expect(info.mock.lastCall?.[0]).not.toHaveProperty('failedAttempts');
   });
 });
 
@@ -337,19 +379,19 @@ describe('a moderator on top of the rules', () => {
     const result = await new UnitGenerationService({ provider, moderator }).generate('t', request());
     expect(result.attempts).toBe(2);
     expect(asked[1]?.messages.at(-1)?.text).toContain('s2.messages.0.text: flagged');
+    expect(asked[1]?.messages.at(-1)?.text).toContain('describe the harmful behavior in neutral');
     expect(calls[0]).toContain('title');
     expect(calls[0]).not.toContain('lang');
   });
 
-  test('a moderator that fails is not a yes', async () => {
+  test('a moderator outage stops generation after the first draft', async () => {
     const moderator = { check: () => Promise.reject(new Error('down')) };
+    const { provider, calls } = scripted(valid());
     const error = await failure(
-      new UnitGenerationService({ provider: scripted(valid()).provider, moderator, maxAttempts: 2 }).generate(
-        't',
-        request(),
-      ),
+      new UnitGenerationService({ provider, moderator, maxAttempts: 2 }).generate('t', request()),
     );
-    expect(error.details).toMatchObject({ reason: 'policy' });
+    expect(error.details).toMatchObject({ reason: 'moderation_unavailable', attempts: 1 });
+    expect(calls).toHaveLength(1);
   });
 
   test("a moderator that never answers cannot hold the request past its deadline, nor the teacher's place", async () => {
@@ -372,6 +414,7 @@ describe('a moderator on top of the rules', () => {
     const error = await failure(service.generate('t', request()));
     expect(Date.now() - started).toBeLessThan(5000);
     expect([502, 504]).toContain(error.status);
+    expect(error.details).toMatchObject({ attempts: 1 });
     /* It was told the time was up */
     expect(signals[0]?.aborted).toBe(true);
     /* The place is free again: the same teacher can ask once more */

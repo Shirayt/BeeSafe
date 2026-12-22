@@ -260,6 +260,16 @@
   background: var(--blue-strong);
   color: #fff;
 }
+.count {
+  font-size: 13px;
+  color: var(--soft);
+  text-align: end;
+  margin-top: 4px;
+}
+.count.full {
+  color: light-dark(#7354d1, #bfadfb);
+  font-weight: 700;
+}
 .err {
   color: light-dark(#7354d1, #bfadfb);
   font-weight: 700;

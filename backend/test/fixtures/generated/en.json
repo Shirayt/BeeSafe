@@ -1,0 +1,240 @@
+{
+  "templateVersion": 5,
+  "lang": "en",
+  "title": "Sample unit: A robot restaurant in space",
+  "summary": "Leo runs into a situation about the topic: A robot restaurant in space, and learns what to do.",
+  "skills": ["Stop and think", "Ask an adult", "Don't click", "Keep it private"],
+  "s1": {
+    "brief": {
+      "title": "Leo's case",
+      "from": "Leo's mom",
+      "text": "Leo recently ran into something about the topic: A robot restaurant in space, and he seems stressed. He agreed to let us look at his phone. Can you help?"
+    },
+    "items": [
+      {
+        "id": "note-order",
+        "app": "notes",
+        "type": "note",
+        "clue": true,
+        "text": "I ordered a new game online. It should arrive in three days."
+      },
+      {
+        "id": "mail-pay",
+        "app": "mail",
+        "type": "email",
+        "clue": true,
+        "from": "delivery-help@mail.example",
+        "subject": "Your order is on hold",
+        "text": "Your order is on hold. Pay now to release it, or it will be sent back."
+      },
+      {
+        "id": "call-miss",
+        "app": "calls",
+        "type": "call",
+        "clue": true,
+        "from": "Unknown number",
+        "direction": "missed"
+      },
+      {
+        "id": "search-topic",
+        "app": "browser",
+        "type": "search",
+        "clue": true,
+        "text": "A robot restaurant in space: what to do"
+      },
+      {
+        "id": "note-card",
+        "app": "notes",
+        "type": "note",
+        "clue": true,
+        "text": "Mom's card is in the drawer."
+      }
+    ],
+    "connections": [
+      {
+        "id": "c1",
+        "a": "note-order",
+        "b": "mail-pay",
+        "answer": "The sender knew about the order, so this may be a trick.",
+        "wrong": [
+          "Shops usually ask for more money after an order.",
+          "The order got lost because Leo waited too long.",
+          "Nothing is strange here, orders get stuck sometimes."
+        ]
+      },
+      {
+        "id": "c2",
+        "a": "mail-pay",
+        "b": "call-miss",
+        "answer": "Two messages rushing Leo to act are pressure, a warning sign.",
+        "wrong": [
+          "Calls from unknown numbers are mostly from friends.",
+          "Emails that mention an order are safe to open.",
+          "Leo should have answered the call right away."
+        ]
+      },
+      {
+        "id": "c3",
+        "a": "call-miss",
+        "b": "search-topic",
+        "answer": "Leo checks the claim before he pays, which is a smart step.",
+        "wrong": [
+          "Searching online is risky and best avoided.",
+          "Leo does not need to check anything himself.",
+          "The missed call proves that the charge is real."
+        ]
+      },
+      {
+        "id": "c4",
+        "a": "search-topic",
+        "b": "note-card",
+        "answer": "Paying with Mom's card without asking her is risky.",
+        "wrong": [
+          "Cards are safe to use on any website.",
+          "Leo should pay fast so the order is not lost.",
+          "Mom will not mind if Leo uses her card."
+        ]
+      }
+    ],
+    "lesson": "A message that rushes you to pay is a warning sign: stop and ask an adult.",
+    "opening": "Let's look into the phone together. Every clue matters!",
+    "hints": [
+      "Look at what Leo wrote to himself.",
+      "Look for messages that rush him.",
+      "Join two clues that tell a story together."
+    ]
+  },
+  "s2": {
+    "messages": [
+      {
+        "from": "Delivery company",
+        "text": "Pay now, or your order goes back!",
+        "flag": true,
+        "sign": "Pressure",
+        "why": "The message rushes you to decide fast."
+      },
+      {
+        "from": "Unknown",
+        "text": "Tap here and type your card number.",
+        "flag": true,
+        "sign": "Asks for details",
+        "why": "A trusted company does not ask for this in a message."
+      },
+      {
+        "from": "Stranger",
+        "text": "You won a prize! Send us your address.",
+        "flag": true,
+        "sign": "Too good to be true",
+        "why": "A prize you never entered for is a trick."
+      },
+      {
+        "from": "Mom",
+        "text": "Dinner is at six.",
+        "flag": false,
+        "why": "A normal message from someone you know."
+      },
+      {
+        "from": "Teacher",
+        "text": "Homework is on page twelve.",
+        "flag": false,
+        "why": "A normal school message."
+      },
+      {
+        "from": "Friend",
+        "text": "Want to play after school?",
+        "flag": false,
+        "why": "A friend inviting you to play."
+      }
+    ],
+    "lesson": "When something rushes you, stop, check and ask an adult.",
+    "opening": "Let's help Leo sort the messages he got: what does each one ask for?",
+    "hints": [
+      "Look for messages that rush you or ask for details.",
+      "A message from someone you know can be safe."
+    ]
+  },
+  "s3": {
+    "warnings": [
+      {
+        "id": "warning-1",
+        "from": "Sam",
+        "app": "messages",
+        "screen": "chat",
+        "text": "Your order is on hold. Pay now!",
+        "sign": "Pressure",
+        "why": "The message rushes you to pay.",
+        "reply": "I'll ask an adult before I do anything."
+      },
+      {
+        "id": "warning-2",
+        "from": "Noah",
+        "app": "messages",
+        "screen": "group",
+        "text": "Send me a photo of the card.",
+        "sign": "Asks for details",
+        "why": "A photo of a card shows private details.",
+        "reply": "No, I won't send it."
+      }
+    ],
+    "chatName": "Sam",
+    "groupName": "The class",
+    "story": {
+      "plea": "We went back in time. Help Leo stop the warning signs before they reach him.",
+      "captions": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+      "alerts": ["Your order is on hold. Pay now!"]
+    },
+    "lesson": "When something rushes you, stop, check and ask an adult.",
+    "hints": ["Stop a message that rushes you.", "Not every worrying message is dangerous, check first."]
+  },
+  "s4": {
+    "friend": "Leo",
+    "scenario": "Leo ran into something about the topic: A robot restaurant in space. What helps him, and what harms him?",
+    "helpful": [
+      {
+        "text": "Ask an adult",
+        "why": "This keeps Leo safe."
+      },
+      {
+        "text": "Don't click",
+        "why": "This keeps Leo safe."
+      },
+      {
+        "text": "Check with the shop",
+        "why": "This keeps Leo safe."
+      },
+      {
+        "text": "Show the message",
+        "why": "This keeps Leo safe."
+      },
+      {
+        "text": "Block the sender",
+        "why": "This keeps Leo safe."
+      },
+      {
+        "text": "Stop and think",
+        "why": "This keeps Leo safe."
+      }
+    ],
+    "harmful": [
+      {
+        "text": "Pay right away",
+        "why": "This could harm Leo."
+      },
+      {
+        "text": "Click the link",
+        "why": "This could harm Leo."
+      },
+      {
+        "text": "Send the card",
+        "why": "This could harm Leo."
+      },
+      {
+        "text": "Keep it secret",
+        "why": "This could harm Leo."
+      }
+    ],
+    "lesson": "When something rushes you, stop, check and ask an adult.",
+    "opening": "Leo needs help. Hit what harms him with honey!",
+    "hints": ["Hit only what harms.", "Let what helps go by."]
+  }
+}

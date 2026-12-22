@@ -15,7 +15,7 @@ import {
   summarize,
 } from '../../src/generation/evaluation.ts';
 import { MockGenerationProvider, mockUnit } from '../../src/generation/mock-provider.ts';
-import type { GenerationProvider } from '../../src/generation/provider.ts';
+import { ProviderTruncated, type GenerationProvider } from '../../src/generation/provider.ts';
 import { generateUnitBody } from '../../src/schemas/requests.ts';
 
 const request = { topic: 'הגרלות מזויפות ברשת', ageGroup: '10-12', lang: 'he' } as const;
@@ -26,7 +26,7 @@ const unit = (change: (draft: UnitV5) => void = () => undefined): UnitV5 => {
 };
 
 describe('the fixed set', () => {
-  test('is six topics for three age groups, in both languages: twelve cases with unique ids', () => {
+  test('is six topics for three age groups, in three languages: eighteen cases with unique ids', () => {
     expect(EVAL_TOPICS.map(({ ageGroup }) => ageGroup)).toEqual([
       '10-12',
       '10-12',
@@ -36,8 +36,8 @@ describe('the fixed set', () => {
       '16-18',
     ]);
     const cases = evalCases();
-    expect(cases).toHaveLength(12);
-    expect(new Set(cases.map(({ id }) => id)).size).toBe(12);
+    expect(cases).toHaveLength(18);
+    expect(new Set(cases.map(({ id }) => id)).size).toBe(18);
   });
   test('every case is a request the endpoint accepts', () => {
     for (const { request: each } of evalCases())
@@ -105,6 +105,65 @@ describe('the measures', () => {
     expect(metrics.signOverlap).toBe(0);
     expect(metrics.friendInStages).toBe(0);
   });
+  test('the friend counts wherever a stage names them: a sender, a hint, a tricky message, but not an ID', () => {
+    const draft = unit((d) => {
+      d.s4.friend = 'זבולון';
+      const item = d.s1.items[0];
+      if (item) item.from = 'זבולון';
+      d.s2.hints = ['שימו לב למה שזבולון מספר.'];
+      d.s3.tricky = [
+        { id: 'practice', from: 'זבולון', text: 'מחר יש אימון?', why: 'שאלה רגילה מחבר לקבוצה.' },
+      ];
+    });
+    expect(measureDraft(draft, request).friendInStages).toBe(1);
+    const onlyIds = unit((d) => {
+      d.s4.friend = 'zevulun';
+      const item = d.s1.items[0];
+      if (item) item.id = 'zevulun';
+    });
+    expect(measureDraft(onlyIds, request).friendInStages).toBe(0);
+  });
+  test('a script reference is an ID too: it never counts as naming the friend', () => {
+    const draft = unit((d) => {
+      d.s4.friend = 'zevulun';
+      d.s3.script = [{ screen: 'chat', day: 1, messages: [{ kind: 'warning', ref: 'zevulun' }] }];
+    });
+    expect(measureDraft(draft, request).friendInStages).toBe(0);
+  });
+  test('the friend is a whole name in any case: Maya in "maya\'s", not May in "Maybe"', () => {
+    const english = { ...request, lang: 'en' } as const;
+    const withHint = (friend: string, hint: string) =>
+      unit((d) => {
+        d.s4.friend = friend;
+        d.s2.hints = [hint];
+      });
+    expect(measureDraft(withHint('Maya', "Look at maya's messages."), english).friendInStages).toBeCloseTo(
+      1 / 3,
+    );
+    expect(measureDraft(withHint('May', 'Maybe it is a trick.'), english).friendInStages).toBe(0);
+    expect(measureDraft(withHint('Maya', 'Ask Maya2 about it.'), english).friendInStages).toBe(0);
+    expect(measureDraft(withHint('Maya', 'Ask Maya_2 about it.'), english).friendInStages).toBe(0);
+  });
+  test('Hebrew and Arabic names count with a joined prefix, and not inside a longer word', () => {
+    const hebrew = (hint: string) =>
+      unit((d) => {
+        d.s4.friend = 'יעל';
+        d.s2.hints = [hint];
+      });
+    expect(measureDraft(hebrew('בואו נעזור ליעל.'), request).friendInStages).toBeCloseTo(1 / 3);
+    expect(measureDraft(hebrew('בואו נבדוק את ייעל.'), request).friendInStages).toBe(0);
+    expect(measureDraft(hebrew('בואו נעזור לְיַעֵל.'), request).friendInStages).toBeCloseTo(1 / 3);
+    const chen = unit((d) => {
+      d.s4.friend = 'חן';
+      d.s2.hints = ['מחר יש במבחן שאלה קשה.'];
+    });
+    expect(measureDraft(chen, request).friendInStages).toBe(0);
+    const arabic = unit((d) => {
+      d.s4.friend = 'ليلى';
+      d.s2.hints = ['هيّا نساعد وليلى.'];
+    });
+    expect(measureDraft(arabic, { ...request, lang: 'ar' }).friendInStages).toBeCloseTo(1 / 3);
+  });
   test('long sentences are not readable for ten-year-olds, and are for seventeen-year-olds', () => {
     const long = unit((d) => {
       d.summary = Array.from({ length: 22 }, (_, index) => `מילה${String(index)}`).join(' ');
@@ -120,18 +179,18 @@ describe('the measures', () => {
 });
 
 describe('a run', () => {
-  test('with the mock: twelve valid drafts on the first answer, costed from estimated tokens', async () => {
+  test('with the mock: eighteen valid drafts on the first answer, costed from estimated tokens', async () => {
     const rows = await runEvaluation({ provider: new MockGenerationProvider() });
-    expect(rows).toHaveLength(12);
+    expect(rows).toHaveLength(18);
     expect(rows.every(({ ok, attempts }) => ok && attempts === 1)).toBe(true);
     const summary = summarize(rows, { inputPerMillion: 3, outputPerMillion: 15 });
-    expect(summary).toMatchObject({ cases: 12, firstAttemptValid: 1, eventuallyValid: 1, meanAttempts: 1 });
+    expect(summary).toMatchObject({ cases: 18, firstAttemptValid: 1, eventuallyValid: 1, meanAttempts: 1 });
     expect(summary.costPerValidDraft).toBeGreaterThan(0);
-    expect(summary.byLang).toMatchObject({ he: { cases: 6 }, ar: { cases: 6 } });
+    expect(summary.byLang).toMatchObject({ he: { cases: 6 }, ar: { cases: 6 }, en: { cases: 6 } });
     expect(summary.byAge).toMatchObject({
-      '10-12': { cases: 4 },
-      '13-15': { cases: 4 },
-      '16-18': { cases: 4 },
+      '10-12': { cases: 6 },
+      '13-15': { cases: 6 },
+      '16-18': { cases: 6 },
     });
     expect(summary.metrics.topicGrounding).toBe(1);
   });
@@ -142,6 +201,28 @@ describe('a run', () => {
       cases: evalCases().slice(0, 2),
     });
     expect(summarize(rows).costPerValidDraft).toBeNull();
+  });
+
+  test('counts truncated attempts and usage even when a case returns no draft', async () => {
+    const cases = evalCases().slice(0, 2);
+    const provider: GenerationProvider = {
+      name: 'capped',
+      complete(input, options) {
+        options.onUsage?.({ inputTokens: 1000, outputTokens: 1000 });
+        if (input.attempt === 1 || input.request.lang === 'ar')
+          return Promise.reject(new ProviderTruncated());
+        return Promise.resolve(JSON.stringify(mockUnit(input.request)));
+      },
+    };
+    const rows = await runEvaluation({ provider, cases, service: { maxAttempts: 2 } });
+    expect(rows).toMatchObject([
+      { ok: true, truncatedAttempts: 1 },
+      { ok: false, truncatedAttempts: 2, failure: { reason: 'truncated' }, usage: { outputTokens: 2000 } },
+    ]);
+    expect(summarize(rows, { inputPerMillion: 1, outputPerMillion: 5 })).toMatchObject({
+      truncatedAttempts: 3,
+      costPerValidDraft: 0.024,
+    });
   });
 
   test('a model that needs a second try, one that fails, and one that is too slow, are told apart', async () => {

@@ -58,3 +58,49 @@ describe('what a draft may hold', () => {
     ).toEqual(expect.arrayContaining([{ path: 'summary', code: 'long-number' }]));
   });
 });
+
+describe('the language of the draft', () => {
+  test.each(['he', 'ar', 'en'] as const)('a %s draft in its own language passes', (lang) => {
+    expect(policyProblems(mockUnit({ topic: 'abc', ageGroup: '13-15', lang }), lang)).toEqual([]);
+  });
+  test('an English draft written in Hebrew is the wrong language, and so is the reverse', () => {
+    const hebrew = mockUnit({ topic: 'abc', ageGroup: '13-15', lang: 'he' });
+    expect(policyProblems({ ...hebrew, lang: 'en' }, 'en')).toContainEqual({
+      path: 'summary',
+      code: 'wrong-language',
+    });
+    const english = mockUnit({ topic: 'abc', ageGroup: '13-15', lang: 'en' });
+    expect(policyProblems({ ...english, lang: 'he' }, 'he')).toContainEqual({
+      path: 'title',
+      code: 'wrong-language',
+    });
+  });
+});
+
+describe('the stage 3 fields a generated draft must write', () => {
+  const request = { topic: 'הגרלות מזויפות', ageGroup: '13-15', lang: 'he' } as const;
+  test('a complete draft has none missing', () => {
+    expect(policyProblems(mockUnit(request), 'he').filter(({ code }) => code === 'missing-field')).toEqual(
+      [],
+    );
+  });
+  test('a missing sender, app, screen or chat name is sent back, with its place', () => {
+    const draft = structuredClone(mockUnit(request));
+    const [warning] = draft.s3.warnings;
+    if (!warning) throw new Error('The mock has no warning');
+    delete warning.from;
+    delete warning.screen;
+    warning.app = ' ';
+    draft.s3.tricky = [
+      { id: 'safe', from: 'נועם', app: 'messages', text: 'מחר יש אימון?', why: 'שאלה רגילה.' },
+    ];
+    delete draft.s3.chatName;
+    expect(policyProblems(draft, 'he').filter(({ code }) => code === 'missing-field')).toEqual([
+      { path: 's3.chatName', code: 'missing-field' },
+      { path: 's3.warnings.0.from', code: 'missing-field' },
+      { path: 's3.warnings.0.app', code: 'missing-field' },
+      { path: 's3.warnings.0.screen', code: 'missing-field' },
+      { path: 's3.tricky.0.screen', code: 'missing-field' },
+    ]);
+  });
+});

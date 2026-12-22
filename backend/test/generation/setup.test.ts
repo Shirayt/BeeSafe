@@ -1,11 +1,12 @@
 // Section 20, B4 of docs/phone-catalog.md: the provider switch. The mock by default; a registered vendor only with its key,
 // model and moderator; otherwise generation is off and the rest of the server runs. The key is never logged.
 import request from 'supertest';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { loadConfig } from '../../src/config/env.ts';
 import type { ModelTransport } from '../../src/generation/model-provider.ts';
 import { MockGenerationProvider } from '../../src/generation/mock-provider.ts';
 import { GENERATION_PLUGINS } from '../../src/generation/plugins.ts';
+import { systemPrompt } from '../../src/generation/prompt.ts';
 import {
   describeGeneration,
   resolveGeneration,
@@ -31,6 +32,14 @@ const DRAFT = await new MockGenerationProvider().complete({
   request: REQUEST,
 });
 const TITLE = (JSON.parse(DRAFT) as { title: string }).title;
+const OPENAI = {
+  ...COMPLETE,
+  GENERATION_PROVIDER: 'openai',
+  GENERATION_MODEL: 'gpt-6.1-terra',
+  GENERATION_MODERATOR: 'openai-omni',
+};
+
+afterEach(() => vi.restoreAllMocks());
 
 /** A vendor whose model answers `answer`, and a moderator that refuses the places `refuse` gives */
 function acme(answer: () => string, refuse: () => string[] = () => []) {
@@ -75,12 +84,14 @@ describe('the settings', () => {
     });
   });
 
-  test('no vendor is registered yet, so any name but the mock turns generation off', () => {
-    expect(GENERATION_PLUGINS.transports).toEqual({});
-    expect(resolveGeneration(COMPLETE, GENERATION_PLUGINS)).toMatchObject({
-      kind: 'off',
-      reason: 'unknown_provider',
-    });
+  test('OpenAI is available only with its key, model and moderator', () => {
+    expect(resolveGeneration(OPENAI, GENERATION_PLUGINS)).toMatchObject({ kind: 'model', vendor: 'openai' });
+    expect(resolveGeneration({ ...OPENAI, GENERATION_API_KEY: undefined }, GENERATION_PLUGINS)).toMatchObject(
+      {
+        kind: 'off',
+        reason: 'missing_api_key',
+      },
+    );
   });
 });
 
@@ -166,6 +177,21 @@ describe('through the API', () => {
     expect(JSON.stringify(app.lines)).not.toContain(KEY);
   });
 
+  test('a reasoning effort typo disables generation while the server still starts', async () => {
+    const fetchOpenAI = vi.spyOn(globalThis, 'fetch');
+    const settings = loadConfig({ ...OPENAI, GENERATION_REASONING_EFFORT: 'Low' });
+    const app = await testAppV5({}, { settings });
+
+    await request(app.app).get('/api/health').expect(200);
+    await as(app).list().expect(200);
+    const response = await as(app).generate().expect(503);
+    expect(errorOf(response)).toMatchObject({
+      code: 'generation_unavailable',
+      details: { reason: 'invalid_reasoning_effort' },
+    });
+    expect(fetchOpenAI).not.toHaveBeenCalled();
+  });
+
   test('the model: a draft the moderator refuses is never given to the teacher', async () => {
     const vendor = acme(
       () => DRAFT,
@@ -181,5 +207,115 @@ describe('through the API', () => {
     const app = await testAppV5();
     await as(app).generate().expect(200);
     expect(JSON.stringify(app.lines)).toMatch(/Generation: the mock provider/);
+  });
+
+  test.each(['accepted', 'flagged', 'incomplete review', 'refused', 'truncated', 'content filter'] as const)(
+    'OpenAI %s draft through the production registry',
+    async (outcome) => {
+      const settings =
+        outcome === 'accepted'
+          ? { ...OPENAI, GENERATION_MODEL: 'another-model', GENERATION_REASONING_EFFORT: 'medium' as const }
+          : OPENAI;
+      const fetchOpenAI = vi.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
+        expect(init?.headers).toMatchObject({ Authorization: `Bearer ${KEY}` });
+        expect(init?.signal).toBeInstanceOf(AbortSignal);
+        if (typeof init?.body !== 'string') throw new Error('Expected a JSON request body');
+        const body = JSON.parse(init.body) as Record<string, unknown>;
+        if (url === 'https://api.openai.com/v1/responses') {
+          expect(body).toMatchObject({
+            model: settings.GENERATION_MODEL,
+            input: [
+              { role: 'system', content: systemPrompt(REQUEST.lang) },
+              {
+                role: 'user',
+                content: expect.stringContaining(`<topic>\n${REQUEST.topic}\n</topic>`) as unknown,
+              },
+            ],
+            text: { format: { type: 'json_object' } },
+            reasoning: { effort: outcome === 'accepted' ? 'medium' : 'low' },
+            max_output_tokens: expect.any(Number) as unknown,
+            store: false,
+          });
+          return Promise.resolve(
+            Response.json({
+              status: outcome === 'truncated' || outcome === 'content filter' ? 'incomplete' : 'completed',
+              incomplete_details: {
+                reason: outcome === 'content filter' ? 'content_filter' : 'max_output_tokens',
+              },
+              output: [
+                { type: 'reasoning' },
+                {
+                  type: 'message',
+                  content: [
+                    outcome === 'refused' ? { type: 'refusal' } : { type: 'output_text', text: DRAFT },
+                  ],
+                },
+              ],
+              usage: { input_tokens: 100, output_tokens: 200 },
+            }),
+          );
+        }
+        expect(url).toBe('https://api.openai.com/v1/moderations');
+        expect(body.model).toBe('omni-moderation-latest');
+        const input = body.input as string[];
+        expect(input).toHaveLength(5);
+        expect(input[0]).toContain(TITLE);
+        const results = input.map((_text, index) => ({ flagged: outcome === 'flagged' && index === 2 }));
+        return Promise.resolve(
+          Response.json({ results: outcome === 'incomplete review' ? results.slice(1) : results }),
+        );
+      });
+
+      const app = await testAppV5({ maxAttempts: 1 }, { settings });
+      if (outcome === 'accepted') {
+        const response = await as(app).generate().expect(200);
+        expect(response.body).toMatchObject({
+          draft: { title: TITLE },
+          provider: 'openai',
+          usage: { inputTokens: 100, outputTokens: 200, estimated: false },
+        });
+      } else {
+        const response = await as(app).generate().expect(502);
+        expect(response.body).not.toHaveProperty('draft');
+        if (outcome === 'truncated')
+          expect(errorOf(response)).toMatchObject({ details: { reason: 'truncated', truncatedAttempts: 1 } });
+        if (outcome === 'content filter')
+          expect(errorOf(response)).toMatchObject({ details: { reason: 'provider' } });
+      }
+      expect(fetchOpenAI).toHaveBeenCalledTimes(
+        outcome === 'refused' || outcome === 'truncated' || outcome === 'content filter' ? 1 : 2,
+      );
+      expect(JSON.stringify(app.lines)).not.toContain(KEY);
+    },
+  );
+
+  test.each([
+    { status: 401, calls: 1 },
+    { status: 403, calls: 1 },
+    { status: 404, calls: 1 },
+    { status: 429, calls: 1 },
+    { status: 429, calls: 2 },
+  ])('stops on OpenAI HTTP $status after $calls vendor calls', async ({ status, calls }) => {
+    const fetchOpenAI = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(() => Promise.resolve(Response.json({ error: { message: KEY } }, { status })));
+    if (calls === 2) {
+      fetchOpenAI.mockResolvedValueOnce(
+        Response.json({
+          status: 'completed',
+          output: [{ type: 'message', content: [{ type: 'output_text', text: DRAFT }] }],
+        }),
+      );
+    }
+    const app = await testAppV5({}, { settings: OPENAI });
+    const response = await as(app).generate().expect(502);
+    expect(errorOf(response)).toMatchObject({
+      code: 'generation_failed',
+      details: { reason: 'provider', attempts: 1, providerStatus: status },
+    });
+    expect(fetchOpenAI).toHaveBeenCalledTimes(calls);
+    expect(JSON.stringify(response.body)).not.toContain(KEY);
+    expect(JSON.stringify(app.lines)).not.toContain(KEY);
+    expect(app.lines).toContainEqual(expect.objectContaining({ provider: 'openai', providerStatus: status }));
   });
 });
