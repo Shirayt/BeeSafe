@@ -4,13 +4,13 @@
  * only the texts are given, mixed: not their sender, app or screen, which a unit may write on one list only. The
  * sign, why and what QueenB replies are the answer, and the end of the story is told only after the stage
  */
-import { LIMITS } from '@beesafe/shared';
+import { LIMITS_V5 } from '@beesafe/shared';
 import type { GameAdapter } from './game-adapter.ts';
 import { mixed, present } from './texts.ts';
 
 export const timeMachine: GameAdapter<'time-machine'> = {
   gameId: 'time-machine',
-  page: () => 'time-machine',
+  page: 'time-machine',
   fields: ['chatName', 'groupName', 'story.plea', 'warnings[].text', 'tricky[].text', 'lesson', 'hints'],
   instructions: ({ games }) => [games['time-machine'].brief.text],
   visible: (part) => {
@@ -23,8 +23,8 @@ export const timeMachine: GameAdapter<'time-machine'> = {
       ...(groupName && { groupName }),
       ...(plea && { plea }),
       texts: mixed(
-        part.warnings.slice(0, LIMITS.warnings[1]).map(({ text }) => text),
-        (part.tricky ?? []).slice(0, LIMITS.tricky[1]).map(({ text }) => text),
+        part.warnings.slice(0, LIMITS_V5.warnings.use).map(({ text }) => text),
+        (part.tricky ?? []).slice(0, LIMITS_V5.tricky.use).map(({ text }) => text),
       ),
     };
   },

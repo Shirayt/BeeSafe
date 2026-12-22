@@ -94,7 +94,7 @@ beforeAll(async () => {
   const builder = new GameContextBuilder(services);
   const viewer = { playerId: ME, role: 'teacher' } as const;
   /* A teacher's unit, in the template, next to a ready-made one */
-  const { unit } = await services.units.create(ME, newUnit('יחידה של מורה'));
+  const { unit } = await services.units.create(viewer, newUnit('יחידה של מורה'));
   const places: Record<string, ChatPlace> = {
     map: { kind: 'map' },
     ...Object.fromEntries(

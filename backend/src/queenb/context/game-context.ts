@@ -48,7 +48,7 @@ export interface StageContext extends StageSummary {
   facts: string[];
   /** QueenB's hints for the stage: the unit's own, or the shared ones. Written not to give the answer */
   hints: string[];
-  /** What the game shows of the unit's content; null when the unit has none for the stage (a rich unit) */
+  /** What the game shows of the unit's content; null when there is no visible context */
   visible: VisibleStage | null;
   /** The sentence the stage ends with, only once the player has finished it */
   lesson?: string;

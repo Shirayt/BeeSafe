@@ -25,11 +25,8 @@ export const queryKeys = {
     player: ['me', 'player'] as const,
     scores: ['me', 'scores'] as const,
     unit: (unitId: string) => ['me', 'units', unitId] as const,
+    /* The finished stages the map has already shown (pages/map/use-newly-done.ts). Never asked from the API */
+    shownStages: (unitId: string) => ['me', 'units', unitId, 'shownStages'] as const,
     stageState: (unitId: string, key: string) => ['me', 'units', unitId, 'state', key] as const,
-  },
-  feed: {
-    all: ['feed'] as const,
-    /* The sample posts' texts are in `lang` */
-    list: (lang: string) => ['feed', lang] as const,
   },
 };

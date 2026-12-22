@@ -7,11 +7,12 @@
   "scripts": {
     "typecheck": "tsc --project tsconfig.json",
     "test:e2e": "playwright test",
+    "test:e2e:rehearsal": "playwright test --config playwright.rehearsal.config.ts",
     "test:screens": "playwright test --config playwright.screens.config.ts"
   },
   "devDependencies": {
     "@beesafe/shared": "^0.1.0",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12"
   }
 }

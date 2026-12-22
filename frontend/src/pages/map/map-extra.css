@@ -1,37 +1,5 @@
 /* Rules of the page added to map.css when it was moved to React */
 
-/* A unit in the template has the colour of its place on the map; a rich unit keeps map.css's */
-.unit.tint-0,
-.unitbtn .n.tint-0 {
-  background: #e4dbff;
-}
-.unit.tint-1,
-.unitbtn .n.tint-1 {
-  background: #a2eadf;
-}
-.unit.tint-2,
-.unitbtn .n.tint-2 {
-  background: #cff5ee;
-}
-.unit.tint-3,
-.unitbtn .n.tint-3 {
-  background: #ffd95a;
-}
-.unit.tint-4,
-.unitbtn .n.tint-4 {
-  background: #e7d6ff;
-}
-.unit[class*='tint-'] {
-  color: #2d2545;
-}
-.unitbtn .tag.sample {
-  background: #a2eadf;
-}
-/* A unit with no stage done yet */
-.unitbtn .pr.none {
-  background: var(--card);
-  color: var(--ink);
-}
 /* The onboarding's back button keeps its place on the first step, where there is nothing to go back to */
 .ob-row .btn.is-hidden {
   visibility: hidden;

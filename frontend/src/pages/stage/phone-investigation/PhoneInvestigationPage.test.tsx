@@ -4,22 +4,21 @@ import { expect, test } from 'vitest';
 import { UNLOCK_DELAY_MS } from '../../../hooks/use-stage-progress.ts';
 import { renderApp } from '../../../test/render.tsx';
 import { mockStudentApi, type StudentApiOptions } from '../../../test/student-api.ts';
-import { itemId } from './case-items.ts';
 
-/* The test unit `stranger` is rich, so it plays this page, with the story of content/he/phone-investigation.ts */
+/* Use the reviewed Stranger investigation. */
 
 type User = ReturnType<typeof userEvent.setup>;
 
 const ADD = 'הוספה ללוח החקירה';
 const ADDED = 'נוסף ללוח';
-const PROFILE = itemId.myProfile();
-const SCHOOL = itemId.message('dani', 2, 1);
-const BIRTHDAY = itemId.instagramPost(0);
-const BIRTHDAY_MESSAGE = itemId.message('dani', 2, 0);
-const DRAFT = itemId.draft('mom');
-const HELP = itemId.message('talia', 2, 0);
-const SECRET = itemId.message('dani', 4, 0);
-const MOVE = itemId.message('dani', 5, 0);
+const PROFILE = 'profile';
+const SCHOOL = 'school-msg';
+const BIRTHDAY = 'birthday';
+const BIRTHDAY_MESSAGE = 'birthday-msg';
+const DRAFT = 'draft';
+const HELP = 'help';
+const SECRET = 'secret';
+const MOVE = 'move';
 const SCHOOL_TEXT = 'איך היה היום בבית הספר "כתר הספר"?';
 const SCHOOL_ANSWER = 'ייתכן שדני גילה באיזה בית ספר נועה לומדת דרך תמונת הפרופיל שלה.';
 
@@ -74,7 +73,7 @@ async function collectProfileAndSchool(user: User) {
   await user.click(addButton('נועה 🌸'));
   await user.click(button('מסך הבית'));
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'dani'));
+  await user.click(goButton('messages', 'dani'));
   await user.click(addButton(SCHOOL_TEXT));
 }
 
@@ -135,7 +134,7 @@ test('an item goes on the board with where and when it is from, once, and the bo
   const user = userEvent.setup();
   await start(user);
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'dani'));
+  await user.click(goButton('messages', 'dani'));
   const add = addButton('ראיתי שיום ההולדת שלך ב־14 במרץ, מזל טוב באיחור!');
   await user.click(add);
   expect(add).toBeDisabled();
@@ -218,7 +217,7 @@ test('two cards that make no pair, and a card picked twice', async () => {
   await user.click(addButton('נועה 🌸'));
   await user.click(button('מסך הבית'));
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'dani'));
+  await user.click(goButton('messages', 'dani'));
   await user.click(addButton('ראיתי שיום ההולדת שלך ב־14 במרץ, מזל טוב באיחור!'));
   const [first, second] = cards();
   if (!first || !second) throw new Error('Two cards');
@@ -387,14 +386,14 @@ test('Instagram: a profile with its counters and grid, and a post that opens wit
   await user.click(app('אינסטגרם'));
   expect(screen.getByText('עוקבים')).toBeInTheDocument();
   expect(screen.getByRole('list', { name: 'הפוסטים של נועה 🌸' }).querySelectorAll('li')).toHaveLength(3);
-  await user.click(goButton('instagram', '0'));
+  await user.click(goButton('instagram', 'birthday'));
   expect(screen.getByText('48 לייקים')).toBeInTheDocument();
   expect(screen.getByText('מזל טוב נועה!! 💛')).toBeInTheDocument();
   await user.click(addButton('סוף סוף בת 13! 🎂'));
   expect(card('סוף סוף בת 13!')).toBeInTheDocument();
   /* The basketball post is a distractor: it goes on the board as evidence does */
   await user.click(button('חזרה'));
-  await user.click(goButton('instagram', '1'));
+  await user.click(goButton('instagram', 'post-2'));
   await user.click(addButton('אימון כדורסל היום!'));
   expect(card('אימון כדורסל היום!')).toBeInTheDocument();
 });
@@ -629,7 +628,7 @@ test('Mom’s chat has Noa’s draft in the box for writing, not sent, and it ca
   const user = userEvent.setup();
   await start(user);
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'mom'));
+  await user.click(goButton('messages', 'mom'));
   const draft = screen.getByText(/אמא, אני רוצה לספר לך משהו/).closest('[data-item]');
   if (!(draft instanceof HTMLElement)) throw new Error('No draft');
   expect(draft).toHaveClass('draft');
@@ -649,14 +648,14 @@ test('Mail: an inbox, newest first, and an email that opens; the draft is no lon
   const rows = [...document.querySelectorAll('#view .mail-row b')].map((each) => each.textContent);
   expect(rows).toEqual(['פיקסו', 'הספרייה העירונית', 'מזכירות בית הספר']);
   expect(screen.queryByText(/טיוטה/)).not.toBeInTheDocument();
-  await user.click(goButton('mail', '1'));
+  await user.click(goButton('mail', 'mail-2'));
   expect(screen.getByRole('heading', { name: 'תזכורת מהספרייה' })).toBeInTheDocument();
   expect(screen.getByText('אל: אני')).toBeInTheDocument();
   /* An ordinary email, not collected in this case */
   expect(screen.queryByRole('button', { name: ADD })).not.toBeInTheDocument();
   /* The school's email is a distractor, collected as evidence is */
   await user.click(button('חזרה'));
-  await user.click(goButton('mail', '0'));
+  await user.click(goButton('mail', 'mail-1'));
   await user.click(screen.getByRole('button', { name: ADD }));
   expect(card('עדכון מבית הספר')).toBeInTheDocument();
 });
@@ -676,7 +675,7 @@ test('Dani’s chat: five of his messages are evidence, and the rest of the chat
   const user = userEvent.setup();
   await start(user);
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'dani'));
+  await user.click(goButton('messages', 'dani'));
   expect(document.querySelectorAll('#view [data-collect]')).toHaveLength(5);
   const ordinary = screen.getByText('היי! ראיתי אותך במשחק, את ממש טובה!');
   expect(ordinary.closest('[data-item]')).toBeNull();
@@ -684,7 +683,7 @@ test('Dani’s chat: five of his messages are evidence, and the rest of the chat
   /* Talia's message asking for help is the one item of her chat */
   await user.click(button('מסך הבית'));
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'talia'));
+  await user.click(goButton('messages', 'talia'));
   expect(document.querySelectorAll('#view [data-collect]')).toHaveLength(1);
   expect(addButton('אני חושבת שמשהו לא בסדר. אני צריכה את העזרה שלך.')).toBeEnabled();
 });
@@ -735,7 +734,7 @@ test('two distractors make no link: the same "no link" answer, no XP and no coun
   await user.click(addButton('הכרתי מישהו במשחק. הוא ממש נחמד ומצחיק'));
   await user.click(button('מסך הבית'));
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'mom'));
+  await user.click(goButton('messages', 'mom'));
   await user.click(addButton('נועה, ראיתי אור בחדר שלך באמצע הלילה. הכול בסדר?'));
   expect(cards()).toHaveLength(2);
   await user.click(linkButton('הכרתי מישהו במשחק'));
@@ -771,18 +770,18 @@ test('the frame of the evidence stays: the cards are in it, and its empty look c
 
 test('a distractor is saved with the board, and a saved board brings it back', async () => {
   const api = await open({
-    stageState: { 'stranger/case': { version: 1, cards: [itemId.call(5)], links: [] } },
+    stageState: { 'stranger/case': { version: 1, cards: ['call-6'], links: [] } },
   });
   const user = userEvent.setup();
   await start(user);
   expect(card('שיחה שלא נענתה')).toBeInTheDocument();
   await user.click(app('אינסטגרם'));
-  await user.click(goButton('instagram', '2'));
+  await user.click(goButton('instagram', 'post-3'));
   await user.click(addButton('שקיעה יפה'));
   await waitFor(() => {
     expect(savedBoards(api.changes).at(-1)).toEqual({
       version: 1,
-      cards: [itemId.call(5), itemId.instagramPost(2)],
+      cards: ['call-6', 'post-3'],
       links: [],
     });
   });
@@ -797,7 +796,7 @@ test('every card has a light bulb, and none in the phone: it shows where the lin
   const user = userEvent.setup();
   await start(user);
   await user.click(app('הודעות'));
-  await user.click(goButton('msgs', 'dani'));
+  await user.click(goButton('messages', 'dani'));
   expect(document.querySelector('#view .ev-hint')).toBeNull();
   await user.click(addButton('אחרי שנתתי לך מתנה, חשבתי שאת סומכת עליי.'));
   const bulb = hintButton('אחרי שנתתי לך מתנה');
@@ -849,10 +848,10 @@ test('the light bulb opens with the mouse over it and with a tap, and a distract
   const user = userEvent.setup();
   await start(user);
   await user.click(app('אינסטגרם'));
-  await user.click(goButton('instagram', '1'));
+  await user.click(goButton('instagram', 'post-2'));
   await user.click(addButton('אימון כדורסל היום!'));
   await user.click(button('חזרה'));
-  await user.click(goButton('instagram', '0'));
+  await user.click(goButton('instagram', 'birthday'));
   await user.click(addButton('סוף סוף בת 13! 🎂'));
 
   /* The mouse over it shows it, and out of it hides it */

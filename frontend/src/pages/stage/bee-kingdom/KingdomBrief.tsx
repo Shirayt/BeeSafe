@@ -1,4 +1,4 @@
-import type { StageNumber, StoredUnit } from '@beesafe/shared';
+import type { StageNumber } from '@beesafe/shared';
 import { useTranslation } from 'react-i18next';
 import type { LangAttributes } from '../../../i18n/lang-attributes.ts';
 import { LevelButtons, type Level } from '../kit/LevelButtons.tsx';
@@ -6,7 +6,6 @@ import { QueenBOpening } from '../kit/QueenBLines.tsx';
 import { LEVEL_RULES } from './worlds.ts';
 
 export interface KingdomBriefProps {
-  unit: StoredUnit;
   stage: StageNumber;
   text: { tag: string; title: string; text: string };
   /** lang and dir of the content */
@@ -17,11 +16,11 @@ export interface KingdomBriefProps {
 }
 
 /** The brief of stage 2: what landing on a creature and touching it mean, the keys, the level */
-export function KingdomBrief({ unit, stage, text, lang, level, onLevel, onStart }: KingdomBriefProps) {
+export function KingdomBrief({ stage, text, lang, level, onLevel, onStart }: KingdomBriefProps) {
   const { t } = useTranslation();
   return (
     <section className="brief box" id="brief">
-      <QueenBOpening unit={unit} stage={stage} />
+      <QueenBOpening stage={stage} />
       <span className="tag" {...lang}>
         {text.tag}
       </span>

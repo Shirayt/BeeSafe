@@ -80,41 +80,41 @@ test('stage 1 of the unit "stranger": any three links solve the case and save th
   await expect(page.locator('.home .apps')).toBeVisible();
 
   await open(page, 'pixo');
-  await page.locator('[data-collect="pixo/me"]').click();
+  await page.locator('[data-collect="profile"]').click();
   /* Dani's gift is a notification behind Pixo's bell */
   await open(page, 'pixo', 'notifications');
-  await page.locator('[data-collect="pixo/notifications/1"]').click();
+  await page.locator('[data-collect="gift"]').click();
   /* A post of the grid opens with its picture, likes and comments, and is collected there */
-  await open(page, 'instagram', '0');
-  await page.locator('[data-collect="instagram/post/0"]').click();
-  await open(page, 'msgs', 'dani');
+  await open(page, 'instagram', 'birthday');
+  await page.locator('[data-collect="birthday"]').click();
+  await open(page, 'messages', 'dani');
   /* Dragged to the board, as with a mouse */
-  await drag(page.locator('[data-item]:has([data-collect="msgs/dani/3/2"])'), page.locator('#cards'));
-  await page.locator('[data-collect="msgs/dani/2/0"]').click();
-  await page.locator('[data-collect="msgs/dani/2/1"]').click();
+  await drag(page.locator('[data-item]:has([data-collect="guilt"])'), page.locator('#cards'));
+  await page.locator('[data-collect="birthday-msg"]').click();
+  await page.locator('[data-collect="school-msg"]').click();
   await expect(page.locator('#cards .evidence')).toHaveCount(6);
-  await expect(page.locator('[data-collect="msgs/dani/3/2"]')).toBeDisabled();
+  await expect(page.locator('[data-collect="guilt"]')).toBeDisabled();
 
   await link(
     page,
-    'pixo/me',
-    'msgs/dani/2/1',
+    'profile',
+    'school-msg',
     'ייתכן שדני גילה באיזה בית ספר נועה לומדת דרך תמונת הפרופיל שלה.',
   );
   /* A link's two cards leave the cards being worked on */
   await expect(page.locator('#cards .evidence')).toHaveCount(4);
   await link(
     page,
-    'instagram/post/0',
-    'msgs/dani/2/0',
+    'birthday',
+    'birthday-msg',
     'ייתכן שדני גילה את תאריך יום ההולדת של נועה דרך הפוסט הציבורי באינסטגרם.',
   );
   await expect(page.locator('#reveal')).toHaveCount(0);
   /* Any third link solves the case */
   await link(
     page,
-    'pixo/notifications/1',
-    'msgs/dani/3/2',
+    'gift',
+    'guilt',
     'דני משתמש במתנה כדי לגרום לנועה להרגיש שהיא חייבת לו משהו ולהפעיל עליה לחץ.',
   );
   await expect(page.locator('#reveal')).toBeVisible();
@@ -122,15 +122,10 @@ test('stage 1 of the unit "stranger": any three links solve the case and save th
   /* Solving it unlocks an item for the closet */
   await page.getByRole('dialog').getByRole('button', { name: 'אחר כך' }).click();
   /* The search goes on after it, and a fourth link adds its XP */
-  await open(page, 'msgs', 'dani');
-  await page.locator('[data-collect="msgs/dani/4/0"]').click();
-  await page.locator('[data-collect="msgs/dani/5/0"]').click();
-  await link(
-    page,
-    'msgs/dani/4/0',
-    'msgs/dani/5/0',
-    'דני מנסה להסתיר את הקשר עם נועה ולהקשות על אחרים לדעת מה קורה ביניהם.',
-  );
+  await open(page, 'messages', 'dani');
+  await page.locator('[data-collect="secret"]').click();
+  await page.locator('[data-collect="move"]').click();
+  await link(page, 'secret', 'move', 'דני מנסה להסתיר את הקשר עם נועה ולהקשות על אחרים לדעת מה קורה ביניהם.');
 
   /* 4 links × 30, and 50 for solving the case */
   await expect(page.locator('#xpEnd')).toHaveText('170 XP');
@@ -144,7 +139,7 @@ test('stage 1 of the unit "stranger": any three links solve the case and save th
         (await page.request.get('/api/me/units/stranger/state/case', { headers })).json() as Promise<unknown>,
     )
     .toMatchObject({
-      state: { value: { version: 1, links: [{ a: 'pixo/me' }, {}, {}, { a: 'msgs/dani/4/0' }] } },
+      state: { value: { version: 1, links: [{ a: 'profile' }, {}, {}, { a: 'secret' }] } },
     });
 
   /* The next visit finds the board as it was, and the case solved */

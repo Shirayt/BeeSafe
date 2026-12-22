@@ -9,7 +9,14 @@ import i18next, { type i18n as I18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { chooseLang } from './choose-lang.ts';
 import { intlLocale } from './format.ts';
-import { ARABIC, DEFAULT_LANG, LOGIN_LANGS, PSEUDO_LANG, SUPPORTED_LANGS } from './languages.ts';
+import {
+  ARABIC,
+  DEFAULT_LANG,
+  LOGIN_LANGS,
+  PSEUDO_LANG,
+  SUPPORTED_LANGS,
+  TEACHER_LANGS,
+} from './languages.ts';
 import ar from './locales/ar.json';
 import en from './locales/en.json';
 import he from './locales/he.json';
@@ -30,19 +37,9 @@ function applyToDocument(instance: I18n): void {
   document.documentElement.dir = instance.dir(lang);
 }
 
-/**
- * A new i18next set up for the site. The app makes one (main.tsx); each test can make its own.
- *
- * The language is chosen when the page opens. The login and account page can change it to Hebrew or Arabic while
- * the page is open; the test language is only ever chosen when the page opens (?lang=), so its texts are made only
- * when it is the one shown, not on every visit
- */
-export function createI18n({ lng = chooseLang() }: CreateI18nOptions = {}): I18n {
-  const instance = i18next.createInstance();
-  instance.use(initReactI18next);
-  instance.on('languageChanged', () => {
-    applyToDocument(instance);
-  });
+/** The settings and the number format the site's i18next and the teacher pages' share. The test language has its
+ * texts made only when it is the one shown, not on every visit */
+function setUp(instance: I18n, lng: string, supportedLngs: readonly string[]): I18n {
   void instance.init({
     lng,
     resources: {
@@ -50,7 +47,7 @@ export function createI18n({ lng = chooseLang() }: CreateI18nOptions = {}): I18n
       [ARABIC]: { translation: ar },
       ...(lng === PSEUDO_LANG && { [PSEUDO_LANG]: { translation: pseudoLocalize(he) } }),
     },
-    supportedLngs: SUPPORTED_LANGS,
+    supportedLngs,
     fallbackLng: DEFAULT_LANG,
     nsSeparator: false,
     /* The resources are here, so init ends before the first render */
@@ -71,6 +68,29 @@ export function createI18n({ lng = chooseLang() }: CreateI18nOptions = {}): I18n
     },
   );
   return instance;
+}
+
+/**
+ * A new i18next set up for the site. The app makes one (main.tsx); each test can make its own.
+ *
+ * The language is chosen when the page opens. The login and account page can change it to Hebrew or Arabic while
+ * the page is open; the test language is only ever chosen when the page opens (?lang=)
+ */
+export function createI18n({ lng = chooseLang() }: CreateI18nOptions = {}): I18n {
+  const instance = i18next.createInstance();
+  instance.use(initReactI18next);
+  instance.on('languageChanged', () => {
+    applyToDocument(instance);
+  });
+  return setUp(instance, lng, SUPPORTED_LANGS);
+}
+
+/**
+ * The teacher pages' own i18next, with the site's texts: the language a teacher chooses there changes only those
+ * pages. It does not touch <html>; TeacherLayout does, while the pages are shown
+ */
+export function createTeacherI18n(lng: string): I18n {
+  return setUp(i18next.createInstance(), lng, [...TEACHER_LANGS, PSEUDO_LANG]);
 }
 
 /**

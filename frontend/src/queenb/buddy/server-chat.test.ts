@@ -1,4 +1,3 @@
-import type { StoredUnit } from '@beesafe/shared';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { server } from '../../test/server.ts';
@@ -49,8 +48,9 @@ test('off by default: on only with VITE_QUEENB_CHAT=on, or in the chat mode of t
 test('the place is sent as the server knows it: the unit by its ID', () => {
   expect(chatPlaceOf({ kind: 'map' })).toEqual({ kind: 'map' });
   expect(chatPlaceOf({ kind: 'closet' })).toEqual({ kind: 'closet' });
-  const unit = { id: 'stranger' } as StoredUnit;
-  expect(chatPlaceOf({ kind: 'stage', stage: 3, unit, idleHint: true })).toEqual({
+  expect(
+    chatPlaceOf({ kind: 'stage', stage: 3, unitId: 'stranger', lines: undefined, idleHint: true }),
+  ).toEqual({
     kind: 'stage',
     stage: 3,
     unitId: 'stranger',

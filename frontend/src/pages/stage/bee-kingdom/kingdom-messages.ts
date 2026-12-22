@@ -1,6 +1,6 @@
-/* The messages of stage 2 for a unit: a rich unit plays each world's messages from the
-   content; a unit in the template plays its own s2 messages in every world */
-import { isRichUnit, LIMITS, type StoredUnit } from '@beesafe/shared';
+/* The messages of stage 2 for a unit, from its Bee Kingdom (version 5 `s2`): what each world plays, the line on
+   entering it, and the lesson. Every unit is played the same way; nothing here knows a unit, a character or a story */
+import { kingdomForLevel, kingdomPools, WORLD_IDS, type BeeKingdom, type SortMessage } from '@beesafe/shared';
 import type { KingdomMessage, BeeKingdomText, TitledText } from '../../../content/types.ts';
 import type { Level } from '../kit/LevelButtons.tsx';
 import { WORLDS, type WorldIndex } from './worlds.ts';
@@ -11,53 +11,59 @@ export const FLAGS_PER_WORLD = 6;
 
 /** What stage 2 shows for a unit */
 export interface KingdomPlan {
-  /** The messages of each world, before the level and chance choose among them; the boss's come from every world */
+  /** The messages of each world, before the level and chance choose among them; the boss's come from the worlds' */
   messagesOf: (world: WorldIndex) => readonly KingdomMessage[];
   /** The line on entering each world */
   introOf: (world: WorldIndex) => TitledText;
   /** The lesson at the end */
   lesson: string;
-  /** The messages are the unit's own, written in its language; otherwise the content's */
-  ownMessages: boolean;
-  /** The lesson is the unit's own s2.lesson */
+  /** The lesson is the unit's own s2.lesson, written in its language */
   ownLesson: boolean;
 }
 
-export function kingdomPlanFor(unit: StoredUnit, content: BeeKingdomText): KingdomPlan {
-  if (isRichUnit(unit)) {
-    const everyWorld = content.worlds.flatMap((world) => world.messages);
-    return {
-      messagesOf: (world) => (WORLDS[world].theme === 'boss' ? everyWorld : content.worlds[world].messages),
-      introOf: (world) => content.worlds[world].intro,
-      lesson: content.end.key,
-      ownMessages: false,
-      ownLesson: false,
-    };
-  }
-  /* The unit's realFrom is the content's realSender */
-  const own: KingdomMessage[] = unit.s2.messages
-    .slice(0, LIMITS.messages[1])
-    .map(({ realFrom, ...message }) => ({
-      ...message,
-      ...(realFrom !== undefined && { realSender: realFrom }),
-    }));
-  /* The city's opening explains accounts that pretend; a unit without one gets another */
-  const pretends = own.some((message) => message.realSender);
+/** The game plays the message as the unit wrote it; only the name of who is behind the account is the content's */
+const presented = ({ realFrom, ...message }: SortMessage): KingdomMessage => ({
+  ...message,
+  ...(realFrom !== undefined && { realSender: realFrom }),
+});
+
+export function kingdomPlanFor(s2: BeeKingdom, content: BeeKingdomText): KingdomPlan {
+  const pools = kingdomPools(s2);
+  /* A message is the same object wherever it is played, and a pool that two worlds share is one list */
+  const made = new Map<SortMessage, KingdomMessage>();
+  const lists = new Map<readonly SortMessage[], readonly KingdomMessage[]>();
+  const listOf = (pool: readonly SortMessage[]): readonly KingdomMessage[] => {
+    let list = lists.get(pool);
+    if (!list) {
+      list = pool.map((message) => {
+        let each = made.get(message);
+        if (!each) made.set(message, (each = presented(message)));
+        return each;
+      });
+      lists.set(pool, list);
+    }
+    return list;
+  };
+  const poolOf = (world: WorldIndex) => pools[WORLD_IDS[world]];
+  /* The city's opening explains accounts that pretend; when none of the city's messages does, it is another one */
+  const pretends = pools.city.some((message) => message.realFrom !== undefined);
+  const openings = new Map(s2.worlds?.map(({ world, opening }) => [world, opening]));
   return {
-    messagesOf: () => own,
-    introOf: (world) =>
-      WORLDS[world].theme === 'city' && !pretends
-        ? content.otherUnits.cityIntro
-        : content.worlds[world].intro,
-    lesson: unit.s2.lesson ?? content.end.key,
-    ownMessages: true,
-    ownLesson: unit.s2.lesson !== undefined,
+    messagesOf: (world) => listOf(poolOf(world)),
+    introOf: (world) => {
+      const own =
+        WORLDS[world].theme === 'city' && !pretends ? content.cityIntro : content.worlds[world].intro;
+      const opening = openings.get(WORLD_IDS[world]);
+      return opening === undefined ? own : { title: own.title, text: opening };
+    },
+    lesson: s2.lesson ?? content.end.key,
+    ownLesson: s2.lesson !== undefined,
   };
 }
 
 /** The messages a level plays: the basic level leaves out the grey cases */
 export const forLevel = (messages: readonly KingdomMessage[], level: Level): KingdomMessage[] =>
-  messages.filter((message) => level === 'hard' || !message.hardOnly);
+  kingdomForLevel(messages, level === 'hard');
 
 /**
  * A world's creatures' messages: up to 5 safe and 6 red flags of the level's, shuffled, as many as the world has

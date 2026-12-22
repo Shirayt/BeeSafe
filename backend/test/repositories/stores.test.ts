@@ -32,7 +32,7 @@ function addPlayer(data: LocalData, id: string): number {
   return data.players.push(row);
 }
 
-test('format 3 requires exactly one account for each player', () => {
+test('format 4 requires exactly one account for each player', () => {
   const row = player('a');
   const valid = { ...emptyData(), players: [row], accounts: [inactiveAccount(row)] };
   expect(localDataSchema.safeParse(valid).success).toBe(true);
@@ -171,7 +171,7 @@ describe('FileStore and its file', () => {
     updatedAt: '2026-12-14T10:00:00.000Z',
   });
 
-  test('format 1 upgrades through 2 to 3, dropping stage 5 only at the next write', async () => {
+  test('format 1 upgrades to 4, dropping stage 5 only at the next write', async () => {
     const file = join(await temporaryFolder(), 'data.json');
     const old = {
       units: [],
@@ -184,12 +184,12 @@ describe('FileStore and its file', () => {
     };
     await writeFile(file, JSON.stringify(old));
     const store = await FileStore.open(file);
-    expect(await store.read((data) => data.format)).toBe(3);
+    expect(await store.read((data) => data.format)).toBe(4);
     expect(await store.read((data) => data.stageScores.map(({ stage }) => stage))).toEqual([1, 4]);
     /* Until it is written, the file is as it was */
     expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ format: 1 });
     await store.write((data) => addPlayer(data, 'b'));
-    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ format: 3 });
+    expect(JSON.parse(await readFile(file, 'utf8'))).toMatchObject({ format: 4 });
     expect(localDataSchema.parse(JSON.parse(await readFile(file, 'utf8'))).stageScores).toHaveLength(2);
   });
 
@@ -233,16 +233,71 @@ describe('FileStore and its file', () => {
     const store = await FileStore.open(file);
     expect(await store.read((d) => d)).toMatchObject({
       ...old,
-      format: 3,
+      format: 4,
       accounts: [{ playerId: 'a', isActive: false, authUserId: null }],
       assignments: [],
     });
     expect(await readFile(file, 'utf8')).toBe(JSON.stringify(old));
   });
 
+  /* Format 4 (2026-12-19) gives every class its owner */
+  const uuid = (n: number) => `40000000-0000-4000-8000-00000000000${String(n)}`;
+  const at = player('a').createdAt;
+  /** A format 3 file with one class, whose members have these roles; `left` have ended their membership */
+  const formatThree = (roles: ('teacher' | 'student')[], left: number[] = []) => {
+    const players = roles.map((_, index) => player(uuid(index)));
+    return {
+      ...emptyData(),
+      format: 3,
+      players,
+      accounts: players.map((row, index) => ({ ...inactiveAccount(row), role: roles[index] })),
+      organizations: [
+        { id: uuid(7), name: 'School', type: 'school', isActive: true, createdAt: at, updatedAt: at },
+      ],
+      classes: [
+        {
+          id: uuid(8),
+          name: 'A',
+          organizationId: uuid(7),
+          academicYear: null,
+          createdAt: at,
+          archivedAt: null,
+        },
+      ],
+      memberships: players.map((row, index) => ({
+        id: uuid(index),
+        classId: uuid(8),
+        playerId: row.id,
+        joinedAt: at,
+        leftAt: left.includes(index) ? at : null,
+      })),
+    };
+  };
+
+  test('format 3 gives each class its one active teacher as owner, without changing the original file', async () => {
+    const file = join(await temporaryFolder(), 'data.json');
+    const old = formatThree(['teacher', 'student', 'teacher'], [0]);
+    await writeFile(file, JSON.stringify(old));
+    const store = await FileStore.open(file);
+    expect(await store.read((data) => data.classes.map(({ ownerId }) => ownerId))).toEqual([uuid(2)]);
+    expect(await readFile(file, 'utf8')).toBe(JSON.stringify(old));
+  });
+
+  test.each([
+    ['two teachers', formatThree(['teacher', 'teacher']), 2],
+    ['only a student', formatThree(['student']), 0],
+    ['a teacher who left', formatThree(['teacher'], [0]), 0],
+  ])('a format 3 class with %s stops the upgrade', async (_case, old, teachers) => {
+    const file = join(await temporaryFolder(), 'data.json');
+    await writeFile(file, JSON.stringify(old));
+    await expect(FileStore.open(file)).rejects.toThrow(
+      new RegExp(`exactly one active teacher: "${uuid(8)}" \\(${String(teachers)} teachers\\)`),
+    );
+  });
+
   test('a file in a format that does not exist is refused', async () => {
     const file = join(await temporaryFolder(), 'data.json');
-    await writeFile(file, JSON.stringify({ ...emptyData(), format: 4 }));
+    await writeFile(file, JSON.stringify({ ...emptyData(), format: 5 }));
     await expect(FileStore.open(file)).rejects.toThrow(DataFileError);
   });
 });

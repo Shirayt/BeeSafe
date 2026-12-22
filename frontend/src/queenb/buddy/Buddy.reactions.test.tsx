@@ -3,7 +3,6 @@ import { Suspense, useEffect } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { queenb } from '../../content/he/queenb.ts';
 import { renderWithProviders } from '../../test/render.tsx';
-import { unit } from '../../test/fixtures.ts';
 import { mockStudentApi } from '../../test/student-api.ts';
 import { Buddy } from './Buddy.tsx';
 import { BuddyProvider } from './BuddyProvider.tsx';
@@ -12,11 +11,10 @@ import { useBuddyReport, useBuddyStagePlace } from './use-buddy.ts';
 
 /* What a page tells her, and how she reacts: the pages send events, the bee listens */
 
-const STRANGER = unit({ id: 'stranger', rich: true });
 const page: { report: (event: BuddyEvent) => void } = { report: () => undefined };
 
 function Page() {
-  useBuddyStagePlace(STRANGER, 2);
+  useBuddyStagePlace(2, 'stranger', undefined);
   const report = useBuddyReport();
   useEffect(() => {
     page.report = report;

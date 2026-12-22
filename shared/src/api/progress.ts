@@ -36,6 +36,11 @@ export interface StageStateResponse {
 /** PUT /api/me/units/:unitId/state/:key: replaces what the stage saved under the key */
 export interface SaveStageStateRequest {
   value: JsonValue;
+  /**
+   * The client sends `v5` with every save. Missing or unexpected markers return 409 `client_outdated`
+   * so an outdated browser tab cannot overwrite saved progress.
+   */
+  units?: 'v5';
 }
 
 /* DELETE /api/me/units/:unitId/progress: deletes the player's scores and stage state in the unit. 204, no body */

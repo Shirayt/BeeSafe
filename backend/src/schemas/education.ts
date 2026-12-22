@@ -52,6 +52,7 @@ const classroom = z
     name,
     organizationId: id,
     academicYear: z.string().nullable(),
+    ownerId: z.string(),
     createdAt: dateTime,
     archivedAt: dateTime.nullable(),
   })

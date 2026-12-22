@@ -51,6 +51,14 @@ const envSchema = z
       .regex(/^[0-9a-f]{64}$/)
       .optional(),
     LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
+    /* Who writes AI drafts (section 20, B4): `mock`, or a vendor registered in generation/plugins.ts. A vendor needs the
+       three below too; with any missing, generation is off and the rest of the server runs. The key only in backend/.env
+       or the host's secret settings, never in git. Names are not checked here: an unknown one turns generation off
+       (generation/setup.ts), and never stops the server */
+    GENERATION_PROVIDER: z.string().trim().min(1).default('mock'),
+    GENERATION_MODEL: z.string().min(1).optional(),
+    GENERATION_API_KEY: z.string().min(1).optional(),
+    GENERATION_MODERATOR: z.string().trim().min(1).optional(),
     /* The chat with QueenB (POST /api/queenb/chat). Off until it is ready: while off it answers 503 and the client
        keeps to her ready-made answers. true or false */
     QUEENB_CHAT_ENABLED: z.stringbool().default(false),
@@ -89,6 +97,10 @@ const envSchema = z
   .refine((env) => env.QUEENB_CHAT_PROVIDER !== 'gemini' || env.GEMINI_API_KEY !== undefined, {
     error: 'QUEENB_CHAT_PROVIDER=gemini needs GEMINI_API_KEY',
     path: ['GEMINI_API_KEY'],
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.DATA_STORE === 'supabase', {
+    error: 'Production needs DATA_STORE=supabase',
+    path: ['DATA_STORE'],
   })
   .refine((env) => env.DATA_STORE !== 'supabase' || env.DATABASE_URL !== undefined, {
     error: 'DATA_STORE=supabase needs DATABASE_URL, the connection string from Supabase',

@@ -1,31 +1,15 @@
-import {
-  isRichUnit,
-  STAGE_COUNT,
-  type StageNumber,
-  type StageStateKey,
-  type StoredUnit,
-} from '@beesafe/shared';
+import { STAGE_COUNT, type StageNumber, type StageStateKey } from '@beesafe/shared';
 
-/** The stage pages. A unit in the template can play a stage on a page of its own (stage 1) */
-export type StagePageId =
-  'phone-investigation' | 'phone-feed' | 'phone-generic' | 'bee-kingdom' | 'time-machine' | 'swarm';
+const STAGE_PAGES = {
+  1: 'phone-investigation',
+  2: 'bee-kingdom',
+  3: 'time-machine',
+  4: 'swarm',
+} as const satisfies Record<StageNumber, string>;
 
-interface StagePages {
-  page: StagePageId;
-  /** Other pages for units in the template (not rich), in order: the first that fits. `unit`: that unit only */
-  templatePages?: readonly { unit?: string; page: StagePageId }[];
-}
+export type StagePageId = (typeof STAGE_PAGES)[StageNumber];
 
-/* The page of each stage for a rich unit, and for a unit in the template */
-const STAGE_PAGES: Record<StageNumber, StagePages> = {
-  1: {
-    page: 'phone-investigation',
-    templatePages: [{ unit: 'feed', page: 'phone-feed' }, { page: 'phone-generic' }],
-  },
-  2: { page: 'bee-kingdom' },
-  3: { page: 'time-machine' },
-  4: { page: 'swarm' },
-};
+export const stagePageFor = (stage: StageNumber): StagePageId => STAGE_PAGES[stage];
 
 /** What a stage page saves beyond XP, under its key (/me/units/:unitId/state/:key); the stage route loads it with
     the unit, so the page does not wait for it after its code */
@@ -35,13 +19,6 @@ const PAGE_STATE: Partial<Record<StagePageId, StageStateKey>> = {
 };
 
 export const stageStateKeyOf = (page: StagePageId): StageStateKey | undefined => PAGE_STATE[page];
-
-/** The page that plays stage `stage` of `unit` */
-export function stagePageFor(stage: StageNumber, unit: StoredUnit): StagePageId {
-  const { page, templatePages = [] } = STAGE_PAGES[stage];
-  if (isRichUnit(unit)) return page;
-  return templatePages.find((option) => !option.unit || option.unit === unit.id)?.page ?? page;
-}
 
 /** The address of a stage's page */
 export const stagePath = (unitId: string, stage: StageNumber): string =>

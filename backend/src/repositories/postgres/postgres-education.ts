@@ -12,6 +12,7 @@ import {
   DuplicateMembershipError,
   type ActiveStudentAssignment,
   type EducationRepositories,
+  type RosterEntry,
   type Account,
   type LoginIdentity,
 } from '../education.ts';
@@ -23,7 +24,7 @@ const IDENTITY = `player_id as "playerId", encode(identifier_digest, 'hex') as "
  auth_alias as "authAlias", key_version as "keyVersion", ${iso('created_at')} as "createdAt"`;
 const ORGANIZATION = `id, name, type, is_active as "isActive", ${iso('created_at')} as "createdAt", ${iso('updated_at')} as "updatedAt"`;
 const CLASSROOM = `id, name, organization_id as "organizationId", academic_year as "academicYear",
- ${iso('created_at')} as "createdAt", ${iso('archived_at')} as "archivedAt"`;
+ owner_id as "ownerId", ${iso('created_at')} as "createdAt", ${iso('archived_at')} as "archivedAt"`;
 const MEMBERSHIP = `id, class_id as "classId", player_id as "playerId", ${iso('joined_at')} as "joinedAt", ${iso('left_at')} as "leftAt"`;
 const ASSIGNMENT = `id, class_id as "classId", unit_id as "unitId", assigned_by as "assignedBy",
  ${iso('assigned_at')} as "assignedAt", ${iso('due_at')} as "dueAt", ${iso('archived_at')} as "archivedAt"`;
@@ -104,10 +105,15 @@ export function postgresEducation(db: Db): EducationRepositories {
     classes: {
       create: (classroom) =>
         required<Classroom>(
-          `insert into classes(organization_id, name, academic_year) values($1, $2, $3) returning ${CLASSROOM}`,
-          [classroom.organizationId, classroom.name, classroom.academicYear],
+          `insert into classes(organization_id, name, academic_year, owner_id) values($1, $2, $3, $4)
+           returning ${CLASSROOM}`,
+          [classroom.organizationId, classroom.name, classroom.academicYear, classroom.ownerId],
         ),
       find: (id) => oneByIds<Classroom>(`select ${CLASSROOM} from classes where id = $1`, [id]),
+      listByOwner: (ownerId) =>
+        listByIds<Classroom>(`select ${CLASSROOM} from classes where owner_id = $1 order by created_at, id`, [
+          ownerId,
+        ]),
       archive: (id) =>
         oneByIds<Classroom>(
           `update classes set archived_at = now() where id = $1 and archived_at is null returning ${CLASSROOM}`,
@@ -133,6 +139,16 @@ export function postgresEducation(db: Db): EducationRepositories {
       listByClass: (id) =>
         listByIds<ClassMembership>(
           `select ${MEMBERSHIP} from class_members where class_id = $1 and left_at is null order by joined_at, id`,
+          [id],
+        ),
+      listRoster: (id) =>
+        listByIds<RosterEntry>(
+          `select p.id as "playerId", p.display_name as "displayName", p.role, p.is_active as "isActive",
+             p.last_visit::text as "lastVisit"
+           from class_members m
+           join players p on p.id = m.player_id
+           where m.class_id = $1 and m.left_at is null
+           order by m.joined_at, m.id`,
           [id],
         ),
       listByPlayer: (id) =>

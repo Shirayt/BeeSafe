@@ -11,7 +11,7 @@ import { settle } from '../support/settle.ts';
 
 for (const lang of LANGS) {
   for (const scenario of SCENARIOS) {
-    const tag = [...(scenario.webgl ? ['@webgl'] : []), ...(scenario.feedReacts ? ['@feed-reacts'] : [])];
+    const tag = scenario.webgl ? ['@webgl'] : [];
     test(`${scenario.name} (${lang}) looks as before`, { tag }, async ({ page, request }) => {
       test.slow(scenario.slow === true);
       await fixTimeAndChance(page, scenario);
@@ -21,16 +21,12 @@ for (const lang of LANGS) {
         request,
         scenario.path.startsWith('/teacher/') ? 'teacher' : 'student',
       );
-      try {
-        await scenario.setUp?.(player);
-        await page.goto(`${scenario.path}${lang === 'he' ? '' : `?lang=${lang}`}`);
-        await scenario.act?.(page);
-        await expect(scenario.ready(page)).toBeVisible();
-        await settle(page);
-        await expect(page).toHaveScreenshot(`${scenario.name}-${lang}.png`, { fullPage: true });
-      } finally {
-        await scenario.tearDown?.(player);
-      }
+      await scenario.setUp?.(player);
+      await page.goto(`${scenario.path}${lang === 'he' ? '' : `?lang=${lang}`}`);
+      await scenario.act?.(page);
+      await expect(scenario.ready(page)).toBeVisible();
+      await settle(page);
+      await expect(page).toHaveScreenshot(`${scenario.name}-${lang}.png`, { fullPage: true });
     });
   }
 }

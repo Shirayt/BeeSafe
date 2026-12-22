@@ -2,7 +2,7 @@
  * What gives a game away must not reach QueenB's context: not a field of the answer, not which list a text is
  * in, not the order of the unit. Each test writes the answer into the unit and looks for it in the context
  */
-import { FIELD_VISIBILITY, STAGES, type Unit } from '@beesafe/shared';
+import { FIELD_VISIBILITY, STAGES, type UnitV5 } from '@beesafe/shared';
 import { expect, test } from 'vitest';
 import { GameContextBuilder } from '../../../src/queenb/context/game-context-builder.ts';
 import { GAME_ADAPTERS } from '../../../src/queenb/context/games/index.ts';
@@ -21,19 +21,16 @@ function keysOf(value: unknown): string[] {
 }
 
 /** A unit whose every answer, and every end of a stage, is a text marked with SECRET */
-function unitWithSecrets(): Unit {
+function unitWithSecrets(): UnitV5 {
   const unit = newUnit('סודות');
   const mark = (what: string) => `${SECRET}-${what}`;
-  unit.s1.clues = unit.s1.clues.map((clue, i) => ({
-    ...clue,
-    title: mark(`clue-title-${String(i)}`),
-    text: mark(`clue-text-${String(i)}`),
-    why: mark(`clue-why-${String(i)}`),
-    step: mark(`clue-step-${String(i)}`),
-    screen: 'alerts',
+  unit.s1.items = unit.s1.items.map((item, i) => ({ ...item, text: mark('item-' + String(i)) }));
+  unit.s1.connections = unit.s1.connections.map((connection, i) => ({
+    ...connection,
+    answer: mark('connection-' + String(i)),
   }));
   unit.s1.lesson = mark('s1-lesson');
-  unit.s2.messages = unit.s2.messages.map((message, i) => {
+  unit.s2.messages = (unit.s2.messages ?? []).map((message, i) => {
     const { words: _words, ...rest } = message;
     return {
       ...rest,
@@ -78,7 +75,7 @@ test('every field an adapter reads is allowed: none is an answer', () => {
 test('no answer, and no end of a stage before it is finished, reaches the context of any stage', async () => {
   const { units, players, progress } = await setUpServices();
   const builder = new GameContextBuilder({ units, players, progress });
-  const { unit } = await units.create(ME, unitWithSecrets());
+  const { unit } = await units.create(teacher, unitWithSecrets());
   for (const { n } of STAGES) {
     const context = await builder.build(teacher, { kind: 'stage', stage: n, unitId: unit.id }, 'he');
     expect(JSON.stringify(context), `stage ${String(n)}`).not.toContain(SECRET);
@@ -96,11 +93,17 @@ test('no answer, and no end of a stage before it is finished, reaches the contex
 
 test('the platform game: the order of the messages says nothing of which are red flags', () => {
   const { s2 } = newUnit();
-  const flagsFirst = { ...s2, messages: [...s2.messages].sort((a, b) => Number(b.flag) - Number(a.flag)) };
-  const flagsLast = { ...s2, messages: [...s2.messages].sort((a, b) => Number(a.flag) - Number(b.flag)) };
+  const flagsFirst = {
+    ...s2,
+    messages: [...(s2.messages ?? [])].sort((a, b) => Number(b.flag) - Number(a.flag)),
+  };
+  const flagsLast = {
+    ...s2,
+    messages: [...(s2.messages ?? [])].sort((a, b) => Number(a.flag) - Number(b.flag)),
+  };
   const shown = GAME_ADAPTERS.sort.visible(flagsFirst);
   expect(GAME_ADAPTERS.sort.visible(flagsLast)).toEqual(shown);
-  expect(GAME_ADAPTERS.sort.visible({ ...s2, messages: [...s2.messages].reverse() })).toEqual(shown);
+  expect(GAME_ADAPTERS.sort.visible({ ...s2, messages: [...(s2.messages ?? [])].reverse() })).toEqual(shown);
   expect(new Set(keysOf(shown))).toEqual(new Set(['gameId', 'messages', 'from', 'text']));
 });
 
@@ -108,9 +111,10 @@ test('the time machine: a text tells nothing of whether it is a warning or a tri
   const { s3 } = newUnit();
   const all = [...s3.warnings, ...(s3.tricky ?? [])].map(({ text }) => text);
   const half = Math.ceil(all.length / 2);
-  const asWarnings = (texts: string[]) => texts.map((text) => ({ text, sign: 's', why: 'w', reply: 'r' }));
+  const asWarnings = (texts: string[]) =>
+    texts.map((text, i) => ({ id: String(i), text, sign: 's', why: 'w', reply: 'r' }));
   const asTricky = (texts: string[]) =>
-    texts.map((text) => ({ text, why: 'w', from: 'someone', app: 'app' }));
+    texts.map((text, i) => ({ id: String(i), text, why: 'w', from: 'someone', app: 'app' }));
   const one = GAME_ADAPTERS['time-machine'].visible({
     ...s3,
     warnings: asWarnings(all.slice(0, half)),
@@ -146,13 +150,17 @@ test('the swarm: a bubble tells nothing of whether it helps', () => {
 
 test('the investigation gives the case and its story only: not the clues, hidden among the ordinary messages', () => {
   const { s1 } = newUnit();
-  expect(GAME_ADAPTERS.evidence.visible(s1)).toEqual({ gameId: 'evidence', case: s1.case, intro: s1.intro });
+  expect(GAME_ADAPTERS.evidence.visible(s1)).toEqual({
+    gameId: 'evidence',
+    case: s1.brief.title,
+    intro: s1.brief.text,
+  });
 });
 
 test('the whole-context prompt of any stage, before it is finished, holds no answer', async () => {
   const { units, players, progress } = await setUpServices();
   const builder = new GameContextBuilder({ units, players, progress });
-  const { unit } = await units.create(ME, unitWithSecrets());
+  const { unit } = await units.create(teacher, unitWithSecrets());
   for (const { n } of STAGES) {
     const context = await builder.build(teacher, { kind: 'stage', stage: n, unitId: unit.id }, 'he');
     const prompt = wholeContextPrompt({ message: 'מה התשובה?', history: [], context }, 100_000);

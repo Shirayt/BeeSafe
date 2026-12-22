@@ -20,27 +20,39 @@ test('a teacher assigns units, the student completes four stages, and the teache
   const demoClass = classes.find((item) => item.name === 'כיתת הדמו');
   if (!demoClass) throw new Error('The demo teacher needs a demo class');
   const initiallyAssigned = new Set(demoClass.assignments.map(({ unit }) => unit.id));
-  await page.goto('/teacher/dashboard');
+  const unitsPage = `/teacher/classes/${demoClass.id}/units`;
+  const home = page.getByRole('link', { name: 'הכיתה שלי', exact: true });
+  const toUnits = page.getByRole('link', { name: 'יחידות', exact: true });
+  const nothingAssigned = page.getByText('עדיין לא הוקצו יחידות לכיתה.');
+  await page.goto(`/teacher/classes/${demoClass.id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('כיתת הדמו');
+  if (testInfo.retry === 0) {
+    /* A class with no assignment says so, and leads to where units are assigned */
+    await expect(nothingAssigned).toBeVisible();
+    await page.getByRole('link', { name: 'להקצאת יחידה' }).click();
+  } else await toUnits.click();
+  await expect(page).toHaveURL(unitsPage);
   const classroom = page.getByRole('region', { name: 'כיתת הדמו' });
-  if (testInfo.retry === 0) await expect(classroom.getByText('עדיין לא הוקצו יחידות לכיתה.')).toBeVisible();
-  await expect(page.getByText('תצוגת דוגמה · הנתונים שלהלן להמחשה בלבד')).toBeVisible();
   const picker = classroom.getByLabel('בחירת יחידה');
   const assign = classroom.getByRole('button', { name: 'הקצאת יחידה', exact: true });
+  const confirmation = classroom.getByRole('status').filter({ hasText: 'הוקצתה' });
   if (testInfo.retry === 0) await expect(assign).toBeDisabled();
   await picker.selectOption(first.id);
   await assign.click();
-  await expect(classroom.locator('.class-assignment-confirmation')).toContainText(
-    initiallyAssigned.has(first.id) ? 'כבר הוקצתה' : 'הוקצתה לכיתה',
-  );
+  await expect(confirmation).toContainText(initiallyAssigned.has(first.id) ? 'כבר הוקצתה' : 'הוקצתה לכיתה');
   await assign.click();
-  await expect(classroom.locator('.class-assignment-confirmation')).toContainText('כבר הוקצתה');
+  await expect(confirmation).toContainText('כבר הוקצתה');
   await picker.selectOption(second.id);
   await assign.click();
-  await expect(classroom.locator('.class-assignment-confirmation')).toContainText(
-    initiallyAssigned.has(second.id) ? 'כבר הוקצתה' : second.title,
-  );
+  await expect(confirmation).toContainText(initiallyAssigned.has(second.id) ? 'כבר הוקצתה' : second.title);
   await page.reload();
   await expect(classroom.getByRole('listitem')).toHaveText([first.title, second.title]);
+  /* The class page no longer says that nothing is assigned */
+  await home.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('כיתת הדמו');
+  await expect(nothingAssigned).toHaveCount(0);
+  await toUnits.click();
+  await expect(page).toHaveURL(unitsPage);
   const progress = classroom.getByRole('region', { name: first.title, exact: true });
   const secondProgress = classroom.getByRole('region', { name: second.title, exact: true });
   if (testInfo.retry === 0) await expect(progress).toContainText('0 מתוך 4 שלבים');
@@ -75,10 +87,10 @@ test('a teacher assigns units, the student completes four stages, and the teache
   } finally {
     await student.context().close();
   }
-  await page.getByRole('link', { name: 'פיד אנשי חינוך' }).click();
-  await expect(page).toHaveURL('/teacher/feed');
-  await page.getByRole('link', { name: 'הכיתות שלי' }).click();
-  await expect(page).toHaveURL('/teacher/dashboard');
+  await page.getByRole('link', { name: 'יצירת יחידה', exact: true }).click();
+  await expect(page).toHaveURL('/teacher/create-unit');
+  await toUnits.click();
+  await expect(page).toHaveURL(unitsPage);
   await expect(progress).toContainText('4 מתוך 4 שלבים');
   await expect(progress.getByText('הושלם', { exact: true })).toBeVisible();
   await expect(secondProgress).toContainText('0 מתוך 4 שלבים');

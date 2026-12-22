@@ -1,3 +1,4 @@
+import { beeKingdomOf } from '../test/bee-kingdoms.ts';
 import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { expect, test } from 'vitest';
@@ -25,12 +26,9 @@ test('/ is the map, with its title and its styles', async () => {
 
 test('the closet and each teacher page have their route', async () => {
   mockStudentApi();
-  /* The feed page shows its posts with its title */
-  server.use(http.get('/api/feed', () => HttpResponse.json({ posts: [] })));
   for (const [path, title] of [
     ['/teacher/create-unit', 'BeeSafe · יצירת יחידה'],
     ['/teacher/dashboard', 'BeeSafe · ממשק מורים'],
-    ['/teacher/feed', 'BeeSafe · פיד אנשי חינוך'],
     ['/closet', 'BeeSafe · הארון של QueenB'],
   ] as const) {
     const { unmount } = renderApp(path);
@@ -43,7 +41,10 @@ test('a stage loads its unit and shows it in the stage header', async () => {
   mockStudentApi();
   server.use(
     http.get('/api/units/bully', () =>
-      HttpResponse.json({ unit: unitView({ id: 'bully', title: 'בריונות', rich: true }) }),
+      /* Render Bee Kingdom with the stage data inside the unit */
+      HttpResponse.json({
+        unit: unitView({ id: 'bully', title: 'בריונות', s2: beeKingdomOf('stranger', 'he') }),
+      }),
     ),
   );
   renderApp('/units/bully/stages/2');

@@ -101,18 +101,18 @@ describe('directAnswer: from the game context, for any unit', () => {
       const stage = guide.stages[1];
       const which = directAnswer(lang === 'he' ? 'באיזה שלב אני?' : 'باي مرحلة انا؟', context, lang);
       expect(which?.kind).toBe('whichStage');
-      expect(which?.text).toContain(String(stage?.name));
+      expect(which?.text).toContain(stage.name);
       expect(which?.text).toContain('2');
       const how = directAnswer(lang === 'he' ? 'איך משחקים?' : 'كيف بلعب؟', context, lang);
       expect(how?.text).toContain(guide.games.sort.brief.text);
       const goal = directAnswer(lang === 'he' ? 'מה המטרה?' : 'شو الهدف؟', context, lang);
-      expect(goal?.text).toContain(String(stage?.goal));
+      expect(goal?.text).toContain(stage.goal);
     }
   });
 
   test('a teacher’s unit: the same answers, from its game; its title only in its own language', async () => {
     const { builder, units, progress } = await setUp();
-    const { unit } = await units.create(ME, newUnit('יחידה של מורה'));
+    const { unit } = await units.create(teacher, newUnit('יחידה של מורה'));
     await progress.saveScore(teacher, unit.id, 1, 30);
 
     const he = await builder.build(teacher, { kind: 'stage', stage: 3, unitId: unit.id }, 'he');
@@ -137,11 +137,11 @@ describe('directAnswer: from the game context, for any unit', () => {
     await progress.saveScore(teacher, 'bully', 1, 30);
     const map = await builder.build(teacher, { kind: 'map' }, 'he');
     const next = directAnswer('איפה אני?', map, 'he');
-    expect(next?.text).toContain(String(GAME_GUIDES.he.stages[1]?.name));
+    expect(next?.text).toContain(GAME_GUIDES.he.stages[1].name);
     /* How to play: a stage is played inside it, the next one named. The goal needs a stage: for the AI */
     expect(directAnswer('איך משחקים?', map, 'he')).toMatchObject({
       kind: 'howToPlay',
-      text: expect.stringContaining(String(GAME_GUIDES.he.stages[1]?.name)) as string,
+      text: expect.stringContaining(GAME_GUIDES.he.stages[1].name) as string,
     });
     expect(directAnswer('מה המטרה?', map, 'he')).toBeNull();
 
@@ -198,7 +198,7 @@ describe('reported from manual testing', () => {
       ['ar', 'كيف بلعب؟'],
     ] as const) {
       const map = await builder.build(teacher, { kind: 'map' }, lang);
-      expect(directAnswer(message, map, lang)?.text).toContain(String(GAME_GUIDES[lang].stages[0]?.name));
+      expect(directAnswer(message, map, lang)?.text).toContain(GAME_GUIDES[lang].stages[0].name);
     }
   });
 });

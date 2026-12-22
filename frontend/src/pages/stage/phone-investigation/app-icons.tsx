@@ -1,19 +1,19 @@
+import type { AppId } from '@beesafe/shared';
 /* The apps' icons on Noa's phone in stage 1 for the unit "stranger": flat drawings on their own colours */
 import type { ReactNode } from 'react';
-import type { CaseAppId } from '../../../content/types.ts';
 
 /* Flat icons, as on a real phone: one solid colour each, a white (or coloured) symbol, no gradient or shadow */
 const W = '#fff';
 
 /** Each app's icon colour, on the home screen, in the dock and on the board's cards */
-export const APP_COLORS: Record<CaseAppId, string> = {
-  msgs: '#36B976',
+export const APP_COLORS: Record<AppId, string> = {
+  messages: '#36B976',
   pixo: '#8863D9',
   gallery: '#FFFDF7',
-  search: '#498FDE',
+  'image-search': '#498FDE',
   notes: '#FFDB65',
-  web: '#E8F6FF',
-  time: '#7972D3',
+  browser: '#E8F6FF',
+  'screen-time': '#7972D3',
   settings: '#929BAA',
   instagram: '#D65391',
   mail: '#459FE4',
@@ -41,8 +41,8 @@ export function calendarIcon(day?: number) {
   );
 }
 
-export const APP_ICONS: Record<CaseAppId, ReactNode> = {
-  msgs: (
+export const APP_ICONS: Record<AppId, ReactNode> = {
+  messages: (
     <svg viewBox="0 0 24 24">
       <path
         d="M12 4c4.7 0 8.5 3 8.5 6.8s-3.8 6.8-8.5 6.8c-.9 0-1.8-.1-2.6-.3L5 19.5l1-3.4C4.5 14.8 3.5 12.9 3.5 10.8 3.5 7 7.3 4 12 4z"
@@ -78,7 +78,7 @@ export const APP_ICONS: Record<CaseAppId, ReactNode> = {
       <circle cx="12" cy="12" r="2.8" fill="#FFDB65" />
     </svg>
   ),
-  search: (
+  'image-search': (
     <svg viewBox="0 0 24 24">
       <rect x="3" y="4" width="14" height="12" rx="2.5" fill={W} />
       <path d="M4.5 14.5l3.6-4 2.6 2.7 1.7-1.7 3.1 3z" fill="#498FDE" />
@@ -93,7 +93,7 @@ export const APP_ICONS: Record<CaseAppId, ReactNode> = {
       <path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="#E5B92F" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   ),
-  web: (
+  browser: (
     <svg viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="8.6" fill="#3A86D8" />
       <circle cx="12" cy="12" r="6.6" fill={W} />
@@ -102,7 +102,7 @@ export const APP_ICONS: Record<CaseAppId, ReactNode> = {
       <circle cx="12" cy="12" r="1" fill={W} />
     </svg>
   ),
-  time: (
+  'screen-time': (
     <svg viewBox="0 0 24 24">
       <path d="M6.5 3.5h11M6.5 20.5h11" stroke={W} strokeWidth="2" strokeLinecap="round" />
       <path d="M7.5 4.5h9c0 4-3 5.6-3 7.5s3 3.5 3 7.5h-9c0-4 3-5.6 3-7.5s-3-3.5-3-7.5z" fill={W} />

@@ -21,14 +21,14 @@ The site opens at <http://localhost:5173>, and the API at <http://127.0.0.1:3000
 
 One repository with [npm workspaces](https://docs.npmjs.com/cli/using-npm/workspaces). Each folder is a package with its own `package.json`:
 
-| Folder          | Package             | What is in it                                                                                                      |
-| --------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `frontend/`     | `@beesafe/frontend` | The site in React: the map, the closet, the four games and the teacher pages                                       |
-| `backend/`      | `@beesafe/backend`  | The API: routes → controllers → services → repositories                                                            |
-| `shared/`       | `@beesafe/shared`   | Types and rules both sides use: the stages, the unit template and its checks                                       |
-| `e2e/`          | `@beesafe/e2e`      | Playwright tests of the whole app: the client and the server together                                              |
-| `docs/`         |                     | The architecture, the decisions, the tasks, and `unit-template.md` (written by `npm run generate`; do not edit it) |
-| `eslint-rules/` |                     | The project's own ESLint rule (`no-hardcoded-text`), with its tests                                                |
+| Folder          | Package             | What is in it                                                                |
+| --------------- | ------------------- | ---------------------------------------------------------------------------- |
+| `frontend/`     | `@beesafe/frontend` | The site in React: the map, the closet, the four games and the teacher pages |
+| `backend/`      | `@beesafe/backend`  | The API: routes → controllers → services → repositories                      |
+| `shared/`       | `@beesafe/shared`   | Types and rules both sides use: the stages, the unit template and its checks |
+| `e2e/`          | `@beesafe/e2e`      | Playwright tests of the whole app: the client and the server together        |
+| `docs/`         |                     | The current unit authoring contract and example documents                    |
+| `eslint-rules/` |                     | The project's own ESLint rule (`no-hardcoded-text`), with its tests          |
 
 The tools are installed once, at the root: TypeScript, ESLint (with typescript-eslint), Prettier and Vitest. A package lists only what it needs to run.
 
@@ -36,21 +36,21 @@ The tools are installed once, at the root: TypeScript, ESLint (with typescript-e
 
 At the root:
 
-| Command                | What it does                                                                                                                                                                                        |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run check`        | Formatting, lint, types and every test, in every package. Run it before every commit                                                                                                                |
-| `npm test`             | Every package's tests                                                                                                                                                                               |
-| `npm run test:e2e`     | The whole app in a browser (Playwright). Once before: `npx playwright install chromium` in `e2e/`. On a busy computer add `-- --workers=3`                                                          |
-| `npm run test:screens` | Every page against a screenshot made earlier on this computer, for a change that must not be seen. Make them before the change with `npm run test:screens -- --update-snapshots`. Not run by GitHub |
-| `npm run typecheck`    | Checks the TypeScript in `shared/`, `backend/`, `frontend/` and `e2e/`                                                                                                                              |
-| `npm run lint:fix`     | Fixes the ESLint problems that can be fixed automatically                                                                                                                                           |
-| `npm run format`       | Formats every file with Prettier                                                                                                                                                                    |
-| `npm run generate`     | Writes the files made from the unit template: its docs and its TypeScript types                                                                                                                     |
-| `npm run dev`          | Starts the server (<http://127.0.0.1:3000/api>) and the client (<http://localhost:5173>); each restarts or reloads on every change. `dev:backend` / `dev:frontend` start one                        |
-| `npm run build`        | Builds the client for production, in `frontend/dist/`                                                                                                                                               |
-| `npm run data:reset`   | Deletes the server's development data, leaving only the ready-made content                                                                                                                          |
-| `npm run auth:check`   | Checks login against the real Supabase project, with an account it makes and deletes                                                                                                                |
-| `npm run db:seed:demo` | Makes the demo accounts and their class in Supabase ([architecture.md](architecture.md#login))                                                                                                      |
+| Command                    | What it does                                                                                                                                                                                                            |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | Formatting, lint, types and every test, in every package. Run it before every commit                                                                                                                                    |
+| `npm test`                 | Every package's tests                                                                                                                                                                                                   |
+| `npm run test:e2e`         | The whole app in a browser (Playwright). Once before: `npx playwright install chromium` in `e2e/`. On a busy computer add `-- --workers=3`                                                                              |
+| `npm run test:screens`     | Every page against a screenshot made earlier on this computer, for a change that must not be seen. Make them before the change with `npm run test:screens -- --update-snapshots`. Not run by GitHub                     |
+| `npm run typecheck`        | Checks the TypeScript in `shared/`, `backend/`, `frontend/` and `e2e/`                                                                                                                                                  |
+| `npm run lint:fix`         | Fixes the ESLint problems that can be fixed automatically                                                                                                                                                               |
+| `npm run format`           | Formats every file with Prettier                                                                                                                                                                                        |
+| `npm run dev`              | Starts the server (<http://127.0.0.1:3000/api>) and the client (<http://localhost:5173>); each restarts or reloads on every change. `dev:backend` / `dev:frontend` start one                                            |
+| `npm run build`            | Builds the client for production, in `frontend/dist/`                                                                                                                                                                   |
+| `npm run data:reset`       | Deletes the server's development data, leaving only the ready-made content                                                                                                                                              |
+| `npm run auth:check`       | Checks login against the real Supabase project, with an account it makes and deletes                                                                                                                                    |
+| `npm run db:seed:demo`     | Makes the demo accounts and their class in Supabase ([architecture.md](architecture.md#login))                                                                                                                          |
+| `npm run db:seed:showcase` | Prints the presentation data (a school with two made-up classes and their progress, and the QueenB group); with `-- --apply` writes it to Supabase. The real names are in `backend/data/showcase-team.json`, not in git |
 
 To run one package's script, name the package: `npm test -w @beesafe/backend`. To add a dependency to one package: `npm install <name> -w @beesafe/backend`; a tool for every package goes at the root with `npm install -D <name>`.
 
@@ -64,17 +64,17 @@ In VS Code, install the recommended extensions when it asks (`.vscode/extensions
 - `tsc` only checks types; it writes no files. Vite builds the client, and Node runs the server's TypeScript itself.
 - `frontend/` has two TypeScript projects, as in Vite's own template: `tsconfig.app.json` (the browser code) and `tsconfig.node.json` (`vite.config.ts` and the tests that read files); its `tsconfig.json` only points at them.
 - `shared/` has no build step: it exports its TypeScript source, and the client and the server compile it with their own code.
-- In `shared/`, the tests (`test/`) and the scripts (`scripts/`) have their own `tsconfig.json` with Node's types, so only `src/` must run in a browser too.
+- In `shared/`, the tests (`test/`) have their own `tsconfig.json` with Node's types, so only `src/` must run in a browser too.
 - TypeScript is 6.0 on purpose: 7.0 is the new native compiler, and typescript-eslint does not support it yet. Move to it when typescript-eslint does.
 
 ### The server's data
 
-**Switching branches with `DATA_STORE=file`** — Back up `backend/data/dev-data.json` (or your configured `DATA_FILE`) before running this branch. The first successful write upgrades the file to format 3. Older branches cannot read it. Use a separate `DATA_FILE` per branch to keep both copies usable.
+**Switching branches with `DATA_STORE=file`** — Use a separate `DATA_FILE` per branch when working with different storage formats. The first successful write persists the local store in format 4.
 
-The services read and save through the repositories in `backend/src/repositories/`: one interface per resource (`units.repository.ts` and the rest). The services know only these interfaces, so the storage can change without changing them. The repositories in `local/` implement them on a store in memory (the tests) or in a JSON file, `backend/data/dev-data.json` (development, git-ignored), and those in `postgres/` on Supabase (`DATA_STORE=supabase`). The Postgres ones are tested on PGlite, with the same migrations.
+The services read and save through the repository interfaces in `backend/src/repositories/`. The repositories in `local/` use memory for tests or a JSON file at `backend/data/dev-data.json` for development. The repositories in `postgres/` use Supabase (`DATA_STORE=supabase`). Their tests use PGlite and the same migrations.
 
 - Every implementation must pass the contract tests in `backend/test/repositories/contracts/`, so they all behave the same.
-- The ready-made units and the sample feed posts are in `backend/content/he/` (JSON), checked when they are read. Their Arabic translations are in `backend/content/ar/`, with the same IDs, numbers, flags and tags; a translation that changes anything but the texts stops the server.
+- The local server reads and validates the catalog files under `backend/content/`. PostgreSQL startup reads and validates approved documents without writing to the database. Production checks the database against the original unit IDs and translated unit and language pairs discovered in the bundled catalog.
 - A data file that cannot be read stops the server with what is wrong, so nothing is lost; `npm run data:reset` deletes it.
 
 ### The server
@@ -115,10 +115,10 @@ It is React 19 with Vite, React Router (data mode) and TanStack Query, and sends
 - **The games are named after what they are, not their place in the unit**: `src/pages/stage/time-machine/TimeMachinePage.tsx`, its content in `src/content/he/time-machine.ts` (section `timeMachine`), its interface texts (`timeMachine.*` in `he.json`), its Playwright test in `e2e/tests/time-machine.spec.ts`. `pages/stage/stage-pages.ts` says which page plays each stage. The numbers stay where they are an address or saved data: the URL (`/units/:id/stages/3`), a unit's `s1`–`s4`, and the saved progress. The certificate is not a stage: it is a page of its own (`/units/:id/certificate`, `src/pages/certificate/`), opened when every stage of the unit has a score (`src/lib/finished-units.ts`).
 - **QueenB's chat bee** (`src/queenb/buddy/`) is on the map, in the closet and in every stage, loaded after the page in a bundle of its own. A page says where it is (`useBuddyPlace`, or `StageRoute` for a stage) and what happened in it (`useBuddyReport`); the bee never watches the page. She answers with ready-made lines (`content/he/queenb.ts`). The chat is safe by design: a message goes through the safety check first (`answers.ts`; its words are in the content files, the unreviewed ones in `safety-words-unreviewed.ts`), then her ready-made answers; only a question none of them answers is sent to `POST /api/queenb/chat` (`server-chat.ts`), and only when the client's chat is on (`VITE_QUEENB_CHAT=on` at build, or `npm run dev:chat`). Off, nothing is sent. Nothing is saved, and the chat of a visit is in memory only. The chat must not go to children before the safety words are approved (`docs/todo.md`).
 - **Each page brings its own CSS**: `usePageStyles(sheets)` puts its stylesheets in `<head>` while it is shown and takes them out when it goes. The CSS is written per page and clashes between pages, so it must not be imported globally. The shared sheets and the usual sets are in `src/styles/sheets.ts`.
-- **Tailwind** is for the regular screens (map, closet, sign-in, dashboard, the teachers' feed); a game keeps its own CSS. Every class starts with `tw:` (`tw:bg-pink tw:ps-4 tw:md:flex`), since the page sheets already use names such as `.grid` and `.ring`. The colors and fonts are the site's variables (`tw:bg-card`, `tw:text-soft`, `tw:font-heading`), and Tailwind's own palette is off. It loads once, in `main.tsx`, from `src/styles/tailwind.css`, in a layer, so a page sheet wins over it: on a screen built with Tailwind, leave the page sheet out of what it styles.
-- **Nothing is saved in the browser** but the language and the player's ID, which stays there until there is login. ESLint fails on `localStorage` and `sessionStorage` anywhere else; progress goes through the API.
+- **Tailwind** is for the regular screens (map, closet, sign-in, the teacher's class pages); a game keeps its own CSS. Every class starts with `tw:` (`tw:bg-pink tw:ps-4 tw:md:flex`), since the page sheets already use names such as `.grid` and `.ring`. The colors and fonts are the site's variables (`tw:bg-card`, `tw:text-soft`, `tw:font-heading`), and Tailwind's own palette is off. It loads once, in `main.tsx`, from `src/styles/tailwind.css`, in a layer, so a page sheet wins over it: on a screen built with Tailwind, leave the page sheet out of what it styles.
+- **Nothing is saved in the browser** but the language, the player's ID, which stays there until there is login, and a teacher's language and last class (`lib/teacher-preferences.ts`). ESLint fails on `localStorage` and `sessionStorage` anywhere else; progress goes through the API.
 
-Tests: `*.test.tsx` next to the code, with Testing Library in jsdom, and MSW for the API (`src/test/server.ts`: each test answers the requests it expects; `src/test/student-api.ts` is a small fake of the player's API for the student pages). `e2e/` runs the whole app in Chromium with Playwright: the server on a memory store and the client, on ports of their own. `npm run test:screens` (`e2e/screens/`) compares every page with a screenshot made earlier on the same computer, in Hebrew and in the test language; a difference is saved in `e2e/test-results/`. In the 3D of The Bee Kingdom one of them sometimes comes out a frame apart and fails, with the same picture moved by a pixel: look at the difference before you search for a bug. The educator feed is shared by every player, so the tests that change it (thanks, saves, publishing) are tagged `@feed-reacts` and `@feed-publishes` and run after the rest, in projects of their own (`e2e/playwright.config.ts`).
+Tests: `*.test.tsx` next to the code, with Testing Library in jsdom, and MSW for the API (`src/test/server.ts`: each test answers the requests it expects; `src/test/student-api.ts` is a small fake of the player's API for the student pages). `e2e/` runs the whole app in Chromium with Playwright: the server on a memory store and the client, on ports of their own. `npm run test:screens` (`e2e/screens/`) compares every page with a screenshot made earlier on the same computer, in Hebrew and in the test language; a difference is saved in `e2e/test-results/`. In the 3D of The Bee Kingdom one of them sometimes comes out a frame apart and fails, with the same picture moved by a pixel: look at the difference before you search for a bug.
 
 ## How a request travels
 
@@ -149,8 +149,8 @@ The closet (`frontend/src/pages/closet/`) is a full example.
 
 1. The request and response types go in `shared/src/api/`, so the client and the server use the same ones.
 2. The zod schema of what it takes goes in `backend/src/schemas/requests.ts`, with `satisfies z.ZodType<…>` of the type.
-3. The rule goes in a service (`services/units.service.ts`). It throws an `AppError` for what the API answers on purpose; a new error code is added in `shared/src/api/errors.ts`.
-4. The controller (`controllers/units.controller.ts`) checks the request with `parseRequest`, calls the service and sends the answer.
+3. The rule goes in a service such as the [unit catalog](../backend/src/services/units-v5-catalog.service.ts). Use `AppError` for expected API errors and define new error codes in `shared/src/api/errors.ts`.
+4. The [unit controller](../backend/src/controllers/units-v5.controller.ts) checks the request with `parseRequest`, calls the service and sends the response.
 5. The route goes in `routes/units.routes.ts`. A new resource needs a router of its own in `app.ts`, and its service and controller in `container.ts`.
 6. Tests: the rule in `test/services/`, the HTTP side in `test/routes/`.
 7. In the client, the call and its query or mutation go in `frontend/src/api/`, with the key in `query-keys.ts`.
@@ -161,7 +161,7 @@ The closet (`frontend/src/pages/closet/`) is a full example.
 
 1. The record's type goes in `shared/src/model/`, and the interface in `backend/src/repositories/<name>.repository.ts`. Add it to `Repositories` in `repositories.ts`, whose header has the rules every implementation keeps.
 2. Write contract tests in `backend/test/repositories/contracts/`, and run them from `local-repositories.test.ts`. Every later implementation must pass the same ones.
-3. Write the local implementation in `repositories/local/`, with its place in `local-data.ts` and in `create-local-repositories.ts`.
+3. Write the local implementation in `backend/src/repositories/local/` and define any new stored data in `local-data.ts`. Register shared repositories in [create-local-shared-repositories.ts](../backend/src/repositories/local/create-local-shared-repositories.ts). The container constructs the v5 unit repository separately.
 4. Give it to the services that need it in `container.ts`.
 
 ### Adding a game
@@ -169,11 +169,11 @@ The closet (`frontend/src/pages/closet/`) is a full example.
 Every unit has the same stages, listed once in `STAGES` (`shared/src/stages.ts`): `key` is where the stage's content sits in a unit (`s1`), and `gameId` is which game it is. TypeScript marks most of the places a new stage is missing from.
 
 1. Add the stage to `STAGES`, and its name, game and goal to `frontend/src/content/he/stages.ts`.
-2. Add its part to `games` in `shared/src/unit/schema.ts`. Every unit now needs that part, so follow "Changing the template" below: a new version, a migration, and the part in every ready-made unit.
+2. Define the stage data in the unit types (`shared/src/unit/unit-v5.ts`) and update the validator (`shared/src/unit/validate-v5.ts`). Adding a required stage changes the unit format and requires an explicit migration of existing documents and progress before deployment.
 3. Make its page in `frontend/src/pages/stage/<game>/`. It gets `unit` and `stage` (`StagePageProps`), shows `<StageHeader>`, and saves with `useStageProgress`. What the games share (QueenB's lines, the items a score opens, the levels) is in `pages/stage/kit/`. Keep the rules of the game in a file without React, as `kingdom-game.ts`, so they can be tested alone.
 4. Connect the page: its name and its stage in `pages/stage/stage-pages.ts`, and its import in `StageRoute.tsx`.
 5. Add its content file in `src/content/he/`, with its type in `content/types.ts` and its section in `content/content.ts`.
-6. Add its color, its work text and its count to `pages/teacher/create-unit/game-texts.ts`, and how the teacher reviews it to `game-views.tsx`.
+6. Add the stage's color to [game-texts.ts](../frontend/src/pages/teacher/create-unit/game-texts.ts). The teacher reviews each stage through [DraftReviewV5.tsx](../frontend/src/pages/teacher/create-unit/DraftReviewV5.tsx), which reads the stages from `STAGES` and their fields from the draft.
 7. Add QueenB's lines for the stage to `src/content/he/queenb.ts`: `mapLines`, `stageOpenings` and `hints`.
 
 **When the number or the order of the stages changes:**
@@ -186,32 +186,17 @@ Every unit has the same stages, listed once in `STAGES` (`shared/src/stages.ts`)
 
 Change only the text between the quotes; no game code has to be touched. Names such as `key`, `clue` and `id` connect items to each other, and some are in saved data, so keep them.
 
-| What                                                                   | Where                                                    |
-| ---------------------------------------------------------------------- | -------------------------------------------------------- |
-| The ready-made units, and the sample posts of the educator feed        | `backend/content/he/units.json` and `feed-posts.json`    |
-| The texts of each game: its opening and end, and the unit `stranger`   | `frontend/src/content/he/`, a file named after the game  |
-| Everything QueenB says: greetings, hints, chat answers, safety replies | `frontend/src/content/he/queenb.ts`                      |
-| The made-up class of the dashboard, and the topics for a new unit      | `frontend/src/content/he/dashboard.ts`, `create-unit.ts` |
-| Buttons, labels and messages                                           | `frontend/src/i18n/locales/he.json`                      |
-
-`stranger` is the one rich unit: its content is in the game files, and only its `s4` follows the template. **To add a unit**, add an object to `units.json` with `"lang": "he"`; the server checks it against the template when it starts, and so do the tests.
+| What                                                                   | Where                                                      |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------- |
+| The ready-made units, and the sample posts of the feed API             | `backend/content/he/v5-units/*.json` and `feed-posts.json` |
+| The texts of each game: its shared interface, opening and end          | `frontend/src/content/he/`, a file named after the game    |
+| Everything QueenB says: greetings, hints, chat answers, safety replies | `frontend/src/content/he/queenb.ts`                        |
+| The topics for a new unit                                              | `frontend/src/content/he/create-unit.ts`                   |
+| Buttons, labels and messages                                           | `frontend/src/i18n/locales/he.json`                        |
 
 ## The unit template
 
-Every unit except `stranger` is written in one template, so any topic plays in all four games. The template is a JSON Schema in `shared/src/unit/schema.ts`, and everything else comes from it: the checks (`problems()`, with [Ajv](https://ajv.js.org/)), the limits the games use (`LIMITS`), the `Unit` type (`unit.generated.ts`), and **[unit-template.md](unit-template.md), which lists every field and its limits**.
-
-- A problem has a `path`, a `code` and `params`, and no text, so each side shows it in its own language.
-- An optional field that is missing gets a general text from the game's content file (`otherUnits`). These texts never mention a topic.
-- A text has a length limit where it sits in a box of a fixed size. Longer is an error.
-- A field the template does not have is an error, since the games would ignore a misspelled one in silence.
-- A saved unit is upgraded when it is read. One that no longer fits is left out and logged.
-
-### Changing the template
-
-1. Change the schema and raise `VERSION` in `shared/src/unit/schema.ts`.
-2. Add a step to `shared/src/unit/migrations.ts` that converts a unit from the previous version.
-3. Update the ready-made units in `backend/content/he/units.json`.
-4. Run `npm run generate`, then `npm run check`. A test fails when a version has no step, or when a generated file is out of date.
+Every unit is one version 5 JSON document, with stages in `s1` through `s4`. Saves with an older template version fail validation, and stored documents that fail validation are omitted. See the [unit authoring contract](unit-authoring-contract.md) for IDs and localization. The PostgreSQL rehearsal checks that saved v5 boards still open.
 
 ## Texts and languages
 

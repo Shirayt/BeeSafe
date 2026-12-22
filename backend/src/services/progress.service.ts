@@ -6,9 +6,10 @@ import type {
   StageStateKey,
   StageStateView,
 } from '@beesafe/shared';
+import { AppError } from '../errors/app-error.ts';
 import type { ScoresRepository } from '../repositories/scores.repository.ts';
 import type { StageStateRepository } from '../repositories/stage-state.repository.ts';
-import type { UnitsService, UnitViewer } from './units.service.ts';
+import type { UnitAccess, UnitViewer } from './unit-access.ts';
 
 const toStateView = ({ key, value, updatedAt }: StageState): StageStateView => ({ key, value, updatedAt });
 
@@ -16,12 +17,11 @@ const toStateView = ({ key, value, updatedAt }: StageState): StageStateView => (
 export class ProgressService {
   readonly #scores: ScoresRepository;
   readonly #stageState: StageStateRepository;
-  readonly #units: UnitsService;
-
+  readonly #units: UnitAccess;
   constructor(dependencies: {
     scores: ScoresRepository;
     stageState: StageStateRepository;
-    units: UnitsService;
+    units: UnitAccess;
   }) {
     this.#scores = dependencies.scores;
     this.#stageState = dependencies.stageState;
@@ -76,9 +76,24 @@ export class ProgressService {
     unitId: string,
     key: StageStateKey,
     value: JsonValue,
+    /** The marker the page sent, as it sent it: anything but this server's own is refused */
+    client?: unknown,
   ): Promise<StageStateView> {
+    /* First, before anything is read or written: a tab running the other build would save a board in the wrong shape */
+    if (client !== 'v5')
+      throw new AppError(409, 'client_outdated', 'This page was built for other units: reload it', {
+        details: { expected: 'v5', got: describeClient(client) },
+      });
     const { playerId } = viewer;
     await this.#units.requireVisible(viewer, unitId);
     return toStateView(await this.#stageState.save({ playerId, unitId, key, value }));
   }
+}
+
+/** The marker a refused save came with, short enough to put in the error */
+function describeClient(client: unknown): string {
+  if (client === undefined) return 'missing';
+  if (typeof client === 'string') return client.slice(0, 20);
+  if (client === null || typeof client === 'boolean' || typeof client === 'number') return String(client);
+  return 'object';
 }

@@ -4,17 +4,14 @@
  * Chance and the hour come in as arguments, so a test decides them.
  */
 import {
-  isRichUnit,
   isTopicQuestion,
   questionMatcher,
   safetyKindOf,
-  STAGES,
-  type StageKey,
-  type StageNumber,
-  type StoredUnit,
   topicQuestionKind,
+  type StageNumber,
 } from '@beesafe/shared';
 import type { QueenBLines } from '../../content/types.ts';
+import type { StageLines } from '../../pages/stage/kit/stage-lines.ts';
 import type { Expression } from '../drawing.ts';
 import { UNREVIEWED_DANGER_PHRASES } from '../../content/he/safety-words-unreviewed.ts';
 
@@ -239,17 +236,13 @@ export const greetingExpression = (hour: number): Expression => (hour >= 21 ? 's
 /* ===== Hints ===== */
 
 /**
- * The hints of a stage: a unit in the template has its own in its stage's content (`s2.hints`), or the general
- * ones; the rich unit's are in her lines, and stage 4's page has its own
+ * The hints of a stage: the stage's own (`hints` in its data), or the general ones for that stage number in her
+ * language
  */
 export function hintsFor(
-  unit: StoredUnit,
+  stageLines: StageLines | undefined,
   stage: StageNumber,
   lines: QueenBLines,
-): readonly string[] | undefined {
-  if (isRichUnit(unit)) return stage === 4 ? lines.hints['stage-4'] : lines.hints[stage];
-  const own = STAGES.find((each) => each.n === stage);
-  /* A unit need not have the content of every stage */
-  const content = own && (unit as Partial<Record<StageKey, { hints?: string[] }>>)[own.key];
-  return content?.hints ?? lines.otherUnits.hints[stage];
+): readonly string[] {
+  return stageLines?.hints ?? lines.hints[stage];
 }

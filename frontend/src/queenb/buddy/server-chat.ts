@@ -38,9 +38,7 @@ export const resetServerChat = (): void => {
 
 /** Where she is, as the server knows it: the unit by its ID, the stage by its number */
 export const chatPlaceOf = (place: BuddyPlace): ChatPlace =>
-  place.kind === 'stage'
-    ? { kind: 'stage', stage: place.stage, unitId: place.unit.id }
-    : { kind: place.kind };
+  place.kind === 'stage' ? { kind: 'stage', stage: place.stage, unitId: place.unitId } : { kind: place.kind };
 
 /** The last turns that may be sent (`shared`), oldest first, each within the length the server takes */
 export const chatHistoryOf = (messages: readonly Message[]): ChatTurn[] =>

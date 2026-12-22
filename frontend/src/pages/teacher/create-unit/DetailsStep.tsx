@@ -1,9 +1,8 @@
-import { STAGES } from '@beesafe/shared';
+import { STAGES, GENERATION_AGE_GROUPS, type GenerationAgeGroup } from '@beesafe/shared';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useContent } from '../../../content/content.ts';
-import { AGES, DEFAULT_AGE, readyTopics, type AgeId } from './create-unit.ts';
-import { GAME_COLORS, useWorkText } from './game-texts.ts';
+import { GAME_COLORS } from './game-texts.ts';
 
 /** What each template in the list on the side is doing while the unit is made */
 export type TemplateState = '' | 'work' | 'ok';
@@ -15,7 +14,7 @@ export interface DetailsStepProps {
   templates: readonly TemplateState[];
   message: string;
   busy: boolean;
-  onGenerate: (details: { topic: string; keys: string; age: AgeId }) => void;
+  onGenerate: (details: { topic: string; keys: string; age: GenerationAgeGroup }) => void;
   /** The teacher is typing a new topic: an old error no longer fits */
   onTopicChange: () => void;
 }
@@ -53,10 +52,9 @@ export function DetailsStep({
   const { t } = useTranslation();
   const { data: content } = useContent('createUnit');
   const { data: stageTexts } = useContent('stages');
-  const workText = useWorkText();
   const [topic, setTopic] = useState('');
   const [keys, setKeys] = useState('');
-  const [age, setAge] = useState<AgeId>(DEFAULT_AGE);
+  const [age, setAge] = useState<GenerationAgeGroup>('13-15');
   const [emptyTopic, setEmptyTopic] = useState(false);
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -71,7 +69,7 @@ export function DetailsStep({
     <div className="two">
       <form className="card form" noValidate onSubmit={submit}>
         <h1>{t('createUnit.form.title')}</h1>
-        <p className="lead">{t('createUnit.form.lead')}</p>
+        <p className="lead">{t('createUnit.v5.lead')}</p>
         <div className="fld">
           <label htmlFor="topic">{t('createUnit.form.topic')}</label>
           <input
@@ -89,9 +87,8 @@ export function DetailsStep({
               onTopicChange();
             }}
           />
-          {/* Without AI only a topic with a ready-made unit can be made into a unit */}
           <div className="sugg">
-            {readyTopics(content.topics).map((suggestion) => (
+            {content.topics.map((suggestion) => (
               <button
                 type="button"
                 key={suggestion.label}
@@ -111,19 +108,19 @@ export function DetailsStep({
         </div>
         <div className="fld">
           <div className="fld-title" id="age-title">
-            {t('createUnit.form.age')}
+            {t('createUnit.v5.age')}
           </div>
           <div className="seg" role="group" aria-labelledby="age-title">
-            {AGES.map((option) => (
+            {GENERATION_AGE_GROUPS.map((option) => (
               <button
                 type="button"
-                key={option.id}
-                aria-pressed={option.id === age}
+                key={option}
+                aria-pressed={option === age}
                 onClick={() => {
-                  setAge(option.id);
+                  setAge(option);
                 }}
               >
-                {t(option.labelKey)}
+                <bdi dir="ltr">{option}</bdi>
               </button>
             ))}
           </div>
@@ -139,6 +136,7 @@ export function DetailsStep({
             value={keys}
             onChange={(event) => {
               setKeys(event.target.value);
+              onTopicChange();
             }}
           />
         </div>
@@ -166,10 +164,7 @@ export function DetailsStep({
                 </span>
                 <span>
                   <b>{text?.name}</b>
-                  <small>
-                    {text?.goal}
-                    {state === 'work' ? ` · ${workText(stage.gameId)}` : ''}
-                  </small>
+                  <small>{text?.goal}</small>
                 </span>
                 <span className="st">
                   {state === 'ok'

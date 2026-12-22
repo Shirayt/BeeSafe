@@ -116,7 +116,7 @@ export async function runPipeline(cases: readonly PipeCase[]): Promise<PipeResul
   await services.players.update(viewer, { currentUnitId: 'bully' });
   await services.progress.saveScore(viewer, 'bully', 1, 30);
   /* A teacher's unit, in the template, with its first stage finished */
-  const { unit } = await services.units.create(ME, newUnit('יחידה של מורה'));
+  const { unit } = await services.units.create(viewer, newUnit('יחידה של מורה'));
   await services.progress.saveScore(viewer, unit.id, 1, 30);
   const placeOf = (place: ChatPlace): ChatPlace =>
     place.kind === 'stage' && place.unitId === TEACHER ? { ...place, unitId: unit.id } : place;

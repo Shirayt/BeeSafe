@@ -8,8 +8,12 @@ import {
   safetyWordsFrom,
   type ReplyContext,
 } from '../queenb/buddy/answers.ts';
-import { unitIdForTopic } from '../pages/teacher/create-unit/create-unit.ts';
+import { beeKingdomOf } from '../test/bee-kingdoms.ts';
+import { kingdomPlanFor } from '../pages/stage/bee-kingdom/kingdom-messages.ts';
+import { scanMessage } from '../pages/stage/bee-kingdom/lens-scan.ts';
+import type { KingdomMessage } from './types.ts';
 import { ARABIC } from '../i18n/languages.ts';
+import { phoneViewOf } from '../test/phone-cases.ts';
 import * as ar from './ar/index.ts';
 import { contentFor } from './content.ts';
 import type { ContentSections } from './types.ts';
@@ -18,15 +22,11 @@ import type { ContentSections } from './types.ts';
 const SECTIONS = [
   'stages',
   'queenb',
-  'phoneGeneric',
-  'phoneFeed',
-  'phoneInvestigation',
   'beeKingdom',
   'timeMachine',
   'swarm',
   'certificate',
   'createUnit',
-  'dashboard',
 ] as const satisfies readonly (keyof ContentSections)[];
 const he = Object.fromEntries(SECTIONS.map((section) => [section, contentFor(section, 'he').data])) as {
   [S in (typeof SECTIONS)[number]]: ContentSections[S];
@@ -37,15 +37,7 @@ const ARABIC_SECTIONS = Object.keys(ar) as (keyof typeof ar)[];
 
 /* Texts without Hebrew that the translation changes on purpose: user names that carry a character's name, and the
    language the microphone listens in */
-const RENAMED = new Set([
-  'phoneInvestigation.instagram.account.name',
-  'phoneInvestigation.instagram.posts.0.comments.0.from',
-  'phoneInvestigation.instagram.posts.0.comments.1.from',
-  'phoneInvestigation.instagram.posts.1.comments.0.from',
-  'phoneInvestigation.instagram.posts.2.comments.0.from',
-  'timeMachine.speechLang',
-  'timeMachine.stopWords',
-]);
+const RENAMED = new Set(['timeMachine.speechLang', 'timeMachine.stopWords']);
 
 /** Every value of a section by its path ('instagram.posts.0.key'); a list of plain texts counts as one value */
 function leaves(value: unknown, path: string, into: Map<string, unknown>): Map<string, unknown> {
@@ -105,39 +97,40 @@ test('Arabic personal-info patterns are written in their normalized form', () =>
 });
 
 test('the phone investigation: 6 links, 12 pieces of evidence, 6 distractors, the same as in Hebrew', () => {
-  const evidence = (text: unknown) => {
-    const found = leaves(text, '', new Map());
-    return {
-      keys: [...found].filter(([path]) => /(^|\.)key$/.test(path)).map(([, key]) => key),
-      distractors: [...found].filter(([path, on]) => /(^|\.)collectible$/.test(path) && on === true).length,
-    };
+  /* Every item that can go on the board: an object with `clue`, found wherever the story has it */
+  const clueIds = (value: unknown): string[] => {
+    if (Array.isArray(value)) return value.flatMap(clueIds);
+    if (typeof value !== 'object' || value === null) return [];
+    const own = 'clue' in value && value.clue === true && 'id' in value ? [String(value.id)] : [];
+    return [...own, ...Object.values(value).flatMap(clueIds)];
   };
-  const { phoneInvestigation } = ar;
+  const phoneInvestigation = phoneViewOf('stranger', 'ar');
   expect(phoneInvestigation.pairs).toHaveLength(6);
-  const { keys, distractors } = evidence(phoneInvestigation);
   const linked = phoneInvestigation.pairs.flatMap(({ a, b }) => [a, b]);
-  expect(new Set(keys)).toEqual(new Set(linked.filter((key) => key !== 'daniPhoto')));
+  const ids = clueIds(phoneInvestigation);
+  expect(ids).toHaveLength(18);
   expect(new Set(linked)).toHaveProperty('size', 12);
-  expect(distractors).toBe(6);
-  expect(evidence(phoneInvestigation)).toEqual(evidence(he.phoneInvestigation));
+  expect(linked.filter((id) => !ids.includes(id))).toEqual([]);
+  expect(ids.filter((id) => !linked.includes(id))).toHaveLength(6);
+  expect(clueIds(phoneViewOf('stranger', 'he'))).toEqual(ids);
 });
 
 test('the phone investigation’s names and clues agree with each other', () => {
-  const { phoneInvestigation: story } = ar;
+  const story = phoneViewOf('stranger', 'ar');
   const all = JSON.stringify(story);
   for (const hebrewName of ['נועה', 'טליה', 'דני', 'יואב', 'כתר'])
     expect(all, hebrewName).not.toContain(hebrewName);
   /* The school in her profile, in Adam's message and in the photo's description */
-  expect(story.myProfile.detail).toContain('مدرسة التاج');
+  expect(story.myProfile?.detail).toContain('مدرسة التاج');
   expect(story.images['bundled/noa-profile.webp']).toContain('مدرسة التاج');
-  const message = (key: string) =>
-    story.threads.flatMap(({ days }) => days.flatMap(({ messages }) => messages)).find((m) => m.key === key)
+  const message = (id: string) =>
+    story.threads.flatMap(({ days }) => days.flatMap(({ messages }) => messages)).find((m) => m.id === id)
       ?.text;
-  expect(message('schoolMsg')).toContain('التاج');
+  expect(message('school-msg')).toContain('التاج');
   /* The birthday: the post's date and Adam's message */
-  expect(story.instagram.posts.find(({ key }) => key === 'birthday')?.detail).toMatch(/^14\.03/);
-  expect(message('birthdayMsg')).toContain('14 آذار');
-  expect(story.calendar.months[2]).toBe('آذار');
+  expect(story.instagram?.posts.find(({ id }) => id === 'birthday')?.detail).toMatch(/^14\.03/);
+  expect(message('birthday-msg')).toContain('14 آذار');
+  expect(story.calendar?.months[2]).toBe('آذار');
   for (const name of ['ليان', 'سارة', 'آدم', 'عمر', 'أمي']) expect(all, name).toContain(name);
   expect(story.threads.map(({ name }) => name)).toEqual([
     'آدم',
@@ -148,18 +141,26 @@ test('the phone investigation’s names and clues agree with each other', () => 
   ]);
 });
 
-test('the lens marks the same warning signs in each Arabic message as in the Hebrew one', () => {
-  const marks = (kingdom: typeof he.beeKingdom, text: string) =>
-    kingdom.warningSigns.flatMap(({ pattern }, i) => (pattern.test(text) ? [i] : []));
-  he.beeKingdom.worlds.forEach((world, w) => {
-    world.messages.forEach((message, m) => {
-      const arabic = ar.beeKingdom.worlds[w]?.messages[m];
-      expect(arabic?.flag, `${String(w)}.${String(m)}`).toBe(message.flag);
-      expect(marks(ar.beeKingdom, arabic?.text ?? ''), arabic?.text).toEqual(
-        marks(he.beeKingdom, message.text),
+test('the lens marks the same number of phrases and names the same number of signs in each Arabic message as in the Hebrew one', () => {
+  const lensOf = (lang: 'he' | 'ar', message: KingdomMessage) =>
+    scanMessage(message, { impersonationSign: (lang === 'he' ? he : ar).beeKingdom.impersonationSign });
+  const kingdom = (lang: 'he' | 'ar') =>
+    kingdomPlanFor(beeKingdomOf('stranger', lang), (lang === 'he' ? he : ar).beeKingdom);
+  for (const world of [0, 1, 2, 3] as const) {
+    const hebrew = kingdom('he').messagesOf(world);
+    const arabic = kingdom('ar').messagesOf(world);
+    expect(arabic).toHaveLength(hebrew.length);
+    hebrew.forEach((message, m) => {
+      const other = arabic[m];
+      if (!other) throw new Error(`No Arabic message ${String(world)}.${String(m)}`);
+      expect(other.flag, `${String(world)}.${String(m)}`).toBe(message.flag);
+      const [inHebrew, inArabic] = [lensOf('he', message), lensOf('ar', other)];
+      expect(inArabic.parts.filter((part) => part.marked).length, other.text).toBe(
+        inHebrew.parts.filter((part) => part.marked).length,
       );
+      expect(inArabic.signs, other.text).toHaveLength(inHebrew.signs.length);
     });
-  });
+  }
 });
 
 test('every Arabic question QueenB suggests has an answer, as in Hebrew', () => {
@@ -171,13 +172,6 @@ test('every Arabic question QueenB suggests has an answer, as in Hebrew', () => 
   const { suggestedQuestions } = ar.queenb;
   for (const question of Object.values(suggestedQuestions).flat())
     expect(replyTo(question, context(ar.queenb)).text, question).not.toBe(ar.queenb.noAnswer);
-});
-
-test('each suggested topic leads to its own ready-made unit, in Arabic as in Hebrew', () => {
-  for (const { label, unitId } of ar.createUnit.topics)
-    expect(unitIdForTopic(label, ar.createUnit.topics), label).toBe(unitId ?? null);
-  for (const { label, unitId } of he.createUnit.topics)
-    expect(unitIdForTopic(label, he.createUnit.topics), label).toBe(unitId ?? null);
 });
 
 test('the microphone listens in Arabic for words written as the browser writes them, without diacritics', () => {

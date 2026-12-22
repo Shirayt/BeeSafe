@@ -1,11 +1,10 @@
 import { m, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CaseVisual, PhoneInvestigationText } from '../../../content/types.ts';
+import type { CaseImageCheck, CaseVisual, PhoneView } from '../../../content/types.ts';
 import { useTimeouts } from '../../../hooks/use-timeouts.ts';
 import { useSound } from '../../../sound/sound-context.ts';
 import { Visual } from './art.tsx';
-import { itemId } from './case-items.ts';
 import { Collectible } from './Collectible.tsx';
 import { APPEAR, EASE } from './motion.ts';
 import { AppBar, type ScreenProps } from './PhoneScreens.tsx';
@@ -14,49 +13,57 @@ import { AppBar, type ScreenProps } from './PhoneScreens.tsx';
 const SCAN_MS = 1800;
 
 export interface ImageSearchProps extends ScreenProps {
-  /** His photo was checked once: the search shows its matches again */
-  daniPhotoScanned: boolean;
-  onDaniPhotoScanned: () => void;
+  /** The photos whose matches were found once: the search shows their matches again */
+  scanned: ReadonlySet<string>;
+  onScanned: (photo: string) => void;
 }
 
-/** A photo that can be checked, by its button (two of Noa's photos can be the same drawing) */
+/** A photo that can be checked, by its button (two photos can be the same drawing): the id of a profile or a photo */
 interface Choice {
   button: string;
   name: CaseVisual;
   label: string;
+  /** How a profile's picture fills its frame */
+  className?: string;
 }
 
-type ResultId = 'match';
-
-const DANI_BUTTON = 'dani';
+/** The id of a match: the result that is open */
+type ResultId = string;
 
 /**
- * The image search: where did a photo come from? Dani's profile photo is ready to check; Noa's photos can be checked
- * too. "Scan" sweeps the photo for a moment, and then shows what was found: Noa's photos are her own, and Dani's is
- * in an advert. A result opens large, with where it was found. The results are set in
+ * The image search: where did a photo come from? The profile pictures the story has matches for are ready to check;
+ * the photos of the gallery it marks can be checked too. "Scan" sweeps the photo for a moment, and then shows what
+ * was found: the matches the story gives the photo, or none. A result opens large, with where it was found. The results are set in
  * the story: no real search is made. A scan ends only if the search is still open and the same photo is still chosen
  */
-export function ImageSearch({ story, go, daniPhotoScanned, onDaniPhotoScanned }: ImageSearchProps) {
+export function ImageSearch({ story, go, scanned: found, onScanned }: ImageSearchProps) {
   const { t } = useTranslation();
   const sound = useSound();
   const timeouts = useTimeouts();
   const calm = useReducedMotion();
-  const appName = story.apps.find((app) => app.id === 'search')?.name ?? '';
+  const appName = story.apps.find((app) => app.id === 'image-search')?.name ?? '';
   const choices: Choice[] = [
-    {
-      button: DANI_BUTTON,
-      name: 'dani',
-      label: t('phoneInvestigation.phone.profilePhotoOf', { name: story.profiles.dani.name }),
-    },
-    ...story.searchablePhotos.flatMap((index) => {
-      const photo = story.photos[index];
-      return photo ? [{ button: `photo-${String(index)}`, name: photo.art, label: photo.title }] : [];
+    ...story.imageSearch.flatMap(({ of }) => {
+      const profile = story.profiles.find(({ id }) => id === of);
+      return profile?.visual
+        ? [
+            {
+              button: profile.id,
+              name: profile.visual,
+              label: t('phoneInvestigation.phone.profilePhotoOf', { name: profile.name }),
+              className: 'photo-fill',
+            },
+          ]
+        : [];
     }),
+    ...story.photos
+      .filter(({ searchable }) => searchable)
+      .map(({ id, art, title }) => ({ button: id, name: art, label: title })),
   ];
-  const [chosen, setChosen] = useState(DANI_BUTTON);
+  const [chosen, setChosen] = useState(choices[0]?.button);
   const [scanning, setScanning] = useState(false);
   /* The photo whose scan ended in this visit */
-  const [scanned, setScanned] = useState<string | null>(null);
+  const [scannedHere, setScannedHere] = useState<string | null>(null);
   const [open, setOpen] = useState<ResultId | null>(null);
   /* Back from a result opened large, focus returns to it in the list */
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -67,18 +74,30 @@ export function ImageSearch({ story, go, daniPhotoScanned, onDaniPhotoScanned }:
     closedRef.current = null;
   }, [open]);
   const choice = choices.find((each) => each.button === chosen) ?? choices[0];
-  if (!choice) return null;
-  const done = scanned === chosen || (chosen === DANI_BUTTON && daniPhotoScanned);
+  /* A phone with nothing to check (no profile picture with matches, no photo marked searchable) still shows the app */
+  if (!choice)
+    return (
+      <>
+        <AppBar title={appName} subtitle={t('phoneInvestigation.search.subtitle')} go={go} />
+        <div className="pad search">
+          <Collectible className="tile no-match">
+            <b>{t('phoneInvestigation.search.nothingToCheck')}</b>
+          </Collectible>
+        </div>
+      </>
+    );
+  const check = story.imageSearch.find(({ of }) => of === choice.button);
+  const done = scannedHere === choice.button || found.has(choice.button);
 
   const scan = () => {
     timeouts.clear();
     setScanning(true);
-    setScanned(null);
+    setScannedHere(null);
     sound.chirp(300, 0.9, 'sine');
     timeouts.after(() => {
       setScanning(false);
-      setScanned(chosen);
-      if (chosen === DANI_BUTTON) onDaniPhotoScanned();
+      setScannedHere(choice.button);
+      if (check) onScanned(choice.button);
       sound.chirp(880, 0.15);
     }, SCAN_MS);
   };
@@ -108,7 +127,7 @@ export function ImageSearch({ story, go, daniPhotoScanned, onDaniPhotoScanned }:
       <AppBar title={appName} subtitle={t('phoneInvestigation.search.subtitle')} go={go} />
       <div className="pad search">
         <div className={scanning ? 'scan-box scanning' : 'scan-box'} id="scanBox">
-          <Visual name={choice.name} pictures={story} />
+          <Visual name={choice.name} pictures={story} className={choice.className} />
           {scanning && (
             <>
               <span className="scan-grid" aria-hidden="true" />
@@ -143,23 +162,23 @@ export function ImageSearch({ story, go, daniPhotoScanned, onDaniPhotoScanned }:
         </button>
         <h3 className="pick-title">{t('phoneInvestigation.search.photosToCheck')}</h3>
         <div className="pick">
-          {choices.map(({ button, name, label }) => (
+          {choices.map(({ button, name, label, className }) => (
             <button
               key={button}
               type="button"
-              data-scan={name}
+              data-scan={button}
               aria-label={label}
               aria-pressed={chosen === button}
               onClick={() => {
                 choose(button);
               }}
             >
-              <Visual name={name} pictures={story} />
+              <Visual name={name} pictures={story} className={className} />
             </button>
           ))}
         </div>
         <div id="scanResults" ref={resultsRef}>
-          {done && !scanning && <ScanResults story={story} dani={chosen === DANI_BUTTON} onOpen={setOpen} />}
+          {done && !scanning && <ScanResults story={story} check={check} onOpen={setOpen} />}
         </div>
       </div>
     </>
@@ -168,33 +187,32 @@ export function ImageSearch({ story, go, daniPhotoScanned, onDaniPhotoScanned }:
 
 function ScanResults({
   story,
-  dani,
+  check,
   onOpen,
 }: {
-  story: PhoneInvestigationText;
-  dani: boolean;
+  story: PhoneView;
+  check: CaseImageCheck | undefined;
   onOpen: (result: ResultId) => void;
 }) {
   const { t } = useTranslation();
-  if (!dani)
+  if (!check)
     return (
       <m.div {...APPEAR}>
-        <Collectible id={itemId.searchResult('noMatch')} className="tile no-match">
+        <Collectible className="tile no-match">
           <b>{t('phoneInvestigation.search.noMatches')}</b>
           <small>{t('phoneInvestigation.search.original')}</small>
         </Collectible>
       </m.div>
     );
-  const matches = story.danisPhotoMatches;
   return (
     <>
-      <h3 className="match-title">{matches.title}</h3>
+      <h3 className="match-title">{check.title}</h3>
       <ul className="results" aria-label={t('phoneInvestigation.search.similar')}>
-        {(['match'] as const).map((id, index) => {
-          const { source, text, site, visual } = matches[id];
+        {check.matches.map((match, index) => {
+          const { id, source, text, site, visual } = match;
           return (
             <m.li key={id} {...APPEAR} transition={{ ...EASE, delay: index * 0.08 }}>
-              <Collectible id={itemId.searchResult(id)} className="result">
+              <Collectible id={id} className="result">
                 <button
                   type="button"
                   className="result-open"
@@ -231,10 +249,12 @@ function LargeResult({
 }: Pick<ScreenProps, 'story' | 'go'> & { result: ResultId; title: string; onBack: () => void }) {
   const { t } = useTranslation();
   const backRef = useRef<HTMLButtonElement>(null);
-  const { source, text, site, visual } = story.danisPhotoMatches[result];
+  const match = story.imageSearch.flatMap(({ matches }) => matches).find(({ id }) => id === result);
   useEffect(() => {
     backRef.current?.focus();
   }, []);
+  if (!match) return null;
+  const { source, text, site, visual } = match;
   return (
     <>
       <AppBar title={title} subtitle={t('phoneInvestigation.search.similar')} go={go} />
@@ -243,7 +263,7 @@ function LargeResult({
           <span aria-hidden="true">›</span> {t('phoneInvestigation.search.backToResults')}
         </button>
         <m.div {...APPEAR}>
-          <Collectible id={itemId.searchResult(result)} className="result large">
+          <Collectible id={match.id} className="result large">
             <span className="result-image">
               <Visual name={visual} pictures={story} className="photo-fill" />
             </span>

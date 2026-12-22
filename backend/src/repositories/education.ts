@@ -52,6 +52,11 @@ export function prepareBatch(input: AssignmentBatch): AssignmentBatch {
   return batch;
 }
 
+/** A current member of a class, with what class progress reads of her account and her profile */
+export type RosterEntry = Pick<Account, 'playerId' | 'displayName' | 'role' | 'isActive'> & {
+  lastVisit: string | null;
+};
+
 /** An active assignment as shown to one of the class's students. */
 export type ActiveStudentAssignment = Pick<Assignment, 'unitId' | 'dueAt'> & { className: string };
 
@@ -72,14 +77,21 @@ export interface EducationRepositories {
     deactivate(id: string): Promise<Organization | null>;
   };
   classes: {
-    create(input: Pick<Classroom, 'name' | 'organizationId' | 'academicYear'>): Promise<Classroom>;
+    /** The owner must be a teacher: a class is never saved without one */
+    create(
+      input: Pick<Classroom, 'name' | 'organizationId' | 'academicYear' | 'ownerId'>,
+    ): Promise<Classroom>;
     find(id: string): Promise<Classroom | null>;
+    /** Every class of the owner, archived ones too, oldest first */
+    listByOwner(ownerId: string): Promise<Classroom[]>;
     archive(id: string): Promise<Classroom | null>;
   };
   memberships: {
     join(classId: string, playerId: string): Promise<ClassMembership>;
     leave(classId: string, playerId: string): Promise<ClassMembership | null>;
     listByClass(classId: string): Promise<ClassMembership[]>;
+    /** The current members of the class, in the order they joined, read in one go however many there are */
+    listRoster(classId: string): Promise<RosterEntry[]>;
     listByPlayer(playerId: string): Promise<ClassMembership[]>;
   };
   assignments: {

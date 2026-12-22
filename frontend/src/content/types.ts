@@ -1,4 +1,4 @@
-import type { BeeSlot, StageGuide, StageNumber } from '@beesafe/shared';
+import type { AppId, BeeSlot, FriendGender, StageGuide, StageNumber } from '@beesafe/shared';
 import type { Expression } from '../queenb/drawing.ts';
 
 /** What people see about a stage (@beesafe/shared GAME_GUIDES). Its number is its place in the list */
@@ -23,15 +23,10 @@ export interface QueenBLines {
   onboarding: readonly OnboardingStep[];
   /** When she is dressed in an item: one of these, at random, by slot */
   closet: Record<BeeSlot, readonly string[]>;
-  /** At the top of each stage's brief */
+  /** At the top of each stage's brief, when the stage has no `opening` of its own */
   stageOpenings: Record<StageNumber, string>;
   /** At the end of a stage, by its stars: one of these, at random. A stage without stars uses twoStars */
   stageEndings: { threeStars: readonly string[]; twoStars: readonly string[]; oneStar: readonly string[] };
-  /** For a unit in the template: a stage's own line is about the ready-made story, and hints when the unit has none */
-  otherUnits: {
-    stageOpenings: Partial<Record<StageNumber, string>>;
-    hints: Record<StageNumber, readonly string[]>;
-  };
   /** When she enters a page. {greeting} is the greeting of the hour, {days} the days in a row */
   greetings: {
     morning: string;
@@ -45,8 +40,8 @@ export interface QueenBLines {
   /** When a stage is finished, and after a right answer now and then */
   stageFinished: string;
   praise: readonly string[];
-  /** The hints, by stage; 'stage-4' is the page of that game and comes before the one of its number */
-  hints: Record<StageNumber | 'stage-4', readonly string[]>;
+  /** The hints, by stage, for a stage whose data has none of its own */
+  hints: Record<StageNumber, readonly string[]>;
   /** The first thing she says in the chat */
   welcome: { inStage: string; other: string };
   suggestedQuestions: {
@@ -73,205 +68,8 @@ export interface QueenBLines {
   };
 }
 
-/** Stage 1 for a unit in the template (pages/stage/phone-generic). The clues and the story come from the unit's s1 */
-export interface PhoneGenericText {
-  brief: { tag: string };
-  otherUnits: {
-    /** The brief's second line */
-    instructions: string;
-    /** Next to the number of clues */
-    mission: string;
-    endingTitle: string;
-    endingText: string;
-  };
-}
+/* ===== Stage 1, phone investigations (pages/stage/phone-investigation) ===== */
 
-/* ===== Stage 1 for the unit "feed" (pages/stage/phone-feed) ===== */
-
-export type FeedAppId = 'pixo' | 'msgs' | 'gallery' | 'notes' | 'web' | 'time' | 'notif' | 'settings';
-/** Pixo's tabs: the feed, Noa's profile and her activity */
-export type FeedTab = 'feed' | 'me' | 'act';
-/** The drawings of the posts (FeedArt) */
-export type FeedArtName =
-  'desk' | 'deskRaw' | 'beach' | 'beachRaw' | 'bottle' | 'cat' | 'drawing' | 'cake' | 'cakeRaw' | 'coffee';
-export type FeedActionId =
-  'mute' | 'hobby' | 'more' | 'likes' | 'del' | 'break' | 'night' | 'filter' | 'talk';
-/** The kinds of ordinary item, each with its general explanation */
-export type FeedOrdinaryKind =
-  | 'post'
-  | 'reason'
-  | 'profilePhoto'
-  | 'activity'
-  | 'photo'
-  | 'note'
-  | 'search'
-  | 'notification'
-  | 'dailyAverage'
-  | 'setting';
-
-/** An item of the phone a tap can find: a clue (a key of `clues`), or an ordinary item and why it is one */
-export interface FeedItem {
-  clue?: string;
-  ordinary?: string;
-}
-
-export interface FeedClue {
-  app: FeedAppId;
-  /** Its tab in Pixo; the feed when not given */
-  tab?: Exclude<FeedTab, 'feed'>;
-  title: string;
-  why: string;
-}
-
-export interface FeedPost {
-  account: string;
-  initial: string;
-  color: string;
-  detail: string;
-  sponsored?: boolean;
-  image: FeedArtName;
-  rawImage: FeedArtName;
-  caption: string;
-  likes: string;
-  behindTheScenes: FeedItem & { text: string };
-  reason: FeedItem & { text: string };
-}
-
-export interface FeedMessage extends FeedItem {
-  text: string;
-  time: string;
-  /** Noa wrote it */
-  mine?: boolean;
-}
-
-export interface FeedThread {
-  id: string;
-  name: string;
-  initial: string;
-  color: string;
-  preview: string;
-  time: string;
-  unread?: number;
-  days: readonly { date: string; messages: readonly FeedMessage[] }[];
-}
-
-export interface FeedAction {
-  id: FeedActionId;
-  title: string;
-  detail?: string;
-  /** How much it moves the meter */
-  effect: number;
-  /** It makes the feed worse; `why` says why */
-  harmful?: boolean;
-  why?: string;
-}
-
-/** A post in the preview of the fixed feed */
-export interface PreviewPost {
-  name: string;
-  text: string;
-  likes?: string;
-  color: string;
-}
-
-export interface PhoneFeedText {
-  clues: Readonly<Record<string, FeedClue>>;
-  clock: string;
-  lockScreen: {
-    code: string;
-    date: string;
-    notices: readonly { from: string; text: string }[];
-    hint: string;
-    wrongCode: string;
-    opened: string;
-  };
-  homeScreen: { date: string; screenTime: string };
-  apps: readonly { id: FeedAppId; name: string; color: string; badge?: number }[];
-  dock: readonly FeedAppId[];
-  posts: readonly FeedPost[];
-  profile: {
-    name: string;
-    initial: string;
-    stats: { posts: number; followers: number; following: number };
-    /** Places in `photos` */
-    photos: readonly number[];
-    archive: { title: string; detail: string; clue: string };
-  };
-  activity: {
-    items: readonly { text: string; time: string }[];
-    checks: { title: string; detail: string; clue: string };
-  };
-  threads: readonly FeedThread[];
-  photos: readonly { title: string; date: string; place: string }[];
-  photoBurst: {
-    title: string;
-    date: string;
-    count: number;
-    taken: string;
-    posted: string;
-    deleted: number;
-    clue: string;
-  };
-  notes: readonly {
-    id: string;
-    name: string;
-    preview: string;
-    entries: readonly (FeedItem & { date?: string; text: string })[];
-  }[];
-  searches: readonly (FeedItem & { query: string; time: string })[];
-  notifications: readonly (FeedItem & { from: string; text: string; time: string })[];
-  screenTime: {
-    dailyAverage: string;
-    detail: string;
-    hourlyUse: readonly number[];
-    nightHours: number;
-    clue: string;
-  };
-  settings: readonly {
-    title: string;
-    rows: readonly (FeedItem & { title: string; detail: string; isOn: boolean })[];
-  }[];
-  ordinary: Record<FeedOrdinaryKind, string>;
-  actions: readonly FeedAction[];
-  preview: {
-    friendReply: PreviewPost;
-    breakReminder: string;
-    sleepMode: string;
-    hobbies: readonly PreviewPost[];
-    perfectAccounts: readonly PreviewPost[];
-    morePerfect: PreviewPost;
-    friendPost: PreviewPost;
-  };
-  /** When the meter is high enough */
-  feedIsGood: string;
-  fix: { title: string; intro: string; meter: string; done: string };
-  conclusion: string;
-  brief: {
-    tag: string;
-    title: string;
-    story: readonly string[];
-    file: readonly { label: string; text: string }[];
-    mission: string;
-  };
-  end: { title: string; key: string };
-}
-
-/* ===== Stage 1 for the unit "stranger" (pages/stage/phone-investigation) ===== */
-
-export type CaseAppId =
-  | 'msgs'
-  | 'pixo'
-  | 'gallery'
-  | 'search'
-  | 'notes'
-  | 'web'
-  | 'time'
-  | 'settings'
-  | 'instagram'
-  | 'mail'
-  | 'calls'
-  | 'calendar';
-export type CaseProfileId = 'talia' | 'dani';
 /** The drawings of the gallery and the posts (CaseArt) */
 export type CaseArtName =
   'sunset' | 'pizza' | 'drawing' | 'mountains' | 'stars' | 'flowers' | 'bike' | 'cake' | 'notebook' | 'ball';
@@ -279,20 +77,21 @@ export type CaseArtName =
 export type CaseImagePath = `${'family' | 'home' | 'places' | 'stage-3'}/${string}.jpg`;
 /** A photo that comes with stage 1 itself, not from the bucket (phone-images.ts) */
 export type CaseBundledPhoto = `bundled/${string}.webp`;
-/** A picture: a drawing, a photo, or Dani's photo */
-export type CaseVisual = CaseArtName | CaseImagePath | CaseBundledPhoto | 'dani';
+/** A picture: a drawing, or a photo */
+export type CaseVisual = CaseArtName | CaseImagePath | CaseBundledPhoto;
 
 /**
- * What can go on the board. `key`: the item is evidence, part of one of the links in `pairs`. `collectible`: the
- * item can go on the board without a key, a distractor that links to nothing. An item with neither is an ordinary
- * part of Noa's life, shown and not collected. A case makes a distractor evidence by giving it a key
+ * An item of Noa's phone: its `id` in the case (the id of the item in the version 5 case, the same in every language),
+ * and `clue` when it can go on the board. A clue in a link of `pairs` is evidence; any other clue is a distractor,
+ * collected and placed the same way, that links to nothing. An item that is not a clue is an ordinary part of Noa's
+ * life, shown and not collected
  */
-interface Keyed {
-  key?: string;
-  collectible?: boolean;
+interface Identified {
+  id: string;
+  clue?: true;
 }
 
-export interface CaseMessage extends Keyed {
+export interface CaseMessage extends Identified {
   text: string;
   time: string;
   /** Noa wrote it */
@@ -304,27 +103,30 @@ export interface CaseThread {
   name: string;
   initial: string;
   color: string;
-  /** The profile picture: a photo, or Dani's; without one, `initial` on `color` */
-  photo?: CaseImagePath | 'dani';
+  /** The profile picture: a photo; without one, `initial` on `color` */
+  photo?: CaseImagePath;
   status?: string;
   preview: string;
   time: string;
   unread?: number;
   days: readonly { date: string; messages: readonly CaseMessage[] }[];
   /** A message Noa wrote and did not send: shown in the box for writing, under the chat */
-  draft?: Keyed & { text: string; date: string; time: string };
+  draft?: Identified & { text: string; date: string; time: string };
 }
 
 /** A call in the call history. `thread` = the chat of the person called, for their name and picture */
-export interface CaseCall extends Keyed {
+export interface CaseCall extends Identified {
+  /** The chat of the person called, for their picture; none when the phone has no chat with them */
   thread: string;
+  /** Who was called or called: shown when there is no chat */
+  name: string;
   kind: 'incoming' | 'outgoing' | 'missed';
   date: string;
   time: string;
 }
 
 /** A notification inside Pixo. `visual` = the sender's picture; without one, `initial` */
-export interface CasePixoNotification extends Keyed {
+export interface CasePixoNotification extends Identified {
   initial: string;
   visual?: CaseVisual;
   text: string;
@@ -333,7 +135,7 @@ export interface CasePixoNotification extends Keyed {
 }
 
 /** An email in the inbox; the inbox shows the start of `body` as its preview */
-export interface CaseMail extends Keyed {
+export interface CaseMail extends Identified {
   from: string;
   subject: string;
   date: string;
@@ -343,13 +145,12 @@ export interface CaseMail extends Keyed {
   unread?: true;
 }
 
-export interface CaseProfile {
+/** A profile in Pixo, other than Noa's own. Its `id` is the one of its item in the case, and what a screen opens it by */
+export interface CaseProfile extends Identified {
   name: string;
   title: string;
   bio: string;
   visual?: CaseVisual;
-  /** The key of the profile photo, when it is part of a link */
-  photoKey?: string;
   stats: { days: number; friends: number; posts: number };
   about: string;
   posts: string;
@@ -377,53 +178,74 @@ export interface CaseHighlight {
   stories: readonly CaseStory[];
 }
 
-export interface CasePhoto {
+export interface CasePhoto extends Identified {
   title: string;
   date: string;
   place: string;
   art: CaseArtName | CaseImagePath | CaseBundledPhoto;
   /** Nobody, when not given */
   sharedWith?: string;
+  /** The image search offers it to be checked */
+  searchable?: true;
 }
 
-/** A true link: `a` and `b` are the keys of its two items */
+/** A result of the image search: `site` = where the photo was found; `visual` = the picture the result shows */
+export interface CaseMatch extends Identified {
+  source: string;
+  text: string;
+  site: string;
+  visual: CaseVisual;
+}
+
+/** What the image search finds for the photo `of` (the id of a profile or of a photo): a title and the matches */
+export interface CaseImageCheck {
+  of: string;
+  title: string;
+  matches: readonly CaseMatch[];
+}
+
+/** A true link: `a` and `b` are the ids of its two items */
 export interface CasePair {
+  /** The connection's own id: a clue can be in several connections, so a link is known by this and not by an end */
+  id: string;
   a: string;
   b: string;
   answer: string;
   wrong: readonly string[];
 }
 
-export interface PhoneInvestigationText {
+export interface PhoneView {
   /** The time on the phone's status bar */
   clock: string;
   homeScreen: { date: string; temperature: string; weather: string };
-  apps: readonly { id: CaseAppId; name: string; color: string; badge?: number }[];
-  dock: readonly CaseAppId[];
+  apps: readonly { id: AppId; name: string; color?: string; badge?: number }[];
+  dock: readonly AppId[];
   threads: readonly CaseThread[];
-  /** Noa's own profile, shown as the other profiles are */
-  myProfile: {
+  /** The phone owner's own profile, shown as the other profiles are. A case without one has none */
+  myProfile?: {
     name: string;
     detail: string;
     visual?: CaseVisual;
-    key?: string;
+    id: string;
+    clue?: true;
     title: string;
     bio: string;
     stats: { days: number; friends: number; posts: number };
   };
-  profiles: Readonly<Record<CaseProfileId, CaseProfile>>;
+  profiles: readonly CaseProfile[];
   /** Pixo's notifications, behind the bell in its bar, newest first */
   pixoNotifications: readonly CasePixoNotification[];
-  instagram: {
+  /** A case without an Instagram profile has no Instagram */
+  instagram?: {
     status: string;
-    account: { name: string; detail: string; visual?: CaseVisual };
+    account: Identified & { name: string; detail: string; visual?: CaseVisual };
     /** The profile's head: the name shown, the bio and the counters */
     displayName: string;
     bio: readonly string[];
     counts: { posts: number; followers: number; following: number };
     /** The round highlights under the bio, with their cover; each opens its stories in the story viewer */
     highlights: readonly CaseHighlight[];
-    posts: readonly (Keyed & {
+    posts: readonly (Identified & {
       title: string;
       detail?: string;
       visual?: CaseVisual;
@@ -432,39 +254,37 @@ export interface PhoneInvestigationText {
     })[];
   };
   photos: readonly CasePhoto[];
-  /** Places in `photos` */
-  searchablePhotos: readonly number[];
-  /** Dani's profile photo */
-  danisPhoto: CaseImagePath;
-  danisPhotoMatches: {
-    title: string;
-    /** site = where it was found; visual = the picture the result shows */
-    match: { source: string; text: string; key?: string; site: string; visual: CaseVisual };
-  };
+  /** What the image search finds for a photo: a profile's picture or a photo of the gallery, by its id. A photo of
+      the gallery that is `searchable` and has no entry here is found to be nobody else's */
+  imageSearch: readonly CaseImageCheck[];
   notes: readonly {
     id: string;
     name: string;
     preview: string;
-    entries: readonly (Keyed & { date?: string; text: string })[];
+    entries: readonly (Identified & { date?: string; text: string })[];
   }[];
-  webHistory: readonly { query: string; time: string }[];
+  /** Searches and the results the browser showed. A result is the page itself, and
+      `site` is where it is */
+  webHistory: readonly (Identified & { query: string; time: string; site?: string; visual?: CaseVisual })[];
   records: {
     /** The inbox, oldest first; the app shows the newest first */
     mail: readonly CaseMail[];
     /** The call history, newest first */
     calls: readonly CaseCall[];
   };
-  screenTime: {
+  /** A case without a screen time report has none */
+  screenTime?: {
     dailyAverage: string;
     change: string;
     hourlyUse: readonly number[];
     nightHours: number;
-    key?: string;
+    id: string;
+    clue?: true;
     mostUsed: string;
   };
   /** The calendar: today on the phone (YYYY-MM-DD), the names of the days from Sunday and of the months from
       January, and Noa's events. Only ordinary life: nothing in it goes on the board */
-  calendar: {
+  calendar?: {
     today: string;
     weekdays: readonly string[];
     months: readonly string[];
@@ -478,7 +298,7 @@ export interface PhoneInvestigationText {
   images: Readonly<Record<CaseImagePath | CaseBundledPhoto, string>>;
   pairs: readonly CasePair[];
   hints: {
-    /** When one item of a pair is collected and not the other, by the pair's `a` */
+    /** When one item of a pair is collected and not the other, by the id of the connection */
     byPair: Readonly<Record<string, string>>;
     otherPair: string;
     noPair: string;
@@ -517,7 +337,7 @@ interface MessageBase {
   /** The app (in the notifications) */
   app?: string;
   /** A picture inside the message, a path in the images bucket */
-  img?: CaseImagePath;
+  img?: CaseVisual;
 }
 
 /** A message that sounds suspicious but is fine: stopping on it costs a little, and says why it is fine */
@@ -549,7 +369,7 @@ export interface TimeMachineLevel {
   /** The header of the phone, and under it */
   name: string;
   sub: string;
-  avatar?: CaseImagePath;
+  avatar?: CaseVisual;
   /** The day of the week, 1 is Sunday, and the time in minutes from the start of the day */
   day: number;
   min: number;
@@ -568,19 +388,15 @@ export interface TimeMachineStory {
 
 export interface TimeMachineText {
   brief: { title: string; text: string };
-  end: { key: string };
-  openingAlerts: readonly string[];
   plea: string;
   thanks: string;
   whySendBack: { title: string; text: string };
-  afterReplay: string;
-  photoCaptions: readonly string[];
-  /** The three steps of the tour; `target` is a part of an earlier machine, and is not used */
+  /** The three steps of the tour; `target` names the part of the machine the step lights: #scr the screen, #micw the stop and microphone buttons, #dialw the dial of time */
   tour: readonly { target: string; title: string; text: string }[];
   /** The language the browser's speech recognition listens in, and the words that stop the time */
   speechLang: string;
   stopWords: readonly string[];
-  levels: readonly TimeMachineLevel[];
+  levels: readonly Omit<TimeMachineLevel, 'msgs' | 'name' | 'avatar'>[];
   /** The alt text of each picture the messages use */
   images: Readonly<Record<string, string>>;
   /** For a unit in the template: what its own warning signs are played among */
@@ -604,7 +420,7 @@ export interface TimeMachineText {
 
 /* ===== Stage 2, The Bee Kingdom ===== */
 
-/** A message a creature brings in stage 2 */
+/** A message a creature brings in stage 2, as the game plays it: the unit's `s2` message (kingdom-messages.ts) */
 export interface KingdomMessage {
   /** Who it says wrote it */
   from: string;
@@ -617,9 +433,11 @@ export interface KingdomMessage {
   realSender?: string;
   /** Only in the challenging level */
   hardOnly?: boolean;
-  /** A unit's own message (s2): the red flag's sign, and the words of the text that show it */
+  /** The red flag's sign, and the words of the text that show it */
   sign?: string;
   words?: string;
+  /** The other signs and phrases the lens marks in it */
+  marks?: readonly { sign: string; words: string }[];
 }
 
 /** A line with a title, as the game shows it over the arena */
@@ -628,32 +446,26 @@ export interface TitledText {
   text: string;
 }
 
+/** What the game itself says of a world, in every unit: the unit's s2 may replace the text of the line on entering it */
 export interface KingdomWorld {
   name: string;
-  /** The line on entering the world */
+  /** The line on entering the world: its title, and its text when the unit's s2 has none for it */
   intro: TitledText;
   /** The title when it is finished */
   completed: string;
-  messages: readonly KingdomMessage[];
-}
-
-/** A warning sign the lens marks where its pattern matches */
-export interface WarningSign {
-  sign: string;
-  pattern: RegExp;
 }
 
 export interface BeeKingdomText {
-  /** The garden, the city, the night and the boss; the boss has no messages of its own */
+  /** The garden, the city, the night and the boss */
   worlds: readonly [KingdomWorld, KingdomWorld, KingdomWorld, KingdomWorld];
-  warningSigns: readonly WarningSign[];
   /** The sign of a red flag whose account pretends to be someone else */
   impersonationSign: string;
   boss: { stronger: TitledText; secondPhase: TitledText; lastPhase: TitledText };
   brief: { tag: string; title: string; text: string };
+  /** The sentence to remember, at the end, when the unit's s2 has no lesson of its own */
   end: { key: string };
-  /** For a unit in the template: the city's opening when none of its messages pretends */
-  otherUnits: { cityIntro: TitledText };
+  /** The city's opening when none of the messages it plays pretends, and its s2 has no opening for it */
+  cityIntro: TitledText;
 }
 
 /* ===== Stage 4, Bee Squad ===== */
@@ -684,89 +496,40 @@ export interface ReachFriendText {
   text: string;
 }
 
-export interface SwarmText {
-  /** Played when a unit has no s4, or not enough actions in it */
-  generalSquad: Squad;
-  /** The "why" of an action written without one */
-  defaultWhy: { helpful: string; harmful: string };
-  brief: { tag: string; title: string; text: string; howToPlay: readonly [HowToPlayPart, HowToPlayPart] };
-  end: { key: string };
+/** What tells the student how to play for a friend, written for the friend's grammatical gender */
+export interface SwarmFriendTexts {
+  /** The brief's two parts, and the line when the friend appears; {friend} is still in them */
+  howToPlay: readonly [HowToPlayPart, HowToPlayPart];
   reachFriend: ReachFriendText;
-  /** For a unit in the template, whose friend may be a boy or a girl; its own s4.lesson replaces `lesson` */
-  otherUnits: {
-    howToPlay: readonly [HowToPlayPart, HowToPlayPart];
-    reachFriend: ReachFriendText;
-    lesson: string;
-  };
+}
+
+export interface SwarmText {
+  brief: { tag: string; title: string; text: string };
+  /** The sentence to remember, at the end, when the unit's s4 has no lesson of its own */
+  lesson: string;
+  /**
+   * The instructions by the friend's grammatical gender (s4.friendGender): Hebrew and Arabic address a girl and a boy
+   * differently. `neutral` is for a unit that does not say, and does not address the friend as either
+   */
+  friendTexts: Readonly<Record<FriendGender | 'neutral', SwarmFriendTexts>>;
 }
 
 /** The content of the site, by section. Each language has some of the sections; Hebrew has them all */
 /** A topic suggested on the unit creation page */
 export interface UnitTopic {
   label: string;
-  /** The ready-made unit that answers this topic; without it the topic has no ready unit */
-  unitId?: string;
-  /** Words in a topic a teacher wrote that lead to that unit */
-  words?: RegExp;
 }
 
-/** The unit creation page (pages/teacher/create-unit) */
 export interface CreateUnitText {
   topics: readonly UnitTopic[];
-  /** Who appears as the author when the teacher shares a unit in the educator feed (until there is login) */
-  demoTeacher: { name: string; role: string; grade: string };
-}
-
-/** One warning sign on the dashboard's signs map. `correctPercent` is null for a sign that too few students met */
-export interface DashboardSign {
-  name: string;
-  /** How many students met it */
-  students: number;
-  correctPercent: number | null;
-  /** The message from the game, who sent it, what those who got it wrong did, and why it is a sign */
-  example: string;
-  from: string;
-  mistake: string;
-  why: string;
-}
-
-/** The sample lesson: its parts, with the signs' names and messages filled in (`{sign}`, `{secondSign}`, `{secondExample}`) */
-export interface SampleLesson {
-  title: { oneSign: string; twoSigns: string };
-  goal: { oneSign: string; twoSigns: string };
-  opening: { title: string; minutes: number; text: string };
-  discussion: {
-    title: string;
-    minutes: number;
-    text: string;
-    whyReply: string;
-    howToCheck: { impersonation: string; general: string };
-    lastQuestion: { oneSign: string; twoSigns: string };
-  };
-  closing: { title: string; minutes: number; text: string };
-}
-
-/** The teacher dashboard (pages/teacher/dashboard): a sample class, until there is login */
-export interface DashboardText {
-  students: readonly string[];
-  /** Ready-made cheers; `{שם}` and `{שלב}` are replaced for each student */
-  cheers: readonly { label: string; text: string }[];
-  signs: readonly DashboardSign[];
-  sampleLesson: SampleLesson;
-  /** The sign whose lesson asks how to check who is really writing */
-  impersonationSign: string;
 }
 
 export interface ContentSections {
   stages: readonly StageText[];
   queenb: QueenBLines;
-  phoneGeneric: PhoneGenericText;
-  phoneFeed: PhoneFeedText;
-  phoneInvestigation: PhoneInvestigationText;
   beeKingdom: BeeKingdomText;
   timeMachine: TimeMachineText;
   swarm: SwarmText;
   certificate: CertificateText;
   createUnit: CreateUnitText;
-  dashboard: DashboardText;
 }

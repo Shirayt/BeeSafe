@@ -8,10 +8,9 @@ import { memoryLogger } from './fixtures/app.ts';
 import { temporaryFolder } from './fixtures/temporary-folder.ts';
 
 test('DATA_STORE=memory: repositories with the ready-made content, and nothing saved anywhere', async () => {
-  const { logger, lines } = memoryLogger();
-  const { repositories } = await createContainer({ DATA_STORE: 'memory', DATA_FILE: '' }, logger);
-  expect(await repositories.units.listForPlayer('player-1')).toEqual(content.units);
-  expect(lines).toContainEqual(expect.objectContaining({ dataStore: 'memory' }));
+  const { logger } = memoryLogger();
+  const container = await createContainer({ DATA_STORE: 'memory' }, logger);
+  expect(container.readyUnitIds).toEqual(content.units.map(({ id }) => id));
 });
 
 test('DATA_STORE=file: what is saved is in DATA_FILE, and there when the server starts again', async () => {

@@ -1,4 +1,4 @@
-import { GAME_GUIDES, isRichUnit, LIMITS, type StoredUnit, type Unit, type UserRole } from '@beesafe/shared';
+import { GAME_GUIDES, kingdomPools, type UnitViewV5, type UserRole } from '@beesafe/shared';
 import { expect, test } from 'vitest';
 import { GameContextBuilder } from '../../../src/queenb/context/game-context-builder.ts';
 import type { StageContext } from '../../../src/queenb/context/game-context.ts';
@@ -21,28 +21,36 @@ async function setUp() {
   });
   /** Assigns the unit to STUDENT's class */
   async function assign(unitId: string) {
-    const { organizations, classes, memberships, assignments } = services.repositories;
+    const { accounts, organizations, classes, memberships, assignments } = services.repositories;
+    await accounts.save({
+      playerId: ME,
+      role: 'teacher',
+      displayName: 'Teacher',
+      authUserId: ME,
+      isActive: true,
+      addressForm: 'neutral',
+    });
     const organization = await organizations.create({ name: 'School', type: 'school' });
     const classroom = await classes.create({
       organizationId: organization.id,
       name: 'A',
       academicYear: null,
+      ownerId: ME,
     });
+    await memberships.join(classroom.id, ME);
     await memberships.join(classroom.id, STUDENT);
     await assignments.createMany({ classIds: [classroom.id], unitId, assignedBy: ME, dueAt: null });
   }
   return { ...services, builder, assign };
 }
 
-const ready = (id: string, lang = 'he'): StoredUnit => {
-  const record =
-    lang === 'he'
-      ? content.units.find(({ unit }) => unit.id === id)
-      : content.unitTranslations.find(({ unit }) => unit.id === id && unit.lang === lang);
-  if (!record) throw new Error(`No ready unit ${id} in ${lang}`);
-  return record.unit;
+const ready = (id: string, lang = 'he'): UnitViewV5['unit'] => {
+  const unit = (lang === 'he' ? content.units : content.translations).find(
+    (entry) => entry.id === id && entry.lang === lang,
+  );
+  if (!unit) throw new Error('Missing reviewed fixture');
+  return unit;
 };
-const templateUnit = (id: string, lang = 'he'): Unit => ready(id, lang) as Unit;
 
 const stageOf = (stage: StageContext | null): StageContext => {
   if (!stage) throw new Error('No stage in the context');
@@ -97,7 +105,7 @@ test('on the map: the current unit, every stage with its name and goal, and whic
 
 test('a ready-made unit in the template: each game as the unit has it, with the shared hints when it has none', async () => {
   const { builder } = await setUp();
-  const unit = templateUnit('bully');
+  const unit = ready('bully');
   const at = async (stage: 1 | 2 | 3 | 4) =>
     stageOf((await builder.build(teacher, { kind: 'stage', stage, unitId: 'bully' }, 'he')).stage);
 
@@ -105,21 +113,21 @@ test('a ready-made unit in the template: each game as the unit has it, with the 
   expect(evidence).toMatchObject({
     n: 1,
     gameId: 'evidence',
-    name: GAME_GUIDES.he.stages[0]?.name,
+    name: GAME_GUIDES.he.stages[0].name,
     done: false,
   });
-  expect(evidence.visible).toEqual({ gameId: 'evidence', case: unit.s1.case, intro: unit.s1.intro });
-  expect(evidence.instructions).toEqual([
-    GAME_GUIDES.he.games.evidence.template.instructions,
-    GAME_GUIDES.he.games.evidence.template.mission,
-  ]);
-  expect(evidence.hints).toEqual(GAME_GUIDES.he.hints.template[1]);
+  expect(evidence.visible).toEqual({
+    gameId: 'evidence',
+    case: unit.s1.brief.title,
+    intro: unit.s1.brief.text,
+  });
+  expect(evidence.instructions).toEqual(unit.s1.brief.steps ?? GAME_GUIDES.he.games.evidence.steps);
+  expect(evidence.hints).toEqual(unit.s1.hints ?? GAME_GUIDES.he.hints[1]);
 
   const sort = await at(2);
   expect(sort.instructions).toEqual([GAME_GUIDES.he.games.sort.brief.text]);
   expect(sort.visible?.gameId === 'sort' && sort.visible.messages).toEqual(
-    unit.s2.messages
-      .slice(0, LIMITS.messages[1])
+    [...new Set(Object.values(kingdomPools(unit.s2)).flat())]
       .map(({ from, text }) => ({ from, text }))
       .sort((a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : 0)),
   );
@@ -144,40 +152,25 @@ test('a ready-made unit in the template: each game as the unit has it, with the 
   expect(swarm.instructions.join()).not.toContain('{friend}');
 });
 
-test('the rich unit: no content for the stages the client holds, its own instructions and hints, and its stage 4', async () => {
+test.each(['stranger', 'feed'])('the %s unit uses the v5 investigation', async (unitId) => {
   const { builder } = await setUp();
-  const stranger = ready('stranger');
-  expect(isRichUnit(stranger)).toBe(true);
-  const at = async (stage: 1 | 2 | 3 | 4) =>
-    stageOf((await builder.build(teacher, { kind: 'stage', stage, unitId: 'stranger' }, 'he')).stage);
-  const first = await at(1);
-  expect(first.visible).toBeNull();
-  expect(first.instructions).toEqual(GAME_GUIDES.he.games.evidence.rich.steps);
-  expect(first.hints).toEqual(GAME_GUIDES.he.hints.rich[1]);
-  expect((await at(3)).visible).toBeNull();
-  const fourth = await at(4);
-  expect(fourth.hints).toEqual(GAME_GUIDES.he.hints.rich['stage-4']);
-  expect(fourth.visible).toMatchObject({ gameId: 'swarm', friend: stranger.s4?.friend });
-});
-
-test('the unit "feed" has its own stage 1 page, and its instructions', async () => {
-  const { builder } = await setUp();
-  const first = stageOf(
-    (await builder.build(teacher, { kind: 'stage', stage: 1, unitId: 'feed' }, 'he')).stage,
-  );
-  expect(first.instructions).toEqual([GAME_GUIDES.he.games.evidence.feed.mission]);
+  const unit = ready(unitId);
+  const first = stageOf((await builder.build(teacher, { kind: 'stage', stage: 1, unitId }, 'he')).stage);
+  expect(first.visible).toEqual({ gameId: 'evidence', case: unit.s1.brief.title, intro: unit.s1.brief.text });
+  expect(first.instructions).toEqual(unit.s1.brief.steps ?? GAME_GUIDES.he.games.evidence.steps);
+  expect(first.hints).toEqual(unit.s1.hints ?? GAME_GUIDES.he.hints[1]);
 });
 
 test('a teacher’s unit: its own hints, in the language it was written in, whatever the page’s language', async () => {
   const { builder, units } = await setUp();
   const written = newUnit('יחידה של מורה');
   written.s2.hints = ['רמז של המורה'];
-  const { unit } = await units.create(ME, written);
+  const { unit } = await units.create(teacher, written);
   const context = await builder.build(teacher, { kind: 'stage', stage: 2, unitId: unit.id }, 'ar');
   expect(context.guidesLang).toBe('ar');
   expect(context.unit).toMatchObject({ title: 'יחידה של מורה', lang: 'he' });
   expect(stageOf(context.stage)).toMatchObject({
-    name: GAME_GUIDES.ar.stages[1]?.name,
+    name: GAME_GUIDES.ar.stages[1].name,
     instructions: [GAME_GUIDES.ar.games.sort.brief.text],
     hints: ['רמז של המורה'],
   });
@@ -187,17 +180,17 @@ test('languages: a ready-made unit in Arabic with the Arabic guides; another lan
   const { builder } = await setUp();
   const arabic = await builder.build(teacher, { kind: 'stage', stage: 4, unitId: 'bully' }, 'ar');
   expect(arabic.guidesLang).toBe('ar');
-  expect(arabic.unit).toMatchObject({ title: templateUnit('bully', 'ar').title, lang: 'ar' });
+  expect(arabic.unit).toMatchObject({ title: ready('bully', 'ar').title, lang: 'ar' });
   expect(stageOf(arabic.stage)).toMatchObject({
-    name: GAME_GUIDES.ar.stages[3]?.name,
-    hints: GAME_GUIDES.ar.hints.template[4],
+    name: GAME_GUIDES.ar.stages[3].name,
+    hints: ready('bully', 'ar').s4.hints ?? GAME_GUIDES.ar.hints[4],
   });
-  expect(arabic.stage?.visible).toMatchObject({ friend: templateUnit('bully', 'ar').s4.friend });
+  expect(arabic.stage?.visible).toMatchObject({ friend: ready('bully', 'ar').s4.friend });
 
   const english = await builder.build(teacher, { kind: 'stage', stage: 4, unitId: 'bully' }, 'en');
   expect(english.guidesLang).toBe('he');
   expect(english.unit?.lang).toBe('he');
-  expect(english.stage?.name).toBe(GAME_GUIDES.he.stages[3]?.name);
+  expect(english.stage?.name).toBe(GAME_GUIDES.he.stages[3].name);
 });
 
 test('the lesson is given only once the stage is finished', async () => {
@@ -208,7 +201,7 @@ test('the lesson is given only once the stage is finished', async () => {
   expect(before).not.toHaveProperty('lesson');
   await progress.saveScore(teacher, 'bully', 1, 30);
   const after = stageOf((await builder.build(teacher, place, 'he')).stage);
-  expect(after).toMatchObject({ done: true, lesson: templateUnit('bully').s1.lesson });
+  expect(after).toMatchObject({ done: true, lesson: ready('bully').s1.lesson });
 });
 
 test('authorization: a student only in an assigned unit, a teacher not in another teacher’s private unit', async () => {
@@ -221,7 +214,7 @@ test('authorization: a student only in an assigned unit, a teacher not in anothe
   /* On the map the default unit, not assigned, is left out rather than refused */
   expect((await builder.build(student, { kind: 'map' }, 'he')).unit).toBeNull();
 
-  const { unit } = await units.create(OTHER, newUnit('פרטית'));
+  const { unit } = await units.create(otherTeacher, newUnit('פרטית'));
   await expect(
     builder.build(teacher, { kind: 'stage', stage: 1, unitId: unit.id }, 'he'),
   ).rejects.toMatchObject({ status: 404 });

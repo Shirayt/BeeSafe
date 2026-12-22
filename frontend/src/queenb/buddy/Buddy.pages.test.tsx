@@ -96,6 +96,25 @@ test('on a phone, in stage 2, 3 or 4, her bee sits in the header, and the page m
   expect(screen.getByRole('dialog', { name: "צ'אט עם QueenB" })).toBeInTheDocument();
 });
 
+test('on a phone, on the map, her bee sits in the header, but not under the dialog of the first visit', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: true,
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+  mockStudentApi({ player: { beeChosen: true } });
+  const { unmount } = renderApp('/', { role: 'student' });
+  const bee = await screen.findByRole('button', { name: 'לדבר עם QueenB' });
+  expect(bee.closest('.top .bd-slot')).not.toBeNull();
+  unmount();
+
+  mockStudentApi({ player: { beeChosen: false } });
+  renderApp('/', { role: 'student' });
+  const floating = await screen.findByRole('button', { name: 'לדבר עם QueenB' });
+  expect(floating.closest('.bd-slot')).toBeNull();
+});
+
 test('on a wide screen her bee floats, and is not in the header', async () => {
   mockStudentApi({ player: { beeChosen: true } });
   renderApp('/units/stranger/stages/4');
@@ -106,7 +125,7 @@ test('on a wide screen her bee floats, and is not in the header', async () => {
 
 test('she is not on a page without her, such as the teacher’s', async () => {
   mockStudentApi({ player: { beeChosen: true } });
-  renderApp('/teacher/feed');
+  renderApp('/teacher/create-unit');
   await screen.findByRole('heading', { level: 1 });
   expect(screen.queryByRole('button', { name: 'לדבר עם QueenB' })).not.toBeInTheDocument();
 });

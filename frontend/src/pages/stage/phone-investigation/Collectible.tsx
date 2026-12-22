@@ -13,28 +13,28 @@ export function Collectible({
   className,
   children,
 }: {
-  id: string;
+  id?: string | undefined;
   className: string;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const { items, onBoard, collect } = useCollect();
-  const item = items.get(id);
+  const item = id === undefined ? undefined : items.get(id);
   if (!item) return <div className={className}>{children}</div>;
-  const added = onBoard.has(id);
+  const added = onBoard.has(item.id);
   const label = added ? t('phoneInvestigation.board.added') : t('phoneInvestigation.board.add');
   return (
-    <div className={className} data-item={item.key} draggable onDragStart={dragItem(id)}>
+    <div className={className} data-item={item.id} draggable onDragStart={dragItem(item.id)}>
       {children}
       <button
         type="button"
         className="add-btn"
-        data-collect={id}
+        data-collect={item.id}
         disabled={added}
         title={label}
         aria-label={label}
         onClick={() => {
-          collect(id);
+          collect(item.id);
         }}
       >
         {/* A new mark each time it changes, so the ✓ pops in as the item lands on the board; a screen opened

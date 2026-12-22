@@ -1,42 +1,11 @@
 /* שלב 1: הטלפון של נועה, בעיצוב "חלת דבש רכה".
    הקבצים המשותפים נטענים לפני הקובץ הזה (stage-sheets.ts): צבעי המותג (--card, --ink, --soft, --pink, --blue,
-   --mint, --yel) מגיעים מ־student.css, והגופנים והצללים מ־theme.css. כאן רק המשטחים החמים והדבש של השלב הזה,
-   שבנויים מהם. */
+   --mint, --yel) מגיעים מ־student.css, והגופנים והצללים מ־theme.css. גם כל הצבעים של השלב הזה (המשטחים החמים,
+   הדבש, הטלפון והאפליקציות שבו) נמצאים ב־theme.css, בחלק של שלב 1, וכאן רק משתמשים בהם. */
 
 /* ---- בסיס ---- */
 :root {
   color-scheme: light dark;
-  --outline: #bfadfb;
-  /* בתוך הטלפון המסך תמיד בהיר, גם במצב כהה */
-  --phone-ink: #2d2545;
-  --phone-soft: #5f5a78;
-  --phone-rule: #ece6ff;
-  --phone-tint: #f6f3ff;
-  --phone-cream: #fffbea;
-  --avatar: linear-gradient(135deg, #3fc0b2, #26a396);
-
-  /* חלת דבש רכה: משטחים חמים, דבש להדגשה, ירוק רך להצלחה וכתום רך ל"עוד לא" */
-  --game-bg: light-dark(#fffaf0, #17142a);
-  --surface: var(--card);
-  --surface-warm: light-dark(#fff7e3, #29233d);
-  --honey: var(--yel);
-  --honey-deep: #e2a224;
-  --honey-soft: light-dark(#fff1c4, #3b3221);
-  --honey-line: light-dark(#f0d48a, #6b5a2c);
-  --comb-empty: light-dark(#fffdf6, #231f36);
-  --ok-bg: light-dark(#e6f6ee, #1d3a2f);
-  --ok-ink: light-dark(#1b6a44, #9be2bd);
-  --ok-line: light-dark(#bfe6d0, #2f6a4f);
-  --warn-bg: light-dark(#fff3e6, #3b2a1e);
-  --warn-ink: light-dark(#94470f, #f5bd8c);
-  --hairline: light-dark(rgba(45, 37, 69, 0.09), rgba(255, 255, 255, 0.09));
-  --shadow-1:
-    0 1px 2px light-dark(rgba(70, 50, 10, 0.06), rgba(0, 0, 0, 0.35)),
-    0 6px 18px -10px light-dark(rgba(70, 50, 10, 0.22), rgba(0, 0, 0, 0.6));
-  --shadow-2:
-    0 2px 4px light-dark(rgba(70, 50, 10, 0.06), rgba(0, 0, 0, 0.35)),
-    0 16px 36px -18px light-dark(rgba(70, 50, 10, 0.3), rgba(0, 0, 0, 0.7));
-  --focus: var(--blue-strong);
   /* צורת התא, לתגים קטנים */
   --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
@@ -69,11 +38,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--game-bg);
-  background-image: radial-gradient(
-    circle at 88% 0%,
-    light-dark(rgba(255, 217, 90, 0.2), rgba(255, 217, 90, 0.05)) 0,
-    transparent 42%
-  );
+  background-image: radial-gradient(circle at 88% 0%, var(--game-glow) 0, transparent 42%);
   background-attachment: fixed;
   color: var(--ink);
   font:
@@ -134,7 +99,7 @@ input:focus-visible {
     background-color 0.12s;
 }
 .btn:hover {
-  background: #ffe27c;
+  background: var(--honey-hover);
   transform: translateY(-1px);
 }
 .btn:active {
@@ -245,17 +210,17 @@ a.btn {
   flex: none;
 }
 .brief-phone-frame {
-  fill: #1d1b24;
+  fill: var(--phone-frame);
 }
 .brief-phone-screen {
-  fill: #ffe9a8;
+  fill: var(--brief-phone-screen);
 }
 .brief-phone-dock {
-  fill: rgba(255, 255, 255, 0.7);
+  fill: var(--brief-phone-dock);
 }
 /* ההודעה מטליה: כרטיס לבנדר קטן, כמו התראה */
 .opening-message {
-  background: light-dark(#f3efff, #2a2443);
+  background: var(--opening-bg);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -308,7 +273,7 @@ a.btn {
   font-family: Fredoka, Rubik, sans-serif;
   font-weight: 600;
   font-size: 21px;
-  color: light-dark(#8a5a12, var(--honey));
+  color: var(--game-honey-ink);
 }
 .mission-steps {
   list-style: none;
@@ -347,7 +312,7 @@ a.btn {
 .start-btn {
   align-self: stretch;
   background: var(--honey);
-  color: #4a2f0a;
+  color: var(--on-honey);
   border-color: var(--honey-deep);
   box-shadow: 0 4px 0 var(--honey-deep);
   border-radius: 16px;
@@ -379,7 +344,7 @@ a.btn {
   gap: 10px 14px;
   align-items: center;
   justify-content: space-between;
-  background: light-dark(rgba(255, 255, 255, 0.78), rgba(35, 31, 54, 0.88));
+  background: var(--hud-bg);
   border: 1px solid var(--hairline);
   border-radius: 20px;
   padding: 8px 10px;
@@ -410,7 +375,7 @@ a.btn {
   border-color: var(--honey-deep);
 }
 .hud .btn-hint:hover {
-  background: #ffe27c;
+  background: var(--honey-hover);
 }
 /* בין הטלפון ללוח: רק כשהם אחד מתחת לשני */
 .hud-jump {
@@ -496,13 +461,13 @@ a.btn {
   top: 16px;
 }
 .phone {
-  background: #1d1b24;
+  background: var(--phone-frame);
   border-radius: 48px;
   padding: 11px;
   box-shadow:
     var(--shadow-2),
-    inset 0 0 0 1.5px #3b3846,
-    inset 0 0 0 4px #121117;
+    inset 0 0 0 1.5px var(--phone-frame-edge),
+    inset 0 0 0 4px var(--phone-frame-inner);
   width: 100%;
   position: relative;
 }
@@ -515,7 +480,7 @@ a.btn {
   transform: translateX(-50%);
   width: 92px;
   height: 25px;
-  background: #0b0b0f;
+  background: var(--phone-island);
   border-radius: 99px;
   z-index: 9;
 }
@@ -528,7 +493,7 @@ a.btn {
   width: 3px;
   height: 64px;
   border-radius: 2px;
-  background: #2b2933;
+  background: var(--phone-side-button);
 }
 .screen {
   background: var(--phone-tint);
@@ -550,10 +515,10 @@ a.btn {
   direction: ltr;
   position: relative;
   z-index: 3;
-  background: #fff;
+  background: var(--phone-screen);
 }
 .status-bar[data-app='home'] {
-  background: #fffaf1;
+  background: var(--phone-home);
 }
 .view {
   flex: 1;
@@ -631,11 +596,11 @@ a.btn {
 /* מסך הבית: קרם רך, וחלת דבש שכמעט לא רואים. בתוך הטלפון המסך תמיד בהיר, גם במצב כהה, כמו שאר המסכים שלו.
    הטפט הוא של המסך כולו, כך שהוא נמשך עד הקצה התחתון, מאחורי הפס של כפתור הבית, בלי רצועה בהירה */
 .screen:has(.home) {
-  --home-cream: #fffaf1;
+  --home-cream: var(--phone-home);
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 1 54 16v30L28 61 2 46V16zM28 61v36' fill='none' stroke='%23d9b25a' stroke-opacity='.13' stroke-width='1.2'/%3E%3C/svg%3E"),
-    radial-gradient(120% 70% at 50% 0%, #fffdf8 0%, transparent 70%),
-    linear-gradient(180deg, var(--home-cream) 0%, #fbf2df 100%);
+    var(--phone-home-pattern),
+    radial-gradient(120% 70% at 50% 0%, var(--phone-home-glow) 0%, transparent 70%),
+    linear-gradient(180deg, var(--home-cream) 0%, var(--phone-home-bottom) 100%);
 }
 .home {
   flex: 1;
@@ -659,11 +624,11 @@ a.btn {
   margin-top: auto;
   padding: 10px 6px;
   border-radius: 30px;
-  background: rgba(255, 255, 255, 0.52);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: var(--phone-dock);
+  border: 1px solid var(--phone-dock-line);
   box-shadow:
-    0 10px 24px -16px rgba(120, 90, 40, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 10px 24px -16px var(--phone-dock-shadow),
+    inset 0 1px 0 var(--phone-dock-shine);
   backdrop-filter: blur(14px) saturate(1.2);
 }
 .app {
@@ -690,7 +655,7 @@ a.btn {
   border-radius: 16px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(45, 37, 69, 0.08);
+  border: 1px solid var(--phone-edge);
 }
 .app .icon svg {
   width: 32px;
@@ -712,8 +677,8 @@ a.btn {
   position: absolute;
   top: -5px;
   inset-inline-start: calc(50% - 36px);
-  background: #e5574a;
-  color: #fff;
+  background: var(--phone-badge);
+  color: var(--phone-on-color);
   border: 2px solid var(--home-cream);
   border-radius: 99px;
   min-width: 22px;
@@ -722,7 +687,7 @@ a.btn {
   font-weight: 800;
   line-height: 18px;
   text-align: center;
-  box-shadow: 0 2px 4px -1px rgba(150, 40, 30, 0.35);
+  box-shadow: 0 2px 4px -1px var(--phone-badge-shadow);
 }
 
 /* ---- אפליקציות ---- */
@@ -731,7 +696,7 @@ a.btn {
   align-items: center;
   gap: 10px;
   padding: 8px 14px 10px;
-  background: #fff;
+  background: var(--phone-screen);
   border-bottom: 1px solid var(--phone-rule);
   position: sticky;
   top: 0;
@@ -740,7 +705,7 @@ a.btn {
 }
 .app-bar .back {
   border: 0;
-  background: #fff3cc;
+  background: var(--phone-back);
   color: var(--phone-ink);
   border-radius: 12px;
   width: 40px;
@@ -750,7 +715,7 @@ a.btn {
   flex: none;
 }
 .app-bar .back:hover {
-  background: #ffe7a3;
+  background: var(--phone-back-hover);
 }
 .app-bar b {
   display: block;
@@ -770,11 +735,11 @@ a.btn {
   font-family: Fredoka, Rubik, sans-serif;
   font-weight: 600;
   font-size: 19px;
-  border: 1px solid rgba(45, 37, 69, 0.1);
+  border: 1px solid var(--phone-edge-avatar);
   flex: none;
 }
 .list {
-  background: #fff;
+  background: var(--phone-screen);
   flex: 1;
 }
 .list-row,
@@ -789,11 +754,11 @@ a.btn {
 .list-row {
   padding: 11px 14px;
   min-height: 56px;
-  border-bottom: 1px solid #f1ecf8;
-  background: #fff;
+  border-bottom: 1px solid var(--phone-divider);
+  background: var(--phone-screen);
 }
 .list-row:hover {
-  background: #fffaeb;
+  background: var(--phone-row-hover);
 }
 .list-link {
   flex: 1;
@@ -829,8 +794,8 @@ a.btn {
   gap: 4px;
 }
 .list-row .unread {
-  background: #c93a2e;
-  color: #fff;
+  background: var(--phone-alert);
+  color: var(--phone-on-color);
   border-radius: 99px;
   font-size: 11px;
   font-weight: 800;
@@ -852,8 +817,8 @@ a.btn {
   width: 44px;
   height: 26px;
   border-radius: 99px;
-  background: #3fc0b2;
-  border: 1px solid rgba(45, 37, 69, 0.12);
+  background: var(--phone-toggle-on);
+  border: 1px solid var(--phone-edge-toggle);
   position: relative;
   flex: none;
 }
@@ -865,8 +830,8 @@ a.btn {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  background: var(--phone-screen);
+  box-shadow: 0 1px 2px var(--phone-knob-shadow);
 }
 .chat {
   padding: 12px;
@@ -879,7 +844,7 @@ a.btn {
 .day {
   align-self: center;
   font-size: 12px;
-  background: #fff;
+  background: var(--phone-screen);
   border-radius: 99px;
   padding: 2px 12px;
   color: var(--phone-soft);
@@ -892,13 +857,13 @@ a.btn {
   font-size: 15px;
   line-height: 1.45;
   align-self: flex-start;
-  background: #fff;
+  background: var(--phone-screen);
   border-start-start-radius: 6px;
-  box-shadow: 0 1px 1px rgba(45, 37, 69, 0.06);
+  box-shadow: 0 1px 1px var(--phone-msg-shadow);
 }
 .msg.me {
   align-self: flex-end;
-  background: #ffeaa8;
+  background: var(--phone-bubble-mine);
   border-start-start-radius: 18px;
   border-start-end-radius: 6px;
 }
@@ -914,14 +879,14 @@ a.btn {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: #fff;
+  background: var(--phone-screen);
   flex: 1;
 }
 .tile {
   border: 1px solid var(--phone-rule);
   border-radius: 14px;
   padding: 10px 12px;
-  background: #fdfbff;
+  background: var(--phone-tile);
   width: 100%;
 }
 .tile small {
@@ -964,7 +929,7 @@ a.btn {
 }
 .cover {
   height: 96px;
-  background: repeating-linear-gradient(45deg, #26a396 0 14px, #2f5be0 14px 28px);
+  background: repeating-linear-gradient(45deg, var(--blue) 0 14px, var(--phone-cover-blue) 14px 28px);
   flex: none;
 }
 .profile-photo {
@@ -977,7 +942,7 @@ a.btn {
   width: 90px;
   height: 90px;
   border-radius: 50%;
-  border: 4px solid #fff;
+  border: 4px solid var(--phone-on-color);
   outline: 2px solid var(--phone-ink);
   background: var(--avatar);
   display: grid;
@@ -1015,7 +980,7 @@ a.btn {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 3px;
-  background: #fff;
+  background: var(--phone-screen);
 }
 .shot {
   position: relative;
@@ -1056,7 +1021,7 @@ a.btn {
   inset-inline-end: 8px;
 }
 .meta {
-  background: #fff;
+  background: var(--phone-screen);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -1068,7 +1033,7 @@ a.btn {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  border-bottom: 1px solid #f1ecf8;
+  border-bottom: 1px solid var(--phone-divider);
   padding-bottom: 5px;
 }
 .meta span {
@@ -1086,7 +1051,7 @@ span.thumb {
   overflow: hidden;
 }
 .note {
-  background: #fff8d6;
+  background: var(--phone-note);
   flex: 1;
   padding: 16px;
   font-size: 15px;
@@ -1100,7 +1065,7 @@ span.thumb {
 .note-entry b {
   display: block;
   font-size: 12px;
-  color: #6f6120;
+  color: var(--phone-note-date);
 }
 .chart {
   display: flex;
@@ -1112,12 +1077,12 @@ span.thumb {
 }
 .chart i {
   flex: 1;
-  background: #26a396;
+  background: var(--blue);
   border-radius: 3px 3px 0 0;
   min-height: 2px;
 }
 .chart i.night {
-  background: #8a6ee8;
+  background: var(--pink);
 }
 .chart-axis {
   display: flex;
@@ -1148,10 +1113,10 @@ span.thumb {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--phone-screen);
   display: grid;
   place-items: center;
-  box-shadow: 0 1px 3px rgba(45, 37, 69, 0.25);
+  box-shadow: 0 1px 3px var(--phone-zoom-shadow);
 }
 .profile-photo .zoom svg {
   width: 16px;
@@ -1178,8 +1143,8 @@ span.thumb {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: #120f1f;
-  color: #fff;
+  background: var(--phone-viewer);
+  color: var(--phone-on-color);
 }
 .viewer-bar {
   display: flex;
@@ -1192,13 +1157,13 @@ span.thumb {
   height: 40px;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  background: var(--phone-glass);
+  color: var(--phone-on-color);
   font-size: 24px;
   line-height: 1;
 }
 .viewer-close:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: var(--phone-glass-hover);
 }
 .viewer-close:focus-visible {
   outline: 3px solid var(--honey);
@@ -1223,7 +1188,7 @@ span.thumb {
   align-self: stretch;
 }
 .viewer-photo .my-name small {
-  color: #d9d4ea;
+  color: var(--phone-viewer-muted);
 }
 .viewer-photo .add-btn {
   align-self: flex-start;
@@ -1232,7 +1197,7 @@ span.thumb {
 
 /* ---- אינסטגרם: פרופיל, רשת ופוסט (InstagramApp.tsx) ---- */
 .ig {
-  background: #fff;
+  background: var(--phone-screen);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1263,15 +1228,15 @@ span.thumb {
   height: 76px;
   border-radius: 50%;
   padding: 3px;
-  background: conic-gradient(from 200deg, #ffd95a, #fb8c69, #d4479b, #8a6ee8, #ffd95a);
+  background: var(--phone-ig-ring);
   flex: none;
 }
 .ig-avatar span {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  border: 3px solid #fff;
-  background: linear-gradient(135deg, #fff1c4, #ffd2c2);
+  border: 3px solid var(--phone-on-color);
+  background: var(--phone-ig-avatar);
   display: grid;
   place-items: center;
   font-family: Fredoka, Rubik, sans-serif;
@@ -1357,8 +1322,8 @@ span.thumb {
   border-radius: 50%;
   overflow: hidden;
   background: var(--phone-tint);
-  border: 3px solid #fff;
-  outline: 1.5px solid #dbdbdb;
+  border: 3px solid var(--phone-on-color);
+  outline: 1.5px solid var(--phone-ig-bubble-ring);
 }
 .ig-highlight:hover .ig-bubble {
   outline-color: var(--honey-deep);
@@ -1370,11 +1335,11 @@ span.thumb {
 }
 .screen:has(.story-viewer),
 .screen:has(.story-viewer) .status-bar {
-  background: #0d0d0f;
-  color: #fff;
+  background: var(--phone-story);
+  color: var(--phone-on-color);
 }
 .screen:has(.story-viewer) .home-btn i {
-  background: #fff;
+  background: var(--phone-on-color);
 }
 .story-viewer {
   position: absolute;
@@ -1384,8 +1349,8 @@ span.thumb {
   flex-direction: column;
   gap: 10px;
   padding: 6px 10px 10px;
-  background: #0d0d0f;
-  color: #fff;
+  background: var(--phone-story);
+  color: var(--phone-on-color);
 }
 .story-bars {
   display: flex;
@@ -1395,13 +1360,13 @@ span.thumb {
   flex: 1;
   height: 2.5px;
   border-radius: 99px;
-  background: rgb(255 255 255 / 35%);
+  background: var(--phone-story-track);
   overflow: hidden;
 }
 .story-bar i {
   display: block;
   height: 100%;
-  background: #fff;
+  background: var(--phone-on-color);
 }
 /* The story playing fills its bar, from the side the text starts on */
 .story-bar i.playing {
@@ -1434,7 +1399,7 @@ span.thumb {
   border: 0;
 }
 .story-head time {
-  color: rgb(255 255 255 / 70%);
+  color: var(--phone-story-muted);
   font-size: 13px;
 }
 .story-close {
@@ -1444,18 +1409,18 @@ span.thumb {
   border: 0;
   border-radius: 50%;
   background: none;
-  color: #fff;
+  color: var(--phone-on-color);
   font-size: 30px;
   line-height: 1;
   display: grid;
   place-items: center;
 }
 .story-close:hover {
-  background: rgb(255 255 255 / 14%);
+  background: var(--phone-glass);
 }
 .story-close:focus-visible,
 .story-tap:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--phone-on-color);
   outline-offset: -2px;
 }
 .story-photo {
@@ -1467,7 +1432,7 @@ span.thumb {
   place-items: center;
   border-radius: 14px;
   overflow: hidden;
-  background: #1c1c20;
+  background: var(--phone-story-photo);
 }
 .story-photo img {
   object-fit: contain;
@@ -1482,7 +1447,7 @@ span.thumb {
   margin-inline: auto;
   padding: 6px 14px;
   border-radius: 10px;
-  background: rgb(0 0 0 / 55%);
+  background: var(--phone-story-caption);
   font-size: 18px;
   font-weight: 700;
   text-align: center;
@@ -1545,7 +1510,7 @@ span.thumb {
 }
 .ig-post {
   position: relative;
-  background: #fff;
+  background: var(--phone-screen);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1599,7 +1564,7 @@ span.thumb {
   display: grid;
   place-items: center;
   flex: none;
-  box-shadow: inset 0 0 0 1px rgba(45, 37, 69, 0.08);
+  box-shadow: inset 0 0 0 1px var(--phone-edge);
 }
 .scan-box svg,
 .scan-box img {
@@ -1617,8 +1582,8 @@ span.thumb {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 217, 90, 0.28) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 217, 90, 0.28) 1px, transparent 1px);
+    linear-gradient(var(--phone-scan-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--phone-scan-grid) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 .scan-line {
@@ -1626,8 +1591,14 @@ span.thumb {
   inset-inline: 0;
   top: 0;
   height: 10px;
-  background: linear-gradient(transparent, #ffd95a 45%, #fff3c4 50%, #ffd95a 55%, transparent);
-  box-shadow: 0 0 22px 8px rgba(255, 217, 90, 0.55);
+  background: linear-gradient(
+    transparent,
+    var(--honey) 45%,
+    var(--phone-scan-shine) 50%,
+    var(--honey) 55%,
+    transparent
+  );
+  box-shadow: 0 0 22px 8px var(--phone-scan-glow);
 }
 .scan-progress {
   display: grid;
@@ -1644,7 +1615,7 @@ span.thumb {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #ffd95a, #e2a224);
+  background: linear-gradient(90deg, var(--honey), var(--honey-deep));
 }
 .scan-progress small {
   color: var(--phone-soft);
@@ -1712,7 +1683,7 @@ span.thumb {
   border: 1px solid var(--phone-rule);
   border-radius: 14px;
   overflow: hidden;
-  background: #fdfbff;
+  background: var(--phone-tile);
   height: 100%;
 }
 .result-open {
@@ -1763,7 +1734,7 @@ span.thumb {
 .back-link {
   align-self: flex-start;
   border: 0;
-  background: #fff3cc;
+  background: var(--phone-back);
   color: var(--phone-ink);
   border-radius: 99px;
   padding: 8px 14px;
@@ -1771,11 +1742,11 @@ span.thumb {
   min-height: 40px;
 }
 .back-link:hover {
-  background: #ffe7a3;
+  background: var(--phone-back-hover);
 }
 .no-match {
-  border-color: #bfe6d0;
-  background: #f1fbf6;
+  border-color: var(--phone-ok-line);
+  background: var(--phone-ok-tint);
 }
 
 /* ---- כפתור "לחיבור נוסף" בקשרים שנמצאו (CompletedLinks.tsx) ---- */
@@ -1808,16 +1779,16 @@ span.thumb {
 }
 /* מה שאפשר לאסוף מסומן בעדינות כשמצביעים עליו */
 [data-item]:hover {
-  outline: 2px dashed rgba(226, 162, 36, 0.55);
+  outline: 2px dashed var(--collect-outline);
   outline-offset: -2px;
 }
 .add-btn {
   cursor: pointer;
   display: inline-grid;
   place-items: center;
-  border: 1.5px solid #f0d48a;
+  border: 1.5px solid var(--phone-honey-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--phone-screen);
   color: var(--phone-ink);
   min-width: 32px;
   min-height: 32px;
@@ -1825,16 +1796,16 @@ span.thumb {
   margin: 3px;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 1px 2px rgba(120, 80, 0, 0.12);
+  box-shadow: 0 1px 2px var(--phone-add-shadow);
   transition: background-color 0.12s;
 }
 .add-btn:hover:not(:disabled) {
-  background: #fff1c4;
+  background: var(--phone-honey-soft);
 }
 .add-btn:disabled {
-  background: #e6f6ee;
-  border-color: #bfe6d0;
-  color: #1b6a44;
+  background: var(--phone-ok-bg);
+  border-color: var(--phone-ok-line);
+  color: var(--phone-ok-ink);
   cursor: default;
   box-shadow: none;
 }
@@ -2162,7 +2133,7 @@ span.thumb {
   flex: none;
   border-radius: 50%;
   background: var(--honey-soft);
-  color: light-dark(#8a5a12, var(--honey));
+  color: var(--game-honey-ink);
   cursor: pointer;
   transition:
     background-color 0.15s,
@@ -2171,7 +2142,7 @@ span.thumb {
 .ev-hint-btn:hover,
 .ev-hint-btn[aria-expanded='true'] {
   background: var(--honey);
-  color: #5c3b08;
+  color: var(--honey-ink-deep);
 }
 .ev-hint-btn:active {
   transform: scale(0.92);
@@ -2241,8 +2212,8 @@ span.thumb {
 .ev-hint-badge svg {
   width: 10px;
   height: 10px;
-  fill: #5c3b08;
-  stroke: #5c3b08;
+  fill: var(--honey-ink-deep);
+  stroke: var(--honey-ink-deep);
   stroke-width: 1.4;
 }
 .ev-hint-none {
@@ -2415,7 +2386,7 @@ span.thumb {
   border-color: var(--honey-deep);
   background: var(--honey-soft);
   box-shadow:
-    0 0 0 3px light-dark(rgba(226, 162, 36, 0.22), rgba(255, 217, 90, 0.18)),
+    0 0 0 3px var(--selected-ring),
     var(--shadow-1);
 }
 .ev-actions {
@@ -2785,11 +2756,11 @@ span.thumb {
   font-weight: 800;
 }
 .mail-row.unread .mail-top time {
-  color: #2f7fd0;
+  color: var(--phone-link);
   font-weight: 700;
 }
 .mail {
-  background: #fff;
+  background: var(--phone-screen);
   flex: 1;
   padding: 16px 16px 24px;
   display: flex;
@@ -2841,7 +2812,7 @@ span.thumb {
   align-items: flex-end;
   gap: 8px;
   padding: 8px 10px;
-  background: #fff;
+  background: var(--phone-screen);
   border-top: 1px solid var(--phone-rule);
 }
 .draft {
@@ -2871,8 +2842,8 @@ span.thumb {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #d9d4e8;
-  color: #fff;
+  background: var(--phone-send-off);
+  color: var(--phone-on-color);
 }
 /* החץ מצביע לכיוון הכתיבה */
 .composer .send:dir(rtl) {
@@ -2923,7 +2894,7 @@ ul.list {
   display: flex;
   gap: 6px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--phone-screen);
   border-bottom: 1px solid var(--phone-rule);
 }
 .call-tabs button {
@@ -2938,7 +2909,7 @@ ul.list {
 }
 .call-tabs button[aria-pressed='true'] {
   background: var(--phone-ink);
-  color: #fff;
+  color: var(--phone-on-color);
 }
 .call small {
   display: flex;
@@ -2956,14 +2927,14 @@ ul.list {
   flex: none;
 }
 .call.incoming .call-arrow {
-  color: #2f7fd0;
+  color: var(--phone-link);
 }
 .call.outgoing .call-arrow {
-  color: #1f9d68;
+  color: var(--phone-call-out);
 }
 .call.missed b,
 .call.missed small {
-  color: #c93a2e;
+  color: var(--phone-alert);
 }
 .call .side time {
   align-self: auto;
@@ -2972,7 +2943,7 @@ ul.list {
 /* ---- לוח השנה (CalendarApp.tsx) ---- */
 .cal {
   flex: 1;
-  background: #fff;
+  background: var(--phone-screen);
   padding: 8px 12px 16px;
 }
 .cal-month {
@@ -3035,8 +3006,8 @@ ul.list {
 }
 /* Today: the red of the calendar's icon */
 .cal-day.today {
-  background: #e0675a;
-  color: #fff;
+  background: var(--phone-today);
+  color: var(--phone-on-color);
 }
 .cal-dots {
   display: flex;
@@ -3051,7 +3022,7 @@ ul.list {
   flex: none;
 }
 .cal-day.today .cal-dot {
-  outline: 1px solid #fff;
+  outline: 1px solid var(--phone-on-color);
 }
 .cal-section {
   margin: 12px 0 0;

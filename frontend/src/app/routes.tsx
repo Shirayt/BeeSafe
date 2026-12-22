@@ -1,12 +1,14 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { i18n as I18n } from 'i18next';
 import { createBrowserRouter, data, redirect, type RouteObject } from 'react-router';
-import { feedQuery } from '../api/feed.ts';
+import { teacherClassesQuery } from '../api/class-assignments.ts';
 import { meQuery } from '../api/me.ts';
 import { scoresQuery, stageStateQuery } from '../api/progress.ts';
 import { unitQuery } from '../api/units.ts';
 import { contentLangOf } from '../i18n/content-lang.ts';
+import { teacherLangFor } from '../i18n/teacher-lang.ts';
 import { isUnitFinished } from '../lib/finished-units.ts';
+import { pickClass, readLastClass } from '../lib/teacher-preferences.ts';
 import { requirePageSession } from './session-routes.ts';
 import { RouteErrorPage } from '../pages/ErrorPage.tsx';
 import { LoadingPage } from '../pages/LoadingPage.tsx';
@@ -34,6 +36,12 @@ export function createRoutes(queryClient: QueryClient, i18n: I18n): RouteObject[
   };
   const signedIn = () => requirePageSession(queryClient);
   const teacher = () => requirePageSession(queryClient, true);
+  const teacherLang = ({ playerId }: { playerId: string }) => teacherLangFor(playerId, lang());
+  const loadClasses = async () => {
+    const session = await teacher();
+    await queryClient.query(teacherClassesQuery(teacherLang(session))).catch(ignore);
+    return null;
+  };
   const loadGameProfile = async () => {
     await signedIn();
     return loadPlayer();
@@ -73,11 +81,11 @@ export function createRoutes(queryClient: QueryClient, i18n: I18n): RouteObject[
             /* The cached unit when there is one (units do not change once saved), else the API's; then what its
                stage page saved, if it saves something. The player and the scores, for QueenB, load with them */
             const loadUnit = async () => {
-              const { unit } = await queryClient.query({
+              await queryClient.query({
                 ...unitQuery(unitId, lang()),
                 staleTime: session.role === 'student' ? 0 : 'static',
               });
-              const key = stageStateKeyOf(stagePageFor(stage, unit));
+              const key = stageStateKeyOf(stagePageFor(stage));
               if (key) await queryClient.query(stageStateQuery(unitId, key)).catch(ignore);
             };
             await Promise.all([loadUnit(), loadPlayer()]);
@@ -107,33 +115,57 @@ export function createRoutes(queryClient: QueryClient, i18n: I18n): RouteObject[
           },
         },
         {
-          path: 'teacher/create-unit',
-          loader: teacher,
-          lazy: {
-            Component: async () => (await import('../pages/teacher/CreateUnitPage.tsx')).CreateUnitPage,
-          },
-        },
-        {
-          path: 'teacher/dashboard',
-          /* The dashboard names the unit of its sample class, so the unit is loaded with the page's code */
-          loader: async () => {
-            await teacher();
-            await queryClient.query(unitQuery('stranger', lang())).catch(ignore);
-            return null;
-          },
-          lazy: { Component: async () => (await import('../pages/teacher/DashboardPage.tsx')).DashboardPage },
-        },
-        {
-          path: 'teacher/feed',
-          /* The feed is loaded with the page's code, so the page shows with its posts */
-          loader: async () => {
-            await teacher();
-            await queryClient.query(feedQuery(lang())).catch(ignore);
-            return null;
-          },
-          lazy: {
-            Component: async () => (await import('../pages/teacher/EducatorFeedPage.tsx')).EducatorFeedPage,
-          },
+          /* The teacher pages, in the teacher's own language */
+          lazy: { Component: async () => (await import('./TeacherLayout.tsx')).TeacherLayout },
+          children: [
+            {
+              path: 'teacher/create-unit',
+              loader: teacher,
+              lazy: {
+                Component: async () => (await import('../pages/teacher/CreateUnitPage.tsx')).CreateUnitPage,
+              },
+            },
+            {
+              path: 'teacher/dashboard',
+              /* The address of the teacher's home: her last class, else her first. With none, the page says so */
+              loader: async () => {
+                const session = await teacher();
+                const classes = await queryClient
+                  .query(teacherClassesQuery(teacherLang(session)))
+                  .catch(ignore);
+                const target = classes && pickClass(classes.classes, readLastClass(session.playerId));
+                return target ? redirect(`/teacher/classes/${encodeURIComponent(target.id)}`) : null;
+              },
+              lazy: {
+                Component: async () =>
+                  (await import('../pages/teacher/home/TeacherHomePage.tsx')).TeacherEntryPage,
+              },
+            },
+            {
+              path: 'teacher/classes/:classId',
+              loader: loadClasses,
+              lazy: {
+                Component: async () =>
+                  (await import('../pages/teacher/home/TeacherHomePage.tsx')).TeacherHomePage,
+              },
+            },
+            {
+              path: 'teacher/classes/:classId/units',
+              loader: loadClasses,
+              lazy: {
+                Component: async () =>
+                  (await import('../pages/teacher/units/TeacherUnitsPage.tsx')).TeacherUnitsPage,
+              },
+            },
+            {
+              path: 'teacher/classes/:classId/students',
+              loader: loadClasses,
+              lazy: {
+                Component: async () =>
+                  (await import('../pages/teacher/students/StudentsPage.tsx')).StudentsPage,
+              },
+            },
+          ],
         },
         { path: '*', loader: signedIn, Component: NotFoundPage },
       ],

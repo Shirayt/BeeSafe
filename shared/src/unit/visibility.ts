@@ -1,7 +1,5 @@
 /**
- * Which fields of a unit's stage may be shown to the AI of QueenB's chat (the context builder, to come). Decided
- * for every field of the template (games in schema.ts), so a field added to it must be decided here too: a test
- * fails until it is. The same for students and teachers, until the team decides otherwise.
+ * Which fields of a unit's stage may be shown to the AI of QueenB's chat (the context builder, to come). Fields outside the adapter’s allowlist stay private. The same rules apply to students and teachers.
  *
  * - `visible`: what the game shows as it is, and which says nothing of the answer
  * - `unlabeled`: a text the game shows, but whose list is the answer (a clue among ordinary messages, a warning
@@ -18,14 +16,14 @@ export type FieldVisibility = 'visible' | 'unlabeled' | 'answer' | 'afterStage' 
 /** Each game's fields, by their path in its part of the unit; `[]` = each item of a list */
 export const FIELD_VISIBILITY = {
   evidence: {
-    case: 'visible',
-    intro: 'visible',
-    'clues[].title': 'answer',
-    'clues[].text': 'unlabeled',
-    'clues[].why': 'answer',
-    /* Where a clue hides */
-    'clues[].screen': 'answer',
-    'clues[].step': 'answer',
+    'brief.title': 'visible',
+    'brief.text': 'visible',
+    'brief.steps': 'visible',
+    'items[].clue': 'answer',
+    'connections[].a': 'answer',
+    'connections[].b': 'answer',
+    'connections[].answer': 'answer',
+    'connections[].wrong': 'answer',
     lesson: 'afterStage',
     hints: 'hint',
   },
@@ -37,8 +35,11 @@ export const FIELD_VISIBILITY = {
     'messages[].sign': 'answer',
     'messages[].words': 'answer',
     'messages[].realFrom': 'answer',
-    /* Which messages only the hard level shows: of no use, and it would tell the levels apart */
     'messages[].hardOnly': 'answer',
+    'worlds[].messages[].from': 'visible',
+    'worlds[].messages[].text': 'visible',
+    'worlds[].messages[].flag': 'answer',
+    'worlds[].messages[].why': 'answer',
     lesson: 'afterStage',
     hints: 'hint',
   },

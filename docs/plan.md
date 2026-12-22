@@ -6,6 +6,8 @@ The product decisions below define the first release. The provider, session desi
 
 ## 1. Agreed product scope
 
+> **Changed on 19 December 2026:** every class has exactly one owning teacher ([decisions.md](decisions.md)). What this plan says about several teachers or co-teachers no longer applies.
+
 | Area               | Decision                                                                                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Login              | Both students and teachers enter an Israeli ID number (תעודת זהות) and password on the same page. Use fictional identities for the demo.         |
@@ -190,7 +192,7 @@ erDiagram
     FEED_POSTS ||--o{ FEED_REACTIONS : receives
 ```
 
-Preserve the [initial migration](../supabase/migrations/20261216120000_initial_tables.sql). Extend `players` and retain `units`, `unit_translations`, `stage_scores`, `stage_state`, `feed_posts` and `feed_reactions`. Keep unit IDs as text and application player IDs as UUIDs.
+Preserve the [initial migration](../supabase/migrations/20261216203410_initial_tables.sql). Extend `players` and retain `units`, `unit_translations`, `stage_scores`, `stage_state`, `feed_posts` and `feed_reactions`. Keep unit IDs as text and application player IDs as UUIDs.
 
 ## 7. Proposed schema
 
@@ -250,7 +252,7 @@ The backend authenticates the player, checks the role and verifies access to the
 | View other users' answers, private chats or national IDs | No                 | No                                  |
 | Manage accounts, roles or rosters                        | No                 | No                                  |
 
-Check active organization, class, membership and assignment status at request time. Prevent access through direct links as well as lists. The current [unit service](../backend/src/services/units.service.ts) permits lookup by ID for shared posts. Separate student assignment access from teacher preview, ownership and publication rules. Apply these checks to unit reads, score writes, stage-state reads and writes, resets and current-unit selection.
+Check active organization, class, membership and assignment status at request time. Prevent access through direct links as well as lists. The [unit catalog](../backend/src/services/units-v5-catalog.service.ts) handles shared-post lookups. Separate student assignment access from teacher preview, ownership and publication rules. Apply these checks to unit reads, score writes, stage-state reads and writes, resets and current-unit selection.
 
 Use a dedicated dashboard response. Never send another student's raw profile, unrelated units, other memberships, global XP, answers, evidence or QueenB conversations. A teacher in one class has no implicit access to other classes in the organization.
 
@@ -432,7 +434,7 @@ Follow the current [React Router configuration](../frontend/src/app/routes.tsx) 
 - Add a login page, account menu and class selector. Replace demonstration data in the map, teacher dashboard, creator and educator feed assignment flows.
 - Scope TanStack Query keys by player and class. Clear private data on account changes. Invalidate changed assignment and dashboard queries. Refetch on map entry and focus. Consider periodic refresh for the demo before adding realtime subscriptions.
 - Add role, profile, classroom, organization, membership, assignment, assigned-unit and progress types to `shared/src/model/`. Define public request and response contracts under `shared/src/api/` and shared completion logic under `shared/src/progress/`.
-- Keep private provider credentials and lookup data in the backend. Preserve the existing [version 4 unit template](unit-template.md).
+- Keep private provider credentials and lookup data in the backend. Use the [unit authoring contract](unit-authoring-contract.md) for unit validation.
 
 ## 15. Security and privacy before deployment
 

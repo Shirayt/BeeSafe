@@ -44,7 +44,8 @@ export const saveStageState = async ({
 }): Promise<StageStateView | null> =>
   (
     await request<StageStateResponse>('PUT', `/me/units/${segment(unitId)}/state/${segment(key)}`, {
-      body: { value } satisfies SaveStageStateRequest,
+      /* The version 5 build says so, from a constant of the build: a tab still running another build never sends it */
+      body: { value, units: 'v5' } satisfies SaveStageStateRequest,
     })
   ).state;
 

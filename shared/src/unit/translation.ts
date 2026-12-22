@@ -6,7 +6,38 @@
  */
 
 /** Strings that are not texts: they stay as the original has them */
-const FIXED_STRINGS = new Set(['id', 'screen']);
+const FIXED_STRINGS: ReadonlySet<string> = new Set(['id', 'screen']);
+
+/**
+ * The strings of a version 5 unit that are not texts: IDs and references (to threads, posts, photos, clues,
+ * warnings), the catalog's names (app, type, picture, kinds), and the numbers the phone writes as it is (a date,
+ * a time). Only texts change in a translation
+ */
+export const FIXED_STRINGS_V5: ReadonlySet<string> = new Set([
+  'id',
+  'screen',
+  's1.items.app',
+  's1.phone.apps.app',
+  'type',
+  'a',
+  'b',
+  'threadId',
+  'postId',
+  'of',
+  'ref',
+  'picture',
+  'kind',
+  'direction',
+  'world',
+  'friendGender',
+  'notebookId',
+  'isoDate',
+  'color',
+  'clock',
+  'today',
+  'date',
+  'time',
+]);
 /** The language the translation is in: it differs by design */
 const OWN_LANGUAGE = 'lang';
 
@@ -27,7 +58,11 @@ const kindOf = (value: unknown): string =>
  * several messages, a chat's name): two texts that are the same in the original are the same in the translation.
  * An empty list = a faithful translation
  */
-export function translationProblems(original: unknown, translation: unknown): TranslationProblem[] {
+export function translationProblems(
+  original: unknown,
+  translation: unknown,
+  fixedStrings: ReadonlySet<string> = FIXED_STRINGS,
+): TranslationProblem[] {
   const found: TranslationProblem[] = [];
   const translated = new Map<string, string>();
 
@@ -60,7 +95,14 @@ export function translationProblems(original: unknown, translation: unknown): Tr
       }
       return;
     }
-    if (typeof a === 'string' && typeof b === 'string' && !FIXED_STRINGS.has(key)) {
+    // A phone item's app is a catalog ID. Time Machine uses localized app labels.
+    const field = path.replace(/\.\d+(?=\.|$)/g, '');
+    if (
+      typeof a === 'string' &&
+      typeof b === 'string' &&
+      !fixedStrings.has(key) &&
+      !fixedStrings.has(field)
+    ) {
       const before = translated.get(a);
       if (before === undefined) translated.set(a, b);
       else if (before !== b) found.push({ path, code: 'repeat' });

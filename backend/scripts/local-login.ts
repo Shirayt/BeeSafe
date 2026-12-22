@@ -8,6 +8,7 @@ import { identityDigest } from '../src/auth/digests.ts';
 import { loadConfig } from '../src/config/env.ts';
 import { createContainer } from '../src/container.ts';
 import { createLogger } from '../src/logger.ts';
+import type { Db } from '../src/repositories/postgres/db.ts';
 import { startServer } from '../src/server.ts';
 import { DEMO_LOGIN_IDS } from './demo-data.ts';
 
@@ -72,27 +73,70 @@ export function localLoginConfig(env: NodeJS.ProcessEnv, { chat = false } = {}) 
   });
 }
 
+/**
+ * The rehearsal (docs/phone-catalog.md, section 20, B9): the version 5 server on Postgres, on a database the
+ * caller made, never on one from the environment. The URL only satisfies the settings: the given database is used.
+ */
+export function rehearsalConfig(env: NodeJS.ProcessEnv) {
+  if (env.NODE_ENV === 'production' || env.DATABASE_URL !== undefined || env.DATA_STORE === 'supabase')
+    throw new Error(
+      'The rehearsal makes its own database: it cannot run in production or with DATABASE_URL set',
+    );
+  return loadConfig({
+    NODE_ENV: env.NODE_ENV,
+    HOST: '127.0.0.1',
+    PORT: env.PORT,
+    CLIENT_ORIGIN: env.CLIENT_ORIGIN,
+    CLIENT_DIR: env.CLIENT_DIR,
+    LOG_LEVEL: env.LOG_LEVEL,
+    DATA_STORE: 'supabase',
+    DATABASE_URL: 'postgres://rehearsal.invalid/beesafe',
+    LOGIN_ID_HMAC_KEY: randomBytes(32).toString('hex'),
+  });
+}
+
+/** The teacher of the rehearsal's class: not one of the demo accounts, and below the IDs the tests make (from 1000) */
+const REHEARSAL_TEACHER_ID = '000000099';
+
+export interface LocalLoginOptions {
+  emptyAssignments?: boolean;
+  chat?: boolean;
+  /** The rehearsal: the version 5 server on this database, and one more student, with this player ID and login ID,
+      whose saved boards the caller put there: in a class of their own, with every unit assigned, whatever
+      `emptyAssignments` says, so the other accounts stay as the tests expect them */
+  rehearsal?: { db: Db; boardStudent: { playerId: string; idNumber: string } };
+}
+
 export async function startLocalLogin(
   env: NodeJS.ProcessEnv,
-  { emptyAssignments = false, chat = false } = {},
+  { emptyAssignments = false, rehearsal, chat = false }: LocalLoginOptions = {},
 ) {
-  const config = localLoginConfig(env, { chat });
+  const config = rehearsal ? rehearsalConfig(env) : localLoginConfig(env, { chat });
   const logger = createLogger(config);
   const accounts = new Map<string, { id: string; password: string }>();
-  const container = await createContainer({ ...config, NODE_ENV: 'test' }, logger, {
-    chatDebug: chat,
+  const options = {
+    chatDebug: chat && !rehearsal,
     testProvider: {
-      verify: (alias, password) => {
+      verify: (alias: string, password: string) => {
         const user = accounts.get(alias);
         return Promise.resolve(user?.password === password ? user.id : null);
       },
     },
+  };
+  const container = await createContainer({ ...config, NODE_ENV: 'test' }, logger, {
+    ...options,
+    ...(rehearsal && { db: rehearsal.db }),
   });
   const { players, identities, accounts: profiles } = container.repositories;
   const key = config.LOGIN_ID_HMAC_KEY;
-  async function provision(idNumber: string, password: string, role: UserRole, firstLogin = false) {
+  async function provision(
+    idNumber: string,
+    password: string,
+    role: UserRole,
+    firstLogin = false,
+    id: string = randomUUID(),
+  ) {
     if (!key) throw new Error('Local login is missing its generated key');
-    const id = randomUUID();
     const authAlias = id + '@local.beesafe.example';
     await players.findOrCreate(id);
     await profiles.save({
@@ -114,24 +158,41 @@ export async function startLocalLogin(
   }
   const student = await provision(DEMO_LOGIN_IDS.student, 'beesafe-local', 'student');
   const teacher = await provision(DEMO_LOGIN_IDS.teacher, 'beesafe-local', 'teacher');
-  const { organizations, classes, memberships, assignments, units } = container.repositories;
+  const { organizations, classes, memberships, assignments } = container.repositories;
   const org = await organizations.create({ name: 'BeeSafe', type: 'program' });
-  const classroom = await classes.create({ name: 'כיתת הדמו', organizationId: org.id, academicYear: null });
+  const classroom = await classes.create({
+    name: 'כיתת הדמו',
+    organizationId: org.id,
+    academicYear: null,
+    ownerId: teacher.id,
+  });
   await memberships.join(classroom.id, student.id);
   await memberships.join(classroom.id, teacher.id);
   /** Assign the ready-made units to one local class without duplicating setup logic for test accounts. */
-  async function assignReadyUnits(classId: string) {
-    for (const { unit, createdBy } of await units.listForPlayer(teacher.id)) {
-      if (createdBy === null)
-        await assignments.createMany({
-          classIds: [classId],
-          unitId: unit.id,
-          assignedBy: teacher.id,
-          dueAt: null,
-        });
+  async function assignReadyUnits(classId: string, assignedBy = teacher.id) {
+    for (const unitId of container.readyUnitIds) {
+      await assignments.createMany({ classIds: [classId], unitId, assignedBy, dueAt: null });
+      /* A student's units come in the order they were assigned (assigned_at). PGlite's clock ticks in milliseconds, not
+         microseconds as Postgres's does, so in the rehearsal two quick assignments could share a time and come in any
+         order: a wait of a few milliseconds keeps them in the order of the units */
+      if (rehearsal) await new Promise((resolve) => setTimeout(resolve, 3));
     }
   }
   if (!emptyAssignments) await assignReadyUnits(classroom.id);
+  if (rehearsal) {
+    const { playerId, idNumber } = rehearsal.boardStudent;
+    const owner = await provision(REHEARSAL_TEACHER_ID, 'beesafe-local', 'teacher');
+    const boardStudent = await provision(idNumber, 'beesafe-local', 'student', false, playerId);
+    const rehearsalClass = await classes.create({
+      name: 'Rehearsal class',
+      organizationId: org.id,
+      academicYear: null,
+      ownerId: owner.id,
+    });
+    await memberships.join(rehearsalClass.id, boardStudent.id);
+    await memberships.join(rehearsalClass.id, owner.id);
+    await assignReadyUnits(rehearsalClass.id, owner.id);
+  }
   const launcher = express();
   if (config.NODE_ENV === 'test') {
     // Only the isolated Playwright launcher can create fresh, independent fictional accounts.
@@ -157,6 +218,7 @@ export async function startLocalLogin(
           name: 'Test class ' + id,
           organizationId: org.id,
           academicYear: null,
+          ownerId: teacher.id,
         });
         await memberships.join(fixtureClass.id, playerId);
         await memberships.join(fixtureClass.id, teacher.id);

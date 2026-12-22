@@ -8,7 +8,8 @@ import { queenb } from '../../content/he/queenb.ts';
 import { ARABIC } from '../../i18n/languages.ts';
 import { renderApp } from '../../test/render.tsx';
 import { server } from '../../test/server.ts';
-import { mockStudentApi } from '../../test/student-api.ts';
+import { phoneCaseOf } from '../../test/phone-cases.ts';
+import { mockStudentApi, READY_UNITS } from '../../test/student-api.ts';
 import { resetServerChat } from './server-chat.ts';
 
 /* Synthetic test messages only: none of her ready-made answers fits them */
@@ -40,7 +41,14 @@ function chatEndpoint(
 }
 
 async function openChat(path: string, lang?: typeof ARABIC) {
-  mockStudentApi({ player: { beeChosen: true } });
+  mockStudentApi({
+    player: { beeChosen: true },
+    units: READY_UNITS.map((view) =>
+      view.unit.id === 'stranger'
+        ? { ...view, unit: { ...view.unit, s1: phoneCaseOf('stranger', lang ?? 'he') } }
+        : view,
+    ),
+  });
   renderApp(path, lang ? { lang } : {});
   const user = userEvent.setup();
   await user.click(await screen.findByRole('button', { name: lang ? 'التحدّث مع QueenB' : 'לדבר עם QueenB' }));
@@ -336,7 +344,11 @@ test('with the chat on, a disclosure only the shared check finds goes to the ser
   expect(sent).toHaveLength(1);
   /* The hint was not used up: the next question for one gets the first */
   await say('רמז');
-  expect(await within(panel).findByText(queenb.hints[1][0] ?? '-', { exact: false })).toBeInTheDocument();
+  expect(
+    await within(panel).findByText(phoneCaseOf('stranger', 'he').hints?.[0] ?? queenb.hints[1][0] ?? '-', {
+      exact: false,
+    }),
+  ).toBeInTheDocument();
   expect(sent).toHaveLength(1);
 });
 
@@ -365,6 +377,10 @@ test('in Arabic too: a disclosure with a request for a hint goes to the server, 
   await within(panel).findByText(arabic.safety.danger.reply, { exact: false });
   expect(sent).toHaveLength(1);
   await say('تلميح');
-  expect(await within(panel).findByText(arabic.hints[1][0] ?? '-', { exact: false })).toBeInTheDocument();
+  expect(
+    await within(panel).findByText(phoneCaseOf('stranger', 'ar').hints?.[0] ?? arabic.hints[1][0] ?? '-', {
+      exact: false,
+    }),
+  ).toBeInTheDocument();
   expect(sent).toHaveLength(1);
 });

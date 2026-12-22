@@ -27,17 +27,25 @@ import {
 import type { Account } from '../education.ts';
 import { validEducation } from './education-integrity.ts';
 
-/** A unit as saved. Its content is read as plain JSON: the units repository upgrades and checks it */
+/** A saved unit row. The units repository validates its JSON against the current unit template when reading it. */
 export interface UnitRow {
   id: string;
   unit: JsonRecord;
   createdBy: string;
   createdAt: string;
+  document?:
+    | {
+        updatedAt: string;
+        revision: string;
+        source: 'teacher' | 'ai';
+        status: 'draft' | 'review' | 'approved';
+      }
+    | undefined;
 }
 
 export interface LocalData extends z.infer<z.ZodObject<typeof educationFields>> {
   /** The version of this shape. Raise it, with a way to read the old shape, when the shape changes */
-  format: 3;
+  format: 4;
   players: Player[];
   units: UnitRow[];
   stageScores: StageScore[];
@@ -48,7 +56,7 @@ export interface LocalData extends z.infer<z.ZodObject<typeof educationFields>> 
 }
 
 export const emptyData = (): LocalData => ({
-  format: 3,
+  format: 4,
   accounts: [],
   identities: [],
   organizations: [],
@@ -68,9 +76,17 @@ const unitRowSchema = z.strictObject({
   unit: z.record(z.string(), z.unknown()),
   createdBy: z.string(),
   createdAt: dateTime,
+  document: z
+    .strictObject({
+      updatedAt: dateTime,
+      revision: z.string(),
+      source: z.enum(['teacher', 'ai']),
+      status: z.enum(['draft', 'review', 'approved']),
+    })
+    .optional(),
 }) satisfies z.ZodType<UnitRow>;
 
-const legacySchema = z.strictObject({
+const format2Schema = z.strictObject({
   format: z.literal(2),
   players: z.array(playerSchema),
   units: z.array(unitRowSchema),
@@ -80,8 +96,8 @@ const legacySchema = z.strictObject({
   feedReactions: z.array(feedReactionSchema),
 });
 
-export const localDataSchema = legacySchema
-  .extend({ format: z.literal(3), ...educationFields })
+export const localDataSchema = format2Schema
+  .extend({ format: z.literal(4), ...educationFields })
   .refine(validEducation, 'Invalid education references or duplicate records') satisfies z.ZodType<LocalData>;
 
 export function inactiveAccount(player: Player): Account {
@@ -116,16 +132,47 @@ function upgradeStages(json: unknown): unknown {
   };
 }
 
+/**
+ * Format 3 → 4 (2026-12-19): every class has an owner, its one active member who is a teacher, as the database
+ * migration fills it. A class with none or several stops the upgrade: an owner is never picked
+ */
+function addClassOwners(json: unknown): unknown {
+  if (!isRecord(json) || json.format !== 3) return json;
+  const { accounts, classes, memberships } = json;
+  if (!Array.isArray(accounts) || !Array.isArray(classes) || !Array.isArray(memberships)) return json;
+  const teachers = new Set(
+    accounts.filter(isRecord).flatMap((row) => (row.role === 'teacher' ? [row.playerId] : [])),
+  );
+  const unclear: string[] = [];
+  const owned = classes.map((classroom: unknown) => {
+    if (!isRecord(classroom)) return classroom;
+    const owners = memberships
+      .filter(isRecord)
+      .filter((row) => row.classId === classroom.id && row.leftAt === null && teachers.has(row.playerId));
+    if (owners.length !== 1)
+      unclear.push(`${JSON.stringify(classroom.id)} (${String(owners.length)} teachers)`);
+    return { ...classroom, ownerId: owners[0]?.playerId };
+  });
+  if (unclear.length)
+    throw new InvalidDataError(`Each class needs exactly one active teacher: ${unclear.join(', ')}`);
+  return { ...json, format: 4, classes: owned };
+}
+
 /** Validate the old shape before adding collections so unknown fields cannot be silently overwritten. */
-export function upgradeData(json: unknown): unknown {
+function addEducation(json: unknown): unknown {
   const old = upgradeStages(json);
   if (!isRecord(old) || old.format !== 2) return old;
-  const parsed = legacySchema.safeParse(old);
+  const parsed = format2Schema.safeParse(old);
   if (!parsed.success)
     throw new InvalidDataError(
       'Legacy file is not in the shape the store keeps: ' + z.prettifyError(parsed.error),
     );
   return { ...emptyData(), ...parsed.data, format: 3, accounts: parsed.data.players.map(inactiveAccount) };
+}
+
+/** An older file as the current format, one version at a time */
+export function upgradeData(json: unknown): unknown {
+  return addClassOwners(addEducation(json));
 }
 
 /** Data that is not in the shape of LocalData, so it is never saved, and never read as if it were */

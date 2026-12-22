@@ -38,7 +38,7 @@ export const queenb: QueenBLines = {
     1: 'בואי נחקור יחד את הטלפון. כל רמז חשוב!',
     2: 'ברוכה הבאה לממלכה שלי! עזרי לי לזהות מי שולח מה.',
     3: 'מכונת הזמן מוכנה. בואי נתפוס את סימני האזהרה בזמן!',
-    4: 'חברה צריכה אותך. עיניים פתוחות!',
+    4: 'מישהו מהכיתה צריך עזרה. עיניים פתוחות!',
   },
   /* At the end of a stage, by its stars. A stage without stars uses twoStars */
   stageEndings: {
@@ -57,18 +57,10 @@ export const queenb: QueenBLines = {
     other: ['{greeting} איזה כיף שחזרת.', 'יש לי בגדים חדשים בארון שמחכים לך.'],
   },
 
-  /* For a unit in the template: the opening of stage 4 (the friend can be a boy or a girl), and the hints when the
-     unit has none for a stage. The hints below are written for the unit "stranger" */
-  otherUnits: {
-    stageOpenings: { 4: 'מישהו מהכיתה צריך עזרה. עיניים פתוחות!' },
-    hints: guides.hints.template,
-  },
   stageFinished: 'סיימת שלב! אני כל כך גאה בך.',
   /* After a right answer, now and then */
   praise: ['יש!', 'בדיוק ככה!', 'איזו עין חדה!', 'אלופה!'],
-  /* Hints by stage number. A hint leads the thinking and does not give the answer. 'stage-4' is for that page, and
-     comes before the one of its number */
-  hints: guides.hints.rich,
+  hints: guides.hints,
 
   /* ===== The chat ===== */
   welcome: {

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { beeKingdom } from '../../../content/he/bee-kingdom.ts';
 import { landOn, onlyCreature, touchFromSide } from '../../../test/kingdom-moves.ts';
 import { renderApp } from '../../../test/render.tsx';
+import { beeKingdomOf } from '../../../test/bee-kingdoms.ts';
 import { mockStudentApi, type StudentApiOptions } from '../../../test/student-api.ts';
 import { KingdomGame } from './kingdom-game.ts';
 import type { TruthLens } from './truth-lens.ts';
@@ -186,7 +187,13 @@ test('the nearest message shows over its creature; under the lens, its warning s
   await toMap(user);
   const game = await playWorld(user);
   inGame(() => {
-    onlyCreature(game, 6, { from: 'מנהל המשחק', text: 'שלחו לי את הסיסמה שלכם', flag: true });
+    onlyCreature(game, 6, {
+      from: 'מנהל המשחק',
+      text: 'שלחו לי את הסיסמה שלכם',
+      flag: true,
+      sign: 'בקשת סיסמה',
+      words: 'הסיסמה',
+    });
   });
   /* The lens away from the bubble (jsdom puts every box at 0, 0) */
   fireEvent.pointerMove(screen.getByRole('img', { name: 'משחק הדבורה' }), { clientX: 900, clientY: 500 });
@@ -199,7 +206,8 @@ test('the nearest message shows over its creature; under the lens, its warning s
   fireEvent.pointerMove(screen.getByRole('img', { name: 'משחק הדבורה' }), { clientX: 0, clientY: 0 });
   await run(100);
   expect(bubble).toHaveClass('scan');
-  expect(bubble?.querySelector('mark')).toHaveTextContent('סיסמה');
+  expect(bubble?.querySelector('mark')).toHaveTextContent('הסיסמה');
+  expect(bubble?.querySelector('.finds')).toHaveTextContent('בקשת סיסמה');
   expect(bubble?.querySelector('.finds')).not.toHaveTextContent(/לא מצא/);
 });
 
@@ -292,8 +300,30 @@ test('a unit in the template plays its own messages, and its city opens with the
   await user.click(screen.getByRole('button', { name: 'העולם הקודם' }));
   const game = await playWorld(user);
   expect(game.world).toBe(1);
-  expect(screen.getByText(beeKingdom.otherUnits.cityIntro.title, { selector: '.msg b' })).toBeInTheDocument();
+  expect(screen.getByText(beeKingdom.cityIntro.title, { selector: '.msg b' })).toBeInTheDocument();
   expect(game.creatures.every((creature) => creature.message.text.startsWith('הודעה רגילה'))).toBe(true);
+});
+
+test('another topic, only in data: the same game plays its messages, its own opening for the city, and its lesson', async () => {
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+  const s2 = beeKingdomOf('missing-package', 'he');
+  await toMap(user, { player: { allStagesOpen: true } }, 'missing-package');
+  await user.click(screen.getByRole('button', { name: 'העולם הקודם' }));
+  await user.click(screen.getByRole('button', { name: 'העולם הקודם' }));
+  const game = await playWorld(user);
+  expect(game.world).toBe(1);
+  /* The city's own line: the game's title, the unit's text */
+  expect(screen.getByText(CITY.intro.title, { selector: '.msg b' })).toBeInTheDocument();
+  expect(screen.getByText(s2.worlds?.[0]?.opening ?? '')).toBeInTheDocument();
+  const own = new Set((s2.messages ?? []).map(({ text }) => text));
+  expect(game.creatures.length).toBeGreaterThan(0);
+  expect(game.creatures.every((creature) => own.has(creature.message.text))).toBe(true);
+  /* Nothing of Noa's story is in it */
+  expect(game.creatures.some((creature) => creature.message.text.includes('דני'))).toBe(false);
+
+  reachHive(game);
+  await user.click(await screen.findByRole('button', { name: 'לסיכום השלב' }));
+  expect(await screen.findByText(s2.lesson ?? '')).toBeInTheDocument();
 });
 
 test('without WebGL the screen says so, and the game says it when it starts', async () => {
@@ -302,4 +332,23 @@ test('without WebGL the screen says so, and the game says it when it starts', as
   await toMap(user);
   expect(screen.getByText('הדפדפן הזה לא תומך בתלת־ממד.')).toBeInTheDocument();
   expect(screen.getByText('אין תלת־ממד')).toBeInTheDocument();
+});
+
+test('"how to play" stops the world and lets go of the keys; it goes on when it closes', async () => {
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+  await toMap(user);
+  const game = await playWorld(user);
+  fireEvent.keyDown(document, { key: 'ArrowRight' });
+  await run(200);
+  await user.click(screen.getByRole('button', { name: 'איך משחקים' }));
+  const { t } = game;
+  const { x } = game.player;
+  await run(3000);
+  expect(game.t).toBe(t);
+  expect(game.player.x).toBe(x);
+  await user.click(screen.getByRole('button', { name: 'הבנתי' }));
+  await run(200);
+  expect(game.t).toBeGreaterThan(t);
+  /* No jump over the time it stood */
+  expect(game.t - t).toBeLessThan(30);
 });

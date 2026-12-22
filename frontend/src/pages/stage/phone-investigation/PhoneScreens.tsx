@@ -1,22 +1,22 @@
+import type { AppId } from '@beesafe/shared';
 import { m } from 'motion/react';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CaseAppId, CaseCall, CaseThread, PhoneInvestigationText } from '../../../content/types.ts';
+import type { CaseCall, CaseThread, PhoneView } from '../../../content/types.ts';
 import { APP_COLORS, APP_ICONS, calendarIcon } from './app-icons.tsx';
 import { Visual, type StoryPictures } from './art.tsx';
-import { CHART_HOURS, itemId, PHOTO_YEAR, threadPhoto } from './case-items.ts';
+import { CHART_HOURS, PHOTO_YEAR, threadPhoto } from './case-items.ts';
 import { Collectible } from './Collectible.tsx';
 import type { Screen } from './collect-context.ts';
 
 /* The screens of Noa's phone */
 
 export interface ScreenProps {
-  story: PhoneInvestigationText;
+  story: PhoneView;
   go: (screen: Screen) => void;
 }
 
-const appName = (story: PhoneInvestigationText, id: CaseAppId) =>
-  story.apps.find((app) => app.id === id)?.name ?? '';
+const appName = (story: PhoneView, id: AppId) => story.apps.find((app) => app.id === id)?.name ?? '';
 
 export function AppBar({
   title,
@@ -106,22 +106,12 @@ export function GoButton({
   );
 }
 
-export const TileLink = ({
-  id,
-  label,
-  to,
-  go,
-}: {
-  id: string;
-  label: string;
-  to: Screen;
-  go: (screen: Screen) => void;
-}) => (
-  <Collectible id={id} className="tile tile-link">
+export const TileLink = ({ label, to, go }: { label: string; to: Screen; go: (screen: Screen) => void }) => (
+  <div className="tile tile-link">
     <GoButton to={to} go={go}>
       {label} ›
     </GoButton>
-  </Collectible>
+  </div>
 );
 
 /** A row with a title, a line under it and a time */
@@ -153,9 +143,9 @@ const ICON_TAP = { scale: 0.9 };
 
 export function HomeScreen({ story, go }: ScreenProps) {
   /* The calendar's icon shows today, as on a real phone */
-  const today = Number(story.calendar.today.slice(8));
+  const today = Number(story.calendar?.today.slice(8) ?? 0);
   /* Each app's flat colour (APP_COLORS), the same as on the board's cards */
-  const icon = (id: CaseAppId, order: number) => (
+  const icon = (id: AppId, order: number) => (
     <m.span
       className="icon"
       style={{ background: APP_COLORS[id] }}
@@ -201,14 +191,14 @@ export function MessagesApp({ story, go, arg }: ScreenProps & { arg?: string | u
     return (
       <>
         <AppBar
-          title={appName(story, 'msgs')}
+          title={appName(story, 'messages')}
           subtitle={t('phoneInvestigation.phone.threads', { count: story.threads.length })}
           go={go}
         />
         <div className="list">
           {story.threads.map((row) => (
-            <Collectible key={row.id} id={itemId.threadRow(row.id)} className="list-row">
-              <GoButton to={{ app: 'msgs', arg: row.id }} go={go} className="list-link">
+            <Collectible key={row.id} className="list-row">
+              <GoButton to={{ app: 'messages', arg: row.id }} go={go} className="list-link">
                 <Avatar thread={row} pictures={story} />
                 <span className="main">
                   <b>{row.name}</b>
@@ -229,20 +219,16 @@ export function MessagesApp({ story, go, arg }: ScreenProps & { arg?: string | u
       <AppBar
         title={thread.name}
         subtitle={thread.status}
-        back="msgs"
+        back="messages"
         avatar={<Avatar thread={thread} pictures={story} />}
         go={go}
       />
       <div className="chat">
-        {thread.days.map(({ date, messages }, day) => (
+        {thread.days.map(({ date, messages }) => (
           <Fragment key={date}>
             <span className="day">{date}</span>
-            {messages.map(({ text, time, mine }, message) => (
-              <Collectible
-                key={`${time} ${text}`}
-                id={itemId.message(thread.id, day, message)}
-                className={mine ? 'msg me' : 'msg'}
-              >
+            {messages.map(({ id, text, time, mine }) => (
+              <Collectible key={id} id={id} className={mine ? 'msg me' : 'msg'}>
                 {text}
                 <time>{time}</time>
               </Collectible>
@@ -252,7 +238,7 @@ export function MessagesApp({ story, go, arg }: ScreenProps & { arg?: string | u
       </div>
       {thread.draft && (
         <div className="composer">
-          <Collectible id={itemId.draft(thread.id)} className="draft">
+          <Collectible id={thread.draft.id} className="draft">
             <small>{t('phoneInvestigation.phone.draft')}</small>
             {thread.draft.text}
           </Collectible>
@@ -265,39 +251,31 @@ export function MessagesApp({ story, go, arg }: ScreenProps & { arg?: string | u
   );
 }
 
-/** The inbox, newest first, and an email opened (arg = its place in the story's mail) */
+/** The inbox, newest first, and an email opened (arg = its id) */
 export function MailApp({ story, go, arg }: ScreenProps & { arg?: string | undefined }) {
   const { t } = useTranslation();
   const { mail } = story.records;
-  const index = arg === undefined || arg === '' ? -1 : Number(arg);
-  const email = mail[index];
+  const email = mail.find(({ id }) => id === arg);
   if (!email)
     return (
       <>
         <AppBar title={appName(story, 'mail')} subtitle={t('phoneInvestigation.phone.inbox')} go={go} />
         <div className="list">
-          {mail
-            .map((each, place) => ({ ...each, place }))
-            .reverse()
-            .map(({ from, subject, date, body, unread, place }) => (
-              <Collectible
-                key={place}
-                id={itemId.mailRow(place)}
-                className={unread ? 'list-row mail-row unread' : 'list-row mail-row'}
-              >
-                <GoButton to={{ app: 'mail', arg: String(place) }} go={go} className="list-link">
-                  <span className="ava">{from.charAt(0)}</span>
-                  <span className="main">
-                    <span className="mail-top">
-                      <b>{from}</b>
-                      <time>{date}</time>
-                    </span>
-                    <span className="subject">{subject}</span>
-                    <small>{body.join(' ')}</small>
+          {mail.toReversed().map(({ id, from, subject, date, body, unread }) => (
+            <Collectible key={id} className={unread ? 'list-row mail-row unread' : 'list-row mail-row'}>
+              <GoButton to={{ app: 'mail', arg: id }} go={go} className="list-link">
+                <span className="ava">{from.charAt(0)}</span>
+                <span className="main">
+                  <span className="mail-top">
+                    <b>{from}</b>
+                    <time>{date}</time>
                   </span>
-                </GoButton>
-              </Collectible>
-            ))}
+                  <span className="subject">{subject}</span>
+                  <small>{body.join(' ')}</small>
+                </span>
+              </GoButton>
+            </Collectible>
+          ))}
         </div>
       </>
     );
@@ -309,7 +287,7 @@ export function MailApp({ story, go, arg }: ScreenProps & { arg?: string | undef
         back="mail"
         go={go}
       />
-      <Collectible id={itemId.mail(index)} className="mail">
+      <Collectible id={email.id} className="mail">
         <h2>{email.subject}</h2>
         <div className="mail-from">
           <span className="ava">{email.from.charAt(0)}</span>
@@ -340,10 +318,7 @@ const CALL_ARROW: Record<CaseCall['kind'], string> = {
 export function CallsApp({ story, go }: ScreenProps) {
   const { t } = useTranslation();
   const [missedOnly, setMissedOnly] = useState(false);
-  /* Each call with its place in the story's calls, which is its ID */
-  const calls = story.records.calls
-    .map((call, index) => ({ call, index }))
-    .filter(({ call }) => !missedOnly || call.kind === 'missed');
+  const calls = story.records.calls.filter((call) => !missedOnly || call.kind === 'missed');
   return (
     <>
       <AppBar title={appName(story, 'calls')} go={go} />
@@ -362,29 +337,34 @@ export function CallsApp({ story, go }: ScreenProps) {
         ))}
       </div>
       <ul className="list calls">
-        {calls.map(({ call: { thread: threadId, kind, date, time }, index }) => {
+        {calls.map(({ id, thread: threadId, name, kind, date, time }) => {
+          /* The chat of the person gives the picture and the name; with no chat, the call's own name and an initial */
           const thread = story.threads.find(({ id }) => id === threadId);
           return (
-            thread && (
-              <li key={index}>
-                <Collectible id={itemId.call(index)} className={`list-row call ${kind}`}>
+            <li key={id}>
+              <Collectible id={id} className={`list-row call ${kind}`}>
+                {thread ? (
                   <Avatar thread={thread} pictures={story} />
-                  <span className="main">
-                    <b>{thread.name}</b>
-                    <small>
-                      <svg className="call-arrow" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d={CALL_ARROW[kind]} />
-                      </svg>
-                      {t(`phoneInvestigation.phone.call.${kind}`)}
-                    </small>
+                ) : (
+                  <span className="ava" style={{ background: 'var(--pink-strong)' }}>
+                    {Array.from(name)[0] ?? ''}
                   </span>
-                  <span className="side">
-                    <time>{date}</time>
-                    <time>{time}</time>
-                  </span>
-                </Collectible>
-              </li>
-            )
+                )}
+                <span className="main">
+                  <b>{thread?.name ?? name}</b>
+                  <small>
+                    <svg className="call-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={CALL_ARROW[kind]} />
+                    </svg>
+                    {t(`phoneInvestigation.phone.call.${kind}`)}
+                  </small>
+                </span>
+                <span className="side">
+                  <time>{date}</time>
+                  <time>{time}</time>
+                </span>
+              </Collectible>
+            </li>
           );
         })}
       </ul>
@@ -394,8 +374,7 @@ export function CallsApp({ story, go }: ScreenProps) {
 
 export function GalleryApp({ story, go, arg }: ScreenProps & { arg?: string | undefined }) {
   const { t } = useTranslation();
-  const index = arg === undefined || arg === '' ? -1 : Number(arg);
-  const photo = story.photos[index];
+  const photo = story.photos.find(({ id }) => id === arg);
   if (!photo)
     return (
       <>
@@ -405,12 +384,12 @@ export function GalleryApp({ story, go, arg }: ScreenProps & { arg?: string | un
           go={go}
         />
         <div className="gallery">
-          {story.photos.map(({ title, art }, each) => (
-            <Collectible key={title} id={itemId.shot(each)} className="shot">
-              <GoButton to={{ app: 'gallery', arg: String(each) }} go={go} label={title}>
+          {story.photos.map(({ id, title, art }) => (
+            <div key={id} className="shot">
+              <GoButton to={{ app: 'gallery', arg: id }} go={go} label={title}>
                 <Visual name={art} pictures={story} />
               </GoButton>
-            </Collectible>
+            </div>
           ))}
         </div>
       </>
@@ -419,10 +398,10 @@ export function GalleryApp({ story, go, arg }: ScreenProps & { arg?: string | un
   return (
     <>
       <AppBar title={title} subtitle={date} back="gallery" go={go} />
-      <Collectible id={itemId.photo(index, 'picture')} className="photo">
+      <Collectible id={photo.id} className="photo">
         <Visual name={art} pictures={story} />
       </Collectible>
-      <Collectible id={itemId.photo(index, 'details')} className="meta">
+      <Collectible className="meta">
         <div>
           <span>{t('phoneInvestigation.phone.taken')}</span>
           <b dir="ltr">{`${date}.${PHOTO_YEAR}`}</b>
@@ -453,7 +432,7 @@ export function NotesApp({ story, go, arg }: ScreenProps & { arg?: string | unde
         />
         <div className="list">
           {story.notes.map(({ id, name, preview }) => (
-            <Collectible key={id} id={itemId.noteRow(id)} className="list-row">
+            <Collectible key={id} className="list-row">
               <GoButton to={{ app: 'notes', arg: id }} go={go} className="list-link">
                 <span className="main">
                   <b>{name}</b>
@@ -469,8 +448,8 @@ export function NotesApp({ story, go, arg }: ScreenProps & { arg?: string | unde
     <>
       <AppBar title={note.name} back="notes" go={go} />
       <div className="note">
-        {note.entries.map(({ date, text }, entry) => (
-          <Collectible key={text} id={itemId.noteEntry(note.id, entry)} className="note-entry">
+        {note.entries.map(({ id, date, text }) => (
+          <Collectible key={id} id={id} className="note-entry">
             {date && <b>{date}</b>}
             {text}
           </Collectible>
@@ -484,14 +463,18 @@ export function BrowserApp({ story, go }: ScreenProps) {
   const { t } = useTranslation();
   return (
     <>
-      <AppBar title={appName(story, 'web')} subtitle={t('phoneInvestigation.phone.searchHistory')} go={go} />
+      <AppBar
+        title={appName(story, 'browser')}
+        subtitle={t('phoneInvestigation.phone.searchHistory')}
+        go={go}
+      />
       <div className="list">
-        {story.webHistory.map(({ query, time }, index) => (
+        {story.webHistory.map(({ id, query, time, site }) => (
           <ListRow
-            key={query}
-            id={itemId.search(index)}
+            key={id}
+            id={id}
             title={query}
-            subtitle={t('phoneInvestigation.phone.searchSource')}
+            subtitle={site ?? t('phoneInvestigation.phone.searchSource')}
             time={time}
           />
         ))}
@@ -502,18 +485,23 @@ export function BrowserApp({ story, go }: ScreenProps) {
 
 export function ScreenTimeApp({ story, go }: ScreenProps) {
   const { t } = useTranslation();
-  const { dailyAverage, change, hourlyUse, nightHours, mostUsed } = story.screenTime;
-  const peak = Math.max(...hourlyUse);
+  if (!story.screenTime) return <AppBar title={appName(story, 'screen-time')} go={go} />;
+  const { id, dailyAverage, change, hourlyUse, nightHours, mostUsed } = story.screenTime;
+  const peak = Math.max(1, ...hourlyUse);
   return (
     <>
-      <AppBar title={appName(story, 'time')} subtitle={t('phoneInvestigation.phone.thisWeek')} go={go} />
+      <AppBar
+        title={appName(story, 'screen-time')}
+        subtitle={t('phoneInvestigation.phone.thisWeek')}
+        go={go}
+      />
       <div className="pad">
-        <Collectible id={itemId.screenTime('average')} className="tile">
+        <Collectible className="tile">
           <small>{t('phoneInvestigation.phone.dailyAverage')}</small>
           <b className="big-number">{dailyAverage}</b>
           <small>{change}</small>
         </Collectible>
-        <Collectible id={itemId.screenTime('chart')} className="tile">
+        <Collectible id={id} className="tile">
           <small>{t('phoneInvestigation.phone.useByHour')}</small>
           <div className="chart">
             {hourlyUse.map((use, hour) => (
@@ -532,7 +520,7 @@ export function ScreenTimeApp({ story, go }: ScreenProps) {
             ))}
           </div>
         </Collectible>
-        <Collectible id={itemId.screenTime('mostUsed')} className="tile">
+        <Collectible className="tile">
           <small>{t('phoneInvestigation.phone.mostUsed')}</small>
           <b>{mostUsed}</b>
         </Collectible>
@@ -547,11 +535,11 @@ export function SettingsApp({ story, go }: ScreenProps) {
     <>
       <AppBar title={appName(story, 'settings')} subtitle={t('phoneInvestigation.phone.privacy')} go={go} />
       <div className="list">
-        {story.settings.map(({ title, rows }, section) => (
+        {story.settings.map(({ title, rows }) => (
           <Fragment key={title}>
             <div className="section-title">{title}</div>
-            {rows.map((row, index) => (
-              <Collectible key={row.title} id={itemId.setting(section, index)} className="list-row">
+            {rows.map((row) => (
+              <Collectible key={row.title} className="list-row">
                 <span className="main">
                   <b>{row.title}</b>
                   <small>{row.detail}</small>

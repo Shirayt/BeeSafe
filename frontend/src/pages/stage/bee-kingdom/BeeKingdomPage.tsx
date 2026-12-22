@@ -64,13 +64,14 @@ type Screen = { kind: 'map' } | { kind: 'play' } | { kind: 'over' } | { kind: 'c
  * block its message, or touches it from the side to let it in; the truth lens shows a message's warning signs.
  * Four worlds on a map, each opened by the one before, the last with the cloud of messages
  */
-export function BeeKingdomPage({ unit, stage }: StagePageProps) {
+export function BeeKingdomPage({ unit, stage, beeKingdom }: StagePageProps) {
   const { t } = useTranslation();
   usePageStyles(SHEETS);
   const { data: content, lang: contentLang } = useContent('beeKingdom');
   const lang = useLangAttributes(contentLang);
-  const plan = useMemo(() => kingdomPlanFor(unit, content), [unit, content]);
-  const messagesLang = useLangAttributes(plan.ownMessages ? unit.lang : contentLang);
+  const plan = useMemo(() => kingdomPlanFor(beeKingdom, content), [beeKingdom, content]);
+  /* The messages are the unit's, in its language */
+  const messagesLang = useLangAttributes(unit.lang);
   const lessonLang = useLangAttributes(plan.ownLesson ? unit.lang : contentLang);
   const sound = useSound();
   const timeouts = useTimeouts();
@@ -82,6 +83,7 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
   const finished = finishedWorlds(savedWorlds?.value);
   const allOpen = player.allStagesOpen;
 
+  const [helpOpen, setHelpOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('brief');
   const [level, setLevel] = useState<Level>('easy');
   const [screen, setScreen] = useState<Screen>({ kind: 'map' });
@@ -254,13 +256,8 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
   }, [game, plan]);
 
   const scanOf = useCallback(
-    (message: KingdomMessage) =>
-      scanMessage(message, {
-        warningSigns: content.warningSigns,
-        impersonationSign: content.impersonationSign,
-        ownMessages: plan.ownMessages,
-      }),
-    [content, plan],
+    (message: KingdomMessage) => scanMessage(message, { impersonationSign: content.impersonationSign }),
+    [content],
   );
 
   /* ===== The map and the worlds ===== */
@@ -328,11 +325,10 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
   return (
     <>
       <title>{t('beeKingdom.pageTitle')}</title>
-      <StageHeader unit={unit} stage={stage} xp={xp} />
+      <StageHeader unit={unit} stage={stage} xp={xp} onHelp={setHelpOpen} />
       <main className="stage">
         {phase === 'brief' && (
           <KingdomBrief
-            unit={unit}
             stage={stage}
             text={content.brief}
             lang={lang}
@@ -349,6 +345,7 @@ export function BeeKingdomPage({ unit, stage }: StagePageProps) {
               game={game}
               lens={lens}
               shown={phase === 'game'}
+              paused={helpOpen}
               chosen={chosen}
               finished={finished}
               allOpen={allOpen}

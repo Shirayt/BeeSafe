@@ -1,9 +1,11 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { CaseHighlight } from '../../../content/types.ts';
-import { phoneInvestigation as story } from '../../../content/he/phone-investigation.ts';
+import { phoneViewOf } from '../../../test/phone-cases.ts';
 import { renderWithProviders } from '../../../test/render.tsx';
 import { StoryViewer } from './StoryViewer.tsx';
+
+const story = phoneViewOf('stranger', 'he');
 
 /* A highlight of a future case, with more than one story */
 const HIGHLIGHT: CaseHighlight = {

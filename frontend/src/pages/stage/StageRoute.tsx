@@ -1,9 +1,11 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { lazy, useMemo, type ComponentType, type LazyExoticComponent } from 'react';
 import { useParams } from 'react-router';
 import { unitQuery } from '../../api/units.ts';
 import { useContentLang } from '../../i18n/content-lang.ts';
 import { useUnitContent } from '../../content/unit-content.ts';
+import { stagesOfUnitV5 } from '../../content/unit-v5.ts';
+import { StageLinesContext } from './kit/stage-lines.ts';
 import { useBuddyStagePlace } from '../../queenb/buddy/use-buddy.ts';
 import { parseStageNumber, stagePageFor, type StagePageId } from './stage-pages.ts';
 import type { StagePageProps } from './stage-page-props.ts';
@@ -12,12 +14,6 @@ import type { StagePageProps } from './stage-page-props.ts';
 const STAGE_PAGES: Record<StagePageId, LazyExoticComponent<ComponentType<StagePageProps>>> = {
   'phone-investigation': lazy(async () => ({
     default: (await import('./phone-investigation/PhoneInvestigationPage.tsx')).PhoneInvestigationPage,
-  })),
-  'phone-feed': lazy(async () => ({
-    default: (await import('./phone-feed/PhoneFeedPage.tsx')).PhoneFeedPage,
-  })),
-  'phone-generic': lazy(async () => ({
-    default: (await import('./phone-generic/PhoneGenericPage.tsx')).PhoneGenericPage,
   })),
   'bee-kingdom': lazy(async () => ({
     default: (await import('./bee-kingdom/BeeKingdomPage.tsx')).BeeKingdomPage,
@@ -45,8 +41,27 @@ export function StageRoute() {
   const lang = useContentLang();
   const { data } = useSuspenseQuery(unitQuery(unitId, lang));
   const unit = useUnitContent(data);
-  /* QueenB's bee is in every stage; the time machine runs at its own pace, so she gives no hint there */
-  useBuddyStagePlace(unit, stage, stage !== TIME_MACHINE_STAGE);
-  const StagePage = STAGE_PAGES[stagePageFor(stage, unit)];
-  return <StagePage unit={unit} stage={stage} />;
+  // The game and QueenB must read the same stage data.
+  const { stages, stageLines } = useMemo(() => {
+    const stages = stagesOfUnitV5(unit);
+    return {
+      stages,
+      stageLines: [stages.phoneCase, stages.beeKingdom, stages.timeMachine, stages.swarm][stage - 1],
+    };
+  }, [stage, unit]);
+  useBuddyStagePlace(stage, unitId, stageLines, stage !== TIME_MACHINE_STAGE);
+  const StagePage = STAGE_PAGES[stagePageFor(stage)];
+  const { phoneCase, beeKingdom, timeMachine, swarm } = stages;
+  return (
+    <StageLinesContext value={stageLines}>
+      <StagePage
+        unit={unit}
+        stage={stage}
+        phoneCase={phoneCase}
+        beeKingdom={beeKingdom}
+        timeMachine={timeMachine}
+        swarm={swarm}
+      />
+    </StageLinesContext>
+  );
 }

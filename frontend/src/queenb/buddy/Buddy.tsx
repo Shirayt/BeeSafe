@@ -105,7 +105,7 @@ export function Buddy() {
   const place = useSyncExternalStore(bus.subscribe, bus.getPlace);
   const [conversation, dispatch] = useReducer(conversationReducer, EMPTY_CONVERSATION);
   if (!place) return null;
-  const key = place.kind === 'stage' ? `stage-${String(place.stage)}` : place.kind;
+  const key = place.kind === 'stage' ? `stage-${place.unitId}-${String(place.stage)}` : place.kind;
   return <BuddyBee key={key} place={place} placeKey={key} conversation={conversation} dispatch={dispatch} />;
 }
 
@@ -120,7 +120,7 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
   const { t } = useTranslation();
   usePageStyles(SHEETS);
   const bus = useBuddyBus();
-  const { look, stats } = useBee();
+  const { look, stats, player } = useBee();
   const { data: lines, lang: linesLangCode } = useContent('queenb');
   const linesLang = useLangAttributes(linesLangCode);
   const { data: stages } = useContent('stages');
@@ -139,7 +139,7 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
 
   /* Detect in the active language and keep the reviewed default-language phrases as a fallback. */
   const words = safetyWordsFrom(lines, contentFor('queenb', DEFAULT_LANG).data);
-  const hints = place.kind === 'stage' ? hintsFor(place.unit, place.stage, lines) : undefined;
+  const hints = place.kind === 'stage' ? hintsFor(place.lines, place.stage, lines) : undefined;
   const where =
     stage !== null
       ? t('buddy.where.stage', { n: stage, name: stages[stage - 1]?.name ?? '' })
@@ -358,10 +358,12 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
     wasOpenRef.current = open;
   }, [open]);
 
-  /* ===== On a phone, in the header of a game, so she does not cover its buttons ===== */
+  /* ===== On a phone, in the header of a game or of the map, so she does not cover its buttons or the bee that goes
+     along the path. Not in the first visit, whose dialog covers the header ===== */
   const phone = usePhone();
   const slot = useSyncExternalStore(noop, findSlot);
-  const docked = stage !== null && DOCKED_STAGES.includes(stage) && phone && slot !== null;
+  const hasPlace = stage !== null ? DOCKED_STAGES.includes(stage) : place.kind === 'map' && player.beeChosen;
+  const docked = hasPlace && phone && slot !== null;
   useEffect(() => {
     if (!docked) return;
     document.documentElement.classList.add('bd-docked');

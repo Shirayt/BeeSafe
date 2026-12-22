@@ -6,8 +6,8 @@ import { mockStudentApi, score } from '../../../test/student-api.ts';
 import { resetMeasureTextForTests } from './measure-text.ts';
 import { LEVELS, SwarmGame } from './swarm-game.ts';
 
-/* The unit `stranger` is rich and has no s4: it plays the content's general set, with "החברה". The test unit
-   `bully` is in the template and brings its own friend, actions and lesson.
+/* The unit `stranger` (Noa's) plays its own Swarm: Maya, a girl, with her actions and lesson. `missing-package` plays
+   another topic's: Yuval, a boy. The test unit `bully` is in the template and brings its own friend, actions and lesson.
    The game runs on the screen's frames: here they are fake (16 ms each), and the chance is always 0.42 */
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -85,9 +85,11 @@ test('the brief: the scenario, the two parts with the friend, and the levels', a
   await open();
   expect(screen.getByRole('heading', { level: 2, name: 'יחד זה חזק יותר' })).toBeInTheDocument();
   expect(document.querySelector('#brief .qbb')).toBeInTheDocument();
-  expect(document.querySelector('#scen')).toHaveTextContent('חברה מהכיתה עוברת תקופה קשה ברשת');
-  expect(document.querySelector('#partA')).toHaveTextContent('נגעי בבועות שעוזרות להחברה');
-  expect(document.querySelector('#partB')).toHaveTextContent('2. להגיע אל החברה');
+  expect(document.querySelector('#scen')).toHaveTextContent('מאיה מהכיתה מדברת כבר כמה שבועות');
+  expect(document.querySelector('#partA')).toHaveTextContent('נגעי בבועות שעוזרות למאיה');
+  expect(document.querySelector('#partB')).toHaveTextContent('2. להגיע אל מאיה');
+  /* A girl: the second part is written for her */
+  expect(document.querySelector('#partB')).toHaveTextContent('עפים אליה');
   expect(screen.getByRole('button', { name: /רמה בסיסית/ })).toHaveTextContent(
     `בועות איטיות · פחות בועות שלא עוזרות · ${String(LEVELS.easy.seconds)} שניות`,
   );
@@ -209,7 +211,7 @@ test('the end: the friend comes when the time is over, QueenB flies to her, and 
   const user = userEvent.setup();
   const game = await startFlight(user, { hard: true });
   await run(LEVELS.hard.seconds * 1000 + 500);
-  expect(timeLeft()).toBe('אל החברה');
+  expect(timeLeft()).toBe('אל מאיה');
   expect(document.querySelector('#honeyBtn')).not.toBeVisible();
 
   await flyToFriend(game, 0);
@@ -239,6 +241,23 @@ test('play again: back to the ready card, with the time full and no bees', async
   expect(document.querySelector('#hSwarm')).toHaveTextContent('נחיל 0');
 });
 
+test('another topic, only in data: Missing Package plays its own boy, actions and lesson, and the texts for a boy', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  await open('missing-package');
+  expect(document.querySelector('#scen')).toHaveTextContent('יובל הזמין נעליים');
+  expect(document.querySelector('#partA')).toHaveTextContent('נגעי בבועות שעוזרות ליובל');
+  expect(document.querySelector('#partB')).toHaveTextContent('עפים אליו');
+  expect(document.querySelector('#brief')).not.toHaveTextContent('מאיה');
+  await user.click(screen.getByRole('button', { name: 'לעוף עם QueenB' }));
+  const go = vi.spyOn(SwarmGame.prototype, 'go');
+  await user.click(
+    within(await screen.findByRole('dialog', { name: 'מוכנה?' })).getByRole('button', { name: 'לעוף!' }),
+  );
+  await flyToFriend(() => currentGame(go), LEVELS.easy.seconds);
+  expect(document.querySelector('#end .key')).toHaveTextContent('מי שמבקש כסף בהודעה');
+});
+
 test('a unit in the template plays its own friend, actions and lesson', async () => {
   mockStudentApi({ player: { beeChosen: true } });
   const user = userEvent.setup();
@@ -254,4 +273,23 @@ test('a unit in the template plays its own friend, actions and lesson', async ()
   const end = document.querySelector<HTMLElement>('#end');
   expect(end?.querySelector('.key')).toHaveTextContent('שיעור על עזרה');
   expect(end?.querySelector('#lMore')).toHaveTextContent('לעזור');
+});
+
+test('"how to play" pauses the flight, and the pause stays when it closes, also with Escape', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  const user = userEvent.setup();
+  await startFlight(user);
+  await run(2000);
+  await user.click(screen.getByRole('button', { name: 'איך משחקים' }));
+  const before = timeLeft();
+  /* On the button: in a browser the focus cannot leave the modal dialog, and jsdom has none */
+  const close = screen.getByRole('button', { name: 'הבנתי' });
+  fireEvent.keyDown(close, { key: 'Escape', code: 'Escape' });
+  await user.click(close);
+  await run(3000);
+  expect(timeLeft()).toBe(before);
+  const paused = screen.getByRole('dialog', { name: 'הפסקה' });
+  await user.click(within(paused).getByRole('button', { name: 'להמשיך' }));
+  await run(3000);
+  expect(timeLeft()).not.toBe(before);
 });

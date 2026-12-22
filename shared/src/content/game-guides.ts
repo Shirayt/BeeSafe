@@ -3,11 +3,7 @@
  * name and goal, the game's instructions, and QueenB's hints. They hold no answer: a hint leads the thinking and
  * does not give it, so they are safe to show anyone, and to give QueenB's chat as context.
  *
- * They are here, and not in frontend/src/content/, so that the client and the server read the same texts. The
- * client's content sections take them from here (frontend/src/content/<lang>/), so nothing changed for a player.
- *
- * `rich` = the ready-made unit with pages of its own (`stranger`, isRichUnit); `template` = every other unit,
- * played in the template's pages; `feed` = stage 1 of the unit `feed`, which has a page of its own.
+ * Both the client and the server use these localized guides for v5 units.
  */
 import { DEFAULT_LANG } from '../languages.ts';
 import type { StageNumber } from '../model/progress.ts';
@@ -33,39 +29,17 @@ export type HowToPlayStep = TitledGuide;
 
 /** Each game's instructions, by its ID in STAGES */
 export interface GameInstructions {
-  evidence: {
-    /** The steps of the brief, for the rich unit */
-    rich: { steps: readonly string[] };
-    /** The brief's line, and the line next to the number of clues */
-    template: { instructions: string; mission: string };
-    feed: { mission: string };
-  };
-  sort: {
-    /** The brief, for every unit */
-    brief: TitledGuide;
-    /** The city's opening for a unit in the template when none of its messages pretends */
-    template: { cityIntro: TitledGuide };
-  };
-  'time-machine': {
-    /** The brief, for every unit */
-    brief: TitledGuide;
-  };
-  swarm: {
-    rich: { howToPlay: readonly [HowToPlayStep, HowToPlayStep] };
-    /** For a unit in the template, whose friend may be a boy or a girl */
-    template: { howToPlay: readonly [HowToPlayStep, HowToPlayStep] };
-  };
+  evidence: { steps: readonly string[] };
+  sort: { brief: TitledGuide };
+  'time-machine': { brief: TitledGuide };
+  swarm: { howToPlay: readonly [HowToPlayStep, HowToPlayStep] };
 }
 
 export interface GameGuides {
   /** In the order of STAGES */
   stages: readonly StageGuide[];
-  hints: {
-    /** The rich unit's hints, by stage; 'stage-4' is the page of that game and comes before the one of its number */
-    rich: Readonly<Record<StageNumber | 'stage-4', readonly string[]>>;
-    /** A unit in the template uses its own `sN.hints`, and these when it has none */
-    template: Readonly<Record<StageNumber, readonly string[]>>;
-  };
+  /** A unit’s own hints take precedence over these defaults. */
+  hints: Readonly<Record<StageNumber, readonly string[]>>;
   games: GameInstructions;
 }
 

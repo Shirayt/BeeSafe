@@ -1,18 +1,14 @@
 /** /api/units: the units the map shows, one unit, and saving a unit a teacher created */
-import type { StoredUnit } from '../model/unit-record.ts';
-import type { Unit } from '../unit/unit.generated.ts';
+import type { DraftCheckV5 } from '../unit/validate-draft-v5.ts';
+import type { UnitV5 } from '../unit/unit-v5.ts';
+
+/** Default unit for a teacher preview when no unit is selected. */
+export const DEFAULT_UNIT_ID = 'stranger';
 
 /** Class and deadline shown on a student's map, from an active assignment. */
 export interface UnitAssignmentSummary {
   className: string;
   dueAt: string | null;
-}
-
-/** A unit as the API sends it. `mine` = the player asking created it */
-export interface UnitView {
-  unit: StoredUnit;
-  mine: boolean;
-  assignment?: UnitAssignmentSummary;
 }
 
 /**
@@ -28,23 +24,38 @@ export interface ListUnitsQuery {
 export type UnitQuery = ListUnitsQuery;
 
 /**
- * For students, all currently assigned units. For teachers, ready-made units use the requested language or their
- * original content as fallback; owned units always stay in the language in which they were authored.
+ * POST /api/units/validate (teachers): checks a version 5 draft and saves nothing. The draft is content only: `id`, `n`,
+ * `demo` and `mine` are not the author's, and are reported as problems.
  */
-export interface ListUnitsResponse {
-  units: UnitView[];
-}
-
-/** GET /api/units/:unitId, and the answer to POST /api/units */
-export interface UnitResponse {
-  unit: UnitView;
+export interface ValidateUnitRequest {
+  unit: unknown;
 }
 
 /**
- * POST /api/units: a unit in the template. The fields the site fills (id, mine and the like) are ignored, and so
- * are fields the template does not have. A unit that does not fit is a 422 `invalid_unit`, with the problems of
- * problems() in `details`
+ * Always 200 when the check ran. `ok: false` lists the problems (each `{ path, code, params }`, as problemsV5 gives
+ * them); `advice` is only given for a draft with none
  */
-export interface CreateUnitRequest {
-  unit: Unit;
+export type ValidateUnitResponse = DraftCheckV5;
+
+/** The complete unit document. The owner receives the revision used to edit it. */
+export interface UnitViewV5 {
+  unit: UnitV5 & { id: string };
+  mine: boolean;
+  status?: 'draft' | 'review' | 'approved';
+  revision?: string;
+  assignment?: UnitAssignmentSummary;
+}
+
+/**
+ * POST /api/units/:unitId/publish on the version 5 server: the teacher publishes their draft, from the revision their page
+ * holds, so it can be assigned to their classes. It answers with the unit, now `approved` and read-only
+ */
+export interface PublishUnitRequest {
+  revision: string;
+}
+
+/** PUT /api/units/:unitId in the v5 API: the whole new document, and the revision it was edited from */
+export interface UpdateUnitRequest {
+  unit: unknown;
+  revision: string;
 }

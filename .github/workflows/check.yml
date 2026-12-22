@@ -34,7 +34,11 @@ jobs:
       - run: npm run check
 
   e2e:
-    # The whole app in a browser (Playwright): the client and the server together
+    name: e2e (${{ matrix.suite }})
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [test:e2e, test:e2e:rehearsal]
     runs-on: ubuntu-latest
     # One test at a time on GitHub's machine, and the 3D of stage 2 drawn in software
     timeout-minutes: 25
@@ -50,11 +54,11 @@ jobs:
       # The browser and the system libraries it needs, at the version @playwright/test asks for
       - run: npx playwright install --with-deps chromium
         working-directory: e2e
-      - run: npm run test:e2e
+      - run: npm run ${{ matrix.suite }}
       # What went wrong, to download from the run's page: the report and the traces of the retries
       - if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ strategy.job-index }}
           path: e2e/playwright-report/
           retention-days: 7

@@ -1,7 +1,7 @@
 /**
  * Builds what QueenB's chat knows of where the player is (GameContext). Everything comes from the server: the
- * unit through UnitsService, with the same access as every other read of it (a student only an assigned unit, a
- * teacher a ready-made one, their own, or one shared in the feed), the progress through ProgressService, and the
+ * unit through the v5 catalog, with the same access as every other read of it (a student only an assigned unit, a
+ * teacher a ready-made one or their own), the progress through ProgressService, and the
  * texts about the games from the shared guides (@beesafe/shared GAME_GUIDES). The client says only where it is.
  *
  * What a stage's game shows is read by the game's adapter (games/), which reads only fields FIELD_VISIBILITY
@@ -11,21 +11,20 @@ import {
   DEFAULT_LANG,
   DEFAULT_UNIT_ID,
   GAME_GUIDES,
-  isRichUnit,
   STAGES,
   type ChatPlace,
   type GameGuides,
   type GameId,
   type Stage,
-  type StageKey,
   type StageNumber,
-  type StoredUnit,
+  type UnitViewV5,
 } from '@beesafe/shared';
 import { NotFoundError } from '../../errors/app-error.ts';
 import type { EducationRepositories } from '../../repositories/education.ts';
 import type { PlayersService } from '../../services/players.service.ts';
 import type { ProgressService } from '../../services/progress.service.ts';
-import type { UnitsService, UnitViewer } from '../../services/units.service.ts';
+import type { UnitViewer } from '../../services/unit-access.ts';
+import type { UnitsV5Catalog } from '../../services/units-v5-catalog.service.ts';
 import type { GameContext, StageContext, StageSummary, UnitContext } from './game-context.ts';
 import type { GameAdapter, PartOf } from './games/game-adapter.ts';
 import { GAME_ADAPTERS } from './games/index.ts';
@@ -38,7 +37,7 @@ export interface ChatContextSource {
 }
 
 export interface GameContextDependencies {
-  units: UnitsService;
+  units: Pick<UnitsV5Catalog, 'get'>;
   players: PlayersService;
   progress: ProgressService;
   /** The player's account, for the address form they chose. Without it, none is known */
@@ -52,7 +51,7 @@ function guidesIn(lang: string): { guidesLang: string; guides: GameGuides } {
 }
 
 export class GameContextBuilder implements ChatContextSource {
-  readonly #units: UnitsService;
+  readonly #units: Pick<UnitsV5Catalog, 'get'>;
   readonly #players: PlayersService;
   readonly #progress: ProgressService;
   readonly #accounts: GameContextDependencies['accounts'];
@@ -100,7 +99,7 @@ export class GameContextBuilder implements ChatContextSource {
     };
   }
 
-  async #visibleUnit(viewer: UnitViewer, unitId: string, lang: string): Promise<StoredUnit | null> {
+  async #visibleUnit(viewer: UnitViewer, unitId: string, lang: string): Promise<UnitViewV5['unit'] | null> {
     try {
       return (await this.#units.get(viewer, unitId, lang)).unit;
     } catch (error) {
@@ -117,9 +116,9 @@ export class GameContextBuilder implements ChatContextSource {
 }
 
 /** The page that plays `stage` of `unit`, as the client chooses it */
-const pageOf = (unit: StoredUnit, { gameId }: Stage): GamePage => GAME_ADAPTERS[gameId].page(unit);
+const pageOf = ({ gameId }: Stage): GamePage => GAME_ADAPTERS[gameId].page;
 
-function summaryOf(unit: StoredUnit, stage: Stage, guides: GameGuides, done: boolean): StageSummary {
+function summaryOf(stage: Stage, guides: GameGuides, done: boolean): StageSummary {
   const { n, gameId } = stage;
   const guide = guides.stages[n - 1];
   return {
@@ -128,72 +127,61 @@ function summaryOf(unit: StoredUnit, stage: Stage, guides: GameGuides, done: boo
     name: guide?.name ?? '',
     game: guide?.game ?? '',
     goal: guide?.goal ?? '',
-    about: gameSummary(pageOf(unit, stage), guides),
+    about: gameSummary(pageOf(stage), guides),
     done,
   };
 }
 
 /* Of the unit's own fields, only these: the rest is the site's (id, n, demo, rich) or for the certificate */
-function unitContext(unit: StoredUnit, guides: GameGuides, finished: Set<StageNumber>): UnitContext {
+function unitContext(unit: UnitViewV5['unit'], guides: GameGuides, finished: Set<StageNumber>): UnitContext {
   return {
     id: unit.id,
     title: clip(unit.title),
     summary: clip(unit.summary),
     lang: unit.lang,
-    stages: STAGES.map((stage) => summaryOf(unit, stage, guides, finished.has(stage.n))),
+    stages: STAGES.map((stage) => summaryOf(stage, guides, finished.has(stage.n))),
   };
 }
 
-/** The stage, read by its game's adapter. A rich unit may have no part for the stage: its content is the client's */
+/** The stage, read by its game’s adapter. */
 function stageContext(
-  unit: StoredUnit,
+  unit: UnitViewV5['unit'],
   stage: Stage,
   guides: GameGuides,
   lang: string,
   done: boolean,
 ): StageContext {
-  const part = (unit as Partial<Record<StageKey, unknown>>)[stage.key];
-  const read = <G extends GameId>(adapter: GameAdapter<G>) =>
-    readStage(adapter, part as PartOf<G> | undefined, unit, stage, guides, lang, done);
   switch (stage.gameId) {
     case 'evidence':
-      return read(GAME_ADAPTERS.evidence);
+      return readStage(GAME_ADAPTERS.evidence, unit.s1, stage, guides, lang, done);
     case 'sort':
-      return read(GAME_ADAPTERS.sort);
+      return readStage(GAME_ADAPTERS.sort, unit.s2, stage, guides, lang, done);
     case 'time-machine':
-      return read(GAME_ADAPTERS['time-machine']);
+      return readStage(GAME_ADAPTERS['time-machine'], unit.s3, stage, guides, lang, done);
     case 'swarm':
-      return read(GAME_ADAPTERS.swarm);
+      return readStage(GAME_ADAPTERS.swarm, unit.s4, stage, guides, lang, done);
   }
 }
 
 function readStage<G extends GameId>(
   adapter: GameAdapter<G>,
-  part: PartOf<G> | undefined,
-  unit: StoredUnit,
+  part: PartOf<G>,
   stage: Stage,
   guides: GameGuides,
   lang: string,
   done: boolean,
 ): StageContext {
-  const rich = isRichUnit(unit);
-  /* As the client's hintsFor: a rich unit's are in the guides, stage 4's page has its own; a unit in the template
-     has its own in its part, or the shared ones */
-  const hints = rich
-    ? stage.n === 4
-      ? guides.hints.rich['stage-4']
-      : guides.hints.rich[stage.n]
-    : ((part && adapter.hints(part)) ?? guides.hints.template[stage.n]);
-  const lesson = done && part ? adapter.lesson(part) : undefined;
+  const hints = adapter.hints(part) ?? guides.hints[stage.n];
+  const lesson = done ? adapter.lesson(part) : undefined;
   return {
-    ...summaryOf(unit, stage, guides, done),
-    instructions: adapter.instructions(guides, unit, part).map((line) => clip(line)),
+    ...summaryOf(stage, guides, done),
+    instructions: adapter.instructions(guides, part).map((line) => clip(line)),
     /* From the game's page, in the guides' language: the friend's name is the one the stage shows */
-    facts: gameFacts(adapter.page(unit), lang, {
-      friend: part && 'friend' in part ? present(part.friend) : undefined,
+    facts: gameFacts(adapter.page, lang, {
+      friend: 'friend' in part ? present(part.friend) : undefined,
     }),
     hints: hints.map((hint) => clip(hint)).filter(Boolean),
-    visible: part ? adapter.visible(part) : null,
+    visible: adapter.visible(part),
     ...(lesson && { lesson }),
   };
 }

@@ -11,30 +11,11 @@
 import type { GameGuides } from '@beesafe/shared';
 
 /** The page that plays a stage, as the client chooses it (stage-pages.ts) */
-export type GamePage = 'phone-rich' | 'phone-feed' | 'phone-template' | 'kingdom' | 'time-machine' | 'swarm';
+export type GamePage = 'phone' | 'kingdom' | 'time-machine' | 'swarm';
 
 /** The words of the game in one language: those the student sees on the screen */
 interface Terms {
-  rich: {
-    owner: string;
-    requester: string;
-    apps: readonly string[];
-    board: string;
-    add: string;
-    guidingQuestion: string;
-    cardHint: string;
-    check: string;
-    imageSearch: string;
-    pixo: string;
-  };
-  feed: {
-    owner: string;
-    friend: string;
-    apps: readonly string[];
-    behindTheScenes: string;
-    fix: string;
-  };
-  template: { apps: readonly string[]; board: string };
+  phone: { board: string; add: string; cardHint: string; check: string };
   kingdom: { worlds: readonly string[]; lens: string; land: string; touch: string; cloud: string };
   timeMachine: { stop: string; send: string; shout: string };
   swarm: { honey: string };
@@ -42,39 +23,12 @@ interface Terms {
 
 const TERMS: Readonly<Record<'he' | 'ar', Terms>> = {
   he: {
-    rich: {
-      owner: 'נועה',
-      requester: 'טליה',
-      apps: [
-        'הודעות',
-        'פיקסו',
-        'גלריה',
-        'חיפוש תמונה',
-        'פתקים',
-        'דפדפן',
-        'זמן מסך',
-        'הגדרות',
-        'אינסטגרם',
-        'דואר',
-        'שיחות',
-        'לוח שנה',
-      ],
+    phone: {
       board: 'לוח החקירה',
       add: 'הוספה ללוח החקירה',
-      guidingQuestion: 'שאלה מנחה',
       cardHint: 'רמז: איפה לחפש ראיה קשורה',
       check: 'בדיקת הקשר',
-      imageSearch: 'חיפוש תמונה',
-      pixo: 'פיקסו',
     },
-    feed: {
-      owner: 'נוי',
-      friend: 'עדי',
-      apps: ['פיקסו', 'הודעות', 'גלריה', 'פתקים', 'דפדפן', 'זמן מסך', 'התראות', 'הגדרות'],
-      behindTheScenes: 'מאחורי הקלעים',
-      fix: 'לתקן את הפיד של נוי',
-    },
-    template: { apps: ["צ'אט", 'קבוצה', 'התראות'], board: 'לוח ראיות' },
     kingdom: {
       worlds: ['גן הפרחים', 'העיר', 'הכוורת בלילה', 'ענן הבוס'],
       lens: 'עדשת האמת',
@@ -82,43 +36,16 @@ const TERMS: Readonly<Record<'he' | 'ar', Terms>> = {
       touch: 'לגעת מהצד',
       cloud: 'ענן ההודעות',
     },
-    timeMachine: { stop: '✋ עצור!', send: '◀◀ לשלוח לעבר', shout: 'עצור!' },
+    timeMachine: { stop: '✋ עצור!', send: '◀◀ אחורה', shout: 'עצור!' },
     swarm: { honey: 'דבש' },
   },
   ar: {
-    rich: {
-      owner: 'ليان',
-      requester: 'سارة',
-      apps: [
-        'الرسائل',
-        'Pixo',
-        'المعرض',
-        'البحث بالصورة',
-        'الملاحظات',
-        'المتصفح',
-        'وقت الشاشة',
-        'الإعدادات',
-        'Instagram',
-        'البريد',
-        'المكالمات',
-        'التقويم',
-      ],
+    phone: {
       board: 'لوحة التحقيق',
       add: 'إضافة إلى لوحة التحقيق',
-      guidingQuestion: 'سؤال موجِّه',
       cardHint: 'تلميح: أين تبحثين عن دليل مرتبط',
       check: 'فحص الرابط',
-      imageSearch: 'البحث بالصورة',
-      pixo: 'Pixo',
     },
-    feed: {
-      owner: 'نور',
-      friend: 'ريم',
-      apps: ['Pixo', 'الرسائل', 'المعرض', 'الملاحظات', 'المتصفح', 'وقت الشاشة', 'الإشعارات', 'الإعدادات'],
-      behindTheScenes: 'خلف الكواليس',
-      fix: 'إصلاح موجز نور',
-    },
-    template: { apps: ['دردشة', 'مجموعة', 'الإشعارات'], board: 'لوحة الأدلة' },
     kingdom: {
       worlds: ['حديقة الزهور', 'المدينة', 'الخلية في الليل', 'سحابة الزعيم'],
       lens: 'عدسة الحقيقة',
@@ -126,7 +53,7 @@ const TERMS: Readonly<Record<'he' | 'ar', Terms>> = {
       touch: 'اللمس من الجانب',
       cloud: 'سحابة الرسائل',
     },
-    timeMachine: { stop: '✋ توقّف!', send: '◀◀ إرسال إلى الماضي', shout: 'توقّف!' },
+    timeMachine: { stop: '✋ توقّف!', send: '◀◀ إلى الوراء', shout: 'توقّف!' },
     swarm: { honey: 'عسل' },
   },
 };
@@ -139,9 +66,7 @@ const quoted = (words: readonly string[]): string => words.map((word) => `"${wor
 export function gameSummary(page: GamePage, guides: GameGuides): string {
   const name = (n: number) => guides.stages[n - 1]?.name ?? '';
   switch (page) {
-    case 'phone-rich':
-    case 'phone-feed':
-    case 'phone-template':
+    case 'phone':
       return `"${name(1)}": investigate the phone of a character in the story (a game phone, not the student's own) and collect evidence of what is wrong`;
     case 'kingdom':
       return `"${name(2)}": a platform game; the bee meets characters with messages and decides which are red flags`;
@@ -160,37 +85,16 @@ export function gameFacts(
 ): string[] {
   const t = termsIn(lang);
   switch (page) {
-    case 'phone-rich': {
-      const { owner, requester } = t.rich;
+    case 'phone': {
+      const { board, add, cardHint, check } = t.phone;
       return [
-        `It is a detective game in the phone of ${owner}, a girl in the story. ${requester}, her friend, asks for help: ${owner} met someone online and lately seems troubled, and she agreed that we check her phone.`,
-        `The phone and everything in it belong to the story: it is not the student's phone, and nothing on the student's own phone or settings is checked or changed.`,
-        `Its apps, opened from the home screen: ${quoted(t.rich.apps)}. They hold ${owner}'s chats, profiles and posts, photos with their details, notes, searches, mail, calls, screen time and settings. "${t.rich.imageSearch}" checks whether a photo appears somewhere else on the internet. In "${t.rich.pixo}", the notifications are behind the bell.`,
-        `Why: to understand what the person who wrote to ${owner} learned about her, how he got it, and how he pressures her. That is what the stage teaches: understanding the problem.`,
-        `What the student does: opens apps and reads; puts an item that may help on "${t.rich.board}" with its ＋ button ("${t.rich.add}") or by dragging it. Not every item is evidence: some are ordinary life, and some can go on the board but link to nothing.`,
-        `On the board: pick two cards; if they are linked, choose the right explanation of four and press "${t.rich.check}". A pair that is not linked, or a wrong explanation, is simply tried again.`,
-        `Any 3 links solve the case (there are more to find); each link gives XP, and links found after solving still add XP. The board is saved for the next visit.`,
-        `Help in the game: the "${t.rich.guidingQuestion}" button on the board asks a guiding question, and a card's "${t.rich.cardHint}" shows in which app a related item is.`,
+        'It is an investigation on a story character’s phone. The case briefing explains what happened. Nothing on the student’s own phone is checked or changed.',
+        `Open the apps and read their contents. Put an item that may help on "${board}" with its ＋ button ("${add}") or by dragging it.`,
+        `Pick two cards. If they are linked, choose the right explanation of four and press "${check}". A pair that is not linked or a wrong explanation can be tried again.`,
+        'Any 3 correct links solve the case. The board is saved for the next visit.',
+        `A card’s "${cardHint}" shows which app to look in for a related item.`,
       ];
     }
-    case 'phone-feed': {
-      const { owner, friend: helper, behindTheScenes, fix } = t.feed;
-      return [
-        `It is a detective game in the phone of ${owner}, a 14-year-old girl in the story. After every scroll she feels bad about herself; ${helper}, her friend, asks for help to understand why. The phone belongs to the story, not to the student.`,
-        `Its apps: ${quoted(t.feed.apps)}. In the feed, a post's "${behindTheScenes}" button shows what the picture does not, and a post can say why it is shown.`,
-        `What the student does: taps what seems to explain how ${owner} feels; a clue goes up on the board, an ordinary item says why it is ordinary. In the easy level the phone is open and there is a hint button; in the hard level the phone is locked first (the code is a detail in the case file) and there are no hints.`,
-        `With enough clues (6 in the easy level, 8 in the hard one), "${fix}" opens: choose actions and watch her feed change; not every idea really helps. The end gives stars.`,
-        `Why: to see that a feed can make someone feel bad, and that it can be changed.`,
-      ];
-    }
-    case 'phone-template':
-      return [
-        `It is a detective game in the phone of a character in the story (the STORY lines say whose and what happened). The phone belongs to the story, not to the student.`,
-        `It has three apps: ${quoted(t.template.apps)}. Clues hide among ordinary messages.`,
-        `What the student does: taps a message that seems suspicious. A clue goes up on "${t.template.board}" with why it is suspicious; an ordinary message says why it looks fine.`,
-        `Easy level: a hint button lights up where the next clue is, and a wrong tap costs nothing. Hard level: no hints, and a wrong tap costs 5 XP.`,
-        `When every clue is found, the end shows the pattern they make together. Why: to understand the problem from small signs.`,
-      ];
     case 'kingdom': {
       const { worlds, lens, land, touch, cloud } = t.kingdom;
       return [

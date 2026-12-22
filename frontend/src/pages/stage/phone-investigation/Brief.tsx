@@ -1,7 +1,7 @@
-import type { StageNumber, StoredUnit } from '@beesafe/shared';
+import type { StageNumber } from '@beesafe/shared';
 import { m } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import type { PhoneInvestigationText } from '../../../content/types.ts';
+import type { PhoneView } from '../../../content/types.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import { QueenBOpening } from '../kit/QueenBLines.tsx';
 import { APP_COLORS } from './app-icons.tsx';
@@ -10,10 +10,10 @@ import { APPEAR } from './motion.ts';
 
 /* The colours of the small phone's apps, as on the phone in the game */
 const MINI_APPS = [
-  APP_COLORS.msgs,
+  APP_COLORS.messages,
   APP_COLORS.pixo,
   APP_COLORS.instagram,
-  APP_COLORS.search,
+  APP_COLORS['image-search'],
   APP_COLORS.settings,
   APP_COLORS.mail,
 ];
@@ -41,9 +41,8 @@ function PhoneIcon() {
 }
 
 export interface BriefProps {
-  unit: StoredUnit;
   stage: StageNumber;
-  story: PhoneInvestigationText;
+  story: PhoneView;
   storyLang: string;
   /** The links that solve the case */
   needed: number;
@@ -54,14 +53,14 @@ export interface BriefProps {
  * The opening screen: the case's label and title, Talia's message, and the mission, with a honeycomb of the case's
  * links (how many solve it, of all of them), its steps, and the button that opens the phone
  */
-export function Brief({ unit, stage, story, storyLang, needed, onStart }: BriefProps) {
+export function Brief({ stage, story, storyLang, needed, onStart }: BriefProps) {
   const { t } = useTranslation();
   const lang = useLangAttributes(storyLang);
   const { tag, title, messageFrom, message, steps } = story.brief;
   const total = story.pairs.length;
   return (
     <m.section className="brief box" id="brief" {...APPEAR}>
-      <QueenBOpening unit={unit} stage={stage} />
+      <QueenBOpening stage={stage} />
       <span className="tag" {...lang}>
         {tag}
       </span>

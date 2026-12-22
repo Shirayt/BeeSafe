@@ -22,7 +22,7 @@ import type { GameContext } from '../queenb/context/game-context.ts';
 import { estimateTokens, historyTokens, TOKEN_BUDGET, type TokenBudget } from '../queenb/optimizer/prompt.ts';
 import { ChatUnavailableError } from '../queenb/chat-unavailable-error.ts';
 import { screenRequest, validateReply } from '../queenb/safety/safety.ts';
-import type { UnitViewer } from './units.service.ts';
+import type { UnitViewer } from './unit-access.ts';
 
 /** How long a reply is waited for before the client gets 503 and her ready-made line */
 export const REPLY_TIMEOUT_MS = 15_000;

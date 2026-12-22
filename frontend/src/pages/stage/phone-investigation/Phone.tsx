@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PhoneInvestigationText } from '../../../content/types.ts';
+import type { PhoneView } from '../../../content/types.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import type { Screen } from './collect-context.ts';
 import { CalendarApp } from './CalendarApp.tsx';
@@ -20,12 +20,12 @@ import {
 } from './PhoneScreens.tsx';
 
 export interface PhoneProps {
-  story: PhoneInvestigationText;
+  story: PhoneView;
   /** The language the story is written in */
   storyLang: string;
   screen: Screen;
   go: (screen: Screen) => void;
-  search: { daniPhotoScanned: boolean; onDaniPhotoScanned: () => void };
+  search: { scanned: ReadonlySet<string>; onScanned: (photo: string) => void };
   onHome: () => void;
 }
 
@@ -40,7 +40,7 @@ export function Phone({ story, storyLang, screen, go, search, onHome }: PhonePro
   const { t } = useTranslation();
   const lang = useLangAttributes(storyLang);
   const hadFocusRef = useRef(false);
-  const inThread = screen.app === 'msgs' && !!screen.arg;
+  const inThread = screen.app === 'messages' && !!screen.arg;
   /* Called when each screen's view appears, and before it goes. A thread of messages opens at its last message */
   const attachView = useCallback(
     (view: HTMLDivElement | null) => {
@@ -88,7 +88,7 @@ function ScreenContent({
   switch (screen.app) {
     case 'home':
       return <HomeScreen {...props} />;
-    case 'msgs':
+    case 'messages':
       return <MessagesApp {...props} />;
     case 'pixo':
       return <PixoApp {...props} />;
@@ -100,13 +100,13 @@ function ScreenContent({
       return <CallsApp {...props} />;
     case 'gallery':
       return <GalleryApp {...props} />;
-    case 'search':
+    case 'image-search':
       return <ImageSearch {...props} {...search} />;
     case 'notes':
       return <NotesApp {...props} />;
-    case 'web':
+    case 'browser':
       return <BrowserApp {...props} />;
-    case 'time':
+    case 'screen-time':
       return <ScreenTimeApp {...props} />;
     case 'settings':
       return <SettingsApp {...props} />;

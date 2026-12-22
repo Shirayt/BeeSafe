@@ -42,7 +42,7 @@ test('a reaction to a post that does not exist is a 404', async () => {
 
 test('publishes the player’s own unit, with its title and summary, first in the feed', async () => {
   const { feed, units } = await setUpServices();
-  const { unit } = await units.create(ME, newUnit('יחידה שלי'));
+  const { unit } = await units.create({ playerId: ME, role: 'teacher' }, newUnit('יחידה שלי'));
   const post = await feed.publish(ME, { unitId: unit.id, say: '  עבד מצוין  ', ...author });
   expect(post).toEqual({
     id: expect.any(String) as unknown,
@@ -68,7 +68,7 @@ test('publishes the player’s own unit, with its title and summary, first in th
 
 test('a ready-made unit, or one another player made, cannot be published', async () => {
   const { feed, units } = await setUpServices();
-  const theirs = await units.create(OTHER, newUnit());
+  const theirs = await units.create({ playerId: OTHER, role: 'teacher' }, newUnit());
   await expect(feed.publish(ME, { unitId: 'bully', ...author })).rejects.toMatchObject({
     status: 403,
     code: 'not_your_unit',
@@ -83,7 +83,7 @@ test('a ready-made unit, or one another player made, cannot be published', async
 
 test('a quote that is only spaces is left out', async () => {
   const { feed, units } = await setUpServices();
-  const { unit } = await units.create(ME, newUnit());
+  const { unit } = await units.create({ playerId: ME, role: 'teacher' }, newUnit());
   expect(await feed.publish(ME, { unitId: unit.id, say: '   ', ...author })).not.toHaveProperty('say');
 });
 
