@@ -23,7 +23,10 @@ export interface GenerationSettings {
   /** `mock`, or the name of a registered vendor */
   GENERATION_PROVIDER: string;
   GENERATION_MODEL?: string | undefined;
+  /** Optional: a key for generation alone. Without it, a vendor with a shared key uses that one (SHARED_KEYS) */
   GENERATION_API_KEY?: string | undefined;
+  /** OpenAI's key, which QueenB's chat uses too: one key for both, as OpenAI's own tools name it */
+  OPENAI_API_KEY?: string | undefined;
   /** The name of a registered moderator */
   GENERATION_MODERATOR?: string | undefined;
   GENERATION_REASONING_EFFORT?: string | undefined;
@@ -65,13 +68,23 @@ export type GenerationSetup =
     }
   | { kind: 'off'; reason: GenerationOffReason; vendor: string };
 
+/** A setting's value without its spaces; blank counts as not set, like every empty setting */
+const filled = (value: string | undefined): string | undefined => {
+  const trimmed = value?.trim();
+  return trimmed === '' ? undefined : trimmed;
+};
+
+/** The setting that holds a vendor's key when GENERATION_API_KEY is not set */
+const SHARED_KEYS: Readonly<Record<string, 'OPENAI_API_KEY'>> = { openai: 'OPENAI_API_KEY' };
+
 export function resolveGeneration(settings: GenerationSettings, plugins: GenerationPlugins): GenerationSetup {
   const vendor = settings.GENERATION_PROVIDER;
   if (vendor === 'mock') return { kind: 'mock', provider: new MockGenerationProvider() };
   const off = (reason: GenerationOffReason): GenerationSetup => ({ kind: 'off', reason, vendor });
   const transportOf = Object.hasOwn(plugins.transports, vendor) ? plugins.transports[vendor] : undefined;
   if (!transportOf) return off('unknown_provider');
-  const apiKey = settings.GENERATION_API_KEY?.trim();
+  const shared = Object.hasOwn(SHARED_KEYS, vendor) ? SHARED_KEYS[vendor] : undefined;
+  const apiKey = filled(settings.GENERATION_API_KEY) ?? (shared ? filled(settings[shared]) : undefined);
   if (!apiKey) return off('missing_api_key');
   const model = settings.GENERATION_MODEL?.trim();
   if (!model) return off('missing_model');

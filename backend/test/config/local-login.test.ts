@@ -35,10 +35,22 @@ test('takes only the generation settings from a .env file, never the database or
       'GENERATION_PROVIDER=openai',
       'GENERATION_MODEL="example-model"',
       '# GENERATION_API_KEY=commented-out',
+      'OPENAI_API_KEY=shared-key',
+      'OPENAI_MODEL=chat-model',
     ].join('\n'),
   );
-  expect(settings).toEqual({ GENERATION_PROVIDER: 'openai', GENERATION_MODEL: 'example-model' });
-  expect(localLoginConfig(settings)).toMatchObject({ DATA_STORE: 'memory', GENERATION_PROVIDER: 'openai' });
+  /* The OpenAI key is shared with generation; the chat's own settings stay out */
+  expect(settings).toEqual({
+    GENERATION_PROVIDER: 'openai',
+    GENERATION_MODEL: 'example-model',
+    OPENAI_API_KEY: 'shared-key',
+  });
+  expect(localLoginConfig(settings)).toMatchObject({
+    DATA_STORE: 'memory',
+    GENERATION_PROVIDER: 'openai',
+    OPENAI_API_KEY: 'shared-key',
+    QUEENB_CHAT_ENABLED: false,
+  });
 });
 
 test('the chat is off unless asked for with --chat, and then on with the fake provider', () => {
@@ -79,6 +91,11 @@ test('--chat takes the OpenAI settings too, and an env file gives only them of i
   };
   expect(localLoginConfig(env, { chat: true })).toMatchObject({ ...env, QUEENB_CHAT_ENABLED: true });
   expect(localLoginConfig(env)).not.toHaveProperty('OPENAI_API_KEY');
+  /* OpenAI generation shares the key, so it takes it without --chat; the chat stays off */
+  expect(localLoginConfig({ ...env, GENERATION_PROVIDER: 'openai' })).toMatchObject({
+    OPENAI_API_KEY: KEY,
+    QUEENB_CHAT_ENABLED: false,
+  });
   const text = [
     'DATABASE_URL=postgres://user:secret@example.invalid/db',
     'QUEENB_CHAT_PROVIDER=openai',
