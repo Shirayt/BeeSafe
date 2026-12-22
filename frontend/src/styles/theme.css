@@ -470,3 +470,12 @@ body {
   --house-cloud: light-dark(#fffdf8, #26304f);
   --house-shadow: light-dark(rgba(70, 130, 175, 0.2), rgba(0, 0, 0, 0.4));
 }
+
+/* ---- The Bee Kingdom's brief (stage 2): the floating islands of its world, as bright in dark mode ---- */
+:root {
+  --meadow-grass: #7fcb6b;
+  --meadow-grass-deep: #4f9e4a;
+  --meadow-petal: #ff9ec0;
+  --creature: #e0413c;
+  --creature-ink: light-dark(#2d2545, #75689f); /* lighter in dark mode, to be seen on the night sky */
+}
