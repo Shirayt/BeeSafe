@@ -80,6 +80,24 @@ describe('a complete v5 unit', () => {
     expect(parsed.ok).toBe(true);
   });
 
+  test('deprecated phone colours on a thread or event are ignored, and anywhere else are unknown', () => {
+    const unit = strangerV5();
+    const event = unit.s1.items.length;
+    unit.s1.items.push({
+      id: 'legacy-event',
+      app: 'calendar',
+      type: 'event',
+      text: 'Trip',
+      isoDate: '2026-12-03',
+    });
+    setAt(unit, 's1.threads.0.color', { legacy: true });
+    setAt(unit, `s1.items.${String(event)}.color`, { legacy: true });
+    expect(problemsV5(unit)).toEqual([]);
+
+    setAt(unit, 's1.items.0.color', '#3FC0B2');
+    expect(find(problemsV5(unit), 's1.items.0.color', 'unknown-field')).toBeDefined();
+  });
+
   test('has no advice: 4 apps hold clues, every clue is used, the explanations are about as long as each other', () => {
     expect(adviceV5(strangerV5())).toEqual([]);
   });
@@ -401,13 +419,6 @@ const CASES: Case[] = [
       ]);
     },
     ['s1.items.18.isoDate', 'bad-format', { expected: 'iso-date' }],
-  ],
-  [
-    'a colour that is not a colour',
-    (u) => {
-      setAt(u, 's1.threads.0.color', 'red');
-    },
-    ['s1.threads.0.color', 'bad-format', { expected: 'color' }],
   ],
   [
     'a group message with no sender',

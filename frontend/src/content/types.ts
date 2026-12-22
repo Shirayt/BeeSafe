@@ -1,13 +1,7 @@
-import type { AppId, BeeSlot, FriendGender, StageNumber } from '@beesafe/shared';
+import type { AppId, BeeSlot, FriendGender, StageGuide, StageNumber } from '@beesafe/shared';
 
-/** What people see about a stage. Its number is its place in the list; the rest is in @beesafe/shared STAGES */
-export interface StageText {
-  name: string;
-  /** The kind of game, as the map shows it */
-  game: string;
-  /** What the stage teaches */
-  goal: string;
-}
+/** What people see about a stage (@beesafe/shared GAME_GUIDES). Its number is its place in the list */
+export type StageText = StageGuide;
 
 /** What QueenB says */
 export interface QueenBLines {
@@ -44,6 +38,13 @@ export interface QueenBLines {
     other: readonly string[];
     afterSafetyReply: readonly string[];
   };
+  /**
+   * Her answers about herself: who she is, how she helps, what she may be asked. Tried after the safety check,
+   * before `answers`. `questions` are whole questions, in the grammar of @beesafe/shared queenb/questions.ts
+   * (`a|b` one of the words, `[a|b]` one or none): a message is answered only when it is one of them, with her
+   * name or "please" around it, a pronoun at the other end or one typing mistake, and nothing more
+   */
+  about: readonly { questions: readonly string[]; answer: string }[];
   /** Ready-made answers, in the order they are tried */
   answers: readonly { pattern: RegExp; answer?: string; useStageHint?: true }[];
   noStageHint: string;
@@ -89,8 +90,8 @@ export interface CaseThread {
   id: string;
   name: string;
   initial: string;
-  color: string;
-  /** The profile picture: a photo; without one, `initial` on `color` */
+  tone: number;
+  /** The profile picture: a photo; without one, `initial` on its tone */
   photo?: CaseImagePath;
   status?: string;
   preview: string;
@@ -143,12 +144,12 @@ export interface CaseProfile extends Identified {
   posts: string;
 }
 
-/** An event in the calendar: its day (YYYY-MM-DD), what it is, its hour when it has one, and the colour of its dot */
+/** An event in the calendar: its day (YYYY-MM-DD), what it is, its hour and the tone of its dot */
 export interface CaseCalendarEvent {
   date: string;
   title: string;
   time?: string;
-  color: string;
+  tone: number;
 }
 
 /** A story in a highlight: its picture, its day and the caption over it */

@@ -15,7 +15,8 @@
     "db:seed:showcase": "node --env-file-if-exists=.env scripts/seed-showcase.ts",
     "dev:login": "node scripts/dev-login.ts",
     "eval:generation": "node scripts/eval-generation.ts",
-    "dev:login:rehearsal": "node scripts/rehearsal-login.ts"
+    "dev:login:rehearsal": "node scripts/rehearsal-login.ts",
+    "queenb:benchmark": "node scripts/queenb-benchmark.ts"
   },
   "dependencies": {
     "@beesafe/shared": "^0.1.0",

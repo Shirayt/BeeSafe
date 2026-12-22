@@ -91,7 +91,7 @@ export function systemPrompt(lang: GenerationLang, reference?: UnitV5): string {
     '- A message or draft needs a threadId from "threads" (each thread: id, name, kind "private" or "group"). A note may use a notebookId from "notebooks". A comment needs a postId of a post. An image-search match needs "of" (the id of a photo).',
     `- Apps: ${APP_IDS.join(', ')}. Item types, with the fields each takes (a field of another type is an error):`,
     ...itemTypeLines(),
-    `- direction is one of ${CALL_DIRECTIONS.join(', ')}. A date is "14.03", a time "18:05", an isoDate "2026-03-14", a colour "#3FC0B2".`,
+    `- direction is one of ${CALL_DIRECTIONS.join(', ')}. A date is "14.03", a time "18:05", an isoDate "2026-03-14".`,
     `- A picture is chosen by name from this library only, never a link: ${PICTURE_IDS.map((id) => `${id} (${PICTURES[id].alt})`).join(', ')}.`,
     `- The phone has room for one Instagram profile, one screen-time report, one draft per chat and one own Pixo profile.`,
     '',

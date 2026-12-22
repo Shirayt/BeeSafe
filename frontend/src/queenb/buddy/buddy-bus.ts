@@ -13,6 +13,7 @@ export type BuddyPlace =
   | {
       kind: 'stage';
       stage: StageNumber;
+      unitId: string;
       /** The stage's own QueenB lines (its `opening` and `hints`), if its data has any */
       lines: StageLines | undefined;
       /** She gives a hint after a while without a touch (not in the time machine, which has its own pace) */

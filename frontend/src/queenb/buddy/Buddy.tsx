@@ -1,7 +1,8 @@
 /**
  * QueenB's chat bee: the floating bee, what she says (greeting, hints, praise), and the
- * chat. She answers with her ready-made lines; there is no AI. The chat is safe by design: a message goes through the
- * safety check first, nothing is sent to any server or saved, and the chat of the visit is kept in memory only.
+ * chat. She answers with her ready-made lines. The chat is safe by design: a message goes through the safety check
+ * first, then her ready-made answers; only a question none of them answers is sent to the chat on the server, when it
+ * is on (server-chat.ts). Nothing is saved, and the chat of the visit is kept in memory only.
  */
 import {
   useCallback,
@@ -29,7 +30,9 @@ import {
   hintsFor,
   replyTo,
   safetyWordsFrom,
+  serverFirst,
   suggestedQuestions,
+  type Reply,
 } from './answers.ts';
 import type { BuddyEvent, BuddyPlace } from './buddy-bus.ts';
 import { useBuddyBus } from './buddy-context.ts';
@@ -42,6 +45,7 @@ import {
   type Conversation,
   type ConversationAction,
 } from './conversation.ts';
+import { askServer, localTrace, serverChatOn, type ChatTrace } from './server-chat.ts';
 import { useBuddyListener } from './use-buddy.ts';
 import { usePhone } from './use-phone.ts';
 
@@ -101,7 +105,7 @@ export function Buddy() {
   const place = useSyncExternalStore(bus.subscribe, bus.getPlace);
   const [conversation, dispatch] = useReducer(conversationReducer, EMPTY_CONVERSATION);
   if (!place) return null;
-  const key = place.kind === 'stage' ? `stage-${String(place.stage)}` : place.kind;
+  const key = place.kind === 'stage' ? `stage-${place.unitId}-${String(place.stage)}` : place.kind;
   return <BuddyBee key={key} place={place} placeKey={key} conversation={conversation} dispatch={dispatch} />;
 }
 
@@ -280,8 +284,51 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
   }, [idleHint, open]);
 
   /* ===== The chat ===== */
-  const send = (text: string) => {
-    const reply = replyTo(text, { lines, words, nextHint });
+  /** The question asked of the server, aborted when she leaves the page */
+  const pendingRef = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      pendingRef.current?.abort();
+    },
+    [],
+  );
+  /** How the last reply was made, for the developer panel in `npm run dev` only */
+  const [trace, setTrace] = useState<ChatTrace | null>(null);
+
+  const askTheServer = (text: string, fallback: () => Reply) => {
+    dispatch({ type: 'asked', text, thinking: true });
+    const controller = new AbortController();
+    pendingRef.current = controller;
+    const asked = { message: text, messages: conversation.messages, place, lang: linesLangCode };
+    void askServer(asked, fallback, controller.signal).then(({ reply, trace: how }) => {
+      pendingRef.current = null;
+      /* Answered also after she left the page, so the question is not left waiting when the chat opens again */
+      dispatch({ type: 'answered', reply });
+      if (controller.signal.aborted) return;
+      feel(reply.expression, reply.safe ? SAFETY_FACE_MS : FACE_MS);
+      setTrace(how);
+    });
+  };
+
+  /**
+   * Sends a message; false while a reply from the server is still awaited, and then nothing is sent. Her own safety
+   * replies come first. With the server's chat on, a message the server answers better goes to it first
+   * (serverFirst: a disclosure only the shared check finds, a question about a topic her danger reply would take,
+   * a question a ready-made answer covers only in part); so does one she has no answer to. The client never answers from the server's words itself: they are not all reviewed
+   */
+  const send = (text: string): boolean => {
+    if (pendingRef.current) return false;
+    const answer = () => replyTo(text, { lines, words, nextHint });
+    if (serverChatOn() && serverFirst(text, { lines, words })) {
+      askTheServer(text, answer);
+      return true;
+    }
+    const reply = answer();
+    if (reply.source === 'none' && serverChatOn()) {
+      askTheServer(text, () => reply);
+      return true;
+    }
+    setTrace(localTrace(reply));
     dispatch({ type: 'asked', text, thinking: !reply.immediate });
     if (reply.immediate) {
       dispatch({ type: 'answered', reply });
@@ -292,6 +339,7 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
         feel(reply.expression, FACE_MS);
       }, ANSWER_DELAY_MS);
     }
+    return true;
   };
   const engage = () => {
     bus.emit({ type: 'engaged' });
@@ -382,6 +430,7 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
           welcome={welcome}
           questions={questions}
           linesLang={linesLang}
+          trace={import.meta.env.DEV ? trace : null}
           onSend={send}
           onClose={() => {
             setOpen(false);

@@ -1,3 +1,4 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { BeeKingdomText } from '../types.ts';
 
 /* The texts of stage 2, The Bee Kingdom, in Arabic: the same as in ../he/bee-kingdom.ts */
@@ -46,8 +47,7 @@ export const beeKingdom: BeeKingdomText = {
   /* ===== The brief and the end ===== */
   brief: {
     tag: 'مملكة النحلة',
-    title: 'النحلة تنطلق في رحلة',
-    text: 'نحلة QueenB تطير عبر مملكة الزهور. في الطريق تقابلها شخصيات، وكل واحدة تحمل رسالة. لا تثقي بمظهرها. الرسالة وحدها هي ما يحدّد.',
+    ...GAME_GUIDES.ar.games.sort.brief,
   },
   end: { key: 'لا تثقي بالمظهر. الرسالة وحدها هي ما يحدّد.' },
 

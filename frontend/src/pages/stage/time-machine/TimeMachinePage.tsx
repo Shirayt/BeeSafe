@@ -8,12 +8,16 @@ import { useStageProgress } from '../../../hooks/use-stage-progress.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import { useSound } from '../../../sound/sound-context.ts';
 import { stageSheets } from '../kit/stage-sheets.ts';
+import sky from '../kit/stage-sky.css?inline';
 import { UnlockDialog } from '../kit/UnlockDialog.tsx';
 import { useStageXp } from '../kit/use-stage-xp.ts';
+import { Sky } from '../../map/SkyDecor.tsx';
 import type { StagePageProps } from '../stage-page-props.ts';
 import { dayNameOf } from './day-name.ts';
+import { HiveHouse } from './HiveHouse.tsx';
+import { HoneyKey } from './HoneyKey.tsx';
 import { buildTimeMachinePlan } from './levels.ts';
-import { FuturePhoto, SignComb, TimeDial, TimeTape } from './MachineParts.tsx';
+import { FuturePhoto, SignJar, TimeDial } from './MachineParts.tsx';
 import { Screen } from './scene/Screen.tsx';
 import page from './time-machine.css?inline';
 import { summaryByDay, XP_PER_SIGN, type TimeMachineResult } from './time-machine.ts';
@@ -21,7 +25,7 @@ import { TimeMachineEnd } from './TimeMachineEnd.tsx';
 import { WhyBackDialog } from './WhyBackDialog.tsx';
 import { useTimeMachine, type TimeMachineCue } from './use-time-machine.ts';
 
-const SHEETS = stageSheets(page);
+const SHEETS = stageSheets(sky, page);
 
 /** The part of the machine each step of the tour is about, by the step's `target` in the content */
 const TOUR_SPOTS: Readonly<Record<string, 'screen' | 'controls' | 'dial'>> = {
@@ -165,17 +169,12 @@ export function TimeMachinePage({ unit, stage, timeMachine }: StagePageProps) {
   const inPast = phase === 'replay' || phase === 'thanks';
   /* In the tour, the part the step speaks of is lit, and the rest of the machine dims */
   const spot = phase === 'tour' && tourStep ? TOUR_SPOTS[tourStep.target] : undefined;
-  const weekGone =
-    phase === 'play' && game.dayIndex >= 0
-      ? (game.dayIndex + 1) / Math.max(1, plan.levels.length)
-      : phase === 'whyBack' || phase === 'send'
-        ? 1
-        : 0;
 
   return (
     <>
       <title>{t('timeMachine.pageTitle')}</title>
       <StageHeader unit={unit} stage={stage} xp={xp} done={phase === 'end'} onHelp={game.hold} />
+      <Sky />
       <main className="stage">
         {phase === 'end' && result ? (
           <TimeMachineEnd
@@ -192,36 +191,31 @@ export function TimeMachinePage({ unit, stage, timeMachine }: StagePageProps) {
           />
         ) : (
           <div className="machine" data-phase={phase} data-mic={mic.status}>
-            <div className="device-top" aria-hidden="true">
-              <span className="antenna" />
-              <span className="plate">{t('timeMachine.machine.name')}</span>
-              <span className="model" dir="ltr">
-                {t('timeMachine.parts.model')}
-              </span>
-            </div>
-
-            <div className="parts">
-              <FuturePhoto caught={game.caughtCount} total={game.totalSigns} done={inPast} />
-              <TimeTape progress={inPast ? 0 : weekGone} running={phase === 'play' || phase === 'replay'} />
-              <TimeDial
-                /* A new dial when it wakes, so it starts on the last day */
-                key={phase === 'send' ? 'turn' : 'show'}
-                days={dayNames}
-                current={phase === 'whyBack' ? dayNames.length - 1 : game.dayIndex}
-                inPast={inPast}
-                active={phase === 'send'}
-                onPast={game.next}
-                spot={spot === 'dial'}
-              />
-            </div>
+            <HiveHouse />
+            <FuturePhoto caught={game.caughtCount} total={game.totalSigns} done={inPast} />
 
             <div className="bezel" data-spot={spot === 'screen'}>
+              <span className="plate" aria-hidden="true">
+                {t('timeMachine.machine.name')}
+              </span>
               <Screen view={game.view} label={t('timeMachine.machine.name')} />
             </div>
             {/* The canvas has no text: what is on it now is here, for a screen reader */}
             <div className="visually-hidden" role="status" {...lang}>
               {game.onScreen}
             </div>
+
+            <TimeDial
+              /* A new dial when it wakes, so it starts on the last day */
+              key={phase === 'send' ? 'turn' : 'show'}
+              days={dayNames}
+              current={phase === 'whyBack' ? dayNames.length - 1 : game.dayIndex}
+              inPast={inPast}
+              active={phase === 'send'}
+              onPast={game.next}
+              spot={spot === 'dial'}
+            />
+            <SignJar caught={game.caughtCount} total={game.totalSigns} />
 
             {phase === 'whyBack' && (
               <WhyBackDialog
@@ -283,13 +277,13 @@ export function TimeMachinePage({ unit, stage, timeMachine }: StagePageProps) {
 
               {(phase === 'play' || spot === 'controls') && (
                 <div className="controls" data-spot={spot === 'controls'}>
-                  <button type="button" className="stop" id="stop" onClick={game.stop}>
+                  <HoneyKey className="stop" id="stop" onClick={game.stop}>
                     {t('timeMachine.mic.stop')}
-                  </button>
+                  </HoneyKey>
                   {mic.supported && (
-                    <button
-                      type="button"
+                    <HoneyKey
                       className="mic"
+                      honey
                       aria-pressed={mic.status !== 'off'}
                       onClick={mic.status === 'off' ? mic.start : mic.stop}
                     >
@@ -304,16 +298,9 @@ export function TimeMachinePage({ unit, stage, timeMachine }: StagePageProps) {
                             ? t('timeMachine.mic.waiting')
                             : t('timeMachine.mic.listening')}
                       </span>
-                    </button>
+                    </HoneyKey>
                   )}
                   {mic.errorKey && <p className="note">{t(`timeMachine.mic.${mic.errorKey}`)}</p>}
-                  <div className="lamps">
-                    <small>{t('timeMachine.parts.caught')}</small>
-                    <SignComb caught={game.caughtCount} total={game.totalSigns} />
-                    <span id="lamps" dir="ltr">
-                      {game.caughtCount}/{game.totalSigns}
-                    </span>
-                  </div>
                 </div>
               )}
 

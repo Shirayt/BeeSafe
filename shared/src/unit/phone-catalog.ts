@@ -101,17 +101,7 @@ export const appsOfCategory = (category: CategoryId): AppId[] =>
 
 /** What a field holds: `text` a string with a visible character, `count` a whole number, `id` a reference or name in English */
 export type FieldKind =
-  | 'text'
-  | 'id'
-  | 'picture'
-  | 'direction'
-  | 'hours'
-  | 'clock'
-  | 'day'
-  | 'flag'
-  | 'count'
-  | 'color'
-  | 'isoDate';
+  'text' | 'id' | 'picture' | 'direction' | 'hours' | 'clock' | 'day' | 'flag' | 'count' | 'isoDate';
 
 export interface FieldSpec {
   kind: FieldKind;
@@ -178,7 +168,6 @@ export const OWN_FIELDS = deepFreeze({
   nightHours: { kind: 'count', description: 'כמה מהשעות הראשונות בתרשים הן אחרי חצות' },
   mostUsed: { kind: 'text', description: 'האפליקציה הכי בשימוש, כמו שהדוח כותב' },
   isoDate: { kind: 'isoDate', description: 'התאריך המלא של האירוע, למשל 2026-12-03' },
-  color: { kind: 'color', description: 'צבע הנקודה של האירוע, כמו #3FC0B2' },
   section: { kind: 'text', description: 'שם הקבוצה בהגדרות שהשורה שייכת לה' },
   initial: { kind: 'text', description: 'האותיות בעיגול של ההתראה כשאין תמונה, למשל ד' },
   isOn: { kind: 'flag', description: 'true = מתג דלוק. בלי השדה השורה מציגה חץ' },
@@ -344,7 +333,7 @@ export const ITEM_TYPES = deepFreeze({
     required: ['text'],
     optional: ['time'],
     ownRequired: ['isoDate'],
-    ownOptional: ['color'],
+    ownOptional: [],
     collectible: false,
     description: 'אירוע בלוח השנה. חיי יום־יום בלבד',
   },

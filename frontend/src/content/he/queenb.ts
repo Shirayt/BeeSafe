@@ -1,4 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { QueenBLines } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.he;
 
 /* Everything QueenB says. On the map, in the closet and in the stages, and
    in the chat (queenb/buddy/): greetings, hints, her ready-made answers and her safety replies */
@@ -48,28 +52,7 @@ export const queenb: QueenBLines = {
   stageFinished: 'סיימת שלב! אני כל כך גאה בך.',
   /* After a right answer, now and then */
   praise: ['יש!', 'בדיוק ככה!', 'איזו עין חדה!', 'אלופה!'],
-  /* What she hints in a stage that has no hints of its own (a stage's `hints` in its unit come first). A hint leads
-     the thinking and does not give the answer */
-  hints: {
-    1: [
-      "נסי לפתוח עוד אפליקציה בטלפון. ראיות מסתתרות בצ'אט, בקבוצה ובהתראות.",
-      'לא כל הודעה היא ראיה. מה חוזר על עצמו? מה מרגיש לא בסדר?',
-    ],
-    2: [
-      'לפני שמחליטים, קראי את ההודעה עד הסוף. מי שולח? מה הוא רוצה?',
-      'העדשה מסמנת סימנים חשודים, אבל ההחלטה שלך.',
-      'דגל אדום: נוחתים עליו מלמעלה. הודעה בטוחה: פשוט נוגעים בה.',
-    ],
-    3: [
-      'לא כל הודעה שנשמעת מלחיצה היא סימן אזהרה. קראי עד הסוף לפני שעוצרים.',
-      'פספסת סימן? לא נורא. הוא יחזור בסוף היום, לאט יותר.',
-    ],
-    4: [
-      'כל הבועות נראות אותו דבר. קראי לפני שאת נוגעת.',
-      'שאלי את עצמך: זה באמת עוזר?',
-      'לבועה שלא עוזרת אפשר להתקרב ולירות דבש. המסגרת מסמנת את הבועה הקרובה.',
-    ],
-  },
+  hints: guides.hints,
 
   /* ===== The chat ===== */
   welcome: {
@@ -85,6 +68,43 @@ export const queenb: QueenBLines = {
   },
   /* Her ready-made answers, checked in order; the first that matches is used. pattern = words in the question ·
      useStageHint = answer with a hint for the stage. There is no AI here */
+  /* About herself. NOT REVIEWED (Sara): added with the server's direct answers. Each is the whole question */
+  about: [
+    {
+      questions: [
+        'מי את|אתה [בעצם|בכלל]',
+        'מה את [בעצם|בכלל]',
+        'מי [זאת|זו|זה] queenb',
+        'איך קוראים לך',
+        'מה השם שלך',
+        'מה שמך',
+      ],
+      answer:
+        'אני QueenB, מלכת הדבורים של BeeSafe! אני מלווה אותך במסע: נותנת רמזים בשלבים, עונה על שאלות על המשחק ועל בטיחות ברשת, ומזכירה שתמיד אפשר לפנות למבוגר שסומכים עליו.',
+    },
+    {
+      questions: [
+        'איך|במה [את] יכולה|תוכלי|יכול|תוכל [את] לעזור [לי]',
+        'איך|במה תעזרי|תעזור [לי]',
+        'איך|במה את עוזרת|עוזר [לי]',
+        'מה את יודעת|יכולה|יכול לעשות',
+        'מה [את] יכולה|תוכלי לעשות בשבילי',
+      ],
+      answer:
+        'אני יכולה לתת רמז לשלב, להסביר איך משחקים ומה לומדים בכל שלב, לספר כמה שלבים סיימת, ולענות על שאלות על בטיחות ברשת: התחזות, חסימה, דיווח ועוד.',
+    },
+    {
+      questions: [
+        'מה אפשר|מותר לשאול [אותך]',
+        'על מה אפשר|מותר [לי] לשאול [אותך]',
+        'מה [אני] יכולה|יכול לשאול [אותך]',
+        'על מה [אני] יכולה|יכול לשאול [אותך]',
+        'מה מותר לי לשאול [אותך]',
+      ],
+      answer:
+        'כל דבר על המשחק ועל בטיחות ברשת! למשל: "רמז לשלב הזה", "איך משחקים?", "כמה שלבים סיימתי?" או "מה זה התחזות?". רק בלי פרטים אישיים, כמו כתובת או טלפון.',
+    },
+  ],
   answers: [
     {
       pattern: /התחזות|מתחז/,
@@ -121,8 +141,13 @@ export const queenb: QueenBLines = {
       answer:
         'כל שלב שמסיימים נותן XP. ככל שצוברים יותר, נפתחים לי עוד בגדים ואביזרים בארון. חלקם נפתחים רק אחרי תעודה או כמה ימים ברצף.',
     },
-    { pattern: /רמז/, useStageHint: true },
-    { pattern: /שלום|היי|הי |מה נשמע|מה שלומך/, answer: 'היי! אני מעולה, תודה ששאלת. במה אפשר לעזור?' },
+    /* "עזרה בשלב" added with the direct answers: NOT REVIEWED */
+    { pattern: /רמז|עזרה בשלב|תעזרי לי בשלב/, useStageHint: true },
+    /* "הי" as a word of its own: inside "מישהי ביקשה" it is not a greeting */
+    {
+      pattern: /שלום|היי|(?:^|\s)הי(?:\s|$)|מה נשמע|מה שלומך/,
+      answer: 'היי! אני מעולה, תודה ששאלת. במה אפשר לעזור?',
+    },
   ],
   noStageHint: 'בכל שלב אני יכולה לתת רמז. כנסי לשלב, ואני אהיה שם.',
   noAnswer:

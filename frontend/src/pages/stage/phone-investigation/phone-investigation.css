@@ -754,6 +754,21 @@ a.btn {
   border: 1px solid var(--phone-edge-avatar);
   flex: none;
 }
+.ava[data-tone='1'] {
+  background: var(--phone-chat-1);
+}
+.ava[data-tone='2'] {
+  background: var(--phone-chat-2);
+}
+.ava[data-tone='3'] {
+  background: var(--phone-chat-3);
+}
+.ava[data-tone='4'] {
+  background: var(--phone-chat-4);
+}
+.ava[data-tone='5'] {
+  background: var(--phone-chat-5);
+}
 .list {
   background: var(--phone-screen);
   flex: 1;
@@ -3035,6 +3050,24 @@ ul.list {
   height: 5px;
   border-radius: 50%;
   flex: none;
+}
+.cal-dot[data-tone='1'] {
+  background: var(--phone-event-1);
+}
+.cal-dot[data-tone='2'] {
+  background: var(--phone-event-2);
+}
+.cal-dot[data-tone='3'] {
+  background: var(--phone-event-3);
+}
+.cal-dot[data-tone='4'] {
+  background: var(--phone-event-4);
+}
+.cal-dot[data-tone='5'] {
+  background: var(--phone-event-5);
+}
+.cal-dot[data-tone='6'] {
+  background: var(--phone-event-6);
 }
 .cal-day.today .cal-dot {
   outline: 1px solid var(--phone-on-color);

@@ -105,7 +105,6 @@
         "name": "דני",
         "kind": "private",
         "initial": "ד",
-        "color": "var(--avatar)",
         "picture": "gamer-headset",
         "status": "מחובר עכשיו",
         "unread": 2,
@@ -117,7 +116,6 @@
         "name": "טליה",
         "kind": "private",
         "initial": "ט",
-        "color": "#FFD95A",
         "unread": 1,
         "lastText": "אני חושבת שמשהו לא בסדר. אני צריכה את העזרה שלך.",
         "lastTime": "01.12"
@@ -127,7 +125,6 @@
         "name": "אמא",
         "kind": "private",
         "initial": "א",
-        "color": "#E4DBFF",
         "lastText": "ראיתי אור בחדר שלך בלילה",
         "lastTime": "08:10"
       },
@@ -136,7 +133,6 @@
         "name": "הכיתה הכי טובה ח'2",
         "kind": "group",
         "initial": "ח2",
-        "color": "#CFF5EE",
         "lastText": "ליה: אני!!",
         "lastTime": "15:20"
       },
@@ -145,7 +141,6 @@
         "name": "יואב (אח)",
         "kind": "private",
         "initial": "י",
-        "color": "#A2EADF",
         "picture": "boy-bike",
         "lastText": "ואת האוזניות!",
         "lastTime": "שני"
@@ -1119,8 +1114,7 @@
         "type": "event",
         "text": "טיול שכבתי",
         "isoDate": "2026-11-26",
-        "time": "08:00",
-        "color": "#3FC0B2"
+        "time": "08:00"
       },
       {
         "id": "event-2",
@@ -1128,8 +1122,7 @@
         "type": "event",
         "text": "מבחן במתמטיקה",
         "isoDate": "2026-12-03",
-        "time": "08:30",
-        "color": "#E0675A"
+        "time": "08:30"
       },
       {
         "id": "event-3",
@@ -1137,16 +1130,14 @@
         "type": "event",
         "text": "אימון כדורסל",
         "isoDate": "2026-12-07",
-        "time": "17:00",
-        "color": "#F2A93B"
+        "time": "17:00"
       },
       {
         "id": "event-4",
         "app": "calendar",
         "type": "event",
         "text": "להחזיר ספר לספרייה",
-        "isoDate": "2026-12-10",
-        "color": "#459FE4"
+        "isoDate": "2026-12-10"
       },
       {
         "id": "event-5",
@@ -1154,8 +1145,7 @@
         "type": "event",
         "text": "מפגש עם טליה",
         "isoDate": "2026-12-14",
-        "time": "16:00",
-        "color": "#8863D9"
+        "time": "16:00"
       },
       {
         "id": "event-6",
@@ -1163,8 +1153,7 @@
         "type": "event",
         "text": "שיעור ציור",
         "isoDate": "2026-12-21",
-        "time": "17:30",
-        "color": "#D65391"
+        "time": "17:30"
       },
       {
         "id": "setting-1",

@@ -10,12 +10,15 @@ import {
   GENERATION_AGE_GROUPS,
   GENERATION_LANGS,
   GENERATION_LIMITS,
+  CHAT_SPEAKERS,
+  QUEENB_CHAT_LIMITS,
   STAGE_STATE_KEYS,
   type AssignClassUnitRequest,
   type ListUnitsQuery,
   type LoginRequest,
   type PublishPostRequest,
   type PublishUnitRequest,
+  type QueenbChatRequest,
   type RecordVisitRequest,
   type SaveScoreRequest,
   type SaveStageStateRequest,
@@ -57,11 +60,10 @@ export const addressFormBody = z.strictObject({
 /* ===== Units ===== */
 
 /* A language tag as in BCP 47, such as he or en-XA */
+const languageTag = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
+
 export const listUnitsQuery = z.object({
-  lang: z
-    .string()
-    .regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/)
-    .exactOptional(),
+  lang: languageTag.exactOptional(),
 }) satisfies z.ZodType<ListUnitsQuery>;
 
 /* ?lang= on one unit, the feed and the teacher's classes: the same language tag */
@@ -164,3 +166,22 @@ export const generateUnitBody = z.strictObject({
     .max(GENERATION_LIMITS.objectives.count)
     .optional(),
 });
+
+/* ===== QueenB ===== */
+
+/* A message of the chat, without the spaces around it */
+const chatText = (max: number) => z.string().trim().min(1).max(max);
+
+export const queenbChatBody = z.strictObject({
+  message: chatText(QUEENB_CHAT_LIMITS.message),
+  history: z
+    .array(z.strictObject({ from: z.enum(CHAT_SPEAKERS), text: chatText(QUEENB_CHAT_LIMITS.reply) }))
+    .max(QUEENB_CHAT_LIMITS.history)
+    .exactOptional(),
+  lang: languageTag,
+  place: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('map') }),
+    z.strictObject({ kind: z.literal('closet') }),
+    z.strictObject({ kind: z.literal('stage'), stage: stageNumber, unitId: id }),
+  ]),
+}) satisfies z.ZodType<QueenbChatRequest>;
