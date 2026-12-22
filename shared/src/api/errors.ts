@@ -38,7 +38,10 @@ export type ErrorCode =
   | 'generation_rate_limited'
   | 'generation_unavailable'
   | 'client_outdated'
-  | 'invalid_date';
+  | 'invalid_date'
+  | 'chat_disabled'
+  | 'chat_rate_limited'
+  | 'chat_unavailable';
 
 /** One problem with a request, at its place: `body.title`, `params.stage`. The details of `invalid_request` */
 export interface RequestIssue {

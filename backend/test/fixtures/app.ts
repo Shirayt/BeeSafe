@@ -7,6 +7,7 @@ import { Writable } from 'node:stream';
 import express, { type Express } from 'express';
 import { pino } from 'pino';
 import { createApp } from '../../src/app.ts';
+import type { Config } from '../../src/config/env.ts';
 import { createContainer, type Container, type ContainerOptions } from '../../src/container.ts';
 import type { ErrorBody } from '../../src/errors/app-error.ts';
 import type { Logger } from '../../src/logger.ts';
@@ -29,12 +30,22 @@ export function memoryLogger(): { logger: Logger; lines: Record<string, unknown>
   return { logger: pino({ level: 'debug' }, stream), lines };
 }
 
-export async function testContainer(logger: Logger, options: ContainerOptions = {}): Promise<Container> {
-  return createContainer({ DATA_STORE: 'memory', DATA_FILE: '' }, logger, options);
+/** Settings a test may turn on. Everything else is as on this computer, on a memory store */
+export type TestSettings = Partial<Pick<Config, 'QUEENB_CHAT_ENABLED'>>;
+
+export async function testContainer(
+  logger: Logger,
+  options: ContainerOptions = {},
+  settings: TestSettings = {},
+): Promise<Container> {
+  return createContainer({ DATA_STORE: 'memory', DATA_FILE: '', ...settings }, logger, options);
 }
 
 /** The whole API on a memory store, empty but for the ready-made content */
-export async function testApp(options: ContainerOptions = {}): Promise<{
+export async function testApp(
+  options: ContainerOptions = {},
+  settings: TestSettings = {},
+): Promise<{
   app: Express;
   lines: Record<string, unknown>[];
   meCookie: string;
@@ -44,7 +55,7 @@ export async function testApp(options: ContainerOptions = {}): Promise<{
   repositories: Container['repositories'];
 }> {
   const { logger, lines } = memoryLogger();
-  const container = await testContainer(logger, options);
+  const container = await testContainer(logger, options, settings);
   const { players, accounts, sessions } = container.repositories;
   async function provision(playerId: string, role: UserRole) {
     await players.findOrCreate(playerId);

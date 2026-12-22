@@ -1,9 +1,15 @@
 /**
  * What QueenB answers in the chat, as rules with no React: the safety check, her ready-made answers, the greeting
- * and the hints. There is no AI.
+ * and the hints. These come first: only a message none of them answers may be asked of the server (server-chat.ts).
  * Chance and the hour come in as arguments, so a test decides them.
  */
-import type { StageNumber } from '@beesafe/shared';
+import {
+  isTopicQuestion,
+  questionMatcher,
+  safetyKindOf,
+  topicQuestionKind,
+  type StageNumber,
+} from '@beesafe/shared';
 import type { QueenBLines } from '../../content/types.ts';
 import type { StageLines } from '../../pages/stage/kit/stage-lines.ts';
 import type { Expression } from '../drawing.ts';
@@ -66,6 +72,13 @@ export const CALL_NUMBERS: Record<Call, string> = { eran: '1201', hotline: '105'
 
 /* ===== Answers ===== */
 
+/**
+ * Where a reply came from: `safety`, one of her safety replies (here or the server's); `concern`, the server's
+ * reply to what may be real or may not, which asks the child back; `ready`, a ready-made answer; `none`, her line
+ * for a question she has no answer to; `server`, the chat on the server
+ */
+export type ReplySource = 'safety' | 'concern' | 'ready' | 'none' | 'server';
+
 export interface Reply {
   text: string;
   expression: Expression;
@@ -75,6 +88,7 @@ export interface Reply {
   calls: readonly Call[];
   /** At once, as a safety reply is; a ready-made answer waits a moment, as if she were typing */
   immediate: boolean;
+  source: ReplySource;
 }
 
 export interface ReplyContext {
@@ -85,7 +99,29 @@ export interface ReplyContext {
   nextHint: () => string | undefined;
 }
 
-/** What QueenB answers to a message: the safety replies first, then the first ready-made answer that matches */
+/**
+ * What QueenB answers to a message: the safety replies first, then her answers about herself (whole questions
+ * only), then the first ready-made answer that matches
+ */
+/* Her answers about herself, as the shared matcher takes them: made once for each language's lines */
+const ABOUT = new WeakMap<
+  QueenBLines['about'],
+  (message: string) => QueenBLines['about'][number] | undefined
+>();
+function aboutOf(lines: QueenBLines) {
+  const known = ABOUT.get(lines.about);
+  if (known) return known;
+  const match = questionMatcher(
+    Object.fromEntries(lines.about.map(({ questions }, i) => [String(i), questions])),
+  );
+  const find = (message: string) => {
+    const found = match(message);
+    return found ? lines.about[Number(found.kind)] : undefined;
+  };
+  ABOUT.set(lines.about, find);
+  return find;
+}
+
 export function replyTo(message: string, { lines, words, nextHint }: ReplyContext): Reply {
   const kind = safetyKind(message, words);
   if (kind === 'selfHarm')
@@ -95,6 +131,7 @@ export function replyTo(message: string, { lines, words, nextHint }: ReplyContex
       safe: true,
       calls: ['eran', 'hotline'],
       immediate: true,
+      source: 'safety',
     };
   if (kind === 'danger')
     return {
@@ -103,6 +140,7 @@ export function replyTo(message: string, { lines, words, nextHint }: ReplyContex
       safe: true,
       calls: ['hotline', 'eran'],
       immediate: true,
+      source: 'safety',
     };
   if (kind === 'personalInfo')
     return {
@@ -111,6 +149,17 @@ export function replyTo(message: string, { lines, words, nextHint }: ReplyContex
       safe: false,
       calls: [],
       immediate: true,
+      source: 'safety',
+    };
+  const about = aboutOf(lines)(message);
+  if (about)
+    return {
+      text: about.answer,
+      expression: 'happy',
+      safe: false,
+      calls: [],
+      immediate: false,
+      source: 'ready',
     };
   const found = lines.answers.find(({ pattern }) => pattern.test(message));
   const text = !found
@@ -118,7 +167,40 @@ export function replyTo(message: string, { lines, words, nextHint }: ReplyContex
     : found.useStageHint
       ? (nextHint() ?? lines.noStageHint)
       : (found.answer ?? lines.noAnswer);
-  return { text, expression: 'happy', safe: false, calls: [], immediate: false };
+  return {
+    text,
+    expression: 'happy',
+    safe: false,
+    calls: [],
+    immediate: false,
+    source: found ? 'ready' : 'none',
+  };
+}
+
+/**
+ * Why the server answers a message before her own reply could, when its chat is on; null when her own reply stands.
+ * - `disclosure`: the shared safety check (@beesafe/shared) finds what her own reviewed lists do not;
+ * - `topic`: her danger reply would answer a question about a topic ("מה זאת סחיטה ברשת?"), which the shared
+ *   check knows is not a disclosure (isTopicQuestion). If the server gives no reply, her danger reply is given;
+ * - `partial`: a ready-made answer explains one thing, and the message asks for a comparison ("מה ההבדל בין
+ *   חסימה לדיווח?"), whether something is all right, or about two of her topics at once.
+ * Her answers about herself and the stage's hints are never skipped
+ */
+export function serverFirst(
+  message: string,
+  { lines, words }: Pick<ReplyContext, 'lines' | 'words'>,
+): 'disclosure' | 'topic' | 'partial' | null {
+  const own = safetyKind(message, words);
+  const shared = safetyKindOf(message);
+  if (own) return own === 'danger' && shared === null && isTopicQuestion(message) ? 'topic' : null;
+  if (shared !== null) return 'disclosure';
+  if (aboutOf(lines)(message)) return null;
+  /* The answer replyTo would give: the first that matches. A stage's hint is not skipped */
+  const first = lines.answers.find(({ pattern }) => pattern.test(message));
+  if (!first || first.useStageHint) return null;
+  const found = lines.answers.filter(({ pattern, useStageHint }) => !useStageHint && pattern.test(message));
+  const kind = topicQuestionKind(message);
+  return found.length > 1 || kind === 'compare' || kind === 'advice' ? 'partial' : null;
 }
 
 /** The questions offered under the chat: the stage's, the closet's, or the general ones; after a safety reply, those for it */

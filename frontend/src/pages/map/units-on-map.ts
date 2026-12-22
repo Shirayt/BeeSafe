@@ -1,21 +1,13 @@
 import { STAGE_COUNT, type ScoreView, type StageNumber, type UnitViewV5 } from '@beesafe/shared';
 
-/** The colours of the units in the template, by their place on the map (the tint-N classes of map-extra.css) */
-export const TINT_COUNT = 5;
-export const tintClass = (index: number) => `tint-${String(index % TINT_COUNT)}`;
-
 export const isDemo = (unit: Pick<UnitViewV5['unit'], 'demo'>): boolean => unit.demo === true;
 
 /**
  * The units of the map: the ones in the interface's language, and the player's current unit first when it is
- * not among them (a unit in another language), so it is always on the map. `index` is its place
+ * not among them (a unit in another language), so it is always on the map
  */
-export function unitsOnMap(
-  listed: readonly UnitViewV5[],
-  current: UnitViewV5,
-): { units: UnitViewV5[]; index: number } {
-  const units = listed.some((view) => view.unit.id === current.unit.id) ? [...listed] : [current, ...listed];
-  return { units, index: units.findIndex((view) => view.unit.id === current.unit.id) };
+export function unitsOnMap(listed: readonly UnitViewV5[], current: UnitViewV5): UnitViewV5[] {
+  return listed.some((view) => view.unit.id === current.unit.id) ? [...listed] : [current, ...listed];
 }
 
 /** The best XP of each stage the player finished in a unit */
@@ -44,7 +36,3 @@ export function stageStates(done: ReadonlyMap<StageNumber, number>, allOpen: boo
   }
   return states;
 }
-
-/** How far each stage moves sideways on the path, in pixels; the pattern repeats */
-const OFFSETS = [0, 34, 58, 34, 0] as const;
-export const stageOffset = (index: number): number => OFFSETS[index % OFFSETS.length] ?? 0;

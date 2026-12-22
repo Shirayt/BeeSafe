@@ -1,9 +1,9 @@
 import { STAGES } from '@beesafe/shared';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { localDate } from '../../hooks/use-daily-visit.ts';
-import { renderApp } from '../../test/render.tsx';
+import { renderApp, testQueryClient } from '../../test/render.tsx';
 import { mockStudentApi, READY_UNITS, score } from '../../test/student-api.ts';
 
 const stageButton = (name: RegExp) => screen.findByRole('button', { name });
@@ -85,7 +85,7 @@ test('a student with no assignments sees the empty map state', async () => {
   expect(screen.queryByRole('button', { name: /שלב 1/ })).not.toBeInTheDocument();
 });
 
-test('a student switches between assigned units and assigned entries do not show sample tags', async () => {
+test('a student chooses a unit above the map, and the one map shows its own saved progress', async () => {
   const first = READY_UNITS[0];
   const second = READY_UNITS[1];
   if (!first || !second) throw new Error('Expected two units');
@@ -101,24 +101,67 @@ test('a student switches between assigned units and assigned entries do not show
   const user = userEvent.setup();
   renderApp('/', { role: 'student' });
 
-  const switchToSecond = await screen.findByRole('button', { name: /בריונות ברשת/ });
-  expect(switchToSecond).not.toHaveTextContent('דוגמה');
-  expect(switchToSecond).toHaveTextContent('1/4');
-  await user.click(switchToSecond);
-  expect(await screen.findByRole('heading', { level: 1, name: 'בריונות ברשת' })).toBeInTheDocument();
-  expect(api.player.currentUnitId).toBe(second.unit.id);
+  const nav = await screen.findByRole('navigation', { name: 'היחידות שלי' });
+  const [one, two] = within(nav).getAllByRole('button');
+  if (!one || !two) throw new Error('Expected a button for each unit');
+  expect(one).toHaveAccessibleName('יחידה 1: הזר ברשת · 0 מתוך 4 שלבים');
+  expect(two).toHaveAccessibleName('יחידה 2: בריונות ברשת · 1 מתוך 4 שלבים');
+  expect(one).toHaveAttribute('aria-current', 'true');
+  expect(two).not.toHaveAttribute('aria-current');
+  /* The one on the map already: nothing to save */
+  await user.click(one);
+  expect(api.changes).toEqual([]);
 
-  const switchBack = screen.getByRole('button', { name: /הזר ברשת/ });
-  await user.click(switchBack);
+  await user.click(two);
+  expect(await screen.findByRole('heading', { level: 1, name: 'בריונות ברשת' })).toBeInTheDocument();
+  expect(screen.getByText(second.unit.summary)).toBeInTheDocument();
+  expect(screen.queryByText(first.unit.summary)).not.toBeInTheDocument();
+  expect(screen.getByRole('progressbar', { name: 'התקדמות ביחידה' })).toHaveAttribute('aria-valuenow', '1');
+  expect(await stageButton(/^התחילי · שלב 2/)).toBeInTheDocument();
+  expect(document.querySelectorAll('.path')).toHaveLength(1);
+  expect(two).toHaveAttribute('aria-current', 'true');
+  expect(two).toHaveFocus();
+  /* It was done before, not just now */
+  expect(document.querySelector('.hex-veil')).toBeNull();
+
+  await user.click(one);
   expect(await screen.findByRole('heading', { level: 1, name: 'הזר ברשת' })).toBeInTheDocument();
-  expect(api.player.currentUnitId).toBe(first.unit.id);
+  expect(await stageButton(/^התחילי · שלב 1/)).toBeInTheDocument();
+  /* Only the choice is saved */
+  expect(api.changes).toEqual([
+    `PATCH /api/me {"currentUnitId":"${second.unit.id}"}`,
+    `PATCH /api/me {"currentUnitId":"${first.unit.id}"}`,
+  ]);
 });
 
-test('teachers keep the other-units section hidden', async () => {
+test('a finished unit says so in the row of units', async () => {
+  mockStudentApi({ player: { beeChosen: true }, scores: STAGES.map(({ n }) => score('bully', n, 6)) });
+  renderApp('/', { role: 'student' });
+  expect(await screen.findByRole('button', { name: 'יחידה 2: בריונות ברשת · הושלמה' })).toBeInTheDocument();
+});
+
+test('the unit’s card shows a cell for each stage, full for the ones done, and the class it is from', async () => {
+  mockStudentApi({
+    player: { beeChosen: true },
+    scores: [score('stranger', 1, 40), score('stranger', 2, 25)],
+  });
+  renderApp('/', { role: 'student' });
+  await screen.findByRole('heading', { level: 1, name: 'הזר ברשת' });
+  expect(document.querySelectorAll('.unit-cells .cell')).toHaveLength(STAGES.length);
+  expect(document.querySelectorAll('.unit-cells .is-full')).toHaveLength(2);
+  /* One card for the unit, with the map and the house outside it and the map alone in what scrolls */
+  expect(document.querySelectorAll('.unit')).toHaveLength(1);
+  const scroller = document.querySelector('.map-scroll');
+  expect(scroller).toContainElement(document.querySelector('.path'));
+  expect(scroller).not.toContainElement(document.querySelector('.house'));
+  expect(scroller).not.toContainElement(document.querySelector('.unit'));
+});
+
+test('teachers see one unit, with no row to choose from', async () => {
   mockStudentApi({ player: { beeChosen: true } });
   renderApp('/');
-  const heading = await screen.findByRole('heading', { name: 'יחידות נוספות', hidden: true });
-  expect(heading.closest('section')).toHaveAttribute('hidden');
+  expect(await screen.findByRole('heading', { level: 1, name: 'הזר ברשת' })).toBeInTheDocument();
+  expect(screen.queryByRole('navigation', { name: 'היחידות שלי' })).not.toBeInTheDocument();
 });
 
 test('the visit is counted with the player’s own date', async () => {
@@ -185,7 +228,7 @@ test('a current unit that no longer exists gives way to the default unit', async
   expect(await screen.findByRole('heading', { level: 1, name: 'הזר ברשת' })).toBeInTheDocument();
 });
 
-test('the closet card says how many special items are open, and “new!” when more opened since the last look', async () => {
+test('QueenB’s house says how many special items are open, and “new!” when more opened since the last look', async () => {
   mockStudentApi({ player: { beeChosen: true, closetSeen: 0 }, scores: [score('stranger', 1, 30)] });
   renderApp('/');
   const card = await screen.findByRole('link', { name: /הארון של QueenB.*חדש!/ });
@@ -202,4 +245,44 @@ test('a unit is finished when its last missing stage is done: QueenB says so, an
   expect(await screen.findByText('סיימת את כל היחידה!')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /התחילי/ })).not.toBeInTheDocument();
   expect(document.querySelector('#certs')).toHaveTextContent('1');
+});
+
+test('the path is read from the first stage to the certificate, and each stage says what it is about', async () => {
+  mockStudentApi({ player: { beeChosen: true } });
+  renderApp('/', { role: 'student' });
+  const first = await stageButton(/שלב 1: תיק החקירה/);
+  expect(first).toHaveAccessibleDescription('הבנת הבעיה חקירה בטלפון');
+  const names = [...document.querySelectorAll('.node')].map((node) => node.getAttribute('aria-label') ?? '');
+  expect(names).toHaveLength(STAGES.length + 1);
+  expect(names[0]).toContain('שלב 1');
+  expect(names.at(-1)).toContain('התעודה');
+});
+
+test('a stage finished since the map was last seen plays its change once, and the next one opens', async () => {
+  const scrolled = vi.spyOn(Element.prototype, 'scrollTo');
+  const queryClient = testQueryClient();
+  mockStudentApi({ player: { beeChosen: true } });
+  const { router } = renderApp('/', { role: 'student', queryClient });
+  await stageButton(/^התחילי · שלב 1/);
+  /* The first look at the map has nothing to compare with */
+  expect(document.querySelector('.hex-veil')).toBeNull();
+
+  await waitFor(() => {
+    expect(scrolled).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'instant' }));
+  });
+  /* The map scrolls, inside the page */
+  expect(scrolled.mock.contexts[0]).toHaveClass('map-scroll');
+  await act(() => router.navigate('/closet'));
+  scrolled.mockClear();
+  mockStudentApi({ player: { beeChosen: true }, scores: [score('stranger', 1, 40)] });
+  await act(() => router.navigate('/'));
+  const next = await stageButton(/^התחילי · שלב 2/);
+  expect(next.querySelector('.hex-veil')).not.toBeNull();
+  await waitFor(() => {
+    expect(scrolled).toHaveBeenCalled();
+  });
+
+  await act(() => router.navigate('/closet'));
+  await act(() => router.navigate('/'));
+  expect((await stageButton(/^התחילי · שלב 2/)).querySelector('.hex-veil')).toBeNull();
 });

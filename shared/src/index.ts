@@ -15,6 +15,16 @@ export type {
 export { STAGES, STAGE_COUNT, stageOfKey, type GameId, type Stage, type StageKey } from './stages.ts';
 export { deepFreeze, isRecord, type JsonRecord } from './records.ts';
 
+export { FIELD_VISIBILITY, type FieldVisibility } from './unit/visibility.ts';
+export {
+  GAME_GUIDES,
+  gameGuidesFor,
+  type GameGuides,
+  type GameInstructions,
+  type HowToPlayStep,
+  type StageGuide,
+  type TitledGuide,
+} from './content/game-guides.ts';
 export {
   APPS,
   APP_IDS,
@@ -149,6 +159,19 @@ export type {
   StageStateView,
 } from './api/progress.ts';
 export type { FeedPostView, FeedQuery, FeedResponse, PostResponse, PublishPostRequest } from './api/feed.ts';
+export {
+  CHAT_SPEAKERS,
+  QUEENB_CHAT_LIMITS,
+  QUEENB_SAFETY_KINDS,
+  type ChatPlace,
+  type ChatSpeaker,
+  type ChatTurn,
+  type QueenbChatDebug,
+  type QueenbChatRequest,
+  type QueenbChatResponse,
+  type QueenbChatUnavailableDetails,
+  type QueenbSafetyKind,
+} from './api/queenb.ts';
 
 export type {
   ClassUnit,
@@ -161,3 +184,27 @@ export type {
 } from './api/class-assignments.ts';
 export { completedStageCount } from './progress/completion.ts';
 export type { StudentUnitCompletion, ClassProgressResponse } from './api/class-assignments.ts';
+
+/* QueenB's chat: the text as it is compared, and the safety check of the client and the server */
+export { asciiDigits, normalize } from './queenb/normalize.ts';
+export * from './queenb/safety-rules.ts';
+export {
+  comparable,
+  hasPersonalShape,
+  holdsAny,
+  isTopicQuestion,
+  prepare,
+  prepared,
+  safetyKindOf,
+  safetyRepliesFor,
+  squashed,
+  topicQuestionKind,
+} from './queenb/safety.ts';
+export {
+  isNearTypo,
+  QUESTION_FILLERS,
+  questionMatcher,
+  undouble,
+  wordsOf,
+  type QuestionMatch,
+} from './queenb/questions.ts';

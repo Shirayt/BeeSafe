@@ -17,15 +17,20 @@ export function useBuddyPlace(kind: 'map' | 'closet'): void {
 }
 
 /** The page is a stage: her hints are the stage's own (`lines`), or the general ones */
-export function useBuddyStagePlace(stage: StageNumber, lines: StageLines | undefined, idleHint = true): void {
+export function useBuddyStagePlace(
+  stage: StageNumber,
+  unitId: string,
+  lines: StageLines | undefined,
+  idleHint = true,
+): void {
   const bus = useBuddyBus();
   useEffect(() => {
-    const place = { kind: 'stage', stage, lines, idleHint } as const;
+    const place = { kind: 'stage', stage, unitId, lines, idleHint } as const;
     bus.setPlace(place);
     return () => {
       bus.clearPlace(place);
     };
-  }, [bus, lines, stage, idleHint]);
+  }, [bus, lines, stage, unitId, idleHint]);
 }
 
 /** What a page tells QueenB: `report({ type: 'right' })` */

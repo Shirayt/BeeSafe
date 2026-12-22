@@ -47,6 +47,8 @@ export function StudentHeader({ inert = false }: { inert?: boolean }) {
         </span>
       </Link>
       <HeaderAccountLink />
+      {/* Where QueenB's chat bee sits on a phone, on the map (queenb/buddy). Empty it takes no room */}
+      <div className="bd-slot" />
     </header>
   );
 }

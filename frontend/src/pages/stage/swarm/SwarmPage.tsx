@@ -232,7 +232,16 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
   return (
     <>
       <title>{t('swarm.pageTitle')}</title>
-      <StageHeader unit={unit} stage={stage} xp={xp} withStageName>
+      {/* "How to play" pauses the flight, and the pause stays when it closes, as with the bee's chat */}
+      <StageHeader
+        unit={unit}
+        stage={stage}
+        xp={xp}
+        withStageName
+        onHelp={(open) => {
+          if (open) pause();
+        }}
+      >
         <ThemeButton dark={theme.dark} onToggle={theme.toggle} />
       </StageHeader>
       <main className="stage">

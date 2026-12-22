@@ -1,11 +1,12 @@
 import { STAGE_COUNT, type StageNumber, type UnitV5 } from '@beesafe/shared';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useContent } from '../content/content.ts';
 import { useLangAttributes } from '../i18n/lang-attributes.ts';
 import { useSound } from '../sound/sound-context.ts';
-import { MapIcon, SoundIcon } from './icons.tsx';
+import { HowToPlayDialog } from './HowToPlayDialog.tsx';
+import { HelpIcon, MapIcon, SoundIcon } from './icons.tsx';
 import { ProgressDots } from './ProgressDots.tsx';
 
 /* Stands for the unit's title in the translated heading, so the title can keep its own language */
@@ -42,13 +43,15 @@ export interface StageHeaderProps {
   done?: boolean;
   /** Also a line with the stage's name, above the unit's (stage 4) */
   withStageName?: boolean;
-  /** The page's own buttons, before the mute button (stage 4: its theme button) */
+  /** "How to play" opened or closed: the page stops its game meanwhile */
+  onHelp?: (open: boolean) => void;
+  /** The page's own buttons, before the help and mute buttons (stage 4: its theme button) */
   children?: ReactNode;
 }
 
 /**
  * The bar at the top of a stage: a link to the map, the unit, "stage N of 4" and its goal, the progress dots, the
- * XP and the mute button. styles/stage-header.css and each stage's CSS style it by its element, <stage-header>
+ * XP, "how to play" and the mute button. styles/stage-header.css and each stage's CSS style it by its element, <stage-header>
  */
 export function StageHeader({
   unit,
@@ -56,6 +59,7 @@ export function StageHeader({
   xp,
   done = false,
   withStageName = false,
+  onHelp,
   children,
 }: StageHeaderProps) {
   const { t } = useTranslation();
@@ -65,6 +69,11 @@ export function StageHeader({
   const stageLang = useLangAttributes(stages.lang);
   const unitLang = useLangAttributes(unit.lang);
   const badgeRef = useBump(xp);
+  const [help, setHelp] = useState(false);
+  const showHelp = (open: boolean) => {
+    setHelp(open);
+    onHelp?.(open);
+  };
   /* "Unit: …", around the title in the unit's language */
   const [beforeTitle, afterTitle = ''] = t('units.heading', { title: TITLE_MARK }).split(TITLE_MARK);
   return (
@@ -103,6 +112,18 @@ export function StageHeader({
       <button
         type="button"
         className="icon-btn"
+        id="help"
+        aria-label={t('stage.help.title')}
+        title={t('stage.help.title')}
+        onClick={() => {
+          showHelp(true);
+        }}
+      >
+        <HelpIcon />
+      </button>
+      <button
+        type="button"
+        className="icon-btn"
         id="snd"
         aria-label={t('stage.mute')}
         aria-pressed={muted}
@@ -110,6 +131,14 @@ export function StageHeader({
       >
         <SoundIcon />
       </button>
+      {help && (
+        <HowToPlayDialog
+          stage={stage}
+          onClose={() => {
+            showHelp(false);
+          }}
+        />
+      )}
     </header>
   );
 }

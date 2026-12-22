@@ -8,6 +8,7 @@
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import { DEFAULT_DATA_FILE } from './paths.ts';
+import { OPENAI_REASONING_EFFORTS } from '../queenb/openai-chat-provider.ts';
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
 
@@ -59,6 +60,44 @@ const envSchema = z
     GENERATION_API_KEY: z.string().min(1).optional(),
     GENERATION_MODERATOR: z.string().trim().min(1).optional(),
     GENERATION_REASONING_EFFORT: z.string().optional(),
+    /* The chat with QueenB (POST /api/queenb/chat). Off until it is ready: while off it answers 503 and the client
+       keeps to her ready-made answers. true or false */
+    QUEENB_CHAT_ENABLED: z.stringbool().default(false),
+    /* Who writes her replies: `fake` (no AI service, the default), `openai` (OpenAI's Responses API, the team's
+       paid key) or `gemini` (Google's Gemini API, for local tests with synthetic messages on the free tier: Google
+       may use what it is sent) */
+    QUEENB_CHAT_PROVIDER: z.enum(['fake', 'openai', 'gemini']).default('fake'),
+    /* The OpenAI API key, from platform.openai.com: only in backend/.env, never in git, never logged */
+    OPENAI_API_KEY: z.string().min(1).optional(),
+    /* An OpenAI model; gpt-6-luna by default (openai-chat-provider.ts) */
+    OPENAI_MODEL: z
+      .string()
+      .regex(/^[\w.-]{1,80}$/)
+      .optional(),
+    /* How much a reasoning model thinks before it replies: none by default (no reasoning tokens). Some models take
+       only low or more */
+    OPENAI_REASONING_EFFORT: z.enum(OPENAI_REASONING_EFFORTS).optional(),
+    /* The Gemini API key, from Google AI Studio: only in backend/.env, never in git, never logged */
+    GEMINI_API_KEY: z.string().min(1).optional(),
+    /* A Gemini model of the free tier; gemini-3.5-flash-lite by default */
+    GEMINI_MODEL: z
+      .string()
+      .regex(/^[\w.-]{1,80}$/)
+      .optional(),
+    /* How much a Gemini 3 model thinks before it replies: MINIMAL by default (fewest tokens); LOW or MEDIUM may write
+       more carefully, and the thinking tokens are billed as output */
+    GEMINI_THINKING_LEVEL: z.enum(['MINIMAL', 'LOW', 'MEDIUM']).optional(),
+    /* What a provider is sent with each message: `whole` (the same concise game context, and the model decides
+       whether it is relevant; the default) or `classified` (the context the keyword classification chooses) */
+    QUEENB_CHAT_CONTEXT: z.enum(['whole', 'classified']).default('whole'),
+  })
+  .refine((env) => env.QUEENB_CHAT_PROVIDER !== 'openai' || env.OPENAI_API_KEY !== undefined, {
+    error: 'QUEENB_CHAT_PROVIDER=openai needs OPENAI_API_KEY',
+    path: ['OPENAI_API_KEY'],
+  })
+  .refine((env) => env.QUEENB_CHAT_PROVIDER !== 'gemini' || env.GEMINI_API_KEY !== undefined, {
+    error: 'QUEENB_CHAT_PROVIDER=gemini needs GEMINI_API_KEY',
+    path: ['GEMINI_API_KEY'],
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.DATA_STORE === 'supabase', {
     error: 'Production needs DATA_STORE=supabase',

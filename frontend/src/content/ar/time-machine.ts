@@ -1,3 +1,4 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { TimeMachineText } from '../types.ts';
 
 /* The texts of stage 3, the time machine, in Arabic. The levels, the days, the times, the warning signs (f) and the
@@ -5,10 +6,7 @@ import type { TimeMachineText } from '../types.ts';
    The microphone listens in Arabic (speechLang) for the stop words, written without diacritics as the browser's
    recognition writes them */
 export const timeMachine: TimeMachineText = {
-  brief: {
-    title: 'التوقف في الوقت المناسب',
-    text: 'وصلت QueenB هذا الأسبوع رسائل كثيرة، وبين الرسائل العادية تختبئ علامات تحذير. عندما تظهر علامة كهذه، أوقفي الزمن بـ ✋. في النهاية سترسلين العلامات إلى الماضي، وستتعلّم QueenB أن تتعرّف عليها.',
-  },
+  brief: GAME_GUIDES.ar.games['time-machine'].brief,
   plea: 'مرحبًا. هذه أنا، QueenB، من بعد شهر. هذا الأسبوع وصلتني رسائل كثيرة، وبين الرسائل العادية اختبأت علامات تحذير لم أنتبه إليها. هل تساعدونني على الإمساك بها؟',
   thanks:
     'شكرًا. مستقبلي تغيّر. في الحياة الحقيقية لا توجد آلة زمن، لكنكم الآن تعرفون كيف تتعرّفون على العلامات في الوقت المناسب، حتى عندما تختبئ بين رسائل كثيرة.',

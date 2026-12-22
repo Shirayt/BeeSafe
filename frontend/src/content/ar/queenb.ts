@@ -1,4 +1,8 @@
+import { GAME_GUIDES } from '@beesafe/shared';
 import type { QueenBLines } from '../types.ts';
+
+/* The stage names, goals, instructions and hints are shared with the server (@beesafe/shared GAME_GUIDES) */
+const guides = GAME_GUIDES.ar;
 
 /* Everything QueenB says, in Arabic: on the map, in the closet, in the stages and in the chat.
    Safety phrases are checked in Arabic and Hebrew by the chat. Have a child-safety professional approve changes
@@ -50,28 +54,7 @@ export const queenb: QueenBLines = {
 
   stageFinished: 'أنهيتِ مرحلة! أنا فخورة بكِ جدًا.',
   praise: ['نعم!', 'بالضبط!', 'يا لها من عين حادة!', 'بطلة!'],
-  /* What she hints in a stage that has no hints of its own (a stage's `hints` in its unit come first). A hint leads
-     the thinking and does not give the answer */
-  hints: {
-    1: [
-      'جرّبي أن تفتحي تطبيقًا آخر في الهاتف. الأدلة مخبأة في الدردشة وفي المجموعة وفي الإشعارات.',
-      'ليست كل رسالة دليلًا. ما الذي يتكرر؟ وما الذي يبدو غير مريح؟',
-    ],
-    2: [
-      'قبل أن تقرّري، اقرئي الرسالة حتى النهاية. من المرسِل؟ وماذا يريد؟',
-      'العدسة تحدّد العلامات المريبة، لكن القرار لكِ.',
-      'إشارة حمراء: نهبط عليها من الأعلى. رسالة آمنة: نلمسها فقط.',
-    ],
-    3: [
-      'ليست كل رسالة مقلقة علامة تحذير. اقرئي حتى النهاية قبل أن نتوقف.',
-      'فاتتكِ علامة؟ لا بأس. ستعود في نهاية اليوم، بشكل أبطأ.',
-    ],
-    4: [
-      'كل الفقاعات تبدو متشابهة. اقرئي قبل أن تلمسي.',
-      'اسألي نفسك: هل هذا يساعد فعلًا؟',
-      'الفقاعة التي لا تساعد يمكن الاقتراب منها وإطلاق العسل عليها. الإطار يحدّد الفقاعة الأقرب.',
-    ],
-  },
+  hints: guides.hints,
 
   /* ===== The chat ===== */
   welcome: {
@@ -88,6 +71,41 @@ export const queenb: QueenBLines = {
   },
   /* Her ready-made answers, by words in the question (these are not safety words: the safety check comes first,
      in Hebrew). Each pattern matches the suggested questions above */
+  /* About herself. NOT REVIEWED (Deema): added with the server's direct answers. Each is the whole question */
+  about: [
+    {
+      questions: [
+        'مين|من انتي|انت [بالزبط|بالضبط|اصلا|اصلن]',
+        'مين|من [هي] queenb',
+        'شو|ما [هو] اسمك',
+        'عرفيني عن حالك|نفسك',
+      ],
+      answer:
+        'أنا QueenB، ملكة النحل في BeeSafe! أرافقكِ في الرحلة: أعطيكِ تلميحات في المراحل، وأجيب عن أسئلتكِ عن اللعبة وعن الأمان على الإنترنت، وأذكّركِ دائمًا أنه يمكنكِ التوجه إلى شخص بالغ تثقين به.',
+    },
+    {
+      questions: [
+        'كيف|بشو|شو بتقدري|بتقدر|ممكن|يمكنك تساعديني|تساعدني|تعملي',
+        'كيف|بشو بتساعديني|بتساعدني',
+        'كيف|بشو رح|راح تساعديني|تساعدني',
+        'شو بتعرفي تعملي',
+        'كيف|بماذا يمكنك مساعدتي',
+        'ماذا يمكنك ان تفعلي',
+      ],
+      answer:
+        'يمكنني أن أعطيكِ تلميحًا للمرحلة، وأن أشرح كيف نلعب وماذا نتعلّم في كل مرحلة، وأن أخبركِ كم مرحلة أنهيتِ، وأن أجيب عن أسئلة الأمان على الإنترنت: الانتحال، الحظر، التبليغ وغيرها.',
+    },
+    {
+      questions: [
+        'شو|ماذا بقدر|ممكن|فيني اسالك|اسال',
+        'عن شو|ماذا بقدر|ممكن|فيني اسالك|اسال',
+        'شو مسموح|بسمحلي اسالك|اسال',
+        'ماذا يمكنني ان اسالك|اسال',
+      ],
+      answer:
+        'أي شيء عن اللعبة وعن الأمان على الإنترنت! مثلًا: "تلميح لهذه المرحلة"، "كيف نلعب؟"، "كم مرحلة أنهيت؟" أو "ما هو الانتحال؟". فقط من دون تفاصيل شخصية، مثل العنوان أو رقم الهاتف.',
+    },
+  ],
   answers: [
     {
       pattern: /انتحال|ينتحل|منتحل/,
@@ -115,7 +133,8 @@ export const queenb: QueenBLines = {
         'إذا أزعجكِ أحد، لستِ مضطرة للرد. نأخذ لقطة شاشة، نحظر، ونخبر شخصًا بالغًا. وإذا حدث هذا لصديقة، فكلمة طيبة منكِ قد تصنع فرقًا كبيرًا.',
     },
     {
-      pattern: /بالغ|أخبر|أحكي/,
+      /* "أحكي" alone is also "I talk" ("أحكي مع حدا"): only "tell someone", "أحكي ل…". NOT REVIEWED (Deema) */
+      pattern: /بالغ|أخبر|[أا]حكي ل/,
       answer:
         'يمكنكِ أن تبدئي هكذا: "حدث لي شيء على الإنترنت وأحتاج إلى مساعدة". لا داعي لشرح كل شيء دفعة واحدة. الشخص البالغ الجيد لن يغضب، بل سيساعد.',
     },
@@ -124,7 +143,8 @@ export const queenb: QueenBLines = {
       answer:
         'كل مرحلة تنهينها تعطي XP. كلما جمعتِ أكثر، تُفتح لي ملابس وإكسسوارات أخرى في الخزانة. بعضها يُفتح فقط بعد شهادة أو بعد عدة أيام متتالية.',
     },
-    { pattern: /تلميح/, useStageHint: true },
+    /* The forms after تلميح added with the direct answers: NOT REVIEWED */
+    { pattern: /تلميح|لمحة|لمحه|ساعديني بالمرحلة|ساعديني بهاي المرحلة/, useStageHint: true },
     { pattern: /مرحب|أهلا|أهلًا|سلام|كيف حالك/, answer: 'مرحبًا! أنا بخير، شكرًا لسؤالك. كيف يمكنني المساعدة؟' },
   ],
   noStageHint: 'في كل مرحلة أستطيع أن أعطيكِ تلميحًا. ادخلي إلى مرحلة، وسأكون هناك.',

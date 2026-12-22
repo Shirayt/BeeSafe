@@ -105,6 +105,9 @@ export function useTimeMachine({
   const caughtRef = useRef(new Set<string>());
   const wrongStopsRef = useRef(0);
   const pausedRef = useRef(false);
+  /* When the clock was stopped, if it stands now, and how long it has stood in all */
+  const heldAtRef = useRef<number | null>(null);
+  const heldMsRef = useRef(0);
   const currentRef = useRef<{ msg: TimeMachineMessage; id: number } | null>(null);
   const lateRef = useRef<{ msg: WarningMessage; id: number; leftAt: number } | null>(null);
   const advanceRef = useRef<(() => void) | null>(null);
@@ -152,15 +155,33 @@ export function useTimeMachine({
     [show],
   );
 
-  const sleep = useCallback((ms: number) => {
-    const id = runRef.current;
-    return new Promise<void>((resolve, reject) =>
-      setTimeout(() => {
-        if (runRef.current === id) resolve();
-        else reject(new CancelledRun());
-      }, ms),
-    );
+  /* The game's clock: it stands while "how to play" is open, and goes on from the same moment */
+  const now = useCallback(() => (heldAtRef.current ?? Date.now()) - heldMsRef.current, []);
+  const hold = useCallback((on: boolean) => {
+    if (on) heldAtRef.current ??= Date.now();
+    else if (heldAtRef.current !== null) {
+      heldMsRef.current += Date.now() - heldAtRef.current;
+      heldAtRef.current = null;
+    }
   }, []);
+
+  /* Waits `ms` of the game's clock */
+  const sleep = useCallback(
+    (ms: number) => {
+      const id = runRef.current;
+      const until = now() + ms;
+      return new Promise<void>((resolve, reject) => {
+        const check = () => {
+          const left = until - now();
+          if (runRef.current !== id) reject(new CancelledRun());
+          else if (left <= 0 && heldAtRef.current === null) resolve();
+          else setTimeout(check, heldAtRef.current === null ? left : POLL_MS);
+        };
+        setTimeout(check, ms);
+      });
+    },
+    [now],
+  );
   /* Waits for the player's button: the plea, each step of the tour, why send them back, send, thanks */
   const waitForClick = useCallback(
     () =>
@@ -180,12 +201,12 @@ export function useTimeMachine({
 
   /* The hand button, the space key or "עצור!": what it means is in judgeStop */
   const stop = useCallback(() => {
-    if (pausedRef.current) return;
+    if (pausedRef.current || heldAtRef.current !== null) return;
     const verdict = judgeStop({
       current: currentRef.current?.msg ?? null,
       late: lateRef.current && { msg: lateRef.current.msg, leftAt: lateRef.current.leftAt },
       caught: caughtRef.current,
-      now: Date.now(),
+      now: now(),
     });
     if (verdict.kind === 'caught') {
       const live = currentRef.current;
@@ -199,9 +220,14 @@ export function useTimeMachine({
       if (id !== undefined) mark(id, 'caught');
       stamp(t('timeMachine.story.stampCaught'));
       setGuide(t('timeMachine.guide.praise', { why: verdict.sign.why }));
-      setTimeout(() => {
-        pausedRef.current = false;
-      }, EXPLAIN_MS);
+      sleep(EXPLAIN_MS).then(
+        () => {
+          pausedRef.current = false;
+        },
+        () => {
+          /* A newer run has set its own pause */
+        },
+      );
     } else if (verdict.kind === 'normal' && currentRef.current) {
       wrongStopsRef.current++;
       sound('wrong');
@@ -216,7 +242,7 @@ export function useTimeMachine({
           : t('timeMachine.guide.normalMessage'),
       );
     }
-  }, [mark, onCatch, sound, stamp, t]);
+  }, [mark, now, onCatch, sleep, sound, stamp, t]);
 
   const mic = useStopWords(speech.lang, speech.words, stop);
 
@@ -228,13 +254,13 @@ export function useTimeMachine({
       sound('message');
       currentRef.current = { msg, id };
       setOnScreen(msg.from ? `${msg.from}: ${msg.t}` : msg.t);
-      const startedAt = Date.now();
-      while (Date.now() - startedAt < dwell || isPaused()) await sleep(POLL_MS);
+      const startedAt = now();
+      while (now() - startedAt < dwell || isPaused()) await sleep(POLL_MS);
       currentRef.current = null;
       setOnScreen('');
       return id;
     },
-    [push, sleep, sound],
+    [now, push, sleep, sound],
   );
 
   const levelView = useCallback(
@@ -263,7 +289,7 @@ export function useTimeMachine({
         const state = feedRef.current.find((item) => item.id === id)?.state;
         if (isSign(msg) && !caughtRef.current.has(msg.f)) {
           mark(id, 'flag');
-          lateRef.current = { msg, id, leftAt: Date.now() };
+          lateRef.current = { msg, id, leftAt: now() };
         } else if (state === 'live') mark(id, 'plain');
       }
       await sleep(AFTER_LEVEL_MS);
@@ -288,7 +314,7 @@ export function useTimeMachine({
       }
       await sleep(BETWEEN_LEVELS_MS);
     },
-    [dayName, levelView, levels, mark, show, showMessage, sleep, sound, t],
+    [dayName, levelView, levels, mark, now, show, showMessage, sleep, sound, t],
   );
 
   /* The new past: for each sign, QueenB answers it herself */
@@ -437,5 +463,6 @@ export function useTimeMachine({
     begin,
     next,
     stop,
+    hold,
   };
 }

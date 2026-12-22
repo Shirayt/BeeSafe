@@ -1,21 +1,28 @@
-import { STAGE_COUNT, type StageNumber } from '@beesafe/shared';
-import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { STAGE_COUNT, STAGES, type StageNumber } from '@beesafe/shared';
+import { m } from 'motion/react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useToast } from '../../components/toast-context.ts';
 import { useContent } from '../../content/content.ts';
 import { useLangAttributes } from '../../i18n/lang-attributes.ts';
+import type { Expression } from '../../queenb/drawing.ts';
 import type { FullLook } from '../../queenb/items.ts';
 import { QueenB } from '../../queenb/QueenB.tsx';
-import { CupIcon, DoneIcon, LockIcon, PlayIcon } from './map-icons.tsx';
 import { certificatePath, stagePath } from '../stage/stage-pages.ts';
-import { stageOffset, type StageState } from './units-on-map.ts';
+import { CupIcon, DoneIcon, LockIcon, PlayIcon } from './map-icons.tsx';
+import { StageIcon } from './StageIcon.tsx';
+import { StageCell } from './StageCell.tsx';
+import type { StageState } from './units-on-map.ts';
+import { useShowCurrent } from './use-show-current.ts';
 
 export interface StagePathProps {
   unitId: string;
   states: readonly StageState[];
   /** The best XP of each stage done */
   done: ReadonlyMap<StageNumber, number>;
+  /** The stages finished since the map was last seen, which play their change once */
+  fresh: ReadonlySet<StageNumber>;
   look: FullLook;
   /** Every stage is done: the certificate opens */
   finished: boolean;
@@ -23,12 +30,15 @@ export interface StagePathProps {
   allOpen: boolean;
 }
 
+/* How far the flight swings out, as a part of the step to the side */
+const SWING = 0.6;
+
 /**
- * The road behind the stages: a curve through the middle of every stage's button, measured after layout and
- * again whenever the path or a row changes size (a row grows when QueenB moves to it)
+ * The bee's flight behind the cells: out of the top of each one, around through the open sky at its side, and into the
+ * side of the next. The cells are close together, so it swings out by part of the way to the next one to be seen. Measured after layout, and again whenever the path or a row changes size
  */
-function useRoad(path: RefObject<HTMLDivElement | null>): string | null {
-  const [road, setRoad] = useState<string | null>(null);
+function useTrail(path: RefObject<HTMLDivElement | null>): string | null {
+  const [trail, setTrail] = useState<string | null>(null);
   useLayoutEffect(() => {
     const element = path.current;
     if (!element) return undefined;
@@ -36,21 +46,21 @@ function useRoad(path: RefObject<HTMLDivElement | null>): string | null {
       const box = element.getBoundingClientRect();
       const points = [...element.querySelectorAll('.node')].map((node) => {
         const r = node.getBoundingClientRect();
-        return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - 4 - box.top] as const;
+        return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top] as const;
       });
       const [first, ...rest] = points;
       if (!first || rest.length === 0) {
-        setRoad(null);
+        setTrail(null);
         return;
       }
       let d = `M${String(first[0])},${String(first[1])}`;
       let [x0, y0] = first;
       for (const [x1, y1] of rest) {
-        const my = (y0 + y1) / 2;
-        d += ` C${String(x0)},${String(my)} ${String(x1)},${String(my)} ${String(x1)},${String(y1)}`;
+        const out = x0 - (x1 - x0) * SWING;
+        d += ` C${String(x0)},${String((y0 + y1) / 2)} ${String(out)},${String(y1)} ${String(x1)},${String(y1)}`;
         [x0, y0] = [x1, y1];
       }
-      setRoad(d);
+      setTrail(d);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -60,14 +70,51 @@ function useRoad(path: RefObject<HTMLDivElement | null>): string | null {
       observer.disconnect();
     };
   }, [path]);
-  return road;
+  return trail;
 }
 
-/* The shake of the cup stop, which is not a stage: it has no number of its own */
+/* The shake of the certificate, which is not a stage: it has no number of its own */
 const CERTIFICATE_STOP = STAGE_COUNT + 1;
 
-/** The unit's stages as a winding path: each one opens its stage, or shakes when it is still locked */
-export function StagePath({ unitId, states, done, look, finished, allOpen }: StagePathProps) {
+/* The bee waits for the next stage to open, then flies up to it from the one just finished */
+const FLIGHT = { duration: 1, delay: 1.1, ease: [0.4, 0, 0.2, 1] } as const;
+
+/** QueenB beside the stop that is next, with her line */
+function Companion({
+  look,
+  expression,
+  line,
+  arrives,
+}: {
+  look: FullLook;
+  expression: Expression;
+  line: string | undefined;
+  arrives: boolean;
+}) {
+  const { lang } = useContent('queenb');
+  return (
+    <m.span
+      className="buddy"
+      initial={arrives ? { opacity: 0, y: 110 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={FLIGHT}
+    >
+      <span className="say" {...useLangAttributes(lang)}>
+        {line}
+      </span>
+      <span className="mascot qbm">
+        <QueenB look={look} expression={expression} />
+      </span>
+    </m.span>
+  );
+}
+
+/**
+ * The unit's stages as cells of honeycomb, from the first one at the bottom up to the certificate: each one opens its
+ * stage, or shakes when it is still locked. In the document they are in the order they are played; the sheet turns
+ * the column over
+ */
+export function StagePath({ unitId, states, done, fresh, look, finished, allOpen }: StagePathProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const navigate = useNavigate();
@@ -75,124 +122,104 @@ export function StagePath({ unitId, states, done, look, finished, allOpen }: Sta
   const { data: lines } = useContent('queenb');
   const contentLang = useLangAttributes(lang);
   const pathRef = useRef<HTMLDivElement>(null);
-  const road = useRoad(pathRef);
+  const trail = useTrail(pathRef);
   const [shaking, setShaking] = useState<number | null>(null);
   const certificateOpen = finished || allOpen;
+  const progressed = fresh.size > 0;
+
+  useShowCurrent(pathRef, progressed);
+
+  const stopShaking = () => {
+    setShaking(null);
+  };
+  const refuse = (stop: number, why: string) => {
+    setShaking(stop);
+    toast.show(why);
+  };
+
+  const lockedStatus = (
+    <>
+      <LockIcon />
+      {t('map.stage.locked')}
+    </>
+  );
 
   return (
     <div className="path" id="path" ref={pathRef}>
       <svg className="road" id="road" aria-hidden="true">
-        {road && (
-          <>
-            <path d={road} fill="none" stroke="var(--line)" strokeWidth="16" strokeLinecap="round" />
-            <path
-              d={road}
-              fill="none"
-              stroke="var(--card)"
-              strokeWidth="9"
-              strokeLinecap="round"
-              strokeDasharray="2 16"
-            />
-          </>
-        )}
+        {trail && <path d={trail} />}
       </svg>
-      {stages.slice(0, STAGE_COUNT).map((stage, i) => {
-        const n = (i + 1) as StageNumber;
+      {STAGES.map(({ n, gameId }, i) => {
+        const stage = stages[i];
+        if (!stage) return null;
         const state = states[i] ?? 'locked';
-        const open = state !== 'locked';
         const xp = done.get(n);
-        const label = [
-          state === 'current' && t('map.stage.start'),
-          t('map.stage.label', { n, name: stage.name }),
-          state === 'done' ? t('map.stage.done') : !open && t('map.stage.locked'),
-        ]
-          .filter(Boolean)
-          .join(' · ');
-        const showBuddy = state === 'current';
         return (
-          <div className="row" style={{ '--o': stageOffset(i) } as CSSProperties} key={n}>
-            <button
-              type="button"
-              className={['node', state === 'done' ? 'done' : open ? 'cur' : 'lock', shaking === n && 'shake']
-                .filter(Boolean)
-                .join(' ')}
-              aria-label={label}
+          <div className="row" key={n}>
+            <StageCell
+              state={state}
+              justDone={fresh.has(n)}
+              justOpened={state === 'current' && progressed}
+              shaking={shaking === n}
+              onShakeEnd={stopShaking}
               onClick={() => {
-                if (open) {
-                  void navigate(stagePath(unitId, n));
-                  return;
-                }
-                setShaking(n);
-                toast.show(t('map.stage.lockedToast'));
+                if (state === 'locked') refuse(n, t('map.stage.lockedToast'));
+                else void navigate(stagePath(unitId, n));
               }}
-              onAnimationEnd={() => {
-                setShaking(null);
-              }}
-            >
-              {state === 'current' && <span className="go">{t('map.stage.start')}</span>}
-              <span className="disc">
-                {!open ? <LockIcon /> : state === 'done' ? <DoneIcon /> : <PlayIcon />}
-              </span>
-            </button>
-            <span className={open ? 'lab' : 'lab lockd'} {...contentLang}>
-              <b>
-                {n}. {stage.name}
-              </b>
-              <small>
-                {stage.goal} · {stage.game}
-              </small>
-              {xp !== undefined && (
-                <span className="x" dir="ltr">
-                  +{xp} XP
-                </span>
-              )}
-            </span>
-            {showBuddy && (
-              <span className={stageOffset(i) >= 30 ? 'buddy side' : 'buddy'}>
-                <span className="mascot qbm">
-                  <QueenB look={look} expression="happy" />
-                </span>
-                <span className="say">{lines.mapLines[i]}</span>
-              </span>
+              label={[
+                state === 'current' && t('map.stage.start'),
+                t('map.stage.label', { n, name: stage.name }),
+                state === 'done' ? t('map.stage.done') : state === 'locked' && t('map.stage.locked'),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              icon={<StageIcon game={gameId} />}
+              title={`${String(n)}. ${stage.name}`}
+              detail={[stage.goal, stage.game]}
+              textLang={contentLang}
+              status={
+                state === 'locked' ? (
+                  lockedStatus
+                ) : state === 'done' ? (
+                  <>
+                    <DoneIcon />
+                    <span dir="ltr">+{xp} XP</span>
+                  </>
+                ) : (
+                  <>
+                    <PlayIcon />
+                    {state === 'current' && t('map.stage.start')}
+                  </>
+                )
+              }
+            />
+            {state === 'current' && (
+              <Companion look={look} expression="happy" line={lines.mapLines[i]} arrives={progressed} />
             )}
           </div>
         );
       })}
-      <div className="row" style={{ '--o': stageOffset(STAGE_COUNT) } as CSSProperties}>
-        <button
-          type="button"
-          className={['node', certificateOpen ? 'cur' : 'lock', shaking === CERTIFICATE_STOP && 'shake']
-            .filter(Boolean)
-            .join(' ')}
-          aria-label={
+      <div className="row">
+        <StageCell
+          state={certificateOpen ? (finished ? 'current' : 'open') : 'locked'}
+          justOpened={finished && progressed}
+          shaking={shaking === CERTIFICATE_STOP}
+          onShakeEnd={stopShaking}
+          onClick={() => {
+            if (certificateOpen) void navigate(certificatePath(unitId));
+            else refuse(CERTIFICATE_STOP, t('app.certificate.locked'));
+          }}
+          label={
             certificateOpen
               ? t('app.certificate.name')
               : `${t('app.certificate.name')} · ${t('map.stage.locked')}`
           }
-          onClick={() => {
-            if (certificateOpen) {
-              void navigate(certificatePath(unitId));
-              return;
-            }
-            setShaking(CERTIFICATE_STOP);
-            toast.show(t('app.certificate.locked'));
-          }}
-          onAnimationEnd={() => {
-            setShaking(null);
-          }}
-        >
-          <span className="disc">{certificateOpen ? <CupIcon /> : <LockIcon />}</span>
-        </button>
-        <span className={certificateOpen ? 'lab' : 'lab lockd'}>
-          <b>{t('app.certificate.name')}</b>
-        </span>
+          icon={<CupIcon />}
+          title={t('app.certificate.name')}
+          status={certificateOpen ? <PlayIcon /> : lockedStatus}
+        />
         {finished && (
-          <span className={stageOffset(STAGE_COUNT) >= 30 ? 'buddy side' : 'buddy'}>
-            <span className="mascot qbm">
-              <QueenB look={look} expression="joy" />
-            </span>
-            <span className="say">{lines.unitFinished}</span>
-          </span>
+          <Companion look={look} expression="joy" line={lines.unitFinished} arrives={progressed} />
         )}
       </div>
     </div>

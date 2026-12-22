@@ -1,10 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { generationSettingsOf, startLocalLogin } from './local-login.ts';
+import { generationSettingsOf, readChatEnv, startLocalLogin } from './local-login.ts';
 
-/* The GENERATION_ settings of backend/.env, under any set in the terminal */
+const chat = process.argv.includes('--chat');
+
+/* From backend/.env only its GENERATION_ settings, and with --chat the chat's provider settings too; what is set in
+   the shell comes first */
 const file = new URL('../.env', import.meta.url);
-const fromFile = existsSync(file) ? generationSettingsOf(readFileSync(file, 'utf8')) : {};
+const generation = existsSync(file) ? generationSettingsOf(readFileSync(file, 'utf8')) : {};
 await startLocalLogin(
-  { ...fromFile, ...process.env },
-  { emptyAssignments: process.argv.includes('--empty-assignments') },
+  { ...generation, ...(chat ? readChatEnv() : {}), ...process.env },
+  { emptyAssignments: process.argv.includes('--empty-assignments'), chat },
 );

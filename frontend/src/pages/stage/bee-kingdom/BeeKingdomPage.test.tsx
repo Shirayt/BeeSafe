@@ -333,3 +333,22 @@ test('without WebGL the screen says so, and the game says it when it starts', as
   expect(screen.getByText('הדפדפן הזה לא תומך בתלת־ממד.')).toBeInTheDocument();
   expect(screen.getByText('אין תלת־ממד')).toBeInTheDocument();
 });
+
+test('"how to play" stops the world and lets go of the keys; it goes on when it closes', async () => {
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+  await toMap(user);
+  const game = await playWorld(user);
+  fireEvent.keyDown(document, { key: 'ArrowRight' });
+  await run(200);
+  await user.click(screen.getByRole('button', { name: 'איך משחקים' }));
+  const { t } = game;
+  const { x } = game.player;
+  await run(3000);
+  expect(game.t).toBe(t);
+  expect(game.player.x).toBe(x);
+  await user.click(screen.getByRole('button', { name: 'הבנתי' }));
+  await run(200);
+  expect(game.t).toBeGreaterThan(t);
+  /* No jump over the time it stood */
+  expect(game.t - t).toBeLessThan(30);
+});
