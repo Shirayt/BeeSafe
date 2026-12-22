@@ -35,8 +35,8 @@ export function phoneBackground(lang: 'he' | 'ar', today: string): PhoneBackgrou
   const iso = (offset: number) => dayFrom(today, offset);
 
   const threads: PhoneThread[] = [
-    { id: 'bg-mom', name: L('אמא', 'ماما'), kind: 'private', color: '#FFD95A' },
-    { id: 'bg-grandma', name: L('סבתא', 'تيتا'), kind: 'private', color: '#3FC0B2' },
+    { id: 'bg-mom', name: L('אמא', 'ماما'), kind: 'private' },
+    { id: 'bg-grandma', name: L('סבתא', 'تيتا'), kind: 'private' },
     { id: 'bg-friend', name: L('שירן', 'شيرين'), kind: 'private' },
   ];
 
@@ -384,7 +384,6 @@ export function phoneBackground(lang: 'he' | 'ar', today: string): PhoneBackgrou
       text: L('חוג ציור', 'حلقة الرسم'),
       isoDate: iso(1),
       time: '17:00',
-      color: '#3FC0B2',
     },
     {
       id: 'bg-event-2',
@@ -392,7 +391,6 @@ export function phoneBackground(lang: 'he' | 'ar', today: string): PhoneBackgrou
       type: 'event',
       text: L('יום הולדת של סבתא', 'عيد ميلاد تيتا'),
       isoDate: iso(3),
-      color: '#FFD95A',
     },
     {
       id: 'bg-event-3',
@@ -401,7 +399,6 @@ export function phoneBackground(lang: 'he' | 'ar', today: string): PhoneBackgrou
       text: L('טיול כיתתי', 'رحلة صفّية'),
       isoDate: iso(5),
       time: '08:00',
-      color: '#3FC0B2',
     },
     {
       id: 'bg-event-4',
@@ -410,7 +407,6 @@ export function phoneBackground(lang: 'he' | 'ar', today: string): PhoneBackgrou
       text: L('מבחן באנגלית', 'امتحان في الإنجليزية'),
       isoDate: iso(9),
       time: '08:30',
-      color: '#E0675A',
     },
 
     /* Settings: the ordinary ones of a phone */

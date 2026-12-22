@@ -9,21 +9,10 @@ import i18next, { type i18n as I18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { chooseLang } from './choose-lang.ts';
 import { intlLocale } from './format.ts';
-import {
-  ARABIC,
-  DEFAULT_LANG,
-  LOGIN_LANGS,
-  PSEUDO_LANG,
-  SUPPORTED_LANGS,
-  TEACHER_LANGS,
-} from './languages.ts';
+import { ARABIC, DEFAULT_LANG, PSEUDO_LANG, SUPPORTED_LANGS, TEACHER_LANGS } from './languages.ts';
 import ar from './locales/ar.json';
-import en from './locales/en.json';
 import he from './locales/he.json';
 import { pseudoLocalize } from './pseudo.ts';
-
-/** The texts of every language, by its code. Hebrew and Arabic have all of them; the others have some (PARTIAL_LANGS) */
-const LOCALES = { [DEFAULT_LANG]: he, ar, en };
 
 export interface CreateI18nOptions {
   /** A fixed language, for tests. Without it the language is chosen (choose-lang.ts) */
@@ -73,8 +62,8 @@ function setUp(instance: I18n, lng: string, supportedLngs: readonly string[]): I
 /**
  * A new i18next set up for the site. The app makes one (main.tsx); each test can make its own.
  *
- * The language is chosen when the page opens. The login and account page can change it to Hebrew or Arabic while
- * the page is open; the test language is only ever chosen when the page opens (?lang=)
+ * The language is chosen when the page opens. The header, the login page, the welcome and the settings can change it
+ * to Hebrew or Arabic while the page is open; the test language is only ever chosen when the page opens (?lang=)
  */
 export function createI18n({ lng = chooseLang() }: CreateI18nOptions = {}): I18n {
   const instance = i18next.createInstance();
@@ -91,27 +80,4 @@ export function createI18n({ lng = chooseLang() }: CreateI18nOptions = {}): I18n
  */
 export function createTeacherI18n(lng: string): I18n {
   return setUp(i18next.createInstance(), lng, [...TEACHER_LANGS, PSEUDO_LANG]);
-}
-
-/**
- * The login page's own i18next, from the same locales/ files: it offers LOGIN_LANGS, also those the rest of the
- * site does not have yet, and its language changes only the page. It starts in the site's language (`lng`)
- */
-export function createLoginI18n(lng: string): I18n {
-  const instance = i18next.createInstance();
-  const resources = Object.fromEntries(
-    LOGIN_LANGS.map((lang) => [lang, { translation: { login: LOCALES[lang].login } }]),
-  );
-  void instance.init({
-    lng,
-    resources: {
-      ...resources,
-      ...(lng === PSEUDO_LANG && { [PSEUDO_LANG]: { translation: { login: pseudoLocalize(he.login) } } }),
-    },
-    fallbackLng: DEFAULT_LANG,
-    nsSeparator: false,
-    initAsync: false,
-    interpolation: { escapeValue: false },
-  });
-  return instance;
 }

@@ -46,3 +46,22 @@ export const CalendarIcon = () => (
     <path d="M3 9h18M8 2v4M16 2v4" />
   </svg>
 );
+
+/* The arrows of the row of units. Drawn as in Hebrew, where forward is to the left; they turn over from left to right */
+const chevron = (d: string) => (
+  <svg
+    className="icon-forward"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d={d} />
+  </svg>
+);
+
+export const ForwardIcon = () => chevron('M15 5l-7 7 7 7');
+
+export const BackIcon = () => chevron('M9 5l7 7-7 7');

@@ -1,4 +1,4 @@
-import { useRef, useState, type SubmitEvent } from 'react';
+import { useId, useRef, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '../../api/http.ts';
 import { useSessionActions } from '../../api/session.ts';
@@ -20,6 +20,8 @@ export function LoginForm({ expired, duringGame }: { expired: boolean; duringGam
   const [visible, setVisible] = useState(false);
   const [pending, setPending] = useState(false);
   const [issue, setIssue] = useState<Issue | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpId = useId();
   const credentials = issue === 'login.denied' || issue === 'login.badRequest';
   const idInvalid = credentials || issue === 'login.invalid';
   const passwordInvalid = credentials || issue === 'login.required';
@@ -55,10 +57,13 @@ export function LoginForm({ expired, duringGame }: { expired: boolean; duringGam
         setIssue(null);
       }}
     >
-      <h1 tabIndex={-1}>{t('login.welcome')}</h1>
-      {expired && <p role="status">{t(duringGame ? 'login.expiredGame' : 'login.expired')}</p>}
+      {expired && (
+        <p role="status" className="note">
+          {t(duringGame ? 'login.expiredGame' : 'login.expired')}
+        </p>
+      )}
       <label htmlFor="login-id">{t('login.id')}</label>
-      <span id="login-hint" className="tw:text-sm tw:text-soft">
+      <span id="login-hint" className="login-hint">
         {t('login.hint')}
       </span>
       <input
@@ -76,7 +81,7 @@ export function LoginForm({ expired, duringGame }: { expired: boolean; duringGam
         aria-describedby={idInvalid ? 'login-hint login-error' : 'login-hint'}
       />
       <label htmlFor="login-password">{t('login.password')}</label>
-      <div className="tw:relative">
+      <div className="login-secret">
         <input
           id="login-password"
           dir="ltr"
@@ -117,10 +122,26 @@ export function LoginForm({ expired, duringGame }: { expired: boolean; duringGam
           {t(issue)}
         </p>
       )}
-      <button type="submit" className="btn tw:w-full tw:mt-6" disabled={pending}>
+      {/* While it is busy the button says so and takes no second press */}
+      <button type="submit" className="btn wide login-submit" disabled={pending} aria-busy={pending}>
         {pending ? t('login.busy') : t('login.submit')}
       </button>
-      <p className="tw:text-center tw:text-sm tw:text-soft tw:mt-6 tw:mb-0">{t('login.help')}</p>
+      <div className="login-help">
+        <button
+          type="button"
+          className="text-btn"
+          aria-expanded={helpOpen}
+          aria-controls={helpId}
+          onClick={() => {
+            setHelpOpen(!helpOpen);
+          }}
+        >
+          {t('login.helpLink')}
+        </button>
+        <p id={helpId} hidden={!helpOpen}>
+          {t('login.help')}
+        </p>
+      </div>
     </form>
   );
 }

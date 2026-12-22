@@ -1,0 +1,135 @@
+/* QueenB with what she says (components/QueenSays.tsx): on the login, in the welcome, in the settings and on the
+   certificate page. Its colours are the entry pages' (theme.css) */
+/* ---- QueenB and her bubble (components/QueenSays.tsx). She is at the start of the line, the bubble after her; its
+   tail is as high as her mouth, 65% of her width from her top (her drawing is 200 × 215, the mouth at y 130) ---- */
+.says {
+  --bee: 104px;
+  --mouth: calc(var(--bee) * 0.65);
+  display: grid;
+  grid-template-columns: var(--bee) minmax(0, 1fr);
+  align-items: start;
+}
+.says-bee {
+  position: relative;
+  /* The bubble comes a little over her side, where the drawing is empty, so the tail reaches near her mouth */
+  margin-inline-end: calc(var(--bee) * -0.12);
+}
+.says-bubble {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-block-size: calc(var(--mouth) + 24px);
+  margin-inline-start: 16px;
+  padding: 12px 16px;
+  background: var(--entry-bubble);
+  border: 1.5px solid var(--sky-line);
+  border-radius: 20px;
+  box-shadow: 0 3px 0 var(--sky-line);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+/* The tail: the border's colour, and over it the bubble's own, a little smaller */
+.says-bubble::before,
+.says-bubble::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--mouth) - 12px);
+  width: 16px;
+  height: 24px;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+.says-bubble::before {
+  inset-inline-start: -16px;
+  background: var(--sky-line);
+}
+.says-bubble::after {
+  inset-inline-start: -13.5px;
+  background: var(--entry-bubble);
+}
+[dir='rtl'] .says-bubble::before,
+[dir='rtl'] .says-bubble::after {
+  transform: scaleX(-1);
+}
+.says-bubble h1 {
+  font-size: clamp(22px, 5.4vw, 28px);
+}
+.says-bubble p {
+  margin: 0;
+}
+.says-bubble p:focus {
+  outline: none;
+}
+/* What QueenB has not said yet: on the page, unseen, so the bubble keeps its size while she speaks */
+.says-rest {
+  color: transparent;
+}
+@media (min-width: 600px) {
+  .says {
+    --bee: 140px;
+  }
+  .says-bubble {
+    font-size: 18px;
+  }
+}
+
+/* The end of the welcome: she bounces with joy, and the honey sparkles around her */
+.says.is-celebrating .qb {
+  animation: says-joy 1.4s ease-in-out infinite;
+}
+@keyframes says-joy {
+  30% {
+    transform: translateY(-8px) rotate(-4deg);
+  }
+  60% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+.says-sparkles i {
+  position: absolute;
+  width: 14px;
+  aspect-ratio: 1;
+  background: var(--honey);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: says-sparkle 1.8s ease-in-out infinite;
+}
+.says-sparkles i:nth-child(1) {
+  inset-inline-start: 2%;
+  top: 14%;
+}
+.says-sparkles i:nth-child(2) {
+  inset-inline-end: 0;
+  top: 6%;
+  animation-delay: 0.3s;
+}
+.says-sparkles i:nth-child(3) {
+  inset-inline-end: -6%;
+  top: 52%;
+  width: 10px;
+  animation-delay: 0.6s;
+}
+.says-sparkles i:nth-child(4) {
+  inset-inline-start: -4%;
+  top: 62%;
+  width: 11px;
+  animation-delay: 0.9s;
+}
+.says-sparkles i:nth-child(5) {
+  inset-inline-start: 46%;
+  top: -6%;
+  width: 9px;
+  animation-delay: 1.2s;
+}
+@keyframes says-sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

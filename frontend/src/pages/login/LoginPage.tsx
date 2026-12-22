@@ -1,105 +1,74 @@
 import { useQuery } from '@tanstack/react-query';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router';
-import { I18nextProvider, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { homeFor } from '../../app/session-routes.ts';
 import { sessionQuery } from '../../api/session.ts';
 import { BeeSafeLogo } from '../../components/BeeSafeLogo.tsx';
+import { LanguageTool, ThemeTool } from '../../components/HeaderTools.tsx';
+import { QueenSays } from '../../components/QueenSays.tsx';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
-import { keepLang, matchLang } from '../../i18n/choose-lang.ts';
-import { createLoginI18n } from '../../i18n/i18n.ts';
-import { LOGIN_LANGS } from '../../i18n/languages.ts';
-import { STUDENT_PAGE } from '../../styles/sheets.ts';
-import { Account } from './Account.tsx';
+import { Sky } from '../map/SkyDecor.tsx';
+import entry from '../../styles/entry.css?inline';
+import { SKY_PAGE, sheets } from '../../styles/sheets.ts';
 import { LoginForm } from './LoginForm.tsx';
 import login from './login.css?inline';
 
-const SHEETS = [...STUDENT_PAGE, login];
+const SHEETS = [...SKY_PAGE, sheets.says, entry, login];
 
-function LoginScreen({ onLanguage }: { onLanguage: (lang: string) => void }) {
-  const { t, i18n } = useTranslation();
+/**
+ * /login: one card in the middle of the sky, the same on every screen. The logo, QueenB welcoming from her bubble,
+ * then the form. A student signed in goes on: to QueenB's welcome while it is not done, else home
+ */
+export function LoginPage() {
+  usePageStyles(SHEETS);
+  const { t } = useTranslation();
   const session = useQuery(sessionQuery());
   const location = useLocation();
-  const accountPage = location.pathname === '/account';
   const expiry = new URLSearchParams(location.search).get('expired');
-  const panelRef = useRef<HTMLElement>(null);
-  const signedIn = session.data === undefined ? undefined : session.data !== null;
-  const previousRef = useRef(signedIn);
-  // A 401 after a known session means expiry. Only intentional logout clears this history.
-  const [hadSession, setHadSession] = useState(false);
-  if (signedIn && !hadSession) setHadSession(true);
+  /* Sent here by the end of a session, or by signing out: the focus starts at the welcome, so a screen reader says
+     where it is (and, after a session that ended, the note under it) */
+  const arrived = expiry !== null || (location.state as { signedOut?: boolean } | null)?.signedOut === true;
+  const cardRef = useRef<HTMLElement>(null);
+  const formShown = session.data === null;
   useLayoutEffect(() => {
-    if (previousRef.current !== undefined && signedIn !== undefined && previousRef.current !== signedIn) {
-      panelRef.current?.querySelector('h1')?.focus();
-    }
-    previousRef.current = signedIn;
-  }, [signedIn]);
-  if (accountPage && session.data === null) return <Navigate to="/login" replace />;
-  if (!accountPage && session.data && session.data.addressForm !== null)
-    return <Navigate to={homeFor(session.data)} replace />;
+    if (arrived && formShown) cardRef.current?.querySelector('h1')?.focus();
+  }, [arrived, formShown]);
+  if (session.data) {
+    return <Navigate to={session.data.addressForm === null ? '/welcome' : homeFor(session.data)} replace />;
+  }
   return (
-    <main className="login" lang={i18n.language} dir={i18n.dir()}>
+    <div className="entry login">
       <title>{t('login.title')}</title>
-      <select
-        aria-label={t('login.language')}
-        value={i18n.language}
-        onChange={(event) => {
-          onLanguage(event.target.value);
-        }}
-      >
-        {LOGIN_LANGS.map((lang) => (
-          <option key={lang} lang={lang} value={lang}>
-            {t(`login.${lang}`)}
-          </option>
-        ))}
-      </select>
-      <div className="login-panel tw:shadow-lift">
-        <div aria-hidden="true" className="login-brand tw:font-heading tw:font-bold">
-          <BeeSafeLogo />
-          {t('login.brand')}
-        </div>
-        <section ref={panelRef} className="tw:self-center tw:p-6 tw:md:p-12">
+      <Sky />
+      <div className="entry-top">
+        <LanguageTool />
+        <ThemeTool />
+      </div>
+      <main className="entry-main">
+        <section ref={cardRef} className="entry-card login-card">
+          <div className="entry-logo" aria-hidden="true">
+            <BeeSafeLogo />
+            {t('login.brand')}
+          </div>
+          <QueenSays look={{}} expression="joy">
+            <h1 tabIndex={-1}>{t('login.welcome')}</h1>
+            <p>{t('login.queen')}</p>
+          </QueenSays>
           {session.isPending ? (
             <p role="status">{t('login.loading')}</p>
           ) : session.data === undefined ? (
             <>
               <p role="alert">{t('login.unavailable')}</p>
-              <button className="btn tw:w-full" type="button" onClick={() => void session.refetch()}>
+              <button className="btn wide" type="button" onClick={() => void session.refetch()}>
                 {t('login.retry')}
               </button>
             </>
-          ) : session.data ? (
-            <Account
-              key={session.data.playerId}
-              user={session.data}
-              onLogout={() => {
-                setHadSession(false);
-              }}
-            />
           ) : (
-            <LoginForm expired={hadSession || expiry !== null} duringGame={expiry === 'game'} />
+            <LoginForm expired={expiry !== null} duringGame={expiry === 'game'} />
           )}
         </section>
-      </div>
-    </main>
-  );
-}
-
-export function LoginPage() {
-  usePageStyles(SHEETS);
-  const { i18n: site } = useTranslation();
-  const [language] = useState(() => createLoginI18n(site.language));
-  /* A language the whole site has (Hebrew, Arabic) changes the site too, and is kept for the next visits, so the
-     choice stays after logging in. English has only the login texts, so it changes only this page, as before */
-  const choose = (lang: string) => {
-    void language.changeLanguage(lang);
-    if (matchLang(lang) !== lang) return;
-    keepLang(lang);
-    void site.changeLanguage(lang);
-  };
-  return (
-    <I18nextProvider i18n={language}>
-      <LoginScreen onLanguage={choose} />
-    </I18nextProvider>
+      </main>
+    </div>
   );
 }

@@ -2,7 +2,7 @@
 // as a complete view that the screens can render, with nothing thrown and every item of the catalog reachable.
 import { problemsOfPhoneCase } from '@beesafe/shared';
 import { describe, expect, test } from 'vitest';
-import { buildPhoneView } from './build-phone-view.ts';
+import { buildPhoneView, CHAT_TONE_COUNT, EVENT_TONE_COUNT } from './build-phone-view.ts';
 import { DEFAULTS, SHOP, SMALLEST } from './example-cases.ts';
 
 describe.each([
@@ -30,6 +30,11 @@ describe('what a case leaves out', () => {
     expect(view.screenTime).toBeDefined();
     expect(view.calendar?.events.length).toBeGreaterThan(0);
     expect(view.myProfile).toBeUndefined();
+  });
+
+  test('gives background chats and events tones by position', () => {
+    expect(view.threads.map(({ tone }) => tone)).toEqual([1, 2, 3]);
+    expect(view.calendar?.events.map(({ tone }) => tone)).toEqual([1, 2, 3, 4]);
   });
 
   test('gets the language of the caller: the hints and the end, and the phone’s clock and day', () => {
@@ -89,14 +94,39 @@ describe('a case with the parts Noa’s has none of', () => {
     expect(view.photos.map(({ id, title }) => [id, title])).toEqual([['shot', 'Receipt']]);
   });
 
-  test('names a chat’s initial and colour, and its list line, from what the chat has', () => {
+  test('names a chat’s initial and tone, and its list line, from its position', () => {
     const [seller] = view.threads;
-    expect(seller).toMatchObject({ initial: 'D', preview: 'Pay me first', color: 'var(--pink-strong)' });
+    expect(seller).toMatchObject({ initial: 'D', preview: 'Pay me first', tone: 1 });
   });
 
   test('opens the calendar on the phone’s day, and keeps the guiding question of a link', () => {
     expect(view.calendar?.today).toBe('2026-05-04');
     expect(view.hints.byPair).toEqual({ l1: 'Where is the page from?', l2: 'What did she send?' });
+  });
+
+  describe('positioned tones', () => {
+    test('cycle after five chats and six calendar events', () => {
+      const threads = Array.from({ length: CHAT_TONE_COUNT + 1 }, (_, index) => ({
+        id: `chat-${String(index)}`,
+        name: `Chat ${String(index)}`,
+        kind: 'private' as const,
+        color: '#000000',
+      }));
+      const events = Array.from({ length: EVENT_TONE_COUNT + 1 }, (_, index) => ({
+        id: `event-${String(index)}`,
+        app: 'calendar' as const,
+        type: 'event' as const,
+        text: `Event ${String(index)}`,
+        isoDate: `2026-12-${String(index + 1).padStart(2, '0')}`,
+        color: '#000000',
+      }));
+      const view = buildPhoneView({ ...SHOP, threads, items: [...SHOP.items, ...events] }, {}, DEFAULTS);
+
+      expect(view.threads.map(({ tone }) => tone)).toEqual([1, 2, 3, 4, 5, 1]);
+      expect(view.calendar?.events.map(({ tone }) => tone)).toEqual([1, 2, 3, 4, 5, 6, 1, 2]);
+      expect(JSON.stringify(view.threads)).not.toContain('"color"');
+      expect(JSON.stringify(view.calendar?.events)).not.toContain('"color"');
+    });
   });
 
   test('splits the text of the brief and the lesson into paragraphs', () => {

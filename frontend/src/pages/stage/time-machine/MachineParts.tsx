@@ -1,10 +1,10 @@
 /*
- * The parts of the time machine around its screen, after the machine of the old site (SafeQuest s3.html) in the soft
- * honeycomb style of stage 1. None of them is only for show: each one tells something about the game.
- * - The photo from the future: QueenB in the rain, and the sky clears with every sign caught.
- * - The time tape: its reels turn while the week runs, and the tape moves from day to day.
- * - The dial of time: its needle shows the day, and at the end the player turns it back to send the signs to the past.
- * - The honeycomb: a cell for each sign, filled when it is caught.
+ * The parts of the time machine around its screen. The machine is QueenB's hive (HiveHouse.tsx), and each part tells
+ * something about the game.
+ * - The photo from the future, the hive's round window: QueenB in the rain, and the sky clears with every sign caught.
+ * - The dial of time, the knob beside the door: its needle shows the day, and at the end the player turns it back to
+ *   send the signs to the past.
+ * - The jar of honey: it fills with every sign caught.
  */
 import {
   memo,
@@ -73,51 +73,40 @@ export const FuturePhoto = memo(function FuturePhoto({
   );
 });
 
-/** The tape: `progress` is how much of the week went by, 0 to 1 */
-export const TimeTape = memo(function TimeTape({
-  progress,
-  running,
-}: {
-  progress: number;
-  running: boolean;
-}) {
-  const { t } = useTranslation();
-  /* The tape moves from the reel of the future to the reel of the past */
-  const from = 26 - progress * 12;
-  const to = 14 + progress * 12;
-  return (
-    <figure className="part tape" data-running={running}>
-      <svg viewBox="0 0 160 92" aria-hidden="true">
-        <rect className="tape-body" x="2" y="2" width="156" height="88" rx="12" />
-        <rect className="tape-label" x="16" y="12" width="128" height="16" rx="5" />
-        <text className="tape-name" x="80" y="24" textAnchor="middle" direction="ltr">
-          {t('timeMachine.parts.tapeLabel')}
-        </text>
-        <rect className="tape-window" x="24" y="36" width="112" height="42" rx="21" />
-        <circle className="tape-roll" cx="52" cy="57" r={from} />
-        <circle className="tape-roll" cx="108" cy="57" r={to} />
-        <g className="reel" style={{ transformOrigin: '52px 57px' }}>
-          <circle cx="52" cy="57" r="9" />
-          <path d="M52 49v16M44 57h16" />
-        </g>
-        <g className="reel" style={{ transformOrigin: '108px 57px' }}>
-          <circle cx="108" cy="57" r="9" />
-          <path d="M108 49v16M100 57h16" />
-        </g>
-      </svg>
-      <figcaption>{t('timeMachine.parts.tape')}</figcaption>
-    </figure>
-  );
-});
+/** The honey in the jar, in the drawing's units: its lowest point and how high a full jar goes */
+const JAR_BOTTOM = 90;
+const JAR_DEPTH = 62;
 
-/** A cell of honeycomb for each sign; a cell fills when its sign is caught */
-export const SignComb = memo(function SignComb({ caught, total }: { caught: number; total: number }) {
+/** The jar of honey: it fills with every sign caught */
+export const SignJar = memo(function SignJar({ caught, total }: { caught: number; total: number }) {
+  const { t } = useTranslation();
+  const full = total ? caught / total : 0;
   return (
-    <span className="comb" aria-hidden="true">
-      {Array.from({ length: total }, (_, index) => (
-        <span key={index} className="cell" data-on={index < caught} />
-      ))}
-    </span>
+    <figure className="part jar">
+      <div className="jar-glass">
+        <svg viewBox="0 0 80 96" aria-hidden="true">
+          <clipPath id="jarInside">
+            <rect x="8" y="20" width="64" height="70" rx="16" />
+          </clipPath>
+          <rect className="jar-back" x="6" y="18" width="68" height="74" rx="18" />
+          <g clipPath="url(#jarInside)">
+            <path
+              className="jar-honey"
+              style={{ translate: `0 ${String(JAR_BOTTOM - full * JAR_DEPTH)}px` }}
+              d="M0 0C10 -5 20 -5 30 0S50 5 60 0 74 -4 80 0V96H0Z"
+            />
+          </g>
+          <rect className="jar-edge" x="6" y="18" width="68" height="74" rx="18" />
+          <path className="jar-shine" d="M16 34v24" />
+          <rect className="jar-lid" x="10" y="6" width="60" height="15" rx="6" />
+        </svg>
+        {/* The key changes with each sign, so the number pops again */}
+        <span key={caught} id="lamps" dir="ltr">
+          {caught}/{total}
+        </span>
+      </div>
+      <figcaption>{t('timeMachine.parts.caught')}</figcaption>
+    </figure>
   );
 });
 

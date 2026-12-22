@@ -1,0 +1,59 @@
+/* The home page's sky (map/map.css) behind a stage: its colours, and the clouds of SkyDecor.tsx */
+body {
+  background-color: var(--sky-bottom);
+  background-image: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+/* The lavender of the shared sheets gives way to the sky, as on the home page */
+:root {
+  --line: var(--sky-line);
+  --bg: var(--sky-top);
+  --rule: var(--sky-fill-soft);
+  --pop: var(--sky-line);
+}
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cloud {
+  position: absolute;
+  inline-size: 170px;
+  fill: var(--cloud);
+  opacity: 0.75;
+  animation: drift 32s ease-in-out infinite alternate;
+}
+.c1 {
+  inset-inline-start: 3%;
+  inset-block-start: 14%;
+}
+.c2 {
+  inset-inline-end: 4%;
+  inset-block-start: 20%;
+}
+.c3 {
+  inset-inline-start: 46%;
+  inset-block-start: 40%;
+}
+.c4 {
+  inset-inline-end: 8%;
+  inset-block-start: 74%;
+}
+.c5 {
+  inset-inline-start: 1%;
+  inset-block-start: 62%;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(22px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud {
+    animation: none;
+  }
+}

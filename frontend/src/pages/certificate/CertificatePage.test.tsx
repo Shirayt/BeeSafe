@@ -34,7 +34,7 @@ test('a finished unit opens its certificate page: QueenB, the title, and the nam
   expect(await screen.findByRole('heading', { name: 'סיימת את "הזר ברשת"' })).toBeInTheDocument();
   expect(document.title).toBe('BeeSafe · התעודה שלי');
   expect(screen.getByText('כתבי את השם שלך, והתעודה מוכנה.')).toBeInTheDocument();
-  expect(await screen.findByText(/./, { selector: '#cert .qbe .qbb-say' })).toBeInTheDocument();
+  expect(await screen.findByText(/./, { selector: '#cert .says-bubble p' })).toBeInTheDocument();
   await waitFor(() => {
     expect(screen.getByRole('textbox', { name: 'השם שלך' })).toHaveFocus();
   });

@@ -117,7 +117,6 @@ export interface PhoneItem {
   nightHours?: number;
   mostUsed?: string;
   isoDate?: string;
-  color?: string;
   section?: string;
   isOn?: boolean;
   initial?: string;
@@ -129,8 +128,6 @@ export interface PhoneThread {
   kind: ThreadKind;
   /** The letters in the round picture, when there is no picture. Without it, the first letter of the name */
   initial?: string;
-  /** The round picture's colour: `#3FC0B2` or `var(--avatar)` */
-  color?: string;
   picture?: PictureId;
   status?: string;
   unread?: number;

@@ -222,7 +222,7 @@ async function toSwarmEnd(page: Page) {
 
 /** Writes the name, and the certificate is drawn */
 async function writeCertificate(page: Page) {
-  await page.locator('#cert .qbe .qbb-say').waitFor();
+  await page.locator('#cert .says-bubble p:not(:empty)').waitFor();
   await page.locator('#name').fill('Noa');
   await page.locator('#nameform button[type="submit"]').click();
   await page.locator('#cwrap.on').waitFor();
@@ -262,8 +262,9 @@ export const SCENARIOS: Scenario[] = [
     name: 'map-first-visit',
     path: '/',
     setUp: () => Promise.resolve(),
-    /* Under load the screenshot could come before the focus */
-    ready: (page) => page.locator('#obNext:focus'),
+    /* The map sends a new player to QueenB's welcome, at dressing her (the way to be spoken to is chosen already).
+       Under load the screenshot could come before the focus */
+    ready: (page) => page.locator('#welcome-say:focus'),
   },
   {
     name: 'map-new-player',

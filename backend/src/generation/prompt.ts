@@ -58,7 +58,6 @@ const FIELD_FORMATS: Record<Exclude<FieldKind, 'text'>, string> = {
   day: 'a day and month as a string, "14.03"',
   flag: 'true or false, a JSON boolean, never a string',
   count: `a whole number from 0 to ${String(LIMITS_V5.count)}, a JSON number, never a string`,
-  color: 'a hex colour as a string, "#3FC0B2"',
   isoDate: 'a real date as a string, "2026-03-14"',
 };
 
@@ -130,7 +129,7 @@ export function systemPrompt(lang: GenerationLang): string {
     `- items: the contents of the phone, at most ${String(unit.max.items)}. Each has id, app, type; a clue has "clue": true. The student collects clues. Use clues in ${String(CONNECTION_RULES.appsWithClues.min)} to ${String(CONNECTION_RULES.appsWithClues.max)} apps, and let every clue appear in a connection. A few items that are not clues make the search real.`,
     `- connections: ${String(CONNECTION_RULES.connections.min)} to ${String(CONNECTION_RULES.connections.max)}. Each: id, a and b (two different clue IDs; a pair never repeats), answer (the right explanation), wrong (exactly ${String(CONNECTION_RULES.wrongExplanations)} wrong explanations) and optionally question (a guiding question QueenB asks when the student has one clue of the pair). Students win with ${String(CONNECTION_RULES.neededToWin)} right.`,
     '- Wrong explanations: about as long as the right one, plausible, and different from each other. None may be dismissed by one word: no absolutes such as "always", "never", "everyone" or "no one" (in Hebrew תמיד, אף פעם, כולם, אף אחד; in Arabic دائمًا، أبدًا، الجميع، لا أحد), and none may be a near copy of the right one.',
-    `- threads: each { id, name, kind (${THREAD_KINDS.join(' or ')}) } and optionally initial (up to ${String(unit.initial)} letters), color, picture, status, unread (the number of unread messages, a JSON number), lastText, lastTime. notebooks: each { id, name } and optionally preview.`,
+    `- threads: each { id, name, kind (${THREAD_KINDS.join(' or ')}) } and optionally initial (up to ${String(unit.initial)} letters), picture, status, unread (the number of unread messages, a JSON number), lastText, lastTime. notebooks: each { id, name } and optionally preview.`,
     '- A message or draft needs a threadId from "threads". In a group thread, a message the student did not write (no "mine": true) also needs from, the sender\'s name. A note may use a notebookId from "notebooks". A comment needs a postId of a post. An image-search match needs "of" (the id of a photo).',
     `- Apps: ${APP_IDS.join(', ')}. Item types, with the fields each takes (a field of another type is an error):`,
     ...itemTypeLines(),

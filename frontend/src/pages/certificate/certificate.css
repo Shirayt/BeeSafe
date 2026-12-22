@@ -1,130 +1,121 @@
-/* The certificate page: the top bar as on the map and the closet, then the certificate and its name form */
+/* The certificate page: under the home page's sky (styles/sky.css), a card with QueenB and her bubble
+   (styles/says.css), the unit done, the name form, and the certificate drawn (certificate.ts). Every colour is a
+   variable of theme.css: the sky, the honey, and the certificate page's gold */
 button,
 input {
   font: inherit;
   color: inherit;
   cursor: pointer;
 }
+input {
+  cursor: text;
+}
 a {
   color: inherit;
 }
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--sky-strong);
   outline-offset: 3px;
 }
 
+/* The lavender of the shared sheets gives way to the sky, here only */
+.top,
+.wrap {
+  --line: var(--sky-line);
+  --bg: var(--sky-top);
+  --rule: var(--sky-fill-soft);
+  --pop: var(--sky-line);
+}
+/* The header (theme.css, .site-header) in the sky's colours, as on the map, and it stays at the top */
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 12px max(4vw, 14px);
-  border-bottom: 1.5px solid var(--line);
-  background: var(--card);
+  --stat-streak: var(--sky-fill);
+  --stat-cup: var(--sky-fill-soft);
+  --tool-bg: var(--cloud);
+  --tool-hover: var(--sky-fill-soft);
   position: sticky;
   top: 0;
   z-index: 5;
 }
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: Fredoka;
-  font-weight: 600;
-  font-size: 26px;
-  margin-inline-end: auto;
-}
-.logo svg {
-  width: 40px;
-  height: 40px;
-}
-.stat {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  border: 1.5px solid var(--line);
-  border-radius: 99px;
-  padding-block: 3px;
-  padding-inline: 12px 10px;
-  box-shadow: 0 3px 0 var(--pop);
-  color: #2d2545;
-}
-.stat svg {
-  width: 22px;
-  height: 22px;
-}
-.stat.fire {
-  background: #e4dbff;
-}
-.stat.xp {
-  background: var(--mint);
-}
-.stat.cup {
-  background: #a2eadf;
-}
-.stat.bee {
-  background: var(--card);
-  padding: 0 6px;
-  text-decoration: none;
-  height: 40px;
-  display: inline-flex;
-  align-items: center;
-}
-.stat.bee #hbee {
-  width: 34px;
-  display: block;
-  margin-top: -4px;
-}
 
 .wrap {
+  position: relative;
   max-width: 980px;
   margin: 0 auto;
   padding: clamp(18px, 3vw, 30px) max(4vw, 14px) 60px;
 }
 
-.btn {
-  background: var(--pink-strong);
-  color: #fff;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 4px 0 var(--pop);
-  padding: 12px 22px;
-  font-weight: 800;
-  font-size: 17px;
-  min-height: 48px;
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s;
-}
-.btn:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--lift);
-}
-.btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--pop);
-}
-
+/* ---- The card ---- */
 .cert {
   display: none;
+  position: relative;
+  overflow: hidden;
   max-width: 980px;
   margin: 2vh auto 0;
   padding: clamp(20px, 3.5vw, 40px);
+  border: 1.5px solid var(--sky-line);
+  border-radius: 28px;
+  background: var(--entry-card);
+  box-shadow: 0 18px 40px -22px var(--house-shadow);
+  color: var(--ink);
   text-align: center;
 }
 .cert.on {
   display: block;
-  animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+  animation: pop 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.cert > :not(.cert-deco) {
+  position: relative;
+}
+/* A few small golden sparkles in its corners */
+.cert-deco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cert-spark {
+  fill: var(--cert-spark);
+}
+/* QueenB with her line, above all the rest */
+.cert-says {
+  max-width: 520px;
+  margin: 0 auto 14px;
+  text-align: start;
+}
+.cert-says .says-bubble {
+  min-block-size: calc(var(--mouth) + 16px);
+}
+/* The unit is done: a soft golden label with a cup */
+.cert-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border: 1.5px solid var(--cert-gold-line);
+  border-radius: 99px;
+  background: var(--cert-gold);
+  color: var(--cert-gold-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+.cert-done svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
 }
 .cert h2 {
-  font-size: clamp(30px, 5vw, 48px);
-  margin: 8px 0 8px;
+  font-size: clamp(28px, 5vw, 46px);
+  margin: 10px 0 8px;
+  overflow-wrap: anywhere;
 }
 .cert p {
   margin: 0 auto 18px;
   max-width: 540px;
+  color: var(--soft);
 }
+
+/* ---- The name form ---- */
 .nameform {
   display: flex;
   gap: 10px;
@@ -133,21 +124,77 @@ a {
   margin-bottom: 20px;
 }
 .nameform input {
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--sky-line);
   border-radius: 14px;
   padding: 10px 14px;
   font-size: 18px;
   min-height: 52px;
   width: min(100%, 320px);
   background: var(--card);
-  box-shadow: 0 3px 0 var(--pop);
+  box-shadow: 0 3px 0 var(--sky-fill-soft);
+}
+.nameform input:focus-visible {
+  border-color: var(--sky-strong);
+  outline: 3px solid var(--sky-fill);
+  outline-offset: 1px;
+}
+.nameform input[aria-invalid='true'] {
+  border-color: var(--entry-danger);
 }
 .nameform .err {
   width: 100%;
-  color: var(--pink);
+  color: var(--entry-danger);
   font-weight: 700;
   min-height: 22px;
   font-size: 15px;
+}
+
+/* ---- Buttons: honey for the main one, white with a thin sky border for the way back ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px 22px;
+  border: 1.5px solid var(--honey-deep);
+  border-radius: 14px;
+  background: var(--honey);
+  color: var(--honey-ink-deep);
+  box-shadow: 0 4px 0 var(--honey-deep);
+  font-weight: 800;
+  font-size: 17px;
+  text-decoration: none;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.btn svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--honey-deep);
+}
+.btn.alt {
+  border-color: var(--sky-line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--sky-line);
+}
+.btn.alt:active {
+  box-shadow: 0 1px 0 var(--sky-line);
+}
+
+/* ---- The certificate, drawn ---- */
+/* The logo and QueenB it is drawn with: never seen on the page */
+.cert-art {
+  display: none;
 }
 .canvas-wrap {
   display: none;
@@ -156,24 +203,25 @@ a {
 }
 .canvas-wrap.on {
   display: block;
-  animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+  animation: pop 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 canvas {
   width: 100%;
   height: auto;
   border-radius: 12px;
   display: block;
+  box-shadow: 0 14px 30px -18px var(--house-shadow);
 }
 .saved {
   display: none;
   margin: 0 auto 18px;
   max-width: 640px;
   font-size: 15px;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--sky-line);
   border-radius: 14px;
   padding: 12px;
-  background: var(--mint);
-  color: #2d2545;
+  background: var(--sky-fill-soft);
+  color: var(--ink);
 }
 .saved.on {
   display: block;
@@ -182,7 +230,7 @@ canvas {
   width: 100%;
   border-radius: 8px;
   margin-top: 10px;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--sky-line);
 }
 .done {
   display: flex;
@@ -194,13 +242,10 @@ canvas {
 .done[hidden] {
   display: none;
 }
-.done .alt {
-  background: var(--card);
-  color: var(--ink);
-}
 
 @keyframes pop {
   from {
-    transform: scale(0.6) rotate(-4deg);
+    transform: scale(0.92);
+    opacity: 0;
   }
 }

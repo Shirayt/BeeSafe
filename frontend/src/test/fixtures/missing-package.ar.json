@@ -67,14 +67,12 @@
       {
         "id": "mom",
         "name": "ماما",
-        "kind": "private",
-        "color": "#FFD95A"
+        "kind": "private"
       },
       {
         "id": "yuval",
         "name": "يوسف",
-        "kind": "private",
-        "color": "#3FC0B2"
+        "kind": "private"
       }
     ],
     "items": [
@@ -294,8 +292,7 @@
         "type": "event",
         "text": "تمرين الجري",
         "isoDate": "2026-12-10",
-        "time": "18:00",
-        "color": "#3FC0B2"
+        "time": "18:00"
       },
       {
         "id": "test",
@@ -303,8 +300,7 @@
         "type": "event",
         "text": "امتحان في الإنجليزية",
         "isoDate": "2026-12-14",
-        "time": "08:30",
-        "color": "#E0675A"
+        "time": "08:30"
       }
     ],
     "connections": [

@@ -140,7 +140,7 @@ describe('the field formats', () => {
     expect(prompt).toMatch(/mine, unread, searchable, isOn: true or false/);
     expect(prompt).toMatch(/daysOnApp, friends, followers, following, postCount, nightHours: a whole number/);
     expect(prompt).toMatch(/isoDate: a real date/);
-    expect(prompt).toMatch(/color: a hex colour/);
+    expect(prompt).not.toMatch(/\bcolou?r\b/i); // phone colours come from the theme, not from units
     expect(prompt).toContain('An ID is a JSON string that starts with an English letter');
   });
   test("tells a thread's unread (a number) from an item's unread (true or false)", () => {

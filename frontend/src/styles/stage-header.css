@@ -1,77 +1,90 @@
-/* הסרגל העליון של השלבים (<stage-header>, components/StageHeader.tsx): שם היחידה, השלב והמטרה, נקודות ההתקדמות,
-   ה־XP וכפתור ההשתקה. נטען ממש לפני ה־CSS של הדף, כך שדף יכול לשנות את המראה (שלב 3 ו־4 עושים זאת)
-   באותו selector, בלי !important. הצבעים מגיעים מהמשתנים של הדף (--card, --line, --mint...) */
-/* <stage-header> עצמו לא תופס מקום: התוכן שלו הוא <header class="top"> */
+/* The top bar of the stages (<stage-header>, components/StageHeader.tsx): its layout, its tools and its size are the
+   other student pages' (theme.css, .site-header). Here: the stage's own (the unit, the stage and its goal, the
+   progress dots and the XP) and the stages' colours, cream and honey as their games. Loaded just before the page's CSS,
+   so a stage can change them with the same selector. Every colour is in theme.css (The stages' header) */
+/* <stage-header> itself takes no room: its content is <header class="top"> */
 stage-header {
   display: contents;
 }
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 18px;
-  padding: 14px max(4vw, 14px);
-  border-bottom: 1.5px solid var(--line);
-  background: var(--card);
+.stage-top {
+  --header-bg: var(--stage-header-bg);
+  --header-line: var(--stage-header-line);
+  --tool-bg: var(--stage-tool-bg);
+  --tool-line: var(--stage-tool-line);
+  --tool-ink: var(--stage-tool-ink);
+  --tool-pop: var(--stage-tool-pop);
+  --tool-hover: var(--stage-tool-hover);
+  --tool-focus: var(--honey-deep);
 }
-.top h1 {
-  font-size: 22px;
+.stage-title h1 {
+  font-size: 20px;
+  line-height: 1.15;
 }
-.top .sub {
+.stage-title .brand + h1 {
+  font-size: 18px;
+}
+.stage-title .sub {
   font-size: 14px;
   color: var(--soft);
 }
+/* The stage's name, above the unit's (stage 4): small, so the header keeps the size of the others */
+.stage-title .brand {
+  display: block;
+  margin-bottom: 1px;
+  font:
+    600 15px/1.1 Fredoka,
+    Rubik,
+    sans-serif;
+}
+/* The four stages of the unit: honey for this one, soft green for those done */
 .path {
   display: flex;
   gap: 6px;
-  margin-inline-start: auto;
   align-items: center;
 }
 .path i {
   width: 30px;
   height: 10px;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--stage-tool-line);
   border-radius: 99px;
-  background: var(--card);
+  background: var(--stage-tool-bg);
 }
 .path i.done {
-  background: var(--mint);
+  border-color: var(--stage-dot-done-line);
+  background: var(--stage-dot-done);
 }
 .path i.on {
-  background: var(--pink);
+  border-color: var(--honey-deep);
+  background: var(--honey);
 }
-.xp {
+.stage-top .xp {
+  font-size: 16px;
   font-weight: 800;
-  background: var(--mint);
-  color: #2d2545;
-  border: 1.5px solid var(--line);
+  background: var(--honey-soft);
+  color: var(--honey-ink);
+  border: 1.5px solid var(--honey-line);
   border-radius: 99px;
   padding: 4px 14px;
-  box-shadow: 0 3px 0 var(--pop);
+  box-shadow: 0 3px 0 var(--stage-tool-pop);
   transition: transform 0.2s;
 }
-.xp.bump {
+.stage-top .xp.bump {
   transform: scale(1.25) rotate(-4deg);
 }
-.icon-btn {
-  width: 46px;
-  height: 46px;
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  box-shadow: 0 3px 0 var(--pop);
-  display: grid;
-  place-items: center;
-}
-.icon-btn svg {
-  width: 22px;
-  height: 22px;
-}
-.back-link {
-  color: inherit;
-}
-.icon-btn[aria-pressed='true'] .sound-waves {
-  display: none;
+/* On a phone the dots and the XP share the second row with the tools, which keep to its end */
+@media (max-width: 600px) {
+  .stage-title h1 {
+    font-size: 18px;
+  }
+  .stage-title .sub {
+    font-size: 13px;
+  }
+  .path i {
+    width: 18px;
+  }
+  .stage-top .xp {
+    padding-inline: 12px;
+  }
 }
 
 /* "איך משחקים" (components/HowToPlayDialog.tsx): אותו חלון בכל השלבים */
@@ -135,25 +148,4 @@ dialog.how-to::backdrop {
 }
 .how-to-card .btn {
   inline-size: 100%;
-}
-
-/* בטלפון נקודות ההתקדמות, ה־XP והכפתורים בשורה אחת, גם עם כפתור נוסף של הדף (שלב 4) */
-@media (max-width: 480px) {
-  .top {
-    column-gap: 8px;
-  }
-  .top .path {
-    gap: 4px;
-  }
-  .top .path i {
-    width: 14px;
-  }
-  .top .xp {
-    padding-inline: 10px;
-    font-size: 15px;
-  }
-  .top .icon-btn {
-    width: 42px;
-    height: 42px;
-  }
 }

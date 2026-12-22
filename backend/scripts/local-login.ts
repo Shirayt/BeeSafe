@@ -173,7 +173,8 @@ export async function startLocalLogin(
     accounts.set(authAlias, { id, password });
     return { id, idNumber, password };
   }
-  const student = await provision(DEMO_LOGIN_IDS.student, 'beesafe-local', 'student');
+  /* The demo student has not met QueenB yet: the welcome starts at its first step, the language */
+  const student = await provision(DEMO_LOGIN_IDS.student, 'beesafe-local', 'student', true);
   const teacher = await provision(DEMO_LOGIN_IDS.teacher, 'beesafe-local', 'teacher');
   const { organizations, classes, memberships, assignments } = container.repositories;
   const org = await organizations.create({ name: 'BeeSafe', type: 'program' });

@@ -1,5 +1,5 @@
 /** /api/me: the current signed-in player. */
-import type { BeeLookPatch, Player } from '../model/player.ts';
+import type { BeeLookPatch, Player, WelcomeStep } from '../model/player.ts';
 
 /** GET /api/me, and the answer to PATCH /api/me and POST /api/me/visits */
 export interface PlayerResponse {
@@ -14,6 +14,9 @@ export interface UpdatePlayerRequest {
   currentUnitId?: string | null;
   beeLook?: BeeLookPatch;
   beeChosen?: boolean;
+  /** Trimmed, 1 to BEE_NAME_MAX characters; null goes back to QueenB */
+  beeName?: string | null;
+  welcomeStep?: WelcomeStep | null;
   allBeeItemsOpen?: boolean;
   allStagesOpen?: boolean;
   closetSeen?: number;
