@@ -11,7 +11,7 @@ import { useTimeouts } from '../../../hooks/use-timeouts.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import { useBee } from '../../../queenb/use-bee.ts';
 import { useSound } from '../../../sound/sound-context.ts';
-import { Sky } from '../../map/SkyDecor.tsx';
+import { Sky } from '../../../components/SkyDecor.tsx';
 import { GameCard } from '../kit/GameCard.tsx';
 import type { Level } from '../kit/LevelButtons.tsx';
 import { stageSheets } from '../kit/stage-sheets.ts';

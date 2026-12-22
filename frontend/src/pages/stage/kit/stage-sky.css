@@ -1,4 +1,4 @@
-/* The home page's sky (map/map.css) behind a stage: its colours, and the clouds of SkyDecor.tsx */
+/* The home page's sky (map/map.css) behind a stage: its colours, and the clouds of components/SkyDecor.tsx */
 body {
   background-color: var(--sky-bottom);
   background-image: linear-gradient(var(--sky-top), var(--sky-bottom));

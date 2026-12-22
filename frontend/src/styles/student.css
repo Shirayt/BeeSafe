@@ -1,14 +1,4 @@
-/* Shared by the map, the closet and the stages. Loaded after base.css. */
-:root {
-  color-scheme: light dark;
-  --card: light-dark(#fff, #231f36);
-  --ink: light-dark(#2d2545, #f6f3ff);
-  --soft: light-dark(#5f5a78, #bfadfb);
-  --pink: #8a6ee8;
-  --blue: #26a396;
-  --mint: #3fc0b2;
-  --yel: #ffd95a;
-}
+/* Shared by the map, the closet and the stages. Loaded after base.css; the colours are in theme.css. */
 h1,
 h2,
 h3 {

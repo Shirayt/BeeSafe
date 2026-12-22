@@ -1,0 +1,66 @@
+/* The honey buttons: of the entry pages (styles/entry.css, .entry) and of every teacher page (.teacher-app). The
+   button's shape is in button.css, under them */
+@import './button.css';
+
+/* ---- Buttons: honey for the one main action, white with a thin border for the others, muted when not yet
+   possible, red and apart for signing out. Every one at least 48px high ---- */
+:is(.entry, .teacher-app) .btn {
+  min-height: 48px;
+  font-size: 17px;
+  font-weight: 800;
+  padding: 10px 22px;
+  border: 1.5px solid var(--honey-deep);
+  border-radius: 16px;
+  background: var(--honey);
+  color: var(--deep);
+  box-shadow: 0 4px 0 var(--honey-deep);
+  cursor: pointer;
+}
+:is(.entry, .teacher-app) .btn:hover {
+  background: var(--honey-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--honey-deep);
+}
+:is(.entry, .teacher-app) .btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--honey-deep);
+}
+:is(.entry, .teacher-app) .btn.alt {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--sky-line);
+  box-shadow: 0 3px 0 var(--sky-line);
+}
+:is(.entry, .teacher-app) .btn.alt:hover {
+  background: var(--sky-fill-soft);
+}
+:is(.entry, .teacher-app) .btn.danger {
+  background: var(--logout-bg);
+  color: var(--logout-ink);
+  border-color: var(--logout-line);
+  box-shadow: 0 3px 0 var(--logout-line);
+}
+:is(.entry, .teacher-app) .btn.danger:hover:enabled {
+  background: var(--logout-hover);
+}
+:is(.entry, .teacher-app) .btn:disabled,
+:is(.entry, .teacher-app) .btn.danger:disabled {
+  background: var(--entry-muted);
+  color: var(--entry-muted-ink);
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+/* Busy: waiting for the server, not something the student did wrong */
+:is(.entry, .teacher-app) .btn[aria-busy='true'] {
+  cursor: progress;
+}
+:is(.entry, .teacher-app) .btn svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+:is(.entry, .teacher-app) .btn.wide {
+  width: 100%;
+}

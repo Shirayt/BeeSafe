@@ -1,13 +1,5 @@
-/* Shared by the teacher pages. Loaded after base.css. */
+/* Shared by the teacher pages. Loaded after base.css; the colours are in theme.css. */
 :root {
-  color-scheme: light dark;
-  --card: light-dark(#fff, #231f36);
-  --ink: light-dark(#2d2545, #f6f3ff);
-  --soft: light-dark(#5f5a78, #bfadfb);
-  --pink: #8a6ee8;
-  --blue: #26a396;
-  --mint: #3fc0b2;
-  --yel: #ffd95a;
   --pinkL: #ece6ff;
   --mintL: #cff5ee;
   --blueL: #cff5ee;
@@ -40,14 +32,14 @@
   }
 }
 :focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
+  outline: 3px solid var(--sky-strong);
+  outline-offset: 3px;
 }
 .card {
   background: var(--card);
   border: 1.5px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 3px 0 var(--pop);
+  border-radius: 18px;
+  box-shadow: var(--lift);
 }
 .btn:hover {
   transform: translateY(-1px);

@@ -11,8 +11,7 @@
    safe because Tailwind writes only the tw: classes the code uses, and nothing
    else: no reset (preflight), since base.css already sets the page.
 
-   - Colors and fonts are the site's own, from the variables of student.css,
-     teacher.css and theme.css. Tailwind's own palette is turned off, so
+   - Colors and fonts are the site's own, from the variables of theme.css. Tailwind's own palette is turned off, so
      tw:bg-pink works and tw:bg-blue-500 does not: one look across the site.
    - Sides follow the reading direction: tw:ms-4, tw:pe-2, tw:start-0,
      tw:text-start, tw:rounded-s. ml-, pr-, left-, text-right… fail the test
@@ -51,6 +50,20 @@
   --color-mint-light: var(--mintL);
   --color-yel: var(--yel);
   --color-yel-light: var(--yelL);
+  /* The honey and the sky of the home page (theme.css), also for the teacher pages */
+  --color-honey: var(--honey);
+  --color-honey-deep: var(--honey-deep);
+  --color-honey-soft: var(--honey-soft);
+  --color-honey-line: var(--honey-line);
+  --color-honey-ink: var(--honey-ink);
+  --color-honey-rich: var(--hive-rich);
+  --color-warm: var(--surface-warm);
+  --color-comb: var(--comb-empty);
+  --color-sky-soft: var(--sky-fill-soft);
+  --color-sky-strong: var(--sky-strong);
+  --color-ok: var(--ok-bg);
+  --color-ok-ink: var(--ok-ink);
+  --color-ok-line: var(--ok-line);
 
   --font-*: initial;
   /* Headings: Fredoka, as h1–h3 in student.css */
