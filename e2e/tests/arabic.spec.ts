@@ -234,9 +234,8 @@ test('in Arabic the teacher sees the server’s units translated, with the same 
   await page.goto('/?lang=ar');
   await expect(page).toHaveTitle('BeeSafe · مساري');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('الغريب اللطيف أكثر من اللازم');
-  /* The other units, in the list the map opens */
-  for (const title of ['كلمات تجرح', 'ماذا أشارك', 'الفيد وأنا'])
-    await expect(page.getByText(title).first()).toBeAttached();
+  /* The map shows a teacher one unit, so the titles of the others are read from the server */
+  expect(units.slice(1).map(({ unit }) => unit.title)).toEqual(['كلمات تجرح', 'ماذا أشارك', 'الفيد وأنا']);
   await expect(page.getByText('מילים שפוגעות')).toHaveCount(0);
 
   await page.goto('/units/bully/stages/4');

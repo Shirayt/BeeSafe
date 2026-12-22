@@ -1,8 +1,32 @@
-/* VOICE: מזמין, משחקי, עם תחושת התקדמות — "עוד שלב אחד"
-   IDEA: מפת מסלול מתפתלת כמו לוח משחק, עם תחנות שנפתחות
-   PICTURE: השביל עצמו, תחנות עגולות גדולות, ודמות זכוכית מגדלת שמלווה
-   COLOUR+TYPE: אותה שפה כמו ארבעת השלבים · Secular One + Rubik
-   LAYOUT: סרגל עליון, כרטיס יחידה, שביל, יחידות נעולות, כלי הצגה */
+/* The home page: a bee's flight up through the sky, from one cell of honeycomb to the next.
+   The same soft look as stage 1 (phone-investigation.css): cream cards, thin honey borders, dark text, soft shadows.
+   Every colour is a variable of theme.css or student.css. The sheet is on the page only while the map is shown
+   (usePageStyles), so its rules do not reach the other pages. */
+body {
+  background-color: var(--sky-bottom);
+  background-image: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+/* The page fills the screen and does not scroll: the header, the unit's card, the map, and QueenB's house. Only the map,
+   which takes the room that is left, scrolls (.map-scroll) */
+.home {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+/* The chat bee's sheet leaves room for her under a page that scrolls */
+html:has(.home) body:has(.home) {
+  padding-bottom: 0;
+}
+/* The lavender of the shared sheets gives way to the sky, here only */
+.top,
+.wrap,
+.ob {
+  --line: var(--sky-line);
+  --bg: var(--sky-top);
+  --rule: var(--sky-fill-soft);
+  --pop: var(--sky-line);
+}
 button {
   font: inherit;
   color: inherit;
@@ -21,12 +45,18 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
-  padding: 12px max(4vw, 14px);
+  padding: 12px max(14px, (100vw - 760px) / 2);
   border-bottom: 1.5px solid var(--line);
   background: var(--card);
-  position: sticky;
-  top: 0;
+  position: relative;
+  flex: none;
   z-index: 5;
+}
+@media (max-width: 700px) {
+  .top {
+    gap: 6px 14px;
+    padding-block: 8px;
+  }
 }
 .logo {
   display: flex;
@@ -51,89 +81,376 @@ a {
   padding-block: 3px;
   padding-inline: 12px 10px;
   box-shadow: 0 3px 0 var(--pop);
-  color: #2d2545;
+  color: var(--deep);
 }
 .stat svg {
   width: 22px;
   height: 22px;
 }
 .stat.fire {
-  background: #e4dbff;
+  background: var(--sky-fill);
+  color: var(--ink);
+}
+.stat.fire svg {
+  fill: var(--honey-deep);
 }
 .stat.xp {
-  background: var(--mint);
+  background: var(--honey);
+  border-color: var(--honey-deep);
+}
+.stat.xp svg {
+  fill: var(--hive-cream);
 }
 .stat.cup {
-  background: #a2eadf;
+  background: var(--sky-fill-soft);
+  color: var(--ink);
+}
+.stat.fire svg,
+.stat.xp svg,
+.stat.cup svg {
+  stroke: var(--honey-ink-deep);
 }
 
 .wrap {
-  max-width: 760px;
+  max-width: 448px; /* the size of a phone, on a computer too */
+  width: 100%;
   margin: 0 auto;
-  padding: clamp(18px, 3vw, 34px) max(4vw, 14px) 60px;
+  padding: 8px 14px 6px;
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
+
+/* ---- The clouds behind the page ---- */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cloud {
+  position: absolute;
+  fill: var(--cloud);
+}
+.sky .cloud {
+  opacity: 0.75;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.sky .c1 {
+  inset-inline-start: 4%;
+  top: 17%;
+  width: 190px;
+}
+.sky .c2 {
+  inset-inline-end: 5%;
+  top: 30%;
+  width: 150px;
+  animation-duration: 32s;
+}
+.sky .c3 {
+  inset-inline-start: 10%;
+  top: 56%;
+  width: 120px;
+  animation-duration: 38s;
+}
+.sky .c4 {
+  inset-inline-end: 12%;
+  top: 66%;
+  width: 200px;
+  animation-duration: 30s;
+}
+.sky .c5 {
+  inset-inline-start: 2%;
+  top: 84%;
+  width: 170px;
+  animation-duration: 34s;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(22px);
+  }
+}
+
+/* ---- The top: the units, and the one on the map (UnitCard.tsx). It stays while the map scrolls under it ---- */
 .unit {
-  padding: 20px 22px;
-  background: var(--pink-strong);
-  color: #fff;
   position: relative;
+  z-index: 2;
+  flex: none;
+  overflow: hidden;
+  padding: 8px 14px 10px;
+  background: linear-gradient(170deg, var(--sky-fill), var(--sky-fill-soft));
+  border: 1px solid var(--sky-line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+}
+.unit > :not(.drip, .cloud) {
+  position: relative;
+}
+.unit .cloud {
+  opacity: 0.6;
+}
+.unit .u1 {
+  width: 78px;
+  inset-inline-start: -18px;
+  top: 34px;
+}
+.unit .u2 {
+  width: 92px;
+  inset-inline-end: -20px;
+  bottom: 14px;
+}
+.unit .drip {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 70px;
+  scale: calc(-1 * var(--to-end)) 1;
+}
+.drip-honey {
+  fill: var(--honey);
+  stroke: var(--honey-deep);
+  stroke-width: 1.5;
+}
+.drip-shine {
+  fill: none;
+  stroke: var(--hive-shine);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.units h2 {
+  font-size: 15px;
+  line-height: 1.25;
+}
+/* Spread evenly while they fit; from the start, and scrolling to the side, when there are many */
+.unit-picks {
+  display: flex;
+  margin: 0 -10px;
+  padding: 2px 0 3px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+@media (pointer: fine) {
+  .unit-picks {
+    scrollbar-width: thin;
+    scrollbar-color: var(--honey-deep) transparent;
+  }
+}
+/* Four and a half in the row, so with more than four the next one is seen in part and says that the row scrolls */
+.unit-picks li {
+  flex: 1 0 calc(100% / 4.5);
+  min-width: 0;
+}
+@media (max-width: 360px) {
+  .unit-picks li {
+    flex-basis: calc(100% / 4);
+  }
+  .unit-picks:has(li:nth-child(5)) li {
+    flex-basis: calc(100% / 3.5);
+  }
+}
+.unit-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 104px;
+  margin-inline: auto;
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+.unit-pick:focus-visible {
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+.unit-pick-n {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+}
+.unit-pick-n .hex {
+  inset: 1px;
+  width: 38px;
+  height: 42px;
+}
+.unit-pick-n span {
+  position: relative;
+}
+.unit-pick .hex-base {
+  fill: var(--comb-empty);
+  stroke: var(--honey-line);
+  stroke-width: 7;
+  transition:
+    fill 0.25s,
+    stroke 0.25s;
+}
+.unit-pick:hover .hex-base {
+  stroke: var(--honey-deep);
+}
+.unit-pick[aria-current] .unit-pick-n {
+  color: var(--deep);
+}
+.unit-pick[aria-current] .hex-base {
+  fill: var(--honey);
+  stroke: var(--honey-deep);
+  stroke-width: 11;
+}
+/* Every stage of it is done */
+.unit-pick-n > svg:not(.hex) {
+  position: absolute;
+  bottom: -1px;
+  inset-inline-end: -3px;
+  width: 17px;
+  height: 17px;
+  padding: 2px;
+  color: var(--deep);
+  background: var(--hive-rich);
+  border: 1.5px solid var(--hive-cream);
+  border-radius: 99px;
+}
+.unit-pick-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.unit-pick[aria-current] .unit-pick-name {
+  font-weight: 800;
+}
+.unit-now {
+  display: grid;
+  justify-items: start;
+}
+.units + .unit-now {
+  margin-top: 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--sky-line);
+}
+.unit-now h1 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
 }
-.unit .k {
-  font-weight: 800;
-  font-size: 14px;
-  opacity: 0.9;
+.unit-now p {
+  margin: 1px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
-.unit h1 {
-  font-size: clamp(32px, 5.5vw, 46px);
-  margin: 4px 0 8px;
-}
-.unit p {
-  margin: 0 0 12px;
-  max-width: 440px;
-}
-.assign {
-  display: inline-flex;
-  gap: 8px;
+.uprog {
+  display: flex;
   align-items: center;
-  background: #fff;
-  color: #2d2545;
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  padding: 4px 12px;
-  font-size: 14px;
-  font-weight: 700;
+  gap: 8px;
+  width: 100%;
+  margin: 5px 0 6px;
 }
-.assign svg {
-  width: 18px;
-  height: 18px;
+/* A cell for each stage, full of honey when the stage is done */
+.unit-cells {
+  display: flex;
+  gap: 2px;
+}
+.unit-cells svg {
+  width: 15px;
+  height: 17px;
+}
+.unit-cells .hex-base {
+  fill: var(--comb-empty);
+  stroke: var(--honey-deep);
+  stroke-width: 14;
+}
+.unit-cells .is-full .hex-base {
+  fill: var(--hive-rich);
 }
 .ubar {
-  height: 16px;
-  border: 1.5px solid var(--line);
+  flex: 1;
+  height: 10px;
+  border: 1px solid var(--honey-line);
   border-radius: 99px;
-  background: #fff;
-  margin-top: 14px;
+  background: var(--comb-empty);
   overflow: hidden;
 }
 .ubar i {
   display: block;
-  width: 0;
   height: 100%;
-  background: var(--yel);
-  transition: width 0.8s cubic-bezier(0.2, 1.4, 0.4, 1);
-  border-inline-end: 1.5px solid var(--line);
+  border-radius: 99px;
+  background: linear-gradient(var(--honey), var(--hive-rich));
 }
-.unit .big {
-  position: absolute;
-  inset-inline-end: -30px;
-  bottom: -40px;
-  font-family: Fredoka;
+.unit-count {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.assign {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  background: var(--comb-empty);
+  color: var(--ink);
+  border: 1px solid var(--honey-line);
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 12.5px;
   font-weight: 600;
-  font-size: 200px;
-  line-height: 1;
-  opacity: 0.18;
-  pointer-events: none;
+}
+.assign svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+/* A student with no units yet */
+.unit.is-empty p {
+  margin: 4px 0 0;
+}
+
+/* ---- The middle: the map, the only part that scrolls. It goes a little under the card and the house, whose corners
+   are round ---- */
+.map-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: -12px -14px;
+  padding: 26px 14px 24px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 28px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--honey-line) transparent;
+  scrollbar-gutter: stable both-edges;
+  /* It fades out behind the house, whose cloud is not a straight edge */
+  mask-image: linear-gradient(to top, transparent 4px, currentcolor 24px);
+}
+.map-scroll:hover {
+  scrollbar-color: var(--honey-deep) transparent;
 }
 
 .qbm {
@@ -153,74 +470,280 @@ a {
   display: block;
   margin-top: -4px;
 }
-.closetc {
+/* ---- The bottom: QueenB's house, the way to the closet: a small hive on a cloud. It stays while the map scrolls ---- */
+.house {
+  position: relative;
+  z-index: 2;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
-  text-decoration: none;
+  gap: 10px;
+  padding: 0 16px 4px;
   color: var(--ink);
-  margin-top: 22px;
-  transition: transform 0.12s;
+  text-decoration: none;
 }
-.closetc:hover {
-  transform: translateY(-2px);
+.house:focus-visible {
+  border-radius: 40px;
 }
-.closetc .cb {
-  width: 84px;
+.house-cloud {
+  position: absolute;
+  inset: 4px 0 0;
+  width: 100%;
+  height: calc(100% - 4px);
+  overflow: visible;
+  filter: drop-shadow(0 6px 8px var(--house-shadow));
+}
+.house-cloud path {
+  fill: var(--house-cloud);
+}
+.house-home {
+  position: relative;
   flex: none;
+  width: 104px;
 }
-.closetc b {
-  font-family: Fredoka;
+.hive {
+  display: block;
+  width: 88px;
+  overflow: visible;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: 50% 100%;
+}
+.house:hover .hive {
+  transform: scale(1.03);
+}
+.hive-ground {
+  fill: var(--hive-shadow);
+}
+.hive-rings rect {
+  fill: var(--honey);
+  stroke: var(--honey-deep);
+  stroke-width: 2;
+}
+.hive-rings rect:nth-child(even) {
+  fill: var(--hive-straw);
+}
+.hive-honey {
+  fill: var(--hive-rich);
+  stroke: var(--honey-deep);
+  stroke-width: 1.5;
+}
+.hive-shine {
+  fill: none;
+  stroke: var(--hive-shine);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.hive-frame {
+  fill: var(--house-wood-dark);
+}
+.hive-inside {
+  fill: var(--honey-wood);
+}
+.hive-lamp {
+  fill: var(--honey);
+  opacity: 0.55;
+}
+.hive-door {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+}
+.hive-wood {
+  fill: var(--house-wood);
+  stroke: var(--house-wood-dark);
+  stroke-width: 1.5;
+}
+.hive-grain {
+  fill: none;
+  stroke: var(--house-wood-dark);
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+.hive-knob {
+  fill: var(--honey);
+}
+.hive-string {
+  fill: none;
+  stroke: var(--house-wood-dark);
+  stroke-width: 1.6;
+}
+.hive-sign {
+  fill: var(--hive-cream);
+  stroke: var(--house-wood);
+  stroke-width: 2;
+}
+.hive-name {
+  fill: var(--honey-ink-deep);
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
   font-weight: 600;
-  font-size: 22px;
-  display: block;
+  font-size: 12.5px;
 }
-.closetc small {
+.house-bee {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: -2px;
+  width: 34px;
+}
+.house-text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding-top: 14px;
+}
+.house b {
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.house small {
+  overflow-wrap: anywhere;
+  display: block;
   color: var(--soft);
-  display: block;
+  font-size: 12px;
+  line-height: 1.25;
 }
-.closetc .go2 {
-  margin-inline-start: auto;
-  font-weight: 800;
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  padding: 6px 12px;
-  background: var(--yel);
-  color: #2d2545;
-  box-shadow: 0 3px 0 var(--pop);
+.house-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+.house .xpb,
+.house .go2 {
+  padding: 1px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
 }
-.closetc > span:nth-child(2) {
-  flex: 1;
+.house .xpb {
+  border: 1px solid var(--honey-deep);
+  background: var(--honey);
+  color: var(--deep);
 }
-@media (max-width: 560px) {
-  .closetc {
-    flex-wrap: wrap;
-  }
-  .closetc .cb {
-    width: 64px;
-  }
-  .closetc .go2 {
-    margin-inline-start: 0;
-    flex-basis: 100%;
-    text-align: center;
-  }
+.house .go2 {
+  border: 1px solid var(--honey-line);
+  background: var(--comb-empty);
+  color: var(--ink);
 }
-.closetc .newb {
+.house .newb {
   display: inline-block;
+  margin-inline-start: 6px;
   font-size: 12px;
-  font-weight: 800;
-  background: var(--pink-strong);
-  color: #fff;
-  border: 1.5px solid var(--line);
+  font-weight: 700;
+  background: var(--sky-strong);
+  color: var(--phone-on-color);
   border-radius: 99px;
   padding: 0 8px;
-  margin-inline-start: 6px;
-  vertical-align: middle;
+}
+@media (max-width: 360px) {
+  .house {
+    gap: 4px;
+    padding-inline: 8px 10px;
+  }
+  .house-home {
+    width: 88px;
+  }
+  .hive {
+    width: 76px;
+  }
+  .house-bee {
+    width: 30px;
+  }
+  .house b {
+    font-size: 15px;
+  }
+}
+
+/* On a phone QueenB's chat bee is in the header (queenb/buddy), and what she says is over the
+   header's first row, so it does not cover the unit's name or the path */
+@media (max-width: 700px) {
+  /* Her place is kept before she is loaded, so the page does not move when she comes */
+  .student-header .bd-slot {
+    flex: none;
+    width: 40px;
+    height: 44px;
+  }
+  .student-header .bd-slot .bd {
+    width: 40px;
+    height: 44px;
+  }
+}
+html.bd-docked .bd-say {
+  top: 6px;
+  inset-inline-end: 12px;
+  max-width: calc(100vw - 24px);
+}
+/* On a wider screen she is in the corner: her words stay beside the page's column */
+@media (min-width: 701px) {
+  html:not(.bd-docked) .bd-say {
+    max-width: min(290px, max(150px, (100vw - 448px) / 2 - 28px));
+  }
+}
+@media (max-width: 380px) {
+  /* The header stays in two rows with her in it */
+  .logo {
+    gap: 5px;
+    font-size: 20px;
+  }
+  .logo svg {
+    width: 32px;
+    height: 32px;
+  }
+  .stat {
+    gap: 4px;
+    padding-inline: 9px 8px;
+    font-size: 15px;
+  }
+  .stat #streakDays {
+    display: none;
+  }
+}
+/* A screen too short for the three parts one above the other. On its side, the map is beside the card and the house; on
+   a narrow one (a very large zoom) the page scrolls as well, so nothing is lost */
+@media (max-height: 540px) {
+  .wrap {
+    min-height: min-content;
+  }
+  .home {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .map-scroll {
+    flex: none;
+    height: 240px;
+  }
+}
+@media (max-height: 540px) and (min-width: 640px) {
+  .home {
+    height: 100dvh;
+  }
+  .wrap:has(.map-scroll) {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / 1fr 1fr;
+    column-gap: 14px;
+    max-width: 860px;
+    padding-inline-end: 104px; /* the chat bee's corner */
+    min-height: 0;
+  }
+  .unit {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--honey-deep) transparent;
+  }
+  .map-scroll {
+    grid-area: 1 / 2 / 3 / 3;
+    height: auto;
+    margin: -8px 0 0;
+  }
+  .house {
+    grid-area: 2 / 1;
+  }
 }
 /* כניסה ראשונה */
 .ob {
+  --pink: var(--sky-strong);
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -369,7 +892,7 @@ a {
 }
 .it[aria-pressed='true'] {
   background: var(--yel);
-  color: #2d2545;
+  color: var(--deep);
 }
 .btn {
   display: inline-flex;
@@ -380,26 +903,29 @@ a {
   padding: 10px 20px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
-  background: var(--pink-strong);
-  color: #fff;
+  background: var(--honey);
+  border-color: var(--honey-deep);
+  color: var(--on-honey);
   font-weight: 800;
   font-size: 18px;
-  box-shadow: 0 4px 0 var(--pop);
+  box-shadow: 0 4px 0 var(--honey-deep);
   transition:
     transform 0.12s,
     box-shadow 0.12s;
 }
 .btn:hover {
   transform: translateY(-2px);
-  box-shadow: var(--lift);
+  background: var(--honey-hover);
 }
 .btn:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--pop);
+  box-shadow: 0 1px 0 var(--honey-deep);
 }
 .btn.alt {
   background: var(--card);
+  border-color: var(--line);
   color: var(--ink);
+  box-shadow: 0 4px 0 var(--pop);
 }
 .ob-row {
   display: flex;
@@ -433,13 +959,19 @@ a {
   }
 }
 
+/* ---- The path: cells of honeycomb, from the first stage at the bottom up to the certificate ---- */
 .path {
+  /* A cell, how far the next one is to its side, and the open sky left on each side of the two columns */
+  --cell: clamp(138px, 36vw, 152px);
+  --shift: calc(var(--cell) * 0.64);
+  --side: calc((100% - var(--cell) - var(--shift)) / 2);
   position: relative;
-  margin: 58px 0 10px;
-  display: grid;
-  gap: 26px;
+  max-width: 380px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column-reverse;
 }
-.path svg.road {
+.road {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -447,72 +979,126 @@ a {
   pointer-events: none;
   overflow: visible;
 }
+.road path {
+  fill: none;
+  stroke: var(--honey-deep);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 6 8;
+}
 .row {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 16px;
-  --pad: calc(var(--o) * 1%);
-  padding-inline-start: var(--pad);
+  padding-inline: var(--side);
 }
-@media (max-width: 760px) {
-  .row {
-    --pad: calc(var(--o) * 0.8%);
-  }
+/* The rows alternate between two columns that overlap, so each cell sits between the points of its neighbours as in
+   a comb. The cells do not touch: their sloped sides leave a little more room than this takes */
+.row:nth-of-type(even) {
+  justify-content: flex-end;
+}
+.row + .row {
+  margin-bottom: calc(var(--cell) * -0.3);
 }
 .node {
   position: relative;
-  width: 104px;
-  height: 96px;
+  z-index: 1;
+  display: flex;
+  width: var(--cell);
+  min-height: calc(var(--cell) * 1.13);
+  flex: none;
+  padding: 0;
   border: 0;
   background: none;
-  padding: 0;
-  flex: none;
-  transition: transform 0.15s;
+  color: var(--deep);
+  /* What can be clicked follows the hexagon more or less, and not the empty corners around it */
+  border-radius: 50% / 27%;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.node .disc {
+.node:focus-visible {
+  outline-offset: 0;
+}
+.hex {
   position: absolute;
-  inset: 0 0 8px;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-  display: grid;
-  place-items: center;
-  box-shadow: var(--lift);
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.node .disc svg {
-  width: 44px;
-  height: 44px;
+.node .hex {
+  overflow: visible;
+  filter: drop-shadow(0 4px 4px var(--hive-shadow));
 }
-.node:hover .disc {
-  transform: translateY(-3px);
+.hex-base {
+  fill: var(--honey);
 }
-.node:active .disc {
-  transform: translateY(6px);
-  box-shadow: 0 2px 0 var(--pop);
+.hex-edge {
+  fill: none;
+  stroke: var(--honey-deep);
+  stroke-width: 3.5;
 }
-.node.done .disc {
-  background: var(--mint);
+.node.cur:hover,
+.node.done:hover {
+  transform: translateY(-5px) scale(1.02);
 }
-.node.cur .disc {
-  background: var(--pink);
+.node.cur:active,
+.node.done:active {
+  transform: translateY(2px) scale(0.99);
 }
-.node.lock .disc {
-  background: color-mix(in srgb, var(--card) 70%, #9a94a8);
+/* Finished: full of deeper honey, up to a wave near the top */
+.hex-honey {
+  fill: var(--hive-rich);
 }
-.node.cur::before {
-  content: '';
+.hex-shine {
+  fill: none;
+  stroke: var(--hive-shine);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+/* On the narrowest phones the title needs the room */
+@media (max-width: 360px) {
+  .hex-shine {
+    display: none;
+  }
+}
+/* Locked, and the same grey that fades away when it opens */
+.node.lock .hex {
+  filter: none;
+}
+.node.lock .hex-base,
+.hex-veil {
+  fill: var(--hive-locked);
+}
+.node.lock .hex-edge {
+  stroke: var(--hive-locked-line);
+  stroke-width: 2.5;
+}
+.node.lock {
+  color: var(--soft);
+}
+/* The next one: a slow glow behind it. Only its opacity and scale move */
+.glow {
   position: absolute;
-  inset: -12px -12px -4px;
+  inset: -13%;
   border-radius: 50%;
-  border: 2px dashed var(--line);
-  animation: spin 9s linear infinite;
+  background: radial-gradient(closest-side, var(--hive-glow) 62%, transparent);
+  pointer-events: none;
+  animation: glow 2.8s ease-in-out infinite;
 }
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+/* A cell that is only now opening (StageCell) glows once the grey is gone */
+.node:has(.hex-veil) .glow {
+  animation:
+    glow-in 0.6s 1.2s backwards,
+    glow 2.8s 1.8s ease-in-out infinite;
+}
+@keyframes glow-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes glow {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.95);
   }
 }
 .node.shake {
@@ -528,255 +1114,132 @@ a {
     transform: translateX(8px);
   }
 }
-.go {
-  position: absolute;
-  bottom: calc(100% + 14px);
-  left: 50%; /* כיוון קבוע */
-  transform: translateX(-50%);
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  padding: 3px 12px;
-  font-weight: 800;
-  white-space: nowrap;
-  box-shadow: 0 3px 0 var(--pop);
-  animation: bob 1.4s ease-in-out infinite;
-  color: var(--ink);
+.cell-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 10px 13px;
+  text-align: center;
 }
-.go::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%; /* כיוון קבוע */
-  margin-left: -8px; /* כיוון קבוע */
-  border: 8px solid transparent;
-  border-top-color: var(--line);
+.disc {
+  display: grid;
 }
-@keyframes bob {
-  50% {
-    transform: translate(-50%, -6px);
-  }
+.stage-icon {
+  width: 28px;
+  height: 28px;
+  fill: var(--hive-shine);
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.lab {
-  flex: 0 1 auto;
-  min-width: 150px;
-  padding: 10px 14px;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  background: var(--card);
-  box-shadow: 0 4px 0 var(--pop);
-  max-width: 280px;
+.stage-icon .no-fill {
+  fill: none;
 }
-.lab b {
-  font-family: Fredoka;
-  font-weight: 600;
-  font-size: 19px;
-  display: block;
-  line-height: 1.2;
-}
-.lab small {
-  color: var(--soft);
-  font-size: 14px;
-  display: block;
-}
-.lab .x {
-  display: inline-block;
-  margin-top: 4px;
-  font-size: 12px;
-  font-weight: 800;
-  background: var(--mint);
-  color: #2d2545;
-  border: 1.5px solid var(--line);
-  border-radius: 99px;
-  padding: 0 8px;
-}
-.lab.lockd {
+.node.lock .stage-icon {
+  fill: none;
   opacity: 0.65;
 }
+.cell-text b {
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.cell-text small {
+  font-size: 12px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.cell-text small span {
+  display: block;
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  min-height: 21px;
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: var(--hive-cream);
+  font-size: 12px;
+  font-weight: 700;
+}
+.state svg {
+  width: 13px;
+  height: 13px;
+}
+.node.lock .state {
+  background: none;
+  padding-block: 0;
+}
+.node.cur:not(.is-quiet) .state {
+  background: var(--deep);
+  color: var(--honey);
+}
+
+/* QueenB in the open sky beside the stage that is next */
+.buddy {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  translate: 0 -42%;
+  inset-inline-end: 0;
+  width: calc(100% - var(--cell) - var(--side) - 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.row:nth-of-type(even) .buddy {
+  inset-inline: 0 auto;
+}
 .mascot {
-  width: 92px;
+  width: 50px;
   flex: none;
-  animation: float 2.4s ease-in-out infinite;
+  animation: float 2.8s ease-in-out infinite;
 }
 @keyframes float {
   50% {
-    transform: translateY(-8px) rotate(-4deg);
+    transform: translateY(-5px) rotate(-3deg);
   }
 }
 .say {
   position: relative;
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 8px 12px;
-  font-weight: 700;
-  font-size: 15px;
-  box-shadow: 0 3px 0 var(--pop);
-  max-width: 200px;
-  min-width: 6.5em;
-  text-wrap: balance;
+  max-width: 150px;
+  padding: 5px 10px;
+  border: 1px solid var(--honey-line);
+  border-radius: 16px;
+  background: var(--comb-empty);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.3;
   text-align: center;
+  text-wrap: balance;
 }
-/* bubble above QueenB (not beside her), so it never gets squeezed on rows the road pushes sideways */
-.buddy {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin-inline-start: auto;
-  flex: 0 1 auto;
-  min-width: 92px;
-}
-/* rows the road pushes sideways have empty room on the start side: QueenB stands there instead of squeezing past the label */
-.buddy.side {
+.say::after {
+  content: '';
   position: absolute;
-  inset-inline-start: 0;
-  top: 50%;
-  translate: 0 -50%;
-  margin: 0;
-  max-width: calc(var(--pad) - 16px);
-  min-width: 0;
-}
-.buddy.side .say {
-  order: -1;
-  min-width: 0;
-}
-.buddy.side .mascot {
-  width: 60px;
-}
-@media (max-width: 560px) {
-  .row {
-    --pad: calc(var(--o) * 0.35%);
-    gap: 10px;
-  }
-  .node {
-    width: 84px;
-    height: 78px;
-  }
-  .node .disc svg {
-    width: 36px;
-    height: 36px;
-  }
-  .lab {
-    min-width: 0;
-    max-width: 190px;
-    padding: 8px 10px;
-  }
-  .lab b {
-    font-size: 16px;
-  }
-  .lab small {
-    font-size: 12px;
-  }
-  .buddy .say {
-    display: none;
-  }
-  .mascot {
-    width: 64px;
-  }
-  .buddy.side {
-    position: static;
-    translate: none;
-    max-width: none;
-    margin-inline-start: auto;
-  }
-}
-
-.more {
-  margin-top: 40px;
-  display: grid;
-  gap: 12px;
-}
-.more[hidden] {
-  display: none;
-}
-.others {
-  display: grid;
-  gap: 12px;
-}
-.more h2 {
-  font-size: 26px;
-}
-.unitbtn {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  width: 100%;
-  text-align: start;
-  cursor: pointer;
-  transition: transform 0.12s;
-}
-.unitbtn > span:nth-child(2) {
-  flex: 1;
-  min-width: 0;
-}
-.unitbtn:hover {
-  transform: translateY(-2px);
-}
-.unitbtn .n {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  border: 1.5px solid var(--line);
-  display: grid;
-  place-items: center;
-  font-family: Fredoka;
-  font-weight: 600;
-  font-size: 24px;
-  color: #2d2545;
-  flex: none;
-}
-.unitbtn b {
-  font-family: Fredoka;
-  font-weight: 600;
-  font-size: 20px;
-  display: block;
-}
-.unitbtn small {
-  color: var(--soft);
-  font-size: 14px;
-  display: block;
-}
-.unitbtn .tag {
-  font-size: 12px;
-  font-weight: 800;
-  border: 1.5px solid var(--line);
-  border-radius: 99px;
-  padding: 0 8px;
-  margin-inline-start: 6px;
-  vertical-align: middle;
-  color: #2d2545;
-  background: var(--yel);
-}
-.unitbtn .pr {
-  margin-inline-start: auto;
-  font-weight: 800;
-  white-space: nowrap;
-  border: 1.5px solid var(--line);
-  border-radius: 99px;
-  padding: 2px 10px;
-  background: var(--mint);
-  color: #2d2545;
-}
-@media (max-width: 560px) {
-  .unitbtn {
-    gap: 10px;
-    padding: 12px;
-  }
-  .unitbtn .n {
-    width: 44px;
-    height: 44px;
-  }
-  .unitbtn b {
-    font-size: 17px;
-  }
-  .unitbtn small {
-    font-size: 13px;
-  }
+  top: calc(100% - 6px);
+  left: calc(50% - 5px); /* כיוון קבוע */
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border-bottom: inherit;
+  border-inline-end: inherit;
+  rotate: calc(45deg * var(--to-end));
 }
 .tools {
-  margin-top: 34px;
+  margin-top: 28px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -797,15 +1260,15 @@ a {
 .tools a {
   border: 1.5px solid var(--line);
   border-radius: 10px;
-  background: #cff5ee;
-  color: #2d2545;
+  background: var(--sky-fill);
+  color: var(--ink);
   padding: 6px 12px;
   font-weight: 700;
   text-decoration: none;
 }
 .tools button[aria-pressed='true'] {
-  background: var(--blue-strong);
-  color: #fff;
+  background: var(--sky-strong);
+  color: var(--phone-on-color);
 }
 .toast {
   position: fixed;

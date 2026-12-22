@@ -275,14 +275,12 @@
     "pageTitle": "BeeSafe · המסלול שלי",
     "progressLabel": "התקדמות ביחידה",
     "progress": "{{done}} מתוך {{total}} שלבים",
-    "otherUnits": "יחידות נוספות",
+    "units": "היחידות שלי",
     "unit": {
-      "label": "יחידה {{n}} · {{kind}}",
+      "pick": "יחידה {{n}}: {{title}}",
       "byTeacher": "נוצרה ע\"י המחנכת",
       "sample": "יחידה לדוגמה",
-      "sampleTag": "דוגמה",
       "topic": "מוגנות ברשת",
-      "assignedKind": "יחידה שהוקצתה",
       "classAssigned": "הוקצה לכיתה {{className}}",
       "classDue": "הוקצה לכיתה {{className}} · עד {{due}}",
       "completed": "הושלמה"

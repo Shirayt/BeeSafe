@@ -284,14 +284,12 @@
     "pageTitle": "BeeSafe · مساري",
     "progressLabel": "التقدّم في الوحدة",
     "progress": "المراحل: {{done}} من {{total}}",
-    "otherUnits": "وحدات أخرى",
+    "units": "وحداتي",
     "unit": {
-      "label": "الوحدة {{n}} · {{kind}}",
+      "pick": "الوحدة {{n}}: {{title}}",
       "byTeacher": "أنشأتها المربّية",
       "sample": "وحدة نموذجية",
-      "sampleTag": "نموذج",
       "topic": "الأمان على الإنترنت",
-      "assignedKind": "وحدة مُسندة",
       "classAssigned": "مُسندة إلى صف {{className}}",
       "classDue": "مُسندة إلى صف {{className}} · حتى {{due}}",
       "completed": "مكتملة"
