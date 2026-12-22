@@ -214,6 +214,8 @@ No text may hold a web address, an e-mail address, a `@name`, or a run of more t
 
 Response `200` (`GenerateUnitResponse`): `{ draft, advice, attempts, provider }`. `draft` is a whole version 5 unit that `checkDraftV5` accepts, without `id`, `n`, `demo` or `mine`, in the language asked for, with QueenB's openings and hints. `advice` is `adviceV5(draft)`. `attempts` is how many times the provider was asked (1 to 3), `provider` is its name (`mock`), and `usage` is what all the attempts used: `{ inputTokens, outputTokens, estimated }` (`estimated` is true until a real provider reports its own count).
 
+A generated draft must pass more than `checkDraftV5`. The server's generation rules (`backend/src/generation/policy.ts`) also refuse the wrong language, a web or e-mail address and a long number, and they need what the template leaves optional for the ready units: `s3.chatName`, `s3.groupName`, and `from`, `app` and `screen` on every stage 3 warning and tricky message. Without them the game fills in defaults that do not fit the story. A missing one is the policy code `missing-field` with its path, and it goes back to the model for another attempt.
+
 Errors (`ErrorBody`):
 
 | Status  | `code`                                 | When                                                                                                                                                                            |

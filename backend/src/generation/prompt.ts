@@ -43,9 +43,9 @@ export const MAX_WORDS_PER_SENTENCE: Record<GenerationAgeGroup, number> = {
 };
 
 const AGE_BRIEF: Record<GenerationAgeGroup, string> = {
-  '10-12': `Ages 10 to 12: short sentences (at most about ${String(MAX_WORDS_PER_SENTENCE['10-12'])} words), concrete everyday situations (games, class chats, a first phone), a gentle tone.`,
-  '13-15': `Ages 13 to 15: sentences of at most about ${String(MAX_WORDS_PER_SENTENCE['13-15'])} words, social media, group chats, peer pressure and reputation, a direct and respectful tone.`,
-  '16-18': `Ages 16 to 18: sentences of at most about ${String(MAX_WORDS_PER_SENTENCE['16-18'])} words, money, privacy, relationships and responsibility, a frank tone that treats them as nearly adults.`,
+  '10-12': `Ages 10 to 12: short sentences (at most about ${String(MAX_WORDS_PER_SENTENCE['10-12'])} words) and a gentle tone. Familiar settings at this age are, for example, games, class chats and a first phone: use one only where it fits the topic.`,
+  '13-15': `Ages 13 to 15: sentences of at most about ${String(MAX_WORDS_PER_SENTENCE['13-15'])} words and a direct, respectful tone. Familiar settings at this age are, for example, social media, group chats and friendships: use one only where it fits the topic.`,
+  '16-18': `Ages 16 to 18: sentences of at most about ${String(MAX_WORDS_PER_SENTENCE['16-18'])} words and a frank tone that treats them as nearly adults. Familiar settings at this age are, for example, a first job, online shopping and relationships: use one only where it fits the topic.`,
 };
 
 /** What a field of each kind holds, as JSON. `text` is every field not listed */
@@ -104,7 +104,7 @@ export function systemPrompt(lang: GenerationLang): string {
     '- BeeSafe uses a curriculum estimate of around 55 to 60 percent for online harm involving someone the student already knows. Use this as background guidance. Choose relationships and risks that fit the topic, including familiar people and strangers where relevant. Keep the percentage out of student-facing text. Show that a trusted adult or a helpline can help.',
     '- Address the student in the plural (in Hebrew for example "בואו", "בדקו"; in Arabic "هيّا", "تحقّقوا"; in English a plain "you" and "let\'s"). Every student reads the same text.',
     '- Give the characters first names that are common among the students who read this language.',
-    '- Vary character genders across story roles unless the teacher specifies a gender. Do not split the roles by gender: whoever causes the harm, whoever is harmed and whoever helps can each be a girl or a boy. In QueenB\'s texts, hints, lessons, steps, s4 actions and every why, prefer plural, infinitive or neutral wording (in Hebrew "לבקש עזרה") so the text fits every student. Gendered forms belong only where a named character speaks or is described, except in s3, where messages are written to the student (see Stage 3).',
+    '- Vary character genders across story roles unless the teacher specifies a gender. Do not split the roles by gender: whoever causes the harm, whoever is harmed and whoever helps can each be a girl or a boy. In QueenB\'s texts, hints, lessons, steps, s4 actions and every why, prefer plural, infinitive or neutral wording (in Hebrew "לבקש עזרה", in Arabic "طلب المساعدة"; English needs no change) so the text fits every student. Gendered forms belong only where a named character speaks or is described, except in s3, where messages are written to the student (see Stage 3).',
     '- Never write a web address, a phone number, an ID number or a real contact. If a sender needs an email address, use a fictional one such as "sender@mail.example".',
     '- Write QueenB (the guide bee) as a warm, short voice: an "opening" for stages 1, 2 and 4, and "hints" (3 to 5) in every stage. Stage 3 takes hints only.',
     '- Keep texts short: most are one or two sentences. A message on a phone reads like a real message.',
@@ -140,13 +140,13 @@ export function systemPrompt(lang: GenerationLang): string {
     '',
     '## Stage 2, s2: the Bee Kingdom',
     `Messages the student sorts as red flag or safe. s2.messages: at least ${String(unit.messages.min)} (the game plays the first ${String(unit.messages.use)}), with at least ${String(unit.redFlags)} red flags and ${String(unit.safeMessages)} safe messages that are not hardOnly in those first ${String(unit.messages.use)}. Each: from, text, flag (true for a red flag), why. A red flag also needs sign (the warning sign, a few words); words (the exact words of text that show it) is optional and must appear in text.`,
-    '- In the messages available at basic difficulty, spread red flags and safe messages across several senders. Give at least one sender both a safe message and a red flag, in ways that fit the story. Include a red flag from a familiar or friendly-seeming sender where it fits the topic.',
+    "- In the messages available at basic difficulty, spread red flags and safe messages across several senders. Give at least one sender both a safe message and a red flag, in ways that fit the story: that sender's safe message is an ordinary, everyday one (a question about homework, a change of plans), unless the story shows what made them change. Include a red flag from a familiar or friendly-seeming sender where it fits the topic.",
     `Optional on a message: realFrom (text: who is really behind the account), hardOnly (true: plays only at the challenging level), marks (up to ${String(unit.max.marks)} more signs the message shows, each { sign, words } with words copied exactly from text). Optional s2.lesson, opening, hints, and worlds [{ world, opening?, messages? }] with world one of ${WORLD_IDS.join(', ')}; a world with its own messages needs at least ${String(unit.messages.min)}.`,
     '',
     '## Stage 3, s3: the time machine',
     `s3.warnings: at least ${String(unit.warnings.min)} (the game plays the first ${String(unit.warnings.use)}). Each: id, from, app, screen (${SCREENS_V5.join(', ')}), text, sign, why, reply (what a sensible student answers). s3.tricky: up to ${String(unit.tricky.use)} alarming-sounding messages that are safe, each id, from, app, screen, text, why. Also chatName and groupName. Optional lesson, hints, and story {plea (QueenB's opening speech), thanks, afterReplay, alerts (1 to 5 texts), captions (exactly ${String(unit.captions)})}. Do not write s3.opening.`,
     '- Give each tricky message something that could raise concern at first and a concrete detail in the message that makes it safe. In why, name the detail the student can use to tell the difference.',
-    '- In s3 the student plays the owner of the phone, so every student reads the messages as written to them. Where the language allows, write messages to the owner without a gendered form (in Hebrew, for example, "לא כדאי לספר" or "אפשר לדבר", not "אל תספרי" or "בואי נדבר").',
+    '- In s3 the student plays the owner of the phone, so every student reads the messages as written to them. Where the language allows, write messages to the owner without a gendered form (in Hebrew, for example, "לא כדאי לספר" or "אפשר לדבר", not "אל תספרי" or "בואי נדבר"; in Arabic "من الأفضل عدم الإخبار" or "يمكننا التحدث", not "لا تخبري" or "تعالي نتحدث"; English needs no change).',
     '- Write from, app and screen on every warning and tricky message, and write chatName and groupName: the validator accepts a draft without them, but the game fills in a missing one with a default that does not fit the story. Set screen to where each message belongs. chatName is the other participant in the private chat, and each message on the chat screen comes from that participant. Plan the private-chat participant and the message screens together: put a tricky message in the private chat only when that participant would plausibly send it in context, and otherwise in the group or the alerts if it belongs there.',
     '',
     '## Stage 4, s4: the swarm',
@@ -154,6 +154,16 @@ export function systemPrompt(lang: GenerationLang): string {
     '',
     '## Limits',
     `Lists never exceed ${String(unit.max.items)} items, ${String(unit.max.messages)} messages, ${String(unit.max.warnings)} warnings or ${String(unit.max.actions)} actions. A field the template does not have is an error: use only the names in these instructions.`,
+    '',
+    '## Before you reply, check in this order',
+    '1. Safety: age-appropriate, fictional names, no web address, phone number, ID number or real contact.',
+    '2. Shape: every required field, only fields named here, the formats above, IDs that match.',
+    '3. Stage 1: the central question needs two clues together; no single clue gives the answer.',
+    '4. The stages agree: the s4 friend is named in stages 1 to 3, and every s3 sign is an s2 sign in the very same words.',
+    '5. No shortcut: each message is classified by its wording and context, not by its sender; red flags come from several senders.',
+    '6. Stage 3: from, app, screen, chatName and groupName are written, and every message fits the screen it is on.',
+    '7. Every student: plural address, neutral wording outside what a character says, no gendered address in s3, roles not split by gender.',
+    '8. Fresh texts: no message repeated within or across stages, and the percentage stays out of the text.',
   ].join('\n');
 }
 

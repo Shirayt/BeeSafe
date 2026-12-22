@@ -260,7 +260,27 @@ describe('limits, privacy and the prompt', () => {
     const { provider } = scripted(JSON.stringify(missing), valid());
     await new UnitGenerationService({ provider, logger: { info, warn: vi.fn() } }).generate('t', request());
     expect(info).toHaveBeenCalledWith(
-      expect.objectContaining({ outcome: 'ok', attempts: 2, failedAttempts: ['policy:missing-field'] }),
+      expect.objectContaining({
+        outcome: 'ok',
+        attempts: 2,
+        failedAttempts: ['policy:missing-field@s3.warnings.0.from'],
+      }),
+      'unit generation',
+    );
+  });
+
+  test('a failed attempt names at most three places, and never their text', async () => {
+    const info = vi.fn();
+    const missing = mockUnit(request());
+    delete missing.s3.chatName;
+    delete missing.s3.groupName;
+    for (const warning of missing.s3.warnings) delete warning.from;
+    const { provider } = scripted(JSON.stringify(missing), valid());
+    await new UnitGenerationService({ provider, logger: { info, warn: vi.fn() } }).generate('t', request());
+    expect(info).toHaveBeenCalledWith(
+      expect.objectContaining({
+        failedAttempts: ['policy:missing-field@s3.chatName,s3.groupName,s3.warnings.0.from'],
+      }),
       'unit generation',
     );
   });
@@ -278,7 +298,7 @@ describe('limits, privacy and the prompt', () => {
       }).generate('t', request()),
     );
     expect(info).toHaveBeenLastCalledWith(
-      expect.objectContaining({ attempts: 1, failedAttempts: ['policy:missing-field'] }),
+      expect.objectContaining({ attempts: 1, failedAttempts: ['policy:missing-field@s3.warnings.0.from'] }),
       'unit generation',
     );
     await new UnitGenerationService({

@@ -347,14 +347,21 @@ export class UnitGenerationService {
   }
 }
 
-/** One failed attempt as "reason" or "reason:code,code" (each code once): what the log may say, never the text */
+/** The most places one failed attempt names in the log */
+const LOGGED_PATHS = 3;
+
+/**
+ * One failed attempt as "reason", "reason:code,code" or "reason:code,code@path,path" (each code once, the first few
+ * places): what the log may say. A path is a place in the unit's structure ("s1.items.3.followers"), never its text
+ */
 function failureSummary(failure: {
   reason: string;
-  problems?: readonly { code: string }[];
-  policy?: readonly { code: string }[];
+  problems?: readonly { code: string; path: string }[];
+  policy?: readonly { code: string; path: string }[];
 }): string {
-  const codes = [
-    ...new Set([...(failure.problems ?? []), ...(failure.policy ?? [])].map(({ code }) => code)),
-  ];
-  return codes.length ? `${failure.reason}:${codes.join(',')}` : failure.reason;
+  const all = [...(failure.problems ?? []), ...(failure.policy ?? [])];
+  const codes = [...new Set(all.map(({ code }) => code))];
+  const paths = [...new Set(all.map(({ path }) => path || '(unit)'))].slice(0, LOGGED_PATHS);
+  if (!codes.length) return failure.reason;
+  return `${failure.reason}:${codes.join(',')}${paths.length ? `@${paths.join(',')}` : ''}`;
 }
