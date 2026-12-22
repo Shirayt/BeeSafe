@@ -1,16 +1,12 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'dark';
+export type ButtonVariant = 'primary' | 'secondary';
 
-/* The teacher size. Its own classes and not .btn, which each page's sheet styles its own way */
-const BASE =
-  'tw:inline-flex tw:min-h-12 tw:items-center tw:justify-center tw:gap-2 tw:rounded-[14px] tw:px-6 tw:font-body tw:text-base tw:font-semibold tw:no-underline tw:shadow-[0_3px_0_var(--pop)] tw:transition-transform tw:hover:-translate-y-px tw:disabled:pointer-events-none tw:disabled:opacity-40';
-
+/* The honey buttons of styles/honey-button.css, which every teacher page loads (TEACHER_PAGE) */
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'tw:border-0 tw:bg-pink-strong tw:text-white',
-  secondary: 'tw:border-[1.5px] tw:border-line tw:bg-card tw:text-ink',
-  dark: 'tw:border-0 tw:bg-deep tw:text-white',
+  primary: 'btn',
+  secondary: 'btn alt',
 };
 
 interface Common {
@@ -27,7 +23,7 @@ export type ButtonProps = Common &
 
 /** A button, or with `to` a link to a page that looks like one */
 export function Button({ variant = 'primary', children, ...props }: ButtonProps) {
-  const className = `${BASE} ${VARIANTS[variant]}`;
+  const className = VARIANTS[variant];
   if (props.to !== undefined)
     return (
       <Link className={className} to={props.to}>

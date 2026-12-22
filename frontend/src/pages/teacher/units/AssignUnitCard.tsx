@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useAssignClassUnit } from '../../../api/class-assignments.ts';
 import { Button } from '../../../components/Button.tsx';
 import { Card } from '../../../components/Card.tsx';
-import { ClassProgress } from './ClassProgress.tsx';
+import { FIELD } from '../../../components/field.ts';
+import { SectionTitle } from '../../../components/Heading.tsx';
 
-/** Assigning a ready-made unit to one class, what it was assigned, and its students' progress */
+/** Assigning a ready-made unit to one class, and what it was assigned. Its students' progress is beside it
+    (ClassProgress, in TeacherUnitsPage) */
 export function AssignUnitCard({ classroom, units }: { classroom: TeacherClassView; units: ClassUnit[] }) {
   const { t } = useTranslation();
   const pickerId = useId();
@@ -17,9 +19,9 @@ export function AssignUnitCard({ classroom, units }: { classroom: TeacherClassVi
   const confirmation = assign.data?.outcome;
   return (
     <Card as="section" aria-labelledby={pickerId + '-class'}>
-      <h2 id={pickerId + '-class'} className="tw:text-[28px]">
+      <SectionTitle id={pickerId + '-class'}>
         <bdi>{classroom.name}</bdi>
-      </h2>
+      </SectionTitle>
       <form
         className="tw:mt-4 tw:flex tw:flex-wrap tw:items-end tw:gap-3"
         onSubmit={(event) => {
@@ -33,7 +35,7 @@ export function AssignUnitCard({ classroom, units }: { classroom: TeacherClassVi
           </label>
           <select
             id={pickerId}
-            className="tw:min-h-12 tw:rounded-[12px] tw:border-[1.5px] tw:border-line tw:bg-bg tw:px-3"
+            className={FIELD}
             value={selected}
             disabled={assign.isPending || units.length === 0}
             onChange={(event) => {
@@ -55,7 +57,15 @@ export function AssignUnitCard({ classroom, units }: { classroom: TeacherClassVi
           {t(assign.isPending ? 'classAssignments.assigning' : 'classAssignments.assign')}
         </Button>
       </form>
-      <div role="status" className="tw:mt-3">
+      {/* Always there, so a screen reader hears the confirmation; framed in green only when it says something */}
+      <div
+        role="status"
+        className={
+          confirmation
+            ? 'tw:mt-3 tw:rounded-[14px] tw:border-[1.5px] tw:border-ok-line tw:bg-ok tw:px-3.5 tw:py-2.5 tw:text-ok-ink'
+            : 'tw:mt-3'
+        }
+      >
         {confirmation === 'assigned' && t('classAssignments.assigned', { unit: assignedTitle })}
         {confirmation === 'already_assigned' &&
           t('classAssignments.alreadyAssigned', { unit: assignedTitle })}
@@ -89,7 +99,6 @@ export function AssignUnitCard({ classroom, units }: { classroom: TeacherClassVi
           </ul>
         )}
       </div>
-      {classroom.assignments.length > 0 && <ClassProgress classroom={classroom} />}
     </Card>
   );
 }

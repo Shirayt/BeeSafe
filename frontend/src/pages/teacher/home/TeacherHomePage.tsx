@@ -6,6 +6,7 @@ import { Navigate } from 'react-router';
 import { classProgressQuery } from '../../../api/class-assignments.ts';
 import { sessionQuery } from '../../../api/session.ts';
 import { Button } from '../../../components/Button.tsx';
+import { PageTitle } from '../../../components/Heading.tsx';
 import { pickClass, readLastClass } from '../../../lib/teacher-preferences.ts';
 import { ClassPage } from '../classes/ClassPage.tsx';
 import { isMissingClass } from '../classes/class-errors.ts';
@@ -45,9 +46,9 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
   if (!selected)
     return (
       <>
-        <h1 className="tw:text-[44px]">
+        <PageTitle>
           <bdi>{classroom.name}</bdi>
-        </h1>
+        </PageTitle>
         <div className="tw:flex tw:flex-col tw:items-start tw:gap-3">
           <p>{t('classAssignments.empty')}</p>
           <Button to={`/teacher/classes/${encodeURIComponent(classroom.id)}/units`}>
@@ -61,9 +62,9 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
     <UnitPicker assignments={assignments} value={selected.unit.id} onChange={setPickedUnit} />
   );
   const heading = (
-    <h1 className="tw:text-[44px]">
+    <PageTitle>
       <bdi>{classroom.name}</bdi>
-    </h1>
+    </PageTitle>
   );
 
   if (progress.data) {
@@ -105,9 +106,7 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
           onRetry={() => void progress.refetch()}
         />
       ) : (
-        <p role="status" className="tw:mt-6 tw:text-soft">
-          {t('classProgress.loading')}
-        </p>
+        <Loading message={t('classProgress.loading')} />
       )}
     </>
   );

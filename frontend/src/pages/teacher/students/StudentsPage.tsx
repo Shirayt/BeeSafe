@@ -4,18 +4,17 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { classProgressQuery } from '../../../api/class-assignments.ts';
 import { Button } from '../../../components/Button.tsx';
+import { FIELD } from '../../../components/field.ts';
+import { PageTitle } from '../../../components/Heading.tsx';
 import { intlLocale } from '../../../i18n/format.ts';
 import { ClassPage } from '../classes/ClassPage.tsx';
 import { isMissingClass } from '../classes/class-errors.ts';
-import { ClassNotFound, LoadError } from '../classes/states.tsx';
+import { ClassNotFound, LoadError, Loading } from '../classes/states.tsx';
 import { todayInJerusalem } from '../home/class-summary.ts';
 import { UnitPicker } from '../home/UnitPicker.tsx';
 import { StatusFilter } from './StatusFilter.tsx';
 import { StudentsTable } from './StudentsTable.tsx';
 import { countByStatus, visibleRows, type StatusChoice } from './students-table.ts';
-
-const SEARCH =
-  'tw:min-h-11 tw:rounded-[12px] tw:border-[1.5px] tw:border-line tw:bg-card tw:px-3 tw:font-body tw:text-base tw:text-ink';
 
 /** /teacher/classes/:classId/students: each student of the class in one unit, with their games, status and last visit */
 export function StudentsPage() {
@@ -47,9 +46,9 @@ function ClassStudents({ classroom }: { classroom: TeacherClassView }) {
   const selected = assignments.find(({ unit }) => unit.id === pickedUnit) ?? latest;
 
   const title = (
-    <h1 id={headingId} className="tw:text-[44px] tw:[overflow-wrap:anywhere]">
+    <PageTitle id={headingId} className="tw:[overflow-wrap:anywhere]">
       {t('teacherStudents.title', { name: classroom.name })}
-    </h1>
+    </PageTitle>
   );
 
   if (!selected)
@@ -90,9 +89,7 @@ function ClassStudents({ classroom }: { classroom: TeacherClassView }) {
             onRetry={() => void progress.refetch()}
           />
         ) : (
-          <p role="status" className="tw:mt-6 tw:text-soft">
-            {t('classProgress.loading')}
-          </p>
+          <Loading message={t('classProgress.loading')} />
         )}
       </>
     );
@@ -118,7 +115,7 @@ function ClassStudents({ classroom }: { classroom: TeacherClassView }) {
           <input
             id={searchId}
             type="search"
-            className={SEARCH}
+            className={FIELD}
             placeholder={t('teacherStudents.search.placeholder')}
             value={query}
             onChange={(event) => {

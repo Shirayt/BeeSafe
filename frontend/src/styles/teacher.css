@@ -1,10 +1,4 @@
 /* Shared by the teacher pages. Loaded after base.css; the colours are in theme.css. */
-:root {
-  --pinkL: #ece6ff;
-  --mintL: #cff5ee;
-  --blueL: #cff5ee;
-  --yelL: #fff3c4;
-}
 /* The element rules are in a layer, under Tailwind's utilities: else they would beat a tw: color, size or margin
    on a heading, a button or a link (styles/tailwind.css) */
 @layer base {
@@ -41,21 +35,10 @@
   border-radius: 18px;
   box-shadow: var(--lift);
 }
-.btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--pop);
-}
-.btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--pop);
-}
-.btn.alt {
-  background: var(--card);
-  color: var(--ink);
-}
-.btn[disabled] {
-  opacity: 0.4;
-  pointer-events: none;
+/* The buttons (.btn) are styles/honey-button.css. The header is the student pages' (theme.css, .site-header): here
+   the pages sit right after the logo, and the rest of the row goes to the end (TeacherHeader.tsx) */
+.teacher-app .site-header > .logo {
+  margin-inline-end: 14px;
 }
 .demo {
   display: inline-block;
