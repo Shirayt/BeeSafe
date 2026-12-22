@@ -479,6 +479,9 @@ test('the calendar: today’s month with today marked, its events by day and to 
   /* A day with an event has a dot, and chosen, its events */
   const exam = button('3 בדצמבר, אירוע אחד');
   expect(exam.querySelectorAll('.cal-dot')).toHaveLength(1);
+  const dayDot = exam.querySelector('.cal-dot');
+  expect(dayDot).toHaveAttribute('data-tone', '2');
+  expect(dayDot).not.toHaveAttribute('style');
   await user.click(exam);
   expect(exam).toHaveAttribute('aria-pressed', 'true');
   const chosen = screen.getByRole('region', { name: 'ב־3 בדצמבר' });
@@ -680,10 +683,18 @@ test('Dani’s chat: five of his messages are evidence, and the rest of the chat
   const ordinary = screen.getByText('היי! ראיתי אותך במשחק, את ממש טובה!');
   expect(ordinary.closest('[data-item]')).toBeNull();
   expect(screen.getByText('שלחתי לך 100 כוכבים במתנה בפיקסו 🎁').closest('[data-item]')).toBeNull();
+  /* Dani's avatar is his photo, with no tone behind it */
+  const photoAvatar = document.querySelector('#view .app-bar .ava');
+  expect(photoAvatar).not.toHaveAttribute('data-tone');
+  expect(photoAvatar).not.toHaveAttribute('style');
   /* Talia's message asking for help is the one item of her chat */
   await user.click(button('מסך הבית'));
   await user.click(app('הודעות'));
   await user.click(goButton('messages', 'talia'));
+  /* Talia has no photo: her initial is on the tone of her place, the second chat */
+  const initialAvatar = document.querySelector('#view .app-bar .ava');
+  expect(initialAvatar).toHaveAttribute('data-tone', '2');
+  expect(initialAvatar).not.toHaveAttribute('style');
   expect(document.querySelectorAll('#view [data-collect]')).toHaveLength(1);
   expect(addButton('אני חושבת שמשהו לא בסדר. אני צריכה את העזרה שלך.')).toBeEnabled();
 });

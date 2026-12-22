@@ -105,7 +105,6 @@
         "name": "آدم",
         "kind": "private",
         "initial": "آ",
-        "color": "var(--avatar)",
         "picture": "gamer-headset",
         "status": "متصل الآن",
         "unread": 2,
@@ -117,7 +116,6 @@
         "name": "سارة",
         "kind": "private",
         "initial": "س",
-        "color": "#FFD95A",
         "unread": 1,
         "lastText": "أظن أن هناك شيئًا ليس على ما يرام. أحتاج إلى مساعدتك.",
         "lastTime": "01.12"
@@ -127,7 +125,6 @@
         "name": "أمي",
         "kind": "private",
         "initial": "أ",
-        "color": "#E4DBFF",
         "lastText": "رأيت ضوءًا في غرفتك في الليل",
         "lastTime": "08:10"
       },
@@ -136,7 +133,6 @@
         "name": "أفضل صف · ثامن 2",
         "kind": "group",
         "initial": "ث2",
-        "color": "#CFF5EE",
         "lastText": "لين: أنا!!",
         "lastTime": "15:20"
       },
@@ -145,7 +141,6 @@
         "name": "عمر (أخي)",
         "kind": "private",
         "initial": "ع",
-        "color": "#A2EADF",
         "picture": "boy-bike",
         "lastText": "والسماعات!",
         "lastTime": "الاثنين"
@@ -1119,8 +1114,7 @@
         "type": "event",
         "text": "رحلة الطبقة",
         "isoDate": "2026-11-26",
-        "time": "08:00",
-        "color": "#3FC0B2"
+        "time": "08:00"
       },
       {
         "id": "event-2",
@@ -1128,8 +1122,7 @@
         "type": "event",
         "text": "امتحان رياضيات",
         "isoDate": "2026-12-03",
-        "time": "08:30",
-        "color": "#E0675A"
+        "time": "08:30"
       },
       {
         "id": "event-3",
@@ -1137,16 +1130,14 @@
         "type": "event",
         "text": "تدريب كرة السلة",
         "isoDate": "2026-12-07",
-        "time": "17:00",
-        "color": "#F2A93B"
+        "time": "17:00"
       },
       {
         "id": "event-4",
         "app": "calendar",
         "type": "event",
         "text": "إعادة كتاب إلى المكتبة",
-        "isoDate": "2026-12-10",
-        "color": "#459FE4"
+        "isoDate": "2026-12-10"
       },
       {
         "id": "event-5",
@@ -1154,8 +1145,7 @@
         "type": "event",
         "text": "لقاء مع سارة",
         "isoDate": "2026-12-14",
-        "time": "16:00",
-        "color": "#8863D9"
+        "time": "16:00"
       },
       {
         "id": "event-6",
@@ -1163,8 +1153,7 @@
         "type": "event",
         "text": "حصة رسم",
         "isoDate": "2026-12-21",
-        "time": "17:30",
-        "color": "#D65391"
+        "time": "17:30"
       },
       {
         "id": "setting-1",

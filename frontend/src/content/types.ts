@@ -102,8 +102,8 @@ export interface CaseThread {
   id: string;
   name: string;
   initial: string;
-  color: string;
-  /** The profile picture: a photo; without one, `initial` on `color` */
+  tone: number;
+  /** The profile picture: a photo; without one, `initial` on its tone */
   photo?: CaseImagePath;
   status?: string;
   preview: string;
@@ -156,12 +156,12 @@ export interface CaseProfile extends Identified {
   posts: string;
 }
 
-/** An event in the calendar: its day (YYYY-MM-DD), what it is, its hour when it has one, and the colour of its dot */
+/** An event in the calendar: its day (YYYY-MM-DD), what it is, its hour and the tone of its dot */
 export interface CaseCalendarEvent {
   date: string;
   title: string;
   time?: string;
-  color: string;
+  tone: number;
 }
 
 /** A story in a highlight: its picture, its day and the caption over it */

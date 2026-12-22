@@ -49,18 +49,18 @@ Every text is at most **1000 characters**. An ID is a short English name (letter
 
 A story told by a phone. The student opens apps, collects **clues**, and joins two clues into a **connection** by choosing the right explanation.
 
-| Field              | Required | Notes                                                                                                                                                                                                       |
-| ------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `brief`            | yes      | `{ title, from, text }` required; `tag` and `steps` (1–6 texts) optional.                                                                                                                                   |
-| `items`            | yes      | Everything on the phone (up to 300). See below.                                                                                                                                                             |
-| `connections`      | yes      | 4 to 6. Each: `id`, `a`, `b` (two clue IDs), `answer`, `wrong` (**exactly 3**), optional `question`.                                                                                                        |
-| `lesson`           | yes      | The line at the end.                                                                                                                                                                                        |
-| `threads`          |          | The chats (up to 20): `id`, `name`, `kind` (`private` or `group`), optional `initial`, `color`, `picture`, `status`, `unread`, `lastText`, `lastTime`. Needed only if there are `message` or `draft` items. |
-| `notebooks`        |          | Up to 20: `id`, `name`, `preview`.                                                                                                                                                                          |
-| `phone`            |          | The phone around the case (clock, today, home, app names and badges, weekdays and months). Without it the catalog's defaults.                                                                               |
-| `endTitle`         |          | The headline when the case is solved.                                                                                                                                                                       |
-| `fallbackHints`    |          | `{ otherPair, noPair }`, the guidance when two clues do not go together.                                                                                                                                    |
-| `opening`, `hints` |          | QueenB's lines.                                                                                                                                                                                             |
+| Field              | Required | Notes                                                                                                                                                                                              |
+| ------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brief`            | yes      | `{ title, from, text }` required; `tag` and `steps` (1–6 texts) optional.                                                                                                                          |
+| `items`            | yes      | Everything on the phone (up to 300). See below.                                                                                                                                                    |
+| `connections`      | yes      | 4 to 6. Each: `id`, `a`, `b` (two clue IDs), `answer`, `wrong` (**exactly 3**), optional `question`.                                                                                               |
+| `lesson`           | yes      | The line at the end.                                                                                                                                                                               |
+| `threads`          |          | The chats (up to 20): `id`, `name`, `kind` (`private` or `group`), optional `initial`, `picture`, `status`, `unread`, `lastText`, `lastTime`. Needed only if there are `message` or `draft` items. |
+| `notebooks`        |          | Up to 20: `id`, `name`, `preview`.                                                                                                                                                                 |
+| `phone`            |          | The phone around the case (clock, today, home, app names and badges, weekdays and months). Without it the catalog's defaults.                                                                      |
+| `endTitle`         |          | The headline when the case is solved.                                                                                                                                                              |
+| `fallbackHints`    |          | `{ otherPair, noPair }`, the guidance when two clues do not go together.                                                                                                                           |
+| `opening`, `hints` |          | QueenB's lines.                                                                                                                                                                                    |
 
 Rules that are checked:
 
@@ -94,10 +94,10 @@ The page should build its forms from `ITEM_TYPES`, `APPS` and `fieldsOfType(type
 | `browser`      | `result`              | `text`                                             | `from`, `picture`, `date`, `time`                                                                                                 |
 | `image-search` | `match`               | `text`, `of`, `site`                               | `picture`, `source`, `headline`                                                                                                   |
 | `screen-time`  | `usage`               | `dailyAverage`, `hours` (exactly 24 numbers, 0–60) | `text`, `change`, `nightHours`, `mostUsed`                                                                                        |
-| `calendar`     | `event`               | `text`, `isoDate`                                  | `time`, `color`                                                                                                                   |
+| `calendar`     | `event`               | `text`, `isoDate`                                  | `time`                                                                                                                            |
 | `settings`     | `setting`             | `text`, `section`                                  | `detail`, `isOn`                                                                                                                  |
 
-`direction` is `incoming`, `outgoing` or `missed`. A date is written `14.03`, a time `18:05`, an `isoDate` `2026-03-14`, a colour `#3FC0B2`. A field a type does not have is `not-for-type`.
+`direction` is `incoming`, `outgoing` or `missed`. A date is written `14.03`, a time `18:05`, and an `isoDate` `2026-03-14`. A field a type does not have is `not-for-type`.
 
 A phone with nothing in an app shows ordinary background there, so a case needs to fill only the apps its story uses.
 

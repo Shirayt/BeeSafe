@@ -84,6 +84,12 @@ interface Entry extends Field {
 const req = (field: Field): Entry => ({ ...field, required: true });
 const opt = (field: Field): Entry => ({ ...field, required: false });
 
+/** Steps 3-4 and docs/todo.md temporarily keep stored unit colours readable: the validator accepts and ignores them. */
+const DEPRECATED_PHONE_COLOR_FIELDS: Readonly<Record<'thread' | 'event', ReadonlySet<string>>> = {
+  thread: new Set(['color']),
+  event: new Set(['color']),
+};
+
 const text = (max: number = LIMITS_V5.text): Field => ({
   missing: 'missing-text',
   check: (out, value, path) => {
@@ -151,7 +157,7 @@ function list(
 }
 
 /** An object whose fields are exactly these: another field is reported, with the closest name when there is one */
-function shape(fields: Record<string, Entry>): Field {
+function shape(fields: Record<string, Entry>, ignored: ReadonlySet<string> = new Set()): Field {
   return {
     missing: 'missing-part',
     check: (out, value, path) => {
@@ -159,12 +165,18 @@ function shape(fields: Record<string, Entry>): Field {
         add(out, path, 'wrong-type', { expected: 'object' });
         return;
       }
-      checkFields(out, value, path, fields);
+      checkFields(out, value, path, fields, ignored);
     },
   };
 }
 
-function checkFields(out: Out, record: JsonRecord, path: string, fields: Record<string, Entry>): void {
+function checkFields(
+  out: Out,
+  record: JsonRecord,
+  path: string,
+  fields: Record<string, Entry>,
+  ignored: ReadonlySet<string>,
+): void {
   for (const [name, entry] of Object.entries(fields)) {
     const value = record[name];
     if (value === undefined) {
@@ -172,7 +184,7 @@ function checkFields(out: Out, record: JsonRecord, path: string, fields: Record<
     } else entry.check(out, value, at(path, name));
   }
   for (const name of Object.keys(record)) {
-    if (Object.hasOwn(fields, name)) continue;
+    if (Object.hasOwn(fields, name) || ignored.has(name)) continue;
     const suggestion = closestName(name, Object.keys(fields));
     add(out, at(path, name), 'unknown-field', suggestion ? { suggestion } : {});
   }
@@ -500,14 +512,6 @@ const FIELD_CHECKS: Record<FieldKind, Field> = {
   },
   flag: bool,
   count: whole(0, LIMITS_V5.count),
-  color: {
-    missing: 'missing-text',
-    check: (out, value, path) => {
-      if (typeof value !== 'string') add(out, path, 'wrong-type', { expected: 'text' });
-      else if (!/^(#[0-9a-f]{3,8}|var\(--[a-z][a-z0-9-]*\))$/i.test(value))
-        add(out, path, 'bad-format', { expected: 'color' });
-    },
-  },
   isoDate: {
     missing: 'missing-text',
     check: (out, value, path) => {
@@ -596,6 +600,7 @@ function checkItem(out: Out, item: unknown, path: string): void {
   }
   for (const [name, value] of Object.entries(item)) {
     if (base.has(name)) continue;
+    if (type === 'event' && DEPRECATED_PHONE_COLOR_FIELDS.event.has(name)) continue;
     const kind = kindOfField(name);
     if (!allowed.includes(name)) {
       if (kind) add(out, at(path, name), 'not-for-type', { type });
@@ -610,18 +615,20 @@ function checkItem(out: Out, item: unknown, path: string): void {
     add(out, at(path, 'text'), 'missing-text', {});
 }
 
-const thread = shape({
-  id: req(identifier),
-  name: req(text()),
-  kind: req(oneOf(THREAD_KINDS)),
-  initial: opt(text(LIMITS_V5.initial)),
-  color: opt(FIELD_CHECKS.color),
-  picture: opt(picture()),
-  status: opt(text()),
-  unread: opt(FIELD_CHECKS.count),
-  lastText: opt(text()),
-  lastTime: opt(text()),
-});
+const thread = shape(
+  {
+    id: req(identifier),
+    name: req(text()),
+    kind: req(oneOf(THREAD_KINDS)),
+    initial: opt(text(LIMITS_V5.initial)),
+    picture: opt(picture()),
+    status: opt(text()),
+    unread: opt(FIELD_CHECKS.count),
+    lastText: opt(text()),
+    lastTime: opt(text()),
+  },
+  DEPRECATED_PHONE_COLOR_FIELDS.thread,
+);
 
 const notebook = shape({
   id: req(identifier),
