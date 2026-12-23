@@ -187,6 +187,15 @@ export type {
 } from './api/class-assignments.ts';
 export { completedStageCount } from './progress/completion.ts';
 export type { StudentUnitCompletion, ClassProgressResponse } from './api/class-assignments.ts';
+export type {
+  InsightStage,
+  ClassInsightsTotals,
+  StageInsight,
+  UnitInsight,
+  StalledComparison,
+  ClassInsightState,
+  ClassInsightsResponse,
+} from './api/class-insights.ts';
 
 /* QueenB's chat: the text as it is compared, and the safety check of the client and the server */
 export { asciiDigits, normalize } from './queenb/normalize.ts';
