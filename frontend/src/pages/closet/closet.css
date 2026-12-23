@@ -74,7 +74,8 @@ a {
   gap: 22px;
   align-items: start;
 }
-@media (max-width: 800px) {
+/* Side by side from a tablet up; one under the other on a phone */
+@media (max-width: 700px) {
   .ch {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -92,7 +93,7 @@ a {
   background: color-mix(in srgb, var(--card) 82%, transparent);
   border-color: var(--line);
 }
-@media (max-width: 800px) {
+@media (max-width: 700px) {
   .stagec {
     position: relative;
     top: 0;
@@ -141,7 +142,8 @@ a {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(290px, 74vw);
+  /* Smaller on a short screen, so the whole corner, which stays in sight as the shelves scroll, fits under the header */
+  width: min(290px, 74vw, max(200px, (var(--screen-h) - 420px) * 0.75));
   padding: 10px 0 18px;
 }
 /* The mirror behind her: a rounded arch of glass in a frame of light wood */

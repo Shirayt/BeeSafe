@@ -8,8 +8,8 @@
  * UNREVIEWED holds what was added to them: spoken Hebrew and Arabic, the real-life rule, the personal details and the
  * prompt injection markers. NOT REVIEWED: the Arabic needs a fluent reviewer (Deema), the Hebrew a fluent reviewer,
  * and all of it Sara and a child-safety professional, before the chat is turned on for students. Until then the
- * chat stays off (QUEENB_CHAT_ENABLED). The client uses them only to send a message to the server, never for a
- * reply of its own: its replies are from its reviewed lists. Every list is matched in every language, whatever the page's language.
+ * chat stays off (QUEENB_CHAT_ENABLED). The client sends a message they find to the server, and when the server is off
+ * or does not answer, gives only its reviewed red replies (selfHarm, danger) for what they find. Every list is matched in every language, whatever the page's language.
  *
  * Words are matched as written, after normalize() (normalize.ts) of both sides: anywhere in the text, so
  * `ביקש תמונ` finds `ביקש תמונות`. A space at the start or the end asks for a word boundary there: ` بجد `.

@@ -122,25 +122,32 @@ test('a finished unit says so in the row of units', async () => {
   expect(await screen.findByRole('button', { name: 'יחידה 2: בריונות ברשת · הושלמה' })).toBeInTheDocument();
 });
 
-test('the unit’s card shows a cell for each stage, full for the ones done, and the class it is from', async () => {
+test('the unit’s card shows its name, summary and class, and says how far she got to a screen reader only', async () => {
   mockStudentApi({
     player: { beeChosen: true },
     scores: [score('stranger', 1, 40), score('stranger', 2, 25)],
   });
   renderApp('/', { role: 'student' });
   await screen.findByRole('heading', { level: 1, name: 'הזר ברשת' });
-  expect(document.querySelectorAll('.unit-cells .cell')).toHaveLength(STAGES.length);
-  expect(document.querySelectorAll('.unit-cells .is-full')).toHaveLength(2);
-  /* One card for the unit, QueenB's house after it, and the map under them in the same page: nothing scrolls
-     inside it */
+  const progress = screen.getByRole('progressbar', { name: 'התקדמות ביחידה' });
+  expect(progress).toHaveAttribute('aria-valuenow', '2');
+  expect(progress).toHaveAttribute('aria-valuemax', String(STAGES.length));
+  expect(progress).toHaveClass('visually-hidden');
+  expect(progress).toBeEmptyDOMElement();
+  expect(document.querySelector('.unit .hex, .unit-cells, .unit-count')).toBeNull();
+  /* The units and QueenB's house in the side column, then the unit's card, and the map under it in the same page:
+     nothing scrolls inside it */
   expect(document.querySelectorAll('.unit')).toHaveLength(1);
   const map = document.querySelector('.unit-map');
   expect(map).toContainElement(document.querySelector('.path'));
   expect(map).not.toContainElement(document.querySelector('.unit'));
   expect(map).not.toContainElement(document.querySelector('.house'));
-  const rail = document.querySelector('.unit')?.nextElementSibling;
-  expect(rail).toHaveClass('house-rail');
-  expect(rail?.firstElementChild).toHaveClass('house');
+  const side = document.querySelector('.unit')?.previousElementSibling;
+  expect(side).toHaveClass('side');
+  expect(side?.firstElementChild).toHaveClass('units-card');
+  expect(side?.firstElementChild).toContainElement(screen.getByRole('navigation', { name: 'היחידות שלי' }));
+  expect(side?.lastElementChild).toHaveClass('house');
+  expect(side).not.toContainElement(document.querySelector('.unit-now'));
   expect(document.querySelector('.map-scroll, .ubar')).toBeNull();
   /* The class pill sits in the title row, next to the unit name */
   expect(document.querySelector('.unit-title h1 + .assign')).toBeInTheDocument();
@@ -151,6 +158,9 @@ test('teachers see one unit, with no row to choose from', async () => {
   renderApp('/');
   expect(await screen.findByRole('heading', { level: 1, name: 'הזר ברשת' })).toBeInTheDocument();
   expect(screen.queryByRole('navigation', { name: 'היחידות שלי' })).not.toBeInTheDocument();
+  /* With no units' card, the honey runs down the unit's own card */
+  expect(document.querySelector('.units-card')).toBeNull();
+  expect(document.querySelector('.unit > .drip')).toBeInTheDocument();
 });
 
 test('the visit is counted with the player’s own date', async () => {
@@ -217,12 +227,12 @@ test('the way to QueenB’s closet is in the header, and says “new!” when it
   expect(link.closest('header')).not.toBeNull();
 });
 
-test('QueenB’s house says how many special items are open, and “new!” when more opened since the last look', async () => {
+test('QueenB’s house is “my closet”, with the XP, and says “new!” when more items opened since the last look', async () => {
   mockStudentApi({ player: { beeChosen: true, closetSeen: 0 }, scores: [score('stranger', 1, 30)] });
   renderApp('/');
-  const house = await screen.findByRole('link', { name: /^הארון של QueenB ?חדש!/ });
+  const house = await screen.findByRole('link', { name: /^הארון שלי ?חדש!/ });
   expect(house).toHaveClass('house');
-  expect(house).toHaveTextContent('2 מתוך 68 פריטים מיוחדים נפתחו · הבא ב־35 XP');
+  expect(house).not.toHaveTextContent('פריטים מיוחדים');
   expect(house).toHaveTextContent('30 XP');
   expect(house).toHaveAttribute('href', '/closet');
 });

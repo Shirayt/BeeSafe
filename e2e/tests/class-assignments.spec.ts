@@ -53,8 +53,8 @@ test('a teacher assigns units, the student completes four stages, and the teache
   await expect(nothingAssigned).toHaveCount(0);
   await toUnits.click();
   await expect(page).toHaveURL(unitsPage);
-  const progress = classroom.getByRole('region', { name: first.title, exact: true });
-  const secondProgress = classroom.getByRole('region', { name: second.title, exact: true });
+  const progress = page.getByRole('region', { name: first.title, exact: true });
+  const secondProgress = page.getByRole('region', { name: second.title, exact: true });
   if (testInfo.retry === 0) await expect(progress).toContainText('0 מתוך 4 שלבים');
   const student = await browser.newPage({
     baseURL: origin,

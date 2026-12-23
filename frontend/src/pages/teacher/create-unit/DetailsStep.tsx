@@ -1,16 +1,12 @@
-import { STAGES, GENERATION_AGE_GROUPS, GENERATION_LIMITS, type GenerationAgeGroup } from '@beesafe/shared';
+import { GENERATION_AGE_GROUPS, GENERATION_LIMITS, type GenerationAgeGroup } from '@beesafe/shared';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useContent } from '../../../content/content.ts';
 
-/** What each template in the list on the side is doing while the unit is made */
-export type TemplateState = '' | 'work' | 'ok';
-
 export interface DetailsStepProps {
   /** The text under the topic field, when the topic cannot be made into a unit */
   topicError: string;
-  /** The template list while the unit is made, one entry per stage; empty when nothing is being made */
-  templates: readonly TemplateState[];
+  /** What is being done while the unit is made, said under the button */
   message: string;
   busy: boolean;
   onGenerate: (details: { topic: string; keys: string; age: GenerationAgeGroup }) => void;
@@ -48,18 +44,10 @@ const SparkIcon = () => (
   </svg>
 );
 
-/** Step 1: the topic, the grades and what to stress; and, beside it, the four templates filling in */
-export function DetailsStep({
-  topicError,
-  templates,
-  message,
-  busy,
-  onGenerate,
-  onTopicChange,
-}: DetailsStepProps) {
+/** Step 1: the topic, the grades and what to stress, in one form in the middle of the page */
+export function DetailsStep({ topicError, message, busy, onGenerate, onTopicChange }: DetailsStepProps) {
   const { t } = useTranslation();
   const { data: content } = useContent('createUnit');
-  const { data: stageTexts } = useContent('stages');
   const [topic, setTopic] = useState('');
   const [keys, setKeys] = useState('');
   const [age, setAge] = useState<GenerationAgeGroup>('13-15');
@@ -74,122 +62,93 @@ export function DetailsStep({
   const error = emptyTopic ? t('createUnit.form.topicNeeded') : topicError;
 
   return (
-    <div className="two">
-      <form className="card form" noValidate onSubmit={submit}>
-        <h1>{t('createUnit.form.title')}</h1>
-        <p className="lead">{t('createUnit.v5.lead')}</p>
-        <div className="fld">
-          <label htmlFor="topic">{t('createUnit.form.topic')}</label>
-          <input
-            type="text"
-            id="topic"
-            maxLength={GENERATION_LIMITS.topic.max}
-            autoComplete="off"
-            placeholder={t('createUnit.form.topicExample')}
-            value={topic}
-            aria-invalid={error ? true : undefined}
-            aria-describedby="topic-error topic-count"
-            onChange={(event) => {
-              setTopic(event.target.value);
-              setEmptyTopic(false);
-              onTopicChange();
-            }}
-          />
-          <div className="sugg">
-            {content.topics.map((suggestion) => (
-              <button
-                type="button"
-                key={suggestion.label}
-                onClick={() => {
-                  setTopic(suggestion.label);
-                  setEmptyTopic(false);
-                  onTopicChange();
-                }}
-              >
-                {suggestion.label}
-              </button>
-            ))}
-          </div>
-          <Counter id="topic-count" length={topic.length} max={GENERATION_LIMITS.topic.max} />
-          <div className="err" id="topic-error" aria-live="polite">
-            {error}
-          </div>
+    <form className="card form" noValidate onSubmit={submit}>
+      <h1>{t('createUnit.form.title')}</h1>
+      <p className="lead">{t('createUnit.v5.lead')}</p>
+      <div className="fld">
+        <label htmlFor="topic">{t('createUnit.form.topic')}</label>
+        <input
+          type="text"
+          id="topic"
+          maxLength={GENERATION_LIMITS.topic.max}
+          autoComplete="off"
+          placeholder={t('createUnit.form.topicExample')}
+          value={topic}
+          aria-invalid={error ? true : undefined}
+          aria-describedby="topic-error topic-count"
+          onChange={(event) => {
+            setTopic(event.target.value);
+            setEmptyTopic(false);
+            onTopicChange();
+          }}
+        />
+        <div className="sugg">
+          {content.topics.map((suggestion) => (
+            <button
+              type="button"
+              key={suggestion.label}
+              onClick={() => {
+                setTopic(suggestion.label);
+                setEmptyTopic(false);
+                onTopicChange();
+              }}
+            >
+              {suggestion.label}
+            </button>
+          ))}
         </div>
-        <div className="fld">
-          <div className="fld-title" id="age-title">
-            {t('createUnit.v5.age')}
-          </div>
-          <div className="seg" role="group" aria-labelledby="age-title">
-            {GENERATION_AGE_GROUPS.map((option) => (
-              <button
-                type="button"
-                key={option}
-                aria-pressed={option === age}
-                onClick={() => {
-                  setAge(option);
-                }}
-              >
-                <bdi dir="ltr">{option}</bdi>
-              </button>
-            ))}
-          </div>
+        <Counter id="topic-count" length={topic.length} max={GENERATION_LIMITS.topic.max} />
+        <div className="err" id="topic-error" aria-live="polite">
+          {error}
         </div>
-        <div className="fld">
-          <label htmlFor="keys">
-            <span>{t('createUnit.form.keys')}</span> <small>{t('createUnit.form.keysHint')}</small>
-          </label>
-          <textarea
-            id="keys"
-            maxLength={GENERATION_LIMITS.instructions}
-            aria-describedby="keys-count"
-            placeholder={t('createUnit.form.keysExample')}
-            value={keys}
-            onChange={(event) => {
-              setKeys(event.target.value);
-              onTopicChange();
-            }}
-          />
-          <Counter id="keys-count" length={keys.length} max={GENERATION_LIMITS.instructions} />
+      </div>
+      <div className="fld">
+        <div className="fld-title" id="age-title">
+          {t('createUnit.v5.age')}
         </div>
-        <div className="safe">
-          <SafetyIcon />
-          <span>{t('createUnit.form.safety')}</span>
+        <div className="seg" role="group" aria-labelledby="age-title">
+          {GENERATION_AGE_GROUPS.map((option) => (
+            <button
+              type="button"
+              key={option}
+              aria-pressed={option === age}
+              onClick={() => {
+                setAge(option);
+              }}
+            >
+              <bdi dir="ltr">{option}</bdi>
+            </button>
+          ))}
         </div>
-        <button className="btn" type="submit" disabled={busy}>
-          <SparkIcon />
-          <span>{t('createUnit.form.generate')}</span>
-        </button>
-      </form>
-
-      <aside className="card tpls">
-        <h2>{t('createUnit.templates.title')}</h2>
-        <p>{t('createUnit.templates.text')}</p>
-        <div>
-          {STAGES.map((stage, i) => {
-            const state = templates[i] ?? '';
-            const text = stageTexts[i];
-            return (
-              <div key={stage.key} className={`tp ${state}`}>
-                <span className="n">{stage.n}</span>
-                <span>
-                  <b>{text?.name}</b>
-                  <small>{text?.goal}</small>
-                </span>
-                <span className="st">
-                  {state === 'ok'
-                    ? t('createUnit.templates.ready')
-                    : state === 'work'
-                      ? t('createUnit.templates.working')
-                      : ''}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <p className="genmsg" aria-live="polite">
-          {message}
-        </p>
-      </aside>
-    </div>
+      </div>
+      <div className="fld">
+        <label htmlFor="keys">
+          <span>{t('createUnit.form.keys')}</span> <small>{t('createUnit.form.keysHint')}</small>
+        </label>
+        <textarea
+          id="keys"
+          maxLength={GENERATION_LIMITS.instructions}
+          aria-describedby="keys-count"
+          placeholder={t('createUnit.form.keysExample')}
+          value={keys}
+          onChange={(event) => {
+            setKeys(event.target.value);
+            onTopicChange();
+          }}
+        />
+        <Counter id="keys-count" length={keys.length} max={GENERATION_LIMITS.instructions} />
+      </div>
+      <div className="safe">
+        <SafetyIcon />
+        <span>{t('createUnit.form.safety')}</span>
+      </div>
+      <button className="btn" type="submit" disabled={busy}>
+        <SparkIcon />
+        <span>{t('createUnit.form.generate')}</span>
+      </button>
+      <p className="genmsg" aria-live="polite">
+        {message}
+      </p>
+    </form>
   );
 }

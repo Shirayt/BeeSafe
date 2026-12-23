@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { loadCanvasFonts, MAX_PIXEL_RATIO, NO_SPRITES, readPalette } from './arena-setup.ts';
 import { drawArena, type Palette, type Sprites } from './swarm-draw.ts';
 import { MAX_FRAME, type Direction, type SwarmGame } from './swarm-game.ts';
 
@@ -26,40 +27,6 @@ const KEY_DIRECTIONS: Readonly<Record<string, Direction>> = {
 const CODE_DIRECTIONS: Readonly<Record<string, Direction>> = { KeyA: 'L', KeyD: 'R', KeyW: 'U', KeyS: 'D' };
 const directionOf = (event: KeyboardEvent): Direction | undefined =>
   KEY_DIRECTIONS[event.key] ?? CODE_DIRECTIONS[event.code];
-
-/** The sharpest the canvas is drawn */
-const MAX_PIXEL_RATIO = 2.5;
-
-/** The theme's colours, as the page's CSS computes them now */
-function readPalette(dark: boolean): Palette {
-  const probe = document.createElement('span');
-  document.body.append(probe);
-  const colour = (value: string) => {
-    probe.style.color = value;
-    return getComputedStyle(probe).color;
-  };
-  const palette = {
-    card: colour('var(--card)'),
-    ink: colour('var(--ink)'),
-    line: colour('var(--line)'),
-    soft: colour('var(--soft)'),
-    honey: colour('light-dark(#8A5700,#FFD95A)'),
-    dark,
-  };
-  probe.remove();
-  return palette;
-}
-
-/** The fonts of the friend's name and of the floating numbers, so the canvas measures its texts right */
-async function loadCanvasFonts(friend: string) {
-  try {
-    await document.fonts.load('700 18px Rubik', friend);
-    await document.fonts.load('800 15px Rubik', friend);
-    await document.fonts.load('800 22px Nunito', '+2');
-  } catch {
-    /* The browser draws in another font */
-  }
-}
 
 export interface SwarmArenaProps {
   game: SwarmGame;
@@ -221,5 +188,3 @@ export function SwarmArena({ game, sprites, dark, onSpriteWidth, onPauseKey, onA
     />
   );
 }
-
-const NO_SPRITES: Sprites = { queen: [], friendSad: [], friendJoy: [] };

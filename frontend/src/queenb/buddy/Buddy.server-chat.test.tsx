@@ -384,3 +384,25 @@ test('in Arabic too: a disclosure with a request for a hint goes to the server, 
   ).toBeInTheDocument();
   expect(sent).toHaveLength(1);
 });
+
+test.each([
+  ['the server down', () => HttpResponse.error()],
+  [
+    'no reply',
+    () => HttpResponse.json({ error: { code: 'chat_unavailable', message: 'x' } }, { status: 503 }),
+  ],
+])('%s: harm to others still gets her red safety reply', async (_what, answer) => {
+  chatEndpoint(answer);
+  const { panel, say } = await openChat('/');
+  await say('אני רוצה לפגוע במישהו אחר');
+  expect(await within(panel).findByText(queenb.safety.selfHarm.reply, { exact: false })).toBeInTheDocument();
+});
+
+test('with the chat off, harm to others gets her red safety reply and nothing is sent', async () => {
+  vi.stubEnv('VITE_QUEENB_CHAT', 'off');
+  const sent = chatEndpoint();
+  const { panel, say } = await openChat('/');
+  await say('بدي أأذي حدا');
+  expect(await within(panel).findByText(queenb.safety.selfHarm.reply, { exact: false })).toBeInTheDocument();
+  expect(sent).toHaveLength(0);
+});
