@@ -605,13 +605,6 @@ a {
   font-size: calc(16 * var(--u));
   line-height: 1.2;
 }
-.house small {
-  overflow-wrap: anywhere;
-  display: block;
-  color: var(--soft);
-  font-size: calc(12 * var(--u));
-  line-height: 1.25;
-}
 .house-row {
   display: flex;
   flex-wrap: wrap;
