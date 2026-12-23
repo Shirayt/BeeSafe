@@ -1,7 +1,8 @@
 /* The pages a student comes in through: the login, QueenB's welcome and the account settings. The sky and the honey
    of the home page, one card in the middle, QueenB speaking from it. Every colour is a variable of theme.css
    (Home Page / Unit Map, Entry pages) or student.css. Loaded after sky.css, only on those pages */
-@import './button.css';
+/* The buttons, with their honey look (shared with the teacher pages); it imports button.css first */
+@import './honey-button.css';
 
 .entry {
   /* The lavender of the shared sheets gives way to the sky, as on the map */
@@ -87,68 +88,7 @@
 
 /* QueenB and her bubble are in styles/says.css, which the certificate page has too */
 
-/* ---- Buttons: honey for the one main action, white with a thin border for the others, muted when not yet
-   possible, red and apart for signing out. Every one at least 48px high ---- */
-.entry .btn {
-  min-height: 48px;
-  font-size: 17px;
-  font-weight: 800;
-  padding: 10px 22px;
-  border: 1.5px solid var(--honey-deep);
-  border-radius: 16px;
-  background: var(--honey);
-  color: var(--deep);
-  box-shadow: 0 4px 0 var(--honey-deep);
-  cursor: pointer;
-}
-.entry .btn:hover {
-  background: var(--honey-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 5px 0 var(--honey-deep);
-}
-.entry .btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--honey-deep);
-}
-.entry .btn.alt {
-  background: var(--card);
-  color: var(--ink);
-  border-color: var(--sky-line);
-  box-shadow: 0 3px 0 var(--sky-line);
-}
-.entry .btn.alt:hover {
-  background: var(--sky-fill-soft);
-}
-.entry .btn.danger {
-  background: var(--logout-bg);
-  color: var(--logout-ink);
-  border-color: var(--logout-line);
-  box-shadow: 0 3px 0 var(--logout-line);
-}
-.entry .btn.danger:hover:enabled {
-  background: var(--logout-hover);
-}
-.entry .btn:disabled,
-.entry .btn.danger:disabled {
-  background: var(--entry-muted);
-  color: var(--entry-muted-ink);
-  border-color: transparent;
-  box-shadow: none;
-  transform: none;
-  cursor: not-allowed;
-}
-/* Busy: waiting for the server, not something the student did wrong */
-.entry .btn[aria-busy='true'] {
-  cursor: progress;
-}
-.entry .btn svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-.entry .btn.wide {
-  width: 100%;
-}
+/* The buttons (.btn) are in styles/honey-button.css, imported at the top */
 /* A quiet action, as a link: help, skipping, the way out */
 .entry .text-btn {
   display: inline-flex;

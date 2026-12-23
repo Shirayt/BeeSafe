@@ -9,14 +9,16 @@ import { useContentLang } from '../i18n/content-lang.ts';
 import { DEFAULT_LANG, PSEUDO_LANG, TEACHER_LANGS } from '../i18n/languages.ts';
 import { keepTeacherLang, pickClass, readLastClass } from '../lib/teacher-preferences.ts';
 import { HeaderAccountLink } from './HeaderAccountLink.tsx';
+import { HeaderLogo } from './HeaderLogo.tsx';
+import { ThemeTool } from './HeaderTools.tsx';
 
-const LINK =
-  'tw:inline-flex tw:min-h-11 tw:items-center tw:rounded-[12px] tw:px-4 tw:font-medium tw:text-ink tw:no-underline tw:aria-[current=page]:bg-deep tw:aria-[current=page]:text-white';
-const SELECT = 'tw:min-h-11 tw:rounded-[12px] tw:border-[1.5px] tw:border-line tw:bg-card tw:px-3';
+/* The pages: the header's tools (theme.css, .header-tool) without their frame, the page shown in honey */
+const LINK = 'header-tool tw:text-base! tw:aria-[current=page]:[--tool-pop:var(--honey-deep)]';
 
 /**
- * The top row of the teacher pages: the logo, the pages there are, the choice of class (on a class page, when she has
- * more than one) and of language, and who is signed in
+ * The top row of the teacher pages, in the student pages' header (theme.css, .site-header) and the sky's colours
+ * (styles/sky-scope.css): the logo, the pages there are, the choice of class (on a class page, when she has more than
+ * one) and of language, the look, and who is signed in
  */
 export function TeacherHeader() {
   const { t } = useTranslation();
@@ -37,12 +39,12 @@ export function TeacherHeader() {
   const current = (on: unknown) => (on ? ({ 'aria-current': 'page' } as const) : {});
 
   return (
-    <header className="tw:mx-auto tw:flex tw:w-full tw:max-w-[1280px] tw:flex-wrap tw:items-center tw:gap-x-7 tw:gap-y-3 tw:px-[clamp(16px,3vw,40px)] tw:py-3.5">
-      <div className="tw:flex tw:items-center tw:gap-2 tw:font-heading tw:text-[24px] tw:font-semibold">
-        <HexMark />
-        <bdi>BeeSafe</bdi>
-      </div>
-      <nav className="tw:flex tw:flex-wrap tw:gap-1" aria-label={t('teacher.nav.label')}>
+    <header className="site-header">
+      <HeaderLogo />
+      <nav
+        className="tw:flex tw:flex-wrap tw:gap-1 tw:[--tool-bg:transparent] tw:[--tool-line:transparent] tw:[--tool-pop:transparent]"
+        aria-label={t('teacher.nav.label')}
+      >
         <Link
           className={LINK}
           to={target ? `/teacher/classes/${encodeURIComponent(target.id)}` : '/teacher/dashboard'}
@@ -78,38 +80,21 @@ export function TeacherHeader() {
           <ClassSwitcher classes={classes} shownId={shown.id} page={page} />
         )}
         <LanguageSelect playerId={session?.playerId ?? ''} />
-        <Link className="tw:inline-flex tw:min-h-11 tw:items-center tw:text-[15px]" to="/">
+        <ThemeTool />
+        <Link className="header-tool" to="/">
           {t('teacher.studentView')}
         </Link>
         {session && <bdi className="tw:font-semibold">{session.displayName}</bdi>}
-        <HeaderAccountLink />
+        <HeaderAccountLink tool />
       </div>
     </header>
-  );
-}
-
-/** The honey cell with a bee's stripes */
-function HexMark() {
-  const clipId = useId();
-  const hexagon = 'M18 2 34 11v18L18 38 2 29V11z';
-  return (
-    <svg width="34" height="38" viewBox="0 0 36 40" aria-hidden="true">
-      <clipPath id={clipId}>
-        <path d={hexagon} />
-      </clipPath>
-      <path d={hexagon} className="tw:fill-yel" />
-      <g clipPath={`url(#${clipId})`} className="tw:fill-deep">
-        <rect x="0" y="14" width="36" height="4" />
-        <rect x="0" y="23" width="36" height="4" />
-      </g>
-    </svg>
   );
 }
 
 function Field({ label, id, children }: { label: string; id: string; children: ReactNode }) {
   return (
     <div className="tw:flex tw:items-center tw:gap-2">
-      <label htmlFor={id} className="tw:text-[15px] tw:text-soft">
+      <label htmlFor={id} className="tw:sr-only">
         {label}
       </label>
       {children}
@@ -139,7 +124,7 @@ function ClassSwitcher({
     <Field label={t('teacherShell.classLabel')} id={id}>
       <select
         id={id}
-        className={`${SELECT} tw:font-semibold`}
+        className="header-tool"
         value={shownId}
         onChange={(event) => {
           const next = encodeURIComponent(event.target.value);
@@ -165,7 +150,7 @@ function LanguageSelect({ playerId }: { playerId: string }) {
     <Field label={t('teacherShell.language')} id={id}>
       <select
         id={id}
-        className={`${SELECT} tw:font-medium`}
+        className="header-tool"
         value={lang}
         onChange={(event) => {
           const next = event.target.value;

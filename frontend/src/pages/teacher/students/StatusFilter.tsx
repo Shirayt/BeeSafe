@@ -4,9 +4,9 @@ import type { StatusChoice, StatusCounts } from './students-table.ts';
 const CHOICES = ['all', 'finished', 'inProgress', 'notStarted'] as const satisfies readonly StatusChoice[];
 
 const TOGGLE =
-  'tw:inline-flex tw:min-h-11 tw:items-center tw:justify-center tw:rounded-[12px] tw:px-4 tw:font-body tw:text-base tw:font-semibold tw:shadow-[0_3px_0_var(--pop)]';
-const SELECTED = 'tw:border-0 tw:bg-deep tw:text-white';
-const OTHER = 'tw:border-[1.5px] tw:border-line tw:bg-card tw:text-ink';
+  'tw:inline-flex tw:min-h-11 tw:items-center tw:justify-center tw:rounded-[12px] tw:border-[1.5px] tw:px-4 tw:font-body tw:text-base tw:font-semibold';
+const SELECTED = 'tw:border-honey-deep tw:bg-honey tw:text-deep tw:shadow-[0_3px_0_var(--honey-deep)]';
+const OTHER = 'tw:border-line tw:bg-card tw:text-ink tw:shadow-[0_3px_0_var(--pop)]';
 
 export interface StatusFilterProps {
   value: StatusChoice;

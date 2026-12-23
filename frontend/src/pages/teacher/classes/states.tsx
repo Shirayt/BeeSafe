@@ -2,24 +2,26 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../components/Button.tsx';
 import { Card } from '../../../components/Card.tsx';
+import { SectionTitle } from '../../../components/Heading.tsx';
 
 /** In place of the page's content, when there is nothing to show yet */
 export function Message({ title, role, children }: { title: string; role?: 'alert'; children: ReactNode }) {
   return (
     <Card className="tw:mx-auto tw:mt-6 tw:flex tw:max-w-xl tw:flex-col tw:items-start tw:gap-3">
-      <h1 {...(role && { role })} className="tw:text-[28px]">
+      <SectionTitle as="h1" {...(role && { role })}>
         {title}
-      </h1>
+      </SectionTitle>
       {children}
     </Card>
   );
 }
 
-export function Loading() {
+/** While something loads; `message` says what, the classes when not given */
+export function Loading({ message }: { message?: string }) {
   const { t } = useTranslation();
   return (
     <p role="status" className="tw:mt-6 tw:text-soft">
-      {t('classAssignments.loading')}
+      {message ?? t('classAssignments.loading')}
     </p>
   );
 }

@@ -264,6 +264,14 @@
    light-dark(A,B) picks A in light mode and B in dark mode. It works because
    every page already sets color-scheme (and the data-theme toggle). */
 :root {
+  color-scheme: light dark;
+  --card: light-dark(#fff, #231f36);
+  --ink: light-dark(#2d2545, #f6f3ff);
+  --soft: light-dark(#5f5a78, #bfadfb);
+  --pink: #8a6ee8;
+  --blue: #26a396;
+  --mint: #3fc0b2;
+  --yel: #ffd95a;
   --line: light-dark(#ddd3ff, #3a3356); /* card and pill borders: soft lavender */
   --rule: light-dark(#ece6ff, #3a3356); /* thin dividers inside cards */
   --deep: #2d2545; /* dark fills: tags, active tabs, key boxes (same in dark mode) */

@@ -8,7 +8,7 @@ import { BeeSafeLogo } from '../../components/BeeSafeLogo.tsx';
 import { LanguageTool, ThemeTool } from '../../components/HeaderTools.tsx';
 import { QueenSays } from '../../components/QueenSays.tsx';
 import { usePageStyles } from '../../hooks/use-page-styles.ts';
-import { Sky } from '../map/SkyDecor.tsx';
+import { Sky } from '../../components/SkyDecor.tsx';
 import entry from '../../styles/entry.css?inline';
 import { SKY_PAGE, sheets } from '../../styles/sheets.ts';
 import { LoginForm } from './LoginForm.tsx';

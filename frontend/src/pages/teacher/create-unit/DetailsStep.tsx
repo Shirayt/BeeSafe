@@ -3,7 +3,6 @@ import { useState, type SubmitEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useContent } from '../../../content/content.ts';
-import { GAME_COLORS } from './game-texts.ts';
 
 /** What each template in the list on the side is doing while the unit is made */
 export type TemplateState = '' | 'work' | 'ok';
@@ -30,7 +29,7 @@ const Counter = ({ id, length, max }: { id: string; length: number; max: number 
 );
 
 const SafetyIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="#2D2545" strokeWidth="2.2" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
     <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
     <path d="M9 12l2 2 4-4" />
   </svg>
@@ -41,8 +40,8 @@ const SparkIcon = () => (
     viewBox="0 0 24 24"
     width="22"
     height="22"
-    fill="#FFD95A"
-    stroke="#2D2545"
+    className="tw:fill-[var(--hive-cream)]"
+    stroke="currentColor"
     strokeWidth="1.8"
     aria-hidden="true"
   >
@@ -176,9 +175,7 @@ export function DetailsStep({
             const text = stageTexts[i];
             return (
               <div key={stage.key} className={`tp ${state}`}>
-                <span className="n" style={{ background: GAME_COLORS[stage.gameId] }}>
-                  {stage.n}
-                </span>
+                <span className="n">{stage.n}</span>
                 <span>
                   <b>{text?.name}</b>
                   <small>{text?.goal}</small>

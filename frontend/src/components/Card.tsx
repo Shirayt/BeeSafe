@@ -1,11 +1,9 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
-export type CardTint = 'honey' | 'mint' | 'lavender';
+export type CardTint = 'honey';
 
 const TINTS: Record<CardTint, string> = {
-  honey: 'tw:bg-yel-light',
-  mint: 'tw:bg-mint-light',
-  lavender: 'tw:bg-pink-light',
+  honey: 'tw:border-honey-line tw:bg-warm',
 };
 
 export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'className'> {
@@ -27,8 +25,8 @@ export function Card({
   ...rest
 }: CardProps) {
   const classes = [
-    'tw:rounded-[16px] tw:border-[1.5px] tw:border-line tw:shadow-[0_3px_0_var(--pop)]',
-    tint ? TINTS[tint] : 'tw:bg-card',
+    'tw:rounded-[18px] tw:border-[1.5px] tw:shadow-lift',
+    tint ? TINTS[tint] : 'tw:border-line tw:bg-card',
     padding,
     className,
   ];

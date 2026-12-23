@@ -4,8 +4,11 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { classProgressQuery } from '../../../api/class-assignments.ts';
 import { Button } from '../../../components/Button.tsx';
+import { Card } from '../../../components/Card.tsx';
+import { SectionTitle } from '../../../components/Heading.tsx';
+import { ProgressHexagon } from '../../../components/ProgressHexagon.tsx';
 import { isMissingClass } from '../classes/class-errors.ts';
-import { ClassNotFound } from '../classes/states.tsx';
+import { ClassNotFound, Loading } from '../classes/states.tsx';
 
 /** Completion for the real class, with each student's name and saved stages per assigned unit. */
 export function ClassProgress({ classroom }: { classroom: TeacherClassView }) {
@@ -13,12 +16,12 @@ export function ClassProgress({ classroom }: { classroom: TeacherClassView }) {
   const headingId = useId();
   const result = useQuery(classProgressQuery(classroom.id));
   return (
-    <section className="tw:mt-4 tw:border-0 tw:border-t tw:border-rule tw:pt-4" aria-labelledby={headingId}>
-      <h3 id={headingId} className="tw:text-[18px]">
+    <Card as="section" aria-labelledby={headingId}>
+      <SectionTitle as="h3" id={headingId}>
         {t('classProgress.title')}
-      </h3>
+      </SectionTitle>
       {result.isPending ? (
-        <p role="status">{t('classProgress.loading')}</p>
+        <Loading message={t('classProgress.loading')} />
       ) : isMissingClass(result.error) ? (
         <ClassNotFound />
       ) : result.isError ? (
@@ -54,13 +57,18 @@ export function ClassProgress({ classroom }: { classroom: TeacherClassView }) {
                     <div className="tw:flex tw:items-center tw:gap-2">
                       <progress
                         aria-hidden="true"
-                        className="tw:w-32 tw:accent-pink-strong"
+                        className="tw:sr-only"
                         max={STAGE_COUNT}
                         value={stagesCompleted}
                       />
+                      <ProgressHexagon
+                        value={stagesCompleted}
+                        total={STAGE_COUNT}
+                        className="tw:h-16 tw:w-[58px] tw:flex-none"
+                      />
                       <span>{t('classProgress.stages', { done: stagesCompleted, total: STAGE_COUNT })}</span>
                     </div>
-                    <strong className={done ? 'tw:text-blue-strong' : 'tw:font-medium tw:text-soft'}>
+                    <strong className={done ? 'tw:text-ok-ink' : 'tw:font-medium tw:text-soft'}>
                       {t(done ? 'classProgress.done' : 'classProgress.incomplete')}
                     </strong>
                   </div>
@@ -70,6 +78,6 @@ export function ClassProgress({ classroom }: { classroom: TeacherClassView }) {
           );
         })
       )}
-    </section>
+    </Card>
   );
 }

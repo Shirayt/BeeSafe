@@ -1,0 +1,19 @@
+/* The sky's colours in place of the shared lavender, on the home page (pages/map/map.css, loaded right after this
+   sheet) and on every teacher page (.teacher-app, app/TeacherLayout.tsx). Colours only: each page keeps its layout */
+.top,
+.wrap,
+.teacher-app {
+  --line: var(--sky-line);
+  --bg: var(--sky-top);
+  --rule: var(--sky-fill-soft);
+  --pop: var(--sky-line);
+}
+
+/* The header (theme.css, .site-header) in the sky's colours, the streak and the certificates in two blues */
+.top,
+.teacher-app .site-header {
+  --stat-streak: var(--sky-fill);
+  --stat-cup: var(--sky-fill-soft);
+  --tool-bg: var(--cloud);
+  --tool-hover: var(--sky-fill-soft);
+}

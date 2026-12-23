@@ -5,7 +5,7 @@ import { useUnitContent } from '../../content/unit-content.ts';
 import { useLangAttributes } from '../../i18n/lang-attributes.ts';
 import { HexShape } from './HexShape.tsx';
 import { CalendarIcon } from './map-icons.tsx';
-import { Cloud, HoneyDrip } from './SkyDecor.tsx';
+import { Cloud, HoneyDrip } from '../../components/SkyDecor.tsx';
 import { UnitPicker } from './UnitPicker.tsx';
 import { isDemo, stageScores } from './units-on-map.ts';
 

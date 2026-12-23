@@ -1,15 +1,8 @@
 /* The home page: a bee's flight down through the sky, from one cell of honeycomb to the next.
    The same soft look as stage 1 (phone-investigation.css): cream cards, thin honey borders, dark text, soft shadows.
    Every colour is a variable of theme.css or student.css. The sheet is on the page only while the map is shown
-   (usePageStyles), so its rules do not reach the other pages. */
-/* The lavender of the shared sheets gives way to the sky, here only */
-.top,
-.wrap {
-  --line: var(--sky-line);
-  --bg: var(--sky-top);
-  --rule: var(--sky-fill-soft);
-  --pop: var(--sky-line);
-}
+   (usePageStyles), so its rules do not reach the other pages. The sky's colours in place of the shared lavender, and
+   in the header, are in styles/sky-scope.css, loaded right before this sheet. */
 button {
   font: inherit;
   color: inherit;
@@ -23,12 +16,8 @@ a {
   outline-offset: 3px;
 }
 
-/* The header (theme.css, .site-header) in the sky's colours, the streak and the certificates in two blues */
+/* The header (theme.css, .site-header), over the units' card; its colours are in styles/sky-scope.css */
 .top {
-  --stat-streak: var(--sky-fill);
-  --stat-cup: var(--sky-fill-soft);
-  --tool-bg: var(--cloud);
-  --tool-hover: var(--sky-fill-soft);
   position: relative;
   z-index: 5;
 }
@@ -77,24 +66,7 @@ a {
   inset-inline-end: -20px;
   bottom: 14px;
 }
-.unit .drip {
-  position: absolute;
-  top: 0;
-  inset-inline-end: 0;
-  width: 70px;
-  scale: calc(-1 * var(--to-end)) 1;
-}
-.drip-honey {
-  fill: var(--honey);
-  stroke: var(--honey-deep);
-  stroke-width: 1.5;
-}
-.drip-shine {
-  fill: none;
-  stroke: var(--hive-shine);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
+/* The honey running down the card's corner is in styles/sky.css */
 /* The units (UnitPicker.tsx): a card for each, all the same size, in one row that scrolls to the side */
 .units-head {
   display: flex;

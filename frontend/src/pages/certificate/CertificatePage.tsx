@@ -19,7 +19,7 @@ import { QueenB } from '../../queenb/QueenB.tsx';
 import { useBee } from '../../queenb/use-bee.ts';
 import { useSound } from '../../sound/sound-context.ts';
 import { SKY_PAGE, sheets } from '../../styles/sheets.ts';
-import { Sky } from '../map/SkyDecor.tsx';
+import { Sky } from '../../components/SkyDecor.tsx';
 import { MapLink } from '../stage/kit/EndLinks.tsx';
 import { useEndingLine } from '../stage/kit/ending-line.ts';
 import {

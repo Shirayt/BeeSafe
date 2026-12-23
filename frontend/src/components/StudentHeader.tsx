@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { useFormat } from '../i18n/format.ts';
 import { closetProgress } from '../queenb/unlock.ts';
 import { useBee } from '../queenb/use-bee.ts';
-import { BeeSafeLogo } from './BeeSafeLogo.tsx';
 import { HeaderAccountLink } from './HeaderAccountLink.tsx';
+import { HeaderLogo } from './HeaderLogo.tsx';
 import { HeaderTools, MapTool } from './HeaderTools.tsx';
 
 /** The top bar of the map, the closet and the certificate, laid out as a stage's (StageHeader): the way back to the
@@ -18,10 +18,7 @@ export function StudentHeader() {
   return (
     <header className="top student-header site-header">
       <MapTool />
-      <div className="logo">
-        <BeeSafeLogo />
-        BeeSafe
-      </div>
+      <HeaderLogo />
       {/* Where QueenB's chat bee sits on a phone, on the map (queenb/buddy). Empty it takes no room */}
       <div className="bd-slot" />
       <span className="stat fire" title={t('common.stats.streakTitle')}>

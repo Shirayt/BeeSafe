@@ -11,7 +11,7 @@ import { stageSheets } from '../kit/stage-sheets.ts';
 import sky from '../kit/stage-sky.css?inline';
 import { UnlockDialog } from '../kit/UnlockDialog.tsx';
 import { useStageXp } from '../kit/use-stage-xp.ts';
-import { Sky } from '../../map/SkyDecor.tsx';
+import { Sky } from '../../../components/SkyDecor.tsx';
 import type { StagePageProps } from '../stage-page-props.ts';
 import { dayNameOf } from './day-name.ts';
 import { HiveHouse } from './HiveHouse.tsx';
