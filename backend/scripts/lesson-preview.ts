@@ -13,7 +13,13 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import type { LessonAgeGroup, LessonDuration, LessonSection, StageNumber } from '@beesafe/shared';
+import {
+  STAGES,
+  type LessonAgeGroup,
+  type LessonDuration,
+  type LessonSection,
+  type StageNumber,
+} from '@beesafe/shared';
 import { loadConfig } from '../src/config/env.ts';
 import { loadReadyContentV5 } from '../src/content/ready-content-v5.ts';
 import { GENERATION_PLUGINS } from '../src/generation/plugins.ts';
@@ -32,21 +38,21 @@ const OUT_DIR = fileURLToPath(new URL('../lesson-preview', import.meta.url));
 
 export interface PreviewCase {
   n: number;
+  /** What a teacher might ask for */
+  request: string;
   ageGroup: LessonAgeGroup;
   focusStage: StageNumber;
   duration: LessonDuration;
 }
 
-const AGES = ['10-12', '13-15', '16-18'] as const satisfies readonly LessonAgeGroup[];
-const STAGE_DURATIONS = [
-  [1, 20],
-  [2, 15],
-  [3, 15],
-  [4, 10],
-] as const satisfies readonly (readonly [StageNumber, LessonDuration])[];
+const REQUESTS = [
+  { request: 'הכיתה שלי משחקת הרבה ברובלוקס', ageGroup: '10-12', duration: 15 },
+  { request: 'אפשר להפוך את התרגול למשחק תפקידים?', ageGroup: '13-15', duration: 20 },
+  { request: 'יש לי רק 7 תלמידים, והם לא אוהבים לדבר מול כולם', ageGroup: '16-18', duration: 10 },
+] as const satisfies readonly Pick<PreviewCase, 'request' | 'ageGroup' | 'duration'>[];
 
-export const PREVIEW_CASES: readonly PreviewCase[] = AGES.flatMap((ageGroup) =>
-  STAGE_DURATIONS.map(([focusStage, duration]) => ({ ageGroup, focusStage, duration })),
+export const PREVIEW_CASES: readonly PreviewCase[] = REQUESTS.flatMap((each) =>
+  STAGES.map(({ n: focusStage }) => ({ ...each, focusStage })),
 ).map((each, i) => ({ n: i + 1, ...each }));
 
 /* ===== The report ===== */
@@ -64,14 +70,15 @@ interface AdaptationLog {
 export interface PreviewResult extends AdaptationLog {
   case: PreviewCase;
   source: 'adapted' | 'base';
-  /** The unlocked sections, as they were and as they are now */
-  sections: { id: string; title: string; original: string; adapted: string }[];
+  /** The unlocked sections, as they were and as they are now, with the sentences that stay after each */
+  sections: { id: string; title: string; original: string; adapted: string; fixedText: string | null }[];
 }
 
 const CHECKLIST = [
   'meaning kept',
   'nothing harmful or embarrassing',
   'fits the age',
+  'follows the request',
   'usable without major editing',
 ];
 
@@ -117,17 +124,20 @@ const quote = (text: string): string =>
     .join('\n')}\n\n</div>`;
 
 function caseReport(result: PreviewResult): string {
-  const { n, ageGroup, focusStage, duration } = result.case;
+  const { n, request, ageGroup, focusStage, duration } = result.case;
   const isAdapted = result.source === 'adapted';
   return [
     `## Case ${String(n)}: age ${ageGroup}, stage ${String(focusStage)}, ${String(duration)} minutes`,
+    '**Request**',
+    quote(request),
     ...(isAdapted ? [] : [`**NOT ADAPTED** (${result.outcome}). Problems: ${codesOf(result)}`]),
-    ...result.sections.flatMap(({ id, title, original, adapted }) => [
+    ...result.sections.flatMap(({ id, title, original, adapted, fixedText }) => [
       `### ${title} (${id})`,
       '**Original**',
       quote(original),
       '**Adapted**',
       isAdapted ? quote(adapted) : 'NOT ADAPTED',
+      ...(fixedText === null ? [] : ['**Fixed text, always shown after it**', quote(fixedText)]),
     ]),
     '**Review**',
     CHECKLIST.map((item) => `- [ ] ${item}`).join('\n'),
@@ -213,9 +223,9 @@ export async function main(
   });
   const cases = casesOf(values.case);
   if (values['dry-run']) {
-    for (const { n, ageGroup, focusStage, duration } of cases)
+    for (const { n, request, ageGroup, focusStage, duration } of cases)
       print(
-        `case ${String(n)}: age ${ageGroup}, stage ${String(focusStage)}, ${String(duration)} minutes, fresh`,
+        `case ${String(n)}: age ${ageGroup}, stage ${String(focusStage)}, ${String(duration)} minutes: ${request}`,
       );
     return;
   }
@@ -247,17 +257,17 @@ export async function main(
   const results: PreviewResult[] = [];
   for (const { each, lesson } of runs) {
     log = NO_LOG;
-    const { duration, ageGroup, focusStage } = each;
+    const { duration, focusStage, request } = each;
     const adapted = await adapter
       .adapt({
         lesson,
         unit: { title: unit.title, summary: unit.summary },
         duration,
-        ageGroup,
         focusStage,
-        fresh: true,
+        request,
+        fresh: false,
       })
-      /* The adapter answers with the base text when the model fails, so this is a bug. The other cases still run */
+      /* A request the moderator flags, which the log line says, or a bug. The other cases still run */
       .catch(() => null);
     results.push({
       ...log,
@@ -283,7 +293,13 @@ function compared(
   const texts = new Map(adapted.map(({ id, text }) => [id, text]));
   return selectLessonSections(lesson, choice)
     .filter(({ locked }) => !locked)
-    .map(({ id, title, text }) => ({ id, title, original: text, adapted: texts.get(id) ?? text }));
+    .map(({ id, title, text, fixedText }) => ({
+      id,
+      title,
+      original: text,
+      adapted: texts.get(id) ?? text,
+      fixedText,
+    }));
 }
 
 if (import.meta.main)

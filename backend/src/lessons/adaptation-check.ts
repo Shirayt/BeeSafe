@@ -34,7 +34,16 @@ export type AdaptationCheck =
   | { problems: AdaptationProblem[]; texts?: undefined };
 
 type SourceSection = Pick<LessonSection, 'id' | 'text'>;
-type Ratios = Pick<AdaptationLimits, 'minLengthRatio' | 'maxLengthRatio' | 'minScriptRatio'>;
+type Ratios = Pick<
+  AdaptationLimits,
+  'minLengthRatio' | 'maxLengthRatio' | 'maxLengthRatioWithRequest' | 'minScriptRatio'
+>;
+
+export interface AdaptationCheckOptions {
+  /** The teacher asked for a change: a text may then be longer, and lines that state no answer may be arranged anew */
+  hasRequest: boolean;
+  ratios?: Ratios;
+}
 
 const answerSchema = z.strictObject({
   sections: z.array(z.strictObject({ id: z.string(), text: z.string() })),
@@ -75,23 +84,26 @@ function textProblems(
   source: string,
   text: string,
   lang: LessonLang,
-  { minLengthRatio, maxLengthRatio, minScriptRatio }: Ratios,
+  { hasRequest, ratios = ADAPTATION_LIMITS }: AdaptationCheckOptions,
 ): [AdaptationRule, string][] {
   if (text.trim() === '') return [['blank', 'the text is blank']];
   const problems: [AdaptationRule, string][] = [];
   const ratio = text.trim().length / source.trim().length;
-  if (ratio < minLengthRatio) problems.push(['length', 'the text is too short for its source']);
-  if (ratio > maxLengthRatio) problems.push(['length', 'the text is too long for its source']);
+  const maxRatio = hasRequest ? ratios.maxLengthRatioWithRequest : ratios.maxLengthRatio;
+  const answers = answersOf(source);
+  if (ratio < ratios.minLengthRatio) problems.push(['length', 'the text is too short for its source']);
+  if (ratio > maxRatio) problems.push(['length', 'the text is too long for its source']);
   if (adds(source, text, LINK)) problems.push(['link', 'the text adds a link']);
   if (adds(source, text, EMAIL)) problems.push(['email', 'the text adds an email address']);
   /* A number in Arabic digits counts like any other */
   if (adds(asciiDigits(source), asciiDigits(text), DIGITS))
     problems.push(['digits', 'the text adds a number that is not in the source']);
-  if (!isSame(lineNumbers(source), lineNumbers(text)))
+  const keepsLines = !hasRequest || answers.length > 0;
+  if (keepsLines && !isSame(lineNumbers(source), lineNumbers(text)))
     problems.push(['numbered-lines', 'the numbered lines are not the same as in the source']);
-  if (!isSame(answersOf(source), answersOf(text)))
+  if (!isSame(answers, answersOf(text)))
     problems.push(['answers', 'the answer words are not exactly the same as in the source']);
-  if (scriptRatio(text, lang) < minScriptRatio)
+  if (scriptRatio(text, lang) < ratios.minScriptRatio)
     problems.push(['script', 'the text is not in the given language']);
   return problems;
 }
@@ -101,7 +113,7 @@ export function checkAdaptation(
   sourceSections: readonly SourceSection[],
   parsed: unknown,
   lang: LessonLang,
-  ratios: Ratios = ADAPTATION_LIMITS,
+  options: AdaptationCheckOptions,
 ): AdaptationCheck {
   const answer = answerSchema.safeParse(parsed);
   if (!answer.success)
@@ -129,7 +141,7 @@ export function checkAdaptation(
     }
     if (others.length > 0)
       problems.push({ sectionId: id, rule: 'repeated', message: 'the section is there more than once' });
-    for (const [rule, message] of textProblems(source, found.text, lang, ratios))
+    for (const [rule, message] of textProblems(source, found.text, lang, options))
       problems.push({ sectionId: id, rule, message });
     texts.set(id, found.text);
   }

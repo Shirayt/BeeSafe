@@ -18,6 +18,7 @@ import type { BaseLessonCatalog } from '../lessons/base-lesson-catalog.ts';
 import type { BaseLesson } from '../lessons/base-lesson.ts';
 import {
   LessonAdapter,
+  LessonRequestRejectedError,
   type AdaptedLesson,
   type AdaptLessonRequest,
   type LessonAdapterOptions,
@@ -117,8 +118,8 @@ export class ClassLessonsService {
     if (!base || !(await this.#isOffered(classId, unitId))) throw notAvailable();
     const adapted = await this.#adapt(
       viewer,
-      { lesson: base, duration, ageGroup, focusStage, fresh: false, signal },
-      this.#hasModel && ageGroup !== base.writtenFor,
+      { lesson: base, duration, focusStage, request: null, fresh: false, signal },
+      false,
     );
     return this.#view(
       await this.#repos.classLessons.create({
@@ -180,7 +181,7 @@ export class ClassLessonsService {
     const { focusStage } = lesson;
     const adapted = await this.#adapt(
       viewer,
-      { lesson: base, duration, ageGroup, focusStage, fresh: true, signal },
+      { lesson: base, duration, focusStage, request: null, fresh: true, signal },
       true,
     );
     if (adapted.source === 'base') throw rewriteUnavailable();
@@ -211,6 +212,10 @@ export class ClassLessonsService {
       const adapted = await this.#adapter.adapt({ ...request, unit: { title, summary } });
       signal?.throwIfAborted();
       return adapted;
+    } catch (error) {
+      if (error instanceof LessonRequestRejectedError)
+        throw new AppError(400, 'lesson_request_rejected', 'The request for the lesson was refused');
+      throw error;
     } finally {
       release?.();
     }

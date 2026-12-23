@@ -48,7 +48,8 @@ export type ErrorCode =
   | 'lesson_base_changed'
   | 'lesson_rate_limited'
   | 'lesson_busy'
-  | 'lesson_rewrite_unavailable';
+  | 'lesson_rewrite_unavailable'
+  | 'lesson_request_rejected';
 
 /** One problem with a request, at its place: `body.title`, `params.stage`. The details of `invalid_request` */
 export interface RequestIssue {

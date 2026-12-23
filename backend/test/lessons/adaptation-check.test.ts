@@ -21,7 +21,7 @@ const answer = (a: string, b: string = B) => ({
 test('a rewrite that keeps the rules gives the new texts', () => {
   const a = '1. שאלה לכיתה. תשובה: רגיל. מכירים אותו.\n2. עוד אחת. תשובה: סימן אזהרה. עוצרים מיד.';
   const b = 'חושבים בלב על מבוגר אחד.';
-  expect(checkAdaptation(SOURCE, answer(a, b), 'he')).toEqual({
+  expect(checkAdaptation(SOURCE, answer(a, b), 'he', { hasRequest: false })).toEqual({
     texts: new Map([
       ['a', a],
       ['b', b],
@@ -65,20 +65,24 @@ describe('an answer is refused for', () => {
     ['another answer', answer(A.replace('תשובה: רגיל', 'תשובה: מוזר')), { sectionId: 'a', rule: 'answers' }],
     ['another language', answer(A, 'Everyone thinks of one adult.'), { sectionId: 'b', rule: 'script' }],
   ])('%s', (_name, parsed, problem) => {
-    expect(checkAdaptation(SOURCE, parsed, 'he').problems).toEqual([expect.objectContaining(problem)]);
+    expect(checkAdaptation(SOURCE, parsed, 'he', { hasRequest: false }).problems).toEqual([
+      expect.objectContaining(problem),
+    ]);
   });
 });
 
 test('a number and a link that are in the source may stay', () => {
   const source = [{ id: 'a', text: 'מתקשרים אל 105 או נכנסים לאתר של המוקד בכתובת www.a.co' }];
   const sections = [{ id: 'a', text: 'אפשר להתקשר אל 105 או להיכנס לאתר של המוקד בכתובת www.a.co' }];
-  expect(checkAdaptation(source, { sections }, 'he').problems).toBeUndefined();
+  expect(checkAdaptation(source, { sections }, 'he', { hasRequest: false }).problems).toBeUndefined();
 });
 
 test('Arabic is checked by its own script', () => {
   const source = [{ id: 'a', text: 'نفكر في شخص بالغ نثق به' }];
-  expect(checkAdaptation(source, { sections: source }, 'ar').problems).toBeUndefined();
-  expect(checkAdaptation(source, { sections: source }, 'he').problems).toMatchObject([{ rule: 'script' }]);
+  expect(checkAdaptation(source, { sections: source }, 'ar', { hasRequest: false }).problems).toBeUndefined();
+  expect(checkAdaptation(source, { sections: source }, 'he', { hasRequest: false }).problems).toMatchObject([
+    { rule: 'script' },
+  ]);
 });
 
 test('a flipped answer in the practice of stage 2 is refused', () => {
@@ -89,7 +93,41 @@ test('a flipped answer in the practice of stage 2 is refused', () => {
     id,
     text: id === 'practice-stage-2' ? text.replace('תשובה: סימן אזהרה.', 'תשובה: רגיל.') : text,
   }));
-  expect(checkAdaptation(source, { sections }, 'he').problems).toEqual([
+  expect(checkAdaptation(source, { sections }, 'he', { hasRequest: false }).problems).toEqual([
     expect.objectContaining({ sectionId: 'practice-stage-2', rule: 'answers' }),
   ]);
+});
+
+describe('with a request of the teacher', () => {
+  const rulesOf = (source: string, text: string, hasRequest: boolean) =>
+    checkAdaptation([{ id: 'a', text: source }], { sections: [{ id: 'a', text }] }, 'he', {
+      hasRequest,
+    }).problems?.map(({ rule }) => rule) ?? [];
+
+  test('a text may be up to twice its source, and not longer', () => {
+    const twice = 'א'.repeat(200);
+    expect(rulesOf('א'.repeat(100), twice, true)).toEqual([]);
+    expect(rulesOf('א'.repeat(100), twice, false)).toEqual(['length']);
+    expect(rulesOf('א'.repeat(100), `${twice}א`, true)).toEqual(['length']);
+  });
+
+  test('numbered lines that state no answer may be arranged anew', () => {
+    const source = '1. מה השתנה בשיחה?\n2. איפה כדאי לעצור?';
+    const text = 'בזוגות, במשחק תפקידים: מה השתנה, ואיפה עוצרים?';
+    expect(rulesOf(source, text, true)).toEqual([]);
+    expect(rulesOf(source, text, false)).toEqual(['numbered-lines']);
+  });
+
+  test('a section that states answers keeps its line numbers and its answers', () => {
+    expect(rulesOf(A, A.replace('2. ', ''), true)).toEqual(['numbered-lines']);
+    expect(rulesOf(A, A.replace('תשובה: סימן אזהרה', 'תשובה: רגיל'), true)).toEqual(['answers']);
+    expect(rulesOf(B, `${B} תשובה: רגיל.`, true)).toEqual(['answers']);
+  });
+
+  test('a link, an email, a new number and another language are still refused', () => {
+    expect(rulesOf(B, `${B} a.co`, true)).toEqual(['link']);
+    expect(rulesOf(B, `${B} a@b.edu`, true)).toEqual(['email']);
+    expect(rulesOf(B, `${B} 105`, true)).toEqual(['digits']);
+    expect(rulesOf(B, 'Everyone thinks of one adult.', true)).toEqual(['script']);
+  });
 });

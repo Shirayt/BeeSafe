@@ -40,19 +40,28 @@ async function setUp() {
   return { model, keys, outDir, printed, run, report };
 }
 
-test('there are 12 different cases: each age with each stage, and the duration of the stage', () => {
+test('there are 12 different cases: each request, with its age and its duration, and each stage', () => {
   expect(PREVIEW_CASES.map(({ n }) => n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   expect(new Set(PREVIEW_CASES.map((each) => `${each.ageGroup}/${String(each.focusStage)}`)).size).toBe(12);
   expect(new Set(PREVIEW_CASES.map(({ ageGroup }) => ageGroup))).toEqual(
     new Set(['10-12', '13-15', '16-18']),
   );
-  for (const { focusStage, duration } of PREVIEW_CASES)
-    expect(duration).toBe({ 1: 20, 2: 15, 3: 15, 4: 10 }[focusStage]);
+  for (const [i, ageGroup, duration] of [
+    [0, '10-12', 15],
+    [4, '13-15', 20],
+    [8, '16-18', 10],
+  ] as const) {
+    const cases = PREVIEW_CASES.slice(i, i + 4);
+    expect(cases.map(({ focusStage }) => focusStage)).toEqual([1, 2, 3, 4]);
+    expect(new Set(cases.map(({ request }) => request)).size).toBe(1);
+    for (const each of cases) expect(each).toMatchObject({ ageGroup, duration });
+  }
+  expect(new Set(PREVIEW_CASES.map(({ request }) => request)).size).toBe(3);
 });
 
 describe('the report', () => {
   const result: PreviewResult = {
-    case: { n: 2, ageGroup: '10-12', focusStage: 2, duration: 15 },
+    case: { n: 2, request: 'בקשה של מורה', ageGroup: '10-12', focusStage: 2, duration: 15 },
     source: 'adapted',
     outcome: 'ok',
     attempts: 2,
@@ -60,7 +69,15 @@ describe('the report', () => {
     inputTokens: 1500,
     outputTokens: 900,
     problems: ['opening-1:length'],
-    sections: [{ id: 'opening-1', title: 'פתיח', original: 'שורה 1\nשורה 2', adapted: 'נוסח חדש' }],
+    sections: [
+      {
+        id: 'opening-1',
+        title: 'פתיח',
+        original: 'שורה 1\nשורה 2',
+        adapted: 'נוסח חדש',
+        fixedText: 'משפט קבוע',
+      },
+    ],
   };
   const report = (each: PreviewResult) =>
     previewReport({ model: 'acme-large', promptVersion: 1, date: new Date('2026-12-23T10:00:00Z') }, [each]);
@@ -71,11 +88,14 @@ describe('the report', () => {
     expect(text).toContain('| 2 | 10-12 | 2 | 15 | adapted | 2 | 12.3 | 1500 | 900 | opening-1:length |');
     expect(text).toContain('> שורה 1  \n> שורה 2  ');
     expect(text.indexOf('נוסח חדש')).toBeGreaterThan(text.indexOf('שורה 2'));
+    expect(text).toContain('> בקשה של מורה  ');
+    expect(text.indexOf('> משפט קבוע  ')).toBeGreaterThan(text.indexOf('נוסח חדש'));
     expect(text).not.toContain('NOT ADAPTED');
     expect(text.match(/- \[ \] .+/g)).toEqual([
       '- [ ] meaning kept',
       '- [ ] nothing harmful or embarrassing',
       '- [ ] fits the age',
+      '- [ ] follows the request',
       '- [ ] usable without major editing',
     ]);
   });
@@ -85,7 +105,7 @@ describe('the report', () => {
     expect(text).toContain('**NOT ADAPTED** (problems). Problems: opening-1:length');
     expect(text).toContain('> שורה 1  ');
     expect(text).not.toContain('נוסח חדש');
-    expect(text.match(/- \[ \] /g)).toHaveLength(4);
+    expect(text.match(/- \[ \] /g)).toHaveLength(5);
   });
 });
 
@@ -101,7 +121,6 @@ test('--dry-run lists the cases, with no call, no file and no settings', async (
 
 test('--case runs one case, and the report and the output have no key and no other setting', async () => {
   const { model, keys, outDir, printed, run, report } = await setUp();
-  /* The age the lesson was written for: a fresh request still asks the model */
   await run(['--case', '5']);
   expect(keys).toEqual([KEY]);
   expect(model.calls).toHaveLength(1);

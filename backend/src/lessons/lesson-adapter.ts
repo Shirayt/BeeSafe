@@ -1,10 +1,12 @@
 /**
- * A base lesson for one duration, game and age group, with its unlocked sections rewritten by the model for that age.
- * Whatever goes wrong with the model, the answer is the whole base text: never an error, and never a mix of the two.
+ * A base lesson for one duration and game, with its unlocked sections rewritten by the model as the teacher asked.
+ * Whatever goes wrong with the model, the answer is the whole base text: never an error, and never a mix of the two. The one
+ * error is LessonRequestRejectedError, for a request the moderator flags.
  *
- * Privacy: the model gets lesson texts and an age group (adaptation-prompt.ts). The log has numbers and codes, never a text.
+ * Privacy: the model gets lesson texts, their ages and the teacher's request (adaptation-prompt.ts). The log and the errors
+ * have numbers and codes, never a text.
  */
-import type { LessonAgeGroup, LessonDuration, LessonSection, StageNumber } from '@beesafe/shared';
+import type { LessonDuration, LessonSection, StageNumber } from '@beesafe/shared';
 import type { ModelTransport } from '../generation/model-provider.ts';
 import type { Moderator } from '../generation/policy.ts';
 import type { Logger } from '../logger.ts';
@@ -29,9 +31,10 @@ export interface AdaptLessonRequest {
   lesson: BaseLesson;
   unit: { title: string; summary: string };
   duration: LessonDuration;
-  ageGroup: LessonAgeGroup;
   focusStage: StageNumber | null;
-  /** Ask the model again, also for the ages the lesson was written for, and leave the cache as it is */
+  /** What the teacher asked for, in her own words. `null`: nothing, so the answer is the base text unless `fresh` */
+  request: string | null;
+  /** Ask the model for a new wording also with no request */
   fresh: boolean;
   signal?: AbortSignal | undefined;
 }
@@ -44,6 +47,15 @@ export interface AdaptedLesson {
   promptVersion: number | null;
 }
 
+/** The moderator flagged the teacher's request, so the model was not asked. The request itself is not in the error */
+export class LessonRequestRejectedError extends Error {
+  override name = 'LessonRequestRejectedError';
+
+  constructor() {
+    super("The moderator flagged the teacher's request");
+  }
+}
+
 type Outcome =
   | 'ok'
   | 'problems'
@@ -53,6 +65,7 @@ type Outcome =
   | 'timeout'
   | 'provider'
   | 'moderation_unavailable'
+  | 'request_rejected'
   | 'aborted';
 
 type Attempt =
@@ -69,6 +82,7 @@ interface Run {
   moderator: Moderator;
   lang: LessonLang;
   unlocked: LessonSection[];
+  hasRequest: boolean;
   deadline: number;
   usage: Usage;
   /** For the log: every failed check of every attempt, as `section:rule` */
@@ -127,8 +141,6 @@ export class LessonAdapter {
   readonly #logger: LessonAdapterOptions['logger'];
   readonly #now: () => number;
   readonly #limits: AdaptationLimits;
-  /* The oldest first, as a Map keeps them */
-  readonly #cache = new Map<string, LessonSection[]>();
 
   constructor({ ai, logger, now = Date.now, limits }: LessonAdapterOptions) {
     if (ai) {
@@ -141,61 +153,37 @@ export class LessonAdapter {
     this.#limits = { ...ADAPTATION_LIMITS, ...limits };
   }
 
-  async adapt(request: AdaptLessonRequest): Promise<AdaptedLesson> {
-    const { lesson, duration, ageGroup, focusStage, fresh, signal } = request;
+  async adapt(options: AdaptLessonRequest): Promise<AdaptedLesson> {
+    const { lesson, duration, focusStage, request, fresh, signal } = options;
     signal?.throwIfAborted();
     const selected = selectLessonSections(lesson, { duration, focusStage });
     const ai = this.#ai;
-    if (!ai || (ageGroup === lesson.writtenFor && !fresh)) return baseText(selected);
-
-    const key = JSON.stringify([
-      lesson.id,
-      lesson.version,
-      lesson.lang,
-      duration,
-      ageGroup,
-      stageOf(lesson, selected),
-      ai.model,
-      LESSON_PROMPT_VERSION,
-    ]);
-    const cached = fresh ? undefined : this.#cache.get(key);
-    const texts = cached ? undefined : await this.#ask(ai, request, selected);
-    if (!cached && !texts) return baseText(selected);
-    const sections =
-      cached ??
-      selected.map((section) =>
-        section.locked ? section : { ...section, text: texts?.get(section.id) ?? section.text },
-      );
-    if (!cached && !fresh) this.#keep(key, sections);
+    if (!ai || (request === null && !fresh)) return baseText(selected);
+    const texts = await this.#ask(ai, options, selected);
+    if (!texts) return baseText(selected);
     return {
-      sections: structuredClone(sections),
+      sections: selected.map((section) =>
+        section.locked ? section : { ...section, text: texts.get(section.id) ?? section.text },
+      ),
       source: 'adapted',
       model: ai.model,
       promptVersion: LESSON_PROMPT_VERSION,
     };
   }
 
-  #keep(key: string, sections: LessonSection[]): void {
-    this.#cache.delete(key);
-    this.#cache.set(key, sections);
-    for (const oldest of this.#cache.keys()) {
-      if (this.#cache.size <= this.#limits.cacheEntries) break;
-      this.#cache.delete(oldest);
-    }
-  }
-
   /** The new texts by section ID, or `undefined` when the model gave none that may be used. One log line either way */
   async #ask(
     ai: { transport: ModelTransport; model: string; moderator: Moderator },
-    { lesson, unit, ageGroup, signal }: AdaptLessonRequest,
+    { lesson, unit, request, signal }: AdaptLessonRequest,
     selected: readonly LessonSection[],
   ): Promise<ReadonlyMap<string, string> | undefined> {
     const started = this.#now();
-    const { lang, writtenFor } = lesson;
+    const { lang } = lesson;
     const run: Run = {
       ...ai,
       lang,
       unlocked: selected.filter(({ locked }) => !locked),
+      hasRequest: request !== null,
       deadline: started + this.#limits.totalTimeoutMs,
       usage: { inputTokens: 0, outputTokens: 0 },
       problems: [],
@@ -203,8 +191,8 @@ export class LessonAdapter {
     };
     const messages: Messages = buildAdaptationMessages({
       lang,
-      ageGroup,
-      writtenFor,
+      ageGroup: lesson.writtenFor,
+      request,
       unit,
       sections: selected,
     });
@@ -212,6 +200,17 @@ export class LessonAdapter {
     /* What the log says when the caller's signal ends the work */
     let outcome: Outcome = 'aborted';
     try {
+      if (request !== null) {
+        const flagged = await this.#moderate(run, [{ path: 'request', text: request }]);
+        if (flagged === null) {
+          outcome = 'moderation_unavailable';
+          return undefined;
+        }
+        if (flagged) {
+          outcome = 'request_rejected';
+          throw new LessonRequestRejectedError();
+        }
+      }
       for (;;) {
         attempts += 1;
         const attempt = await this.#attempt(run, messages);
@@ -223,9 +222,9 @@ export class LessonAdapter {
           outcome = attempt.outcome;
           return undefined;
         }
-        const { answer, request } = attempt.retry;
+        const { answer, request: correctionRequest } = attempt.retry;
         if (answer) messages.push({ role: 'assistant', content: answer });
-        messages.push({ role: 'user', content: request });
+        messages.push({ role: 'user', content: correctionRequest });
       }
     } finally {
       this.#logger?.info(
@@ -244,7 +243,7 @@ export class LessonAdapter {
 
   /** One round trip: the new texts, checked and moderated, or why they cannot be used and what to ask next, if anything */
   async #attempt(run: Run, messages: Messages): Promise<Attempt> {
-    const { model, transport, moderator, lang, unlocked, deadline, usage, signal } = run;
+    const { model, transport, lang, unlocked, hasRequest, deadline, usage, signal } = run;
     const { attemptTimeoutMs, maxOutputTokens } = this.#limits;
     const answered = await within(
       (stop) => transport({ model, messages: [...messages], format: 'json', signal: stop, maxOutputTokens }),
@@ -262,7 +261,10 @@ export class LessonAdapter {
         retry: { answer: text, request: correction(['the answer was cut off: write shorter texts']) },
       };
 
-    const checked = checkAdaptation(unlocked, jsonObjectIn(text ?? ''), lang, this.#limits);
+    const checked = checkAdaptation(unlocked, jsonObjectIn(text ?? ''), lang, {
+      hasRequest,
+      ratios: this.#limits,
+    });
     if (checked.problems) {
       run.problems.push(...checked.problems.map(codeOf));
       return {
@@ -279,20 +281,26 @@ export class LessonAdapter {
     }
 
     const { texts } = checked;
+    const flagged = await this.#moderate(
+      run,
+      [...texts].map(([path, newText]) => ({ path, text: newText })),
+    );
+    if (flagged === null) return { outcome: 'moderation_unavailable' };
+    if (flagged) return { outcome: 'flagged', retry: { answer: text, request: SOFTEN } };
+    return { outcome: 'ok', texts };
+  }
+
+  /** Whether the moderator flags one of the texts. `null` when it cannot answer, which is not a yes */
+  async #moderate(
+    { moderator, lang, deadline, signal }: Run,
+    texts: { path: string; text: string }[],
+  ): Promise<boolean | null> {
     const moderated = await within(
-      (stop) =>
-        moderator.check(
-          [...texts].map(([path, newText]) => ({ path, text: newText })),
-          lang,
-          stop,
-        ),
+      (stop) => moderator.check(texts, lang, stop),
       deadline - this.#now(),
       signal,
     );
-    /* A moderator that cannot answer is not a yes */
-    if (!moderated.ok) return { outcome: 'moderation_unavailable' };
-    if (moderated.value.length > 0) return { outcome: 'flagged', retry: { answer: text, request: SOFTEN } };
-    return { outcome: 'ok', texts };
+    return moderated.ok ? moderated.value.length > 0 : null;
   }
 }
 
@@ -302,9 +310,3 @@ const baseText = (sections: LessonSection[]): AdaptedLesson => ({
   model: null,
   promptVersion: null,
 });
-
-/** The stage whose practice was selected, so no focus stage and the default one share a cache entry */
-function stageOf(lesson: BaseLesson, selected: readonly LessonSection[]): StageNumber | null {
-  const ids = new Set(selected.map(({ id }) => id));
-  return lesson.sections.find(({ id, stage }) => stage !== null && ids.has(id))?.stage ?? null;
-}

@@ -2,7 +2,11 @@
 import { describe, expect, test, vi } from 'vitest';
 import type { ModelTransport } from '../../src/generation/model-provider.ts';
 import type { AdaptationLimits } from '../../src/lessons/adaptation-config.ts';
-import { LessonAdapter, type AdaptLessonRequest } from '../../src/lessons/lesson-adapter.ts';
+import {
+  LessonAdapter,
+  LessonRequestRejectedError,
+  type AdaptLessonRequest,
+} from '../../src/lessons/lesson-adapter.ts';
 import { selectLessonSections } from '../../src/lessons/select-sections.ts';
 import { strangerLesson } from './fixtures.ts';
 
@@ -12,6 +16,7 @@ type Step = Reply | ((call: Call) => Promise<Reply>);
 type Check = NonNullable<ModelTransport['moderator']>['check'];
 
 const MARK = ' קל';
+const REQUEST = 'הכיתה שלי משחקת הרבה ברובלוקס';
 const selected = (duration: AdaptLessonRequest['duration'] = 10) =>
   selectLessonSections(strangerLesson(), { duration, focusStage: 2 });
 const base = { sections: selected(), source: 'base', model: null, promptVersion: null };
@@ -57,9 +62,9 @@ function setUp(
       lesson: strangerLesson(),
       unit: { title: 'הזר', summary: 'סיכום' },
       duration: 10,
-      ageGroup: '10-12',
       focusStage: 2,
-      fresh: false,
+      request: null,
+      fresh: true,
       ...over,
     });
   return { adapt, calls, moderated, info };
@@ -72,18 +77,19 @@ describe('the base text', () => {
       lesson: strangerLesson(),
       unit: { title: 'הזר', summary: 'סיכום' },
       duration: 10,
-      ageGroup: '10-12',
       focusStage: 2,
+      request: REQUEST,
       fresh: true,
     });
     expect(result).toEqual(base);
   });
 
-  test('is the answer for the ages it was written for, with no call, unless a fresh one is asked for', async () => {
-    const { adapt, calls } = setUp([good]);
-    expect(await adapt({ ageGroup: '13-15' })).toEqual(base);
+  test('is the answer with no request, with no call, unless a fresh one is asked for', async () => {
+    const { adapt, calls, moderated } = setUp([good]);
+    expect(await adapt({ fresh: false })).toEqual(base);
     expect(calls).toHaveLength(0);
-    expect(await adapt({ ageGroup: '13-15', fresh: true })).toMatchObject({ source: 'adapted' });
+    expect(moderated).not.toHaveBeenCalled();
+    expect(await adapt({ fresh: true })).toMatchObject({ source: 'adapted' });
     expect(calls).toHaveLength(1);
   });
 });
@@ -92,7 +98,7 @@ describe('a good answer', () => {
   test('replaces only the text of the unlocked sections', async () => {
     const { adapt, calls, moderated } = setUp([good]);
     const result = await adapt({ duration: 20 });
-    expect(result).toMatchObject({ source: 'adapted', model: 'test-model', promptVersion: 1 });
+    expect(result).toMatchObject({ source: 'adapted', model: 'test-model', promptVersion: 2 });
     expect(result.sections).toEqual(
       selected(20).map((section) => (section.locked ? section : { ...section, text: section.text + MARK })),
     );
@@ -200,68 +206,88 @@ describe("the caller's signal", () => {
   });
 });
 
-describe('the cache', () => {
-  test('answers the same request with no call, also with no focus stage, which is stage 2', async () => {
-    const { adapt, calls } = setUp([good]);
-    const first = await adapt();
-    expect(await adapt()).toEqual(first);
-    expect(await adapt({ focusStage: null })).toEqual(first);
-    expect(calls).toHaveLength(1);
-    await adapt({ focusStage: 3 });
-    await adapt({ duration: 15 });
-    await adapt({ ageGroup: '16-18' });
-    await adapt({ lesson: { ...strangerLesson(), version: 2 } });
-    expect(calls).toHaveLength(5);
-  });
-
-  test('a fresh request calls again, and does not change what is kept', async () => {
-    const other = async (call: Call): Promise<Reply> => {
+describe('a request of the teacher', () => {
+  const ask = { request: REQUEST, fresh: false };
+  /** `good`, with a change to the text of one section */
+  const changed =
+    (id: string, change: (text: string) => string) =>
+    async (call: Call): Promise<Reply> => {
       const { text = '' } = await good(call);
-      return complete(text.replaceAll(MARK, ' אחר'));
+      const { sections } = JSON.parse(text) as { sections: { id: string; text: string }[] };
+      return complete(
+        JSON.stringify({
+          sections: sections.map((each) => (each.id === id ? { ...each, text: change(each.text) } : each)),
+        }),
+      );
     };
-    const { adapt, calls } = setUp([good, other]);
-    const first = await adapt();
-    const fresh = await adapt({ fresh: true });
-    expect(calls).toHaveLength(2);
-    expect(fresh.source).toBe('adapted');
-    expect(fresh).not.toEqual(first);
-    expect(await adapt()).toEqual(first);
-    expect(calls).toHaveLength(2);
+
+  test('is moderated first, and then sent to the model with the ages of the lesson', async () => {
+    const { adapt, calls, moderated } = setUp([
+      (call) => {
+        expect(moderated).toHaveBeenCalledTimes(1);
+        return good(call);
+      },
+    ]);
+    expect(await adapt(ask)).toMatchObject({ source: 'adapted', promptVersion: 2 });
+    expect(moderated.mock.calls[0]?.slice(0, 2)).toEqual([[{ path: 'request', text: REQUEST }], 'he']);
+    expect(calls).toHaveLength(1);
+    expect(JSON.parse(calls[0]?.messages[1]?.content ?? '')).toMatchObject({
+      teacherRequest: REQUEST,
+      ageGroup: '13-15',
+    });
   });
 
-  test('a fresh result is not kept', async () => {
-    const { adapt, calls } = setUp([good]);
-    await adapt({ fresh: true });
-    await adapt();
-    expect(calls).toHaveLength(2);
+  test('that the moderator flags is refused, with no call, and is not in the error or the log', async () => {
+    const { adapt, calls, info } = setUp([good], { check: () => Promise.resolve(['request']) });
+    const error: unknown = await adapt(ask).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(LessonRequestRejectedError);
+    expect((error as Error).message + String((error as Error).stack)).not.toContain(REQUEST);
+    expect(calls).toHaveLength(0);
+    expect(info.mock.calls).toMatchObject([
+      [{ outcome: 'request_rejected', attempts: 0 }, 'lesson adaptation'],
+    ]);
+    expect(JSON.stringify(info.mock.calls)).not.toContain(REQUEST);
   });
 
-  test('a failure is not kept', async () => {
-    const { adapt, calls } = setUp([{ finish: 'refused' }, good]);
-    expect(await adapt()).toEqual(base);
-    expect(await adapt()).toMatchObject({ source: 'adapted' });
-    expect(calls).toHaveLength(2);
+  test('that the moderator cannot check gives the base text, with no call', async () => {
+    const { adapt, calls, info } = setUp([good], { check: () => Promise.reject(new Error('down')) });
+    expect(await adapt(ask)).toEqual(base);
+    expect(calls).toHaveLength(0);
+    expect(info.mock.calls[0]?.[0]).toMatchObject({ outcome: 'moderation_unavailable', attempts: 0 });
   });
 
-  test('is not changed by a change to what was returned', async () => {
+  test('is not in the log, also when an answer has problems', async () => {
+    const { adapt, info } = setUp([bad, good]);
+    expect(await adapt(ask)).toMatchObject({ source: 'adapted' });
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(info.mock.calls)).not.toMatch(/\p{Script=Hebrew}/u);
+  });
+
+  test('allows a longer text, which is too long with no request', async () => {
+    const longer = changed('opening-1', (text) => text + ' מילה'.repeat(Math.floor((text.length * 0.7) / 5)));
+    expect(await setUp([longer]).adapt(ask)).toMatchObject({ source: 'adapted' });
+    expect(await setUp([longer]).adapt()).toEqual(base);
+  });
+
+  test('does not allow a flipped answer', async () => {
+    const flipped = changed('practice-stage-2', (text) => text.replace('תשובה: סימן אזהרה.', 'תשובה: רגיל.'));
+    const { adapt, calls, info } = setUp([flipped]);
+    expect(await adapt(ask)).toEqual(base);
+    expect(calls).toHaveLength(2);
+    expect(info.mock.calls[0]?.[0]).toMatchObject({
+      problems: ['practice-stage-2:answers', 'practice-stage-2:answers'],
+    });
+  });
+
+  test.each([3, 4] as const)('leaves the fixed text of stage %i as it was written', async (focusStage) => {
     const { adapt } = setUp([good]);
-    const first = await adapt();
-    const before = structuredClone(first);
-    for (const section of first.sections) section.text = 'changed';
-    const second = await adapt();
-    expect(second).toEqual(before);
-    for (const section of second.sections) section.text = 'changed';
-    expect(await adapt()).toEqual(before);
-  });
-
-  test('forgets the oldest lesson when it is full', async () => {
-    const { adapt, calls } = setUp([good], { limits: { cacheEntries: 2 } });
-    for (const duration of [10, 15, 20] as const) await adapt({ duration });
-    await adapt({ duration: 15 });
-    await adapt({ duration: 20 });
-    expect(calls).toHaveLength(3);
-    await adapt({ duration: 10 });
-    expect(calls).toHaveLength(4);
+    const { sections, source } = await adapt({ ...ask, focusStage });
+    expect(source).toBe('adapted');
+    const practice = sections.find(({ type }) => type === 'practice');
+    const original = strangerLesson().sections.find(({ stage }) => stage === focusStage);
+    expect(practice?.text).toBe((original?.text ?? '') + MARK);
+    expect(practice?.fixedText).toBe(original?.fixedText);
+    expect(practice?.fixedText).toMatch(/\p{Script=Hebrew}/u);
   });
 });
 
