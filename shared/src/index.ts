@@ -196,6 +196,13 @@ export type {
   ClassInsightState,
   ClassInsightsResponse,
 } from './api/class-insights.ts';
+export {
+  LESSON_DURATIONS,
+  type LessonAgeGroup,
+  type LessonDuration,
+  type LessonSection,
+  type LessonSectionType,
+} from './api/class-lessons.ts';
 
 /* QueenB's chat: the text as it is compared, and the safety check of the client and the server */
 export { asciiDigits, normalize } from './queenb/normalize.ts';
