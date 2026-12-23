@@ -120,13 +120,22 @@ describe('what the teacher sees', () => {
     });
   });
 
-  test('a topic fewer than 5 students raised is not shown at all', async () => {
+  test('a topic fewer than 3 students raised is not shown at all', async () => {
     const { service, classroom, raise } = await classOf(30);
-    await raise('strangers', 4);
+    await raise('strangers', 2);
     expect(await service.forClass(ME, classroom.id)).toMatchObject({ status: 'on', topics: [] });
-    await raise('strangers', 1, 4);
+    await raise('strangers', 1, 2);
     expect(await service.forClass(ME, classroom.id)).toMatchObject({
-      topics: [{ topic: 'strangers', level: 'watch', students: 5 }],
+      topics: [{ topic: 'strangers', level: 'watch', students: 3 }],
+    });
+  });
+
+  test('in a real class, 3 or 4 students show as "at least 3", not 0', async () => {
+    const { service, classroom, raise } = await classOf(30, { exactCounts: false });
+    await raise('strangers', 4);
+    expect(await service.forClass(ME, classroom.id)).toMatchObject({
+      counts: 'atLeast',
+      topics: [{ topic: 'strangers', students: 3 }],
     });
   });
 
@@ -137,13 +146,13 @@ describe('what the teacher sees', () => {
     expect(await service.forClass(ME, classroom.id)).toMatchObject({ topics: [] });
   });
 
-  test('a class smaller than 10 shows nothing, whatever its students raised', async () => {
-    const { service, classroom, raise } = await classOf(9);
-    await raise('bullying', 9);
-    expect(await service.forClass(ME, classroom.id)).toEqual({
-      status: 'tooSmall',
-      classSize: 9,
-      minClassSize: CLASS_TOPIC_RULES.minClassSize,
+  test('a small class shows its topics too', async () => {
+    const { service, classroom, raise } = await classOf(6);
+    await raise('bullying', 3);
+    expect(await service.forClass(ME, classroom.id)).toMatchObject({
+      status: 'on',
+      classSize: 6,
+      topics: [{ topic: 'bullying', level: 'alert', students: 3 }],
     });
   });
 

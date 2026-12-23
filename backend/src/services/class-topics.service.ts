@@ -6,9 +6,9 @@
  *
  * - no text is received, so none can be kept; the student is kept as a keyed hash (HMAC-SHA256), never her ID;
  * - a topic fewer than CLASS_TOPIC_RULES.minStudents students raised is not shown at all;
- * - a class smaller than minClassSize shows nothing;
  * - counts count only the class's current students, and are rounded down to roundTo ("at least 15"), so one more
- *   student does not show. Only the local demo shows them exact (exactCounts);
+ *   student does not show; a count below roundTo shows as "at least minStudents". Only the local demo shows them
+ *   exact (exactCounts);
  * - a mark is deleted retentionDays after the student's latest one on the topic;
  * - only the class's owner may ask (class-access.ts), and the answer holds no name, ID or date of anyone.
  *
@@ -102,12 +102,11 @@ export class ClassTopicsService {
   async forClass(teacherId: string, classId: string): Promise<ClassTopicsResponse> {
     await requireOwnedClass(this.#repos, teacherId, classId);
     if (!this.#enabled) return { status: 'off' };
-    const { minClassSize, minStudents, windowDays, alertShare, roundTo } = CLASS_TOPIC_RULES;
+    const { minStudents, windowDays, alertShare, roundTo } = CLASS_TOPIC_RULES;
     const students = (await this.#repos.memberships.listRoster(classId)).filter(
       ({ isActive, role }) => isActive && role === 'student',
     );
     const classSize = students.length;
-    if (classSize < minClassSize) return { status: 'tooSmall', classSize, minClassSize };
     const marks = await this.#repos.topicSignals.listSince(classId, dayOf(this.#now(), windowDays - 1));
     /* Only the class's current students: a mark of a student who has left the class, or whose account is off, is not
        counted, so a count is never more than the class */
@@ -126,7 +125,9 @@ export class ClassTopicsService {
         topic,
         /* The bulb is lit by the true count; only the number shown is rounded */
         level: students / classSize >= alertShare ? 'alert' : 'watch',
-        students: this.#exactCounts ? students : Math.floor(students / roundTo) * roundTo,
+        students: this.#exactCounts
+          ? students
+          : Math.max(minStudents, Math.floor(students / roundTo) * roundTo),
       }));
     const counts = this.#exactCounts ? 'exact' : 'atLeast';
     return { status: 'on', classSize, windowDays, minStudents, counts, topics };

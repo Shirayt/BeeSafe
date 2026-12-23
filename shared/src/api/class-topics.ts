@@ -29,14 +29,13 @@ export const CLASS_TOPIC_RULES = {
   /** A student's mark on a topic is deleted after this many days without a new one */
   retentionDays: 30,
   /** Fewer students than this on a topic, and it is not shown at all: too few to hide who they are */
-  minStudents: 5,
-  /** A smaller class gets no topics: with so few students, a number could point at one of them */
-  minClassSize: 10,
+  minStudents: 3,
   /** The share of the class from which a topic lights the red bulb (`alert`); below it, `watch` */
   alertShare: 0.25,
   /**
    * For a real class, counts are rounded down to a multiple of this ("at least 15"), so one more student does not
-   * show. Only the local demo (CLASS_TOPIC_EXACT_COUNTS) shows exact counts
+   * show; a count below roundTo is shown as "at least minStudents". Only the local demo (CLASS_TOPIC_EXACT_COUNTS)
+   * shows exact counts
    */
   roundTo: 5,
 } as const;
@@ -56,7 +55,7 @@ export interface ClassTopicView {
   level: TopicLevel;
   /**
    * How many of the class's current students raised it in the window: exact when the response's `counts` is `exact`,
-   * otherwise rounded down to CLASS_TOPIC_RULES.roundTo ("at least")
+   * otherwise rounded down to CLASS_TOPIC_RULES.roundTo, and never below minStudents ("at least")
    */
   students: number;
 }
@@ -65,8 +64,6 @@ export interface ClassTopicView {
 export type ClassTopicsResponse =
   /** The feature is off on this server (CLASS_TOPIC_ALERTS) */
   | { status: 'off' }
-  /** The class is too small to show anything without pointing at a student */
-  | { status: 'tooSmall'; classSize: number; minClassSize: number }
   | {
       status: 'on';
       /** The active students of the class */

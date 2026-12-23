@@ -128,16 +128,11 @@ test('a unit the class already has is not offered again', async () => {
   expect(screen.queryByRole('button', { name: fill(topics.assign, { unit: 'מילים שפוגעות' }) })).toBeNull();
 });
 
-test('no topic yet, and a class too small to show any', async () => {
+test('no topic yet', async () => {
   withClass();
-  withTopics({ status: 'on', classSize: 30, windowDays: 14, minStudents: 5, counts: 'atLeast', topics: [] });
-  const first = renderApp('/teacher/classes/one');
-  expect(await screen.findByText(topics.none)).toBeVisible();
-  first.unmount();
-
-  withTopics({ status: 'tooSmall', classSize: 6, minClassSize: 10 });
+  withTopics({ status: 'on', classSize: 30, windowDays: 14, minStudents: 3, counts: 'atLeast', topics: [] });
   renderApp('/teacher/classes/one');
-  expect(await screen.findByText(fill(topics.tooSmall, { min: 10 }))).toBeVisible();
+  expect(await screen.findByText(topics.none)).toBeVisible();
 });
 
 test('while the feature is off, the page shows nothing of it', async () => {

@@ -40,32 +40,26 @@ export function ClassTopicsPanel({ classroom }: { classroom: TeacherClassView })
       <h2 id={headingId} className={HEADING}>
         {t('teacherHome.topics.title')}
       </h2>
-      {data.status === 'tooSmall' ? (
-        <p className="tw:m-0">{t('teacherHome.topics.tooSmall', { min: data.minClassSize })}</p>
+      <p className="tw:m-0 tw:text-soft">
+        {t('teacherHome.topics.privacy', { days: data.windowDays, min: data.minStudents })}
+      </p>
+      {data.topics.length === 0 ? (
+        <p className="tw:m-0 tw:flex tw:items-center tw:gap-3">
+          <span aria-hidden="true" className={`${BULB} ${BULBS.off}`} />
+          {t('teacherHome.topics.none')}
+        </p>
       ) : (
-        <>
-          <p className="tw:m-0 tw:text-soft">
-            {t('teacherHome.topics.privacy', { days: data.windowDays, min: data.minStudents })}
-          </p>
-          {data.topics.length === 0 ? (
-            <p className="tw:m-0 tw:flex tw:items-center tw:gap-3">
-              <span aria-hidden="true" className={`${BULB} ${BULBS.off}`} />
-              {t('teacherHome.topics.none')}
-            </p>
-          ) : (
-            <ul className="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-4 tw:p-0">
-              {data.topics.map((topic) => (
-                <TopicItem
-                  key={topic.topic}
-                  classroom={classroom}
-                  item={topic}
-                  total={data.classSize}
-                  counts={data.counts}
-                />
-              ))}
-            </ul>
-          )}
-        </>
+        <ul className="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-4 tw:p-0">
+          {data.topics.map((topic) => (
+            <TopicItem
+              key={topic.topic}
+              classroom={classroom}
+              item={topic}
+              total={data.classSize}
+              counts={data.counts}
+            />
+          ))}
+        </ul>
       )}
     </Card>
   );

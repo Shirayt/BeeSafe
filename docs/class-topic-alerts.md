@@ -8,7 +8,7 @@
 When many students in a class talk to QueenB about the same kind of trouble, the class's teacher sees a light for that topic on the class page:
 
 - 🔴 **Alert**: a quarter of the class or more raised the topic.
-- 🟡 **Watch**: at least 5 students raised it, but fewer than a quarter of the class.
+- 🟡 **Watch**: at least 3 students raised it, but fewer than a quarter of the class.
 
 The teacher never sees who raised it or what they wrote. Next to each light are three choices, and the teacher picks:
 
@@ -32,7 +32,7 @@ Student's device                         Server                                T
                                           5. GET /api/teacher/classes/:id/topics ◀── opens the class
                                              owner only (404 otherwise)
                                              count distinct students, last 14 days
-                                             drop topics under 5, classes under 10
+                                             drop topics under 3 students
                                              current students only, round down to
                                              fives (exact in the demo) ───────────▶ bulbs + actions
 ```
@@ -80,9 +80,9 @@ What the model is sent does not change: the same scrubbed message, history and c
 |                                                                                   | How many messages, or when exactly |
 
 - **The text never leaves the device for this.** The endpoint accepts only `{"topics": [...]}` from a fixed list (`strictObject`): any other field is refused with 400.
-- **k-anonymity floor.** A topic is shown only when at least **5** different students raised it, and nothing is shown for a class of fewer than **10** students.
+- **k-anonymity floor.** A topic is shown only when at least **3** different students raised it. There is no minimum class size: a small class shows its topics too, which in a very small class makes the floor of 3 the only protection.
 - **Current students only.** A count includes only the students who are in the class now. A student who has left, or whose account is off, is not counted, so a count is never more than the class. The class size it is compared with is the same list of students.
-- **Rounding for a real class, exact in the demo.** A real class sees counts rounded down to fives ("at least 15 of 30"), so one more student does not show. The bulb is lit by the true count. Only the local demo (`npm run dev:alerts`, which sets `CLASS_TOPIC_EXACT_COUNTS=true`) shows exact counts ("19 of 30"). The setting is off by default and must stay off for real classes.
+- **Rounding for a real class, exact in the demo.** A real class sees counts rounded down to fives ("at least 15 of 30"), so one more student does not show; 3 or 4 students show as "at least 3". The bulb is lit by the true count. Only the local demo (`npm run dev:alerts`, which sets `CLASS_TOPIC_EXACT_COUNTS=true`) shows exact counts ("19 of 30"). The setting is off by default and must stay off for real classes.
 - **Time limits.** Only the last **14** days count. A mark is deleted **30** days after the student's latest one on that topic.
 - **Owner only.** Only the class's owner can read it. Another teacher's class answers 404, the same as a class that does not exist.
 - **Locally, memory only.** The local store never writes marks to the JSON file.
@@ -110,20 +110,20 @@ This starts local login with the feature on. The demo class gets 29 fictional cl
 | --------- | -------- | ---------------------- | ----------------------- |
 | Bullying  | 19 of 30 | 🔴 alert, "19 of 30"   | 🔴 alert, "at least 15" |
 | Sharing   | 6 of 30  | 🟡 watch, "6 of 30"    | 🟡 watch, "at least 5"  |
-| Strangers | 4 of 30  | nothing (under 5)      | nothing (under 5)       |
+| Strangers | 2 of 30  | nothing (under 3)      | nothing (under 3)       |
 
 **Demo:**
 
 1. Log in as the teacher (`000000001`, `beesafe-local`) and see the red light for bullying.
 2. Log in as the student (`000000002`) and tell QueenB "מישהו שאני לא מכירה כתב לי ורוצה להיפגש איתי".
-3. Back as the teacher, reload: strangers now shows (5 students), with no name and no words.
+3. Back as the teacher, reload: strangers now shows (3 students), with no name and no words.
 
 ## Before turning it on for real classes
 
 This changes what BeeSafe promises children, so each item needs a person's approval, not only code:
 
 - [ ] **The words** in `class-topic-words.ts`, reviewed by a child-protection professional and a teacher, and the Arabic by an Arabic speaker (dialects, spelling variants).
-- [ ] **The thresholds** (5 students, class of 10, a quarter for the red light, 14 and 30 days), approved by the same people.
+- [ ] **The thresholds** (3 students, no minimum class size, a quarter for the red light, 14 and 30 days), approved by the same people.
 - [ ] **Telling students and parents.** The chat's note says the conversation is not kept, which stays true. But students and parents should be told, in words a person writes, that the topic of a message may be counted for the class, without names. This is also a legal and school-policy question (privacy law, school consent).
 - [ ] **The teacher's texts and talking points** in `he.json` / `ar.json` (`teacherHome.topics`), reviewed by an educator.
 - [ ] **Who can see the key and the table** in production, and that it is backed up and deleted like the rest of the private data.
