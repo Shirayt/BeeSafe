@@ -195,6 +195,10 @@ describe('requests that are not valid', () => {
     ['request with a bare domain', { request: 'ראו school.co.il' }],
     ['request with 5 digits', { request: 'תלמיד 12345' }],
     ['request with 5 Arabic digits', { request: 'תלמיד ١٢٣٤٥' }],
+    ['request with a phone number with hyphens', { request: '050-123-4567' }],
+    ['request with a phone number with a space', { request: '050 1234567' }],
+    ['request with an international phone number', { request: '+972-50-123-4567' }],
+    ['request with a phone number with parentheses', { request: '(03) 123-4567' }],
   ])('create: %s', async (_name, over) => {
     const { call, model } = await classroom();
     const answer = await call('post', '', { ...NEW, ...over }).expect(400);
@@ -212,6 +216,14 @@ describe('requests that are not valid', () => {
     expect(JSON.parse(model.calls[0]?.messages[1]?.content ?? '')).toMatchObject({ teacherRequest: REQUEST });
     expect((await create({ request: `  ${'א'.repeat(295)} 1234  ` })).requestApplied).not.toBeNull();
   });
+
+  test.each(['יש לי 7 תלמידים', 'גילאי 10-12', 'כיתה ח2, 45 דקות'])(
+    'a request with short numbers is taken: %s',
+    async (request) => {
+      const { create } = await classroom();
+      expect((await create({ request })).requestApplied).not.toBeNull();
+    },
+  );
 
   test('list, edit and rewrite', async () => {
     const { call, create } = await classroom();

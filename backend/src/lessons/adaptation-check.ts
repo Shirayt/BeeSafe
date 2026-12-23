@@ -75,11 +75,21 @@ const answersOf = (text: string): string[] => [...text.matchAll(ANSWER)].map((ma
 const isSame = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((value, i) => value === b[i]);
 
+/** Digits with only spaces, hyphens, dots or parentheses between them, as a phone number is written */
+const SEPARATED_DIGITS = /\d(?:[\s\p{Pd}.()]*\d)*/gu;
+
+/** A number that could name a person: 5 digits in a row, or 7 with separators between them */
+function holdsLongNumber(text: string): boolean {
+  const digits = asciiDigits(text);
+  return (
+    /\d{5,}/.test(digits) ||
+    matches(digits, SEPARATED_DIGITS).some((run) => run.replace(/\D/g, '').length >= 7)
+  );
+}
+
 /** Whether a teacher's request holds what must not be sent: an email, a link, or a number that could name a person */
 export const holdsForbiddenDetail = (request: string): boolean =>
-  matches(request, LINK).length > 0 ||
-  matches(request, EMAIL).length > 0 ||
-  /\d{5,}/.test(asciiDigits(request));
+  matches(request, LINK).length > 0 || matches(request, EMAIL).length > 0 || holdsLongNumber(request);
 
 function scriptRatio(text: string, lang: LessonLang): number {
   const letters = matches(text, LETTER).length;
