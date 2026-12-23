@@ -1467,7 +1467,7 @@ svg {
   line-height: 1.25;
   color: var(--soft);
 }
-.slide:is(.s-teacher, .s-product, .s-phone, .s-unique) .punch {
+.slide:is(.s-teacher, .s-product, .s-phone) .punch {
   bottom: 112px;
   left: 50%;
   translate: -50% 0;
@@ -1659,31 +1659,6 @@ button.game {
 }
 
 /* ---- המחולל: שלושה צעדים, ולומדות בלחיצה ---- */
-.ribbon {
-  inset-inline: 90px;
-  top: 190px;
-  display: flex;
-  gap: 26px;
-  font:
-    600 38px Fredoka,
-    sans-serif;
-}
-.ribbon li {
-  display: flex;
-  align-items: center;
-  gap: 26px;
-}
-.ribbon .icon {
-  inline-size: 44px;
-}
-html[dir='ltr'] .ribbon .icon {
-  transform: scaleX(-1);
-}
-.ribbon span {
-  padding: 12px 32px 16px;
-  border-radius: 24px;
-  background: #e4dbff;
-}
 .topics button {
   padding: 14px 40px 18px;
   border-radius: 99px;
@@ -1926,40 +1901,6 @@ html[dir='ltr'] .flow li + li::before {
 }
 
 /* ---- הייחודיות ---- */
-.trio {
-  inset-inline: 90px;
-  top: 215px;
-  display: flex;
-  justify-content: center;
-  gap: 50px;
-}
-.trio .cell {
-  inline-size: 430px;
-  block-size: 486px;
-}
-.trio .cell:nth-child(2) .hex {
-  fill: var(--straw);
-}
-.trio .icon {
-  inline-size: 110px;
-}
-.trio b {
-  font-size: 50px;
-  inline-size: 350px;
-}
-.trio span {
-  font-size: 34px;
-  inline-size: 320px;
-  line-height: 1.2;
-}
-.gap {
-  inset-inline: 90px;
-  top: 742px;
-  text-align: center;
-  font:
-    600 48px Fredoka,
-    sans-serif;
-}
 
 /* ---- הפיצ'רים: כוורת ---- */
 .honeycomb {
@@ -2238,9 +2179,6 @@ html[dir='ltr'] .bye .tagline {
   font-size: 39px;
   line-height: 1.35;
 }
-html[dir='ltr'] .ribbon {
-  font-size: 34px;
-}
 html[dir='ltr'] .game em {
   font-size: 34px;
 }
@@ -2274,9 +2212,6 @@ html[dir='ltr'] .flow li {
 }
 .s-generic .story p {
   font-size: 42px;
-}
-.slide.s-generic .ribbon {
-  font-size: 38px;
 }
 .s-phone .topics {
   justify-content: flex-start;
@@ -2339,4 +2274,46 @@ html[dir='ltr'] .s-phone .view li + li::before {
 .s-stack .tools {
   top: 868px;
   justify-items: center;
+}
+
+.s-generic .topics {
+  top: 225px;
+}
+.s-generic .engines {
+  top: 430px;
+}
+.s-generic .engine {
+  block-size: 510px;
+}
+
+/* ---- הייחודיות: משפט אחד גדול ---- */
+.edge {
+  inset-inline-start: 90px;
+  top: 285px;
+  inline-size: 1080px;
+}
+.edge .gap {
+  font:
+    700 88px/1.2 Fredoka,
+    sans-serif;
+  text-wrap: balance;
+}
+.edge .punch {
+  margin-block-start: 70px;
+  font-size: 44px;
+}
+.edge-bee {
+  inset-inline-end: 130px;
+  top: 250px;
+  display: grid;
+  place-items: center;
+  inline-size: 520px;
+  block-size: 588px;
+}
+.edge-bee .hex {
+  fill: var(--honey-soft);
+}
+.edge-bee .qb {
+  position: relative;
+  inline-size: 330px;
 }

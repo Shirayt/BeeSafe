@@ -178,7 +178,6 @@ window.DECK_SLIDES = (() => {
     id: 'generic',
     html: (t) => `
       <h2>${t.title}</h2>
-      <ol class="ribbon">${each(t.steps, (step, i) => `<li class="rise" ${rise(1 + i * 2)}>${i ? art.icons.arrow : ''}<span>${step}</span></li>`)}</ol>
       ${topicsHtml(t.units.map((unit) => unit.name))}
       <div class="engines">${each(
         t.engines,
@@ -275,9 +274,11 @@ window.DECK_SLIDES = (() => {
     id: 'unique',
     html: (t) => `
       <h2>${t.title}</h2>
-      <div class="trio">${each(t.cells, (c, i) => `<div class="cell pop" ${rise(2 + i * 4)}>${art.hex()}${art.icons[c.icon]}<b>${c.name}</b></div>`)}</div>
-      <p class="gap rise" ${rise(15)}>${t.gap}</p>
-      <p class="punch rise" ${rise(18)}>${t.punch}</p>`,
+      <div class="edge">
+        <p class="gap rise" ${rise(2)}>${t.gap}</p>
+        <p class="punch rise" ${rise(12)}>${t.punch}</p>
+      </div>
+      <div class="edge-bee pop" ${rise(9)}>${art.hex()}${art.queenb('live')}</div>`,
   };
 
   /* מקומות התאים בכוורת, בפיקסלים: [מהצד, מלמעלה] */

@@ -163,7 +163,6 @@ window.DECK_TEXTS = {
         seconds: 24,
         audience: 'teachers',
         title: 'אותם משחקים. כל נושא.',
-        steps: ['נושא', 'AI', 'אישור המורה'],
         engines: [
           {
             game: 'תיק החקירה',
@@ -286,20 +285,6 @@ window.DECK_TEXTS = {
       unique: {
         seconds: 14,
         title: 'מה מיוחד בנו?',
-        cells: [
-          {
-            icon: 'spark',
-            name: 'לומדה לפי צורך',
-          },
-          {
-            icon: 'target',
-            name: 'מאמנים פעולה',
-          },
-          {
-            icon: 'people',
-            name: 'המורה מחליטה',
-          },
-        ],
         gap: 'הורים ומורים לא גדלו בעידן הזה',
         punch: 'אנחנו עוזרים לדעת במה להתמקד ואיך מזהים',
         speech:

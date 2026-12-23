@@ -157,7 +157,6 @@ window.DECK_TEXTS.en = {
       seconds: 24,
       audience: 'teachers',
       title: 'Same games. Any topic.',
-      steps: ['Topic', 'AI', 'Teacher review'],
       engines: [
         {
           game: 'The Case File',
@@ -287,20 +286,6 @@ window.DECK_TEXTS.en = {
     unique: {
       seconds: 14,
       title: 'What makes us different?',
-      cells: [
-        {
-          icon: 'spark',
-          name: 'A new lesson whenever you need it',
-        },
-        {
-          icon: 'target',
-          name: 'Real practice, not just theory',
-        },
-        {
-          icon: 'people',
-          name: 'Teachers stay in control',
-        },
-      ],
       gap: 'Parents and teachers didn’t grow up in this digital world',
       punch: 'We show them what matters and what to look for',
       speech:
