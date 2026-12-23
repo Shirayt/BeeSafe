@@ -9,8 +9,18 @@ import { hangs, lessonModel, MARK, MODEL, rewrites } from '../fixtures/lesson-mo
 
 const CLASS_NAME = 'Fictional class';
 const NO_LESSON = '3f0c8a52-6d1e-4b7a-9c25-8e4f1a6b7d90';
-const NEW = { unitId: 'stranger', lang: 'he', duration: 10, ageGroup: '10-12', focusStage: null };
+const REQUEST = 'הכיתה שלי משחקת הרבה ברובלוקס';
+const NEW = {
+  unitId: 'stranger',
+  lang: 'he',
+  duration: 10,
+  ageGroup: '10-12',
+  focusStage: null,
+  request: REQUEST,
+};
 const QUERY = '?unitId=stranger&lang=he';
+const AVAILABILITY = '/availability?lang=he';
+const REWRITE = { revision: 1, request: REQUEST };
 
 /** The API with a scripted model, and a teacher's class that is assigned the unit of the bundled lesson */
 async function classroom() {
@@ -60,17 +70,18 @@ async function classroom() {
   };
   const create = async (over: object = {}) =>
     (await call('post', '', { ...NEW, ...over }).expect(201)).body as ClassLessonView;
-  const saved = () => classLessons.listByClassUnit(classId, 'stranger', 100);
-  return { ...context, model, path, call, create, saved };
+  const saved = () => classLessons.listByClassUnit(classId, 'stranger', 'he', 100);
+  return { ...context, model, classId, path, call, create, saved };
 }
 
 const EVERY_ENDPOINT = (lessonId: string) =>
   [
     ['get', QUERY, undefined],
+    ['get', AVAILABILITY, undefined],
     ['post', '', NEW],
     ['get', `/${lessonId}`, undefined],
     ['patch', `/${lessonId}`, { revision: 1, texts: {} }],
-    ['post', `/${lessonId}/rewrite`, { revision: 1, duration: 10, ageGroup: '10-12' }],
+    ['post', `/${lessonId}/rewrite`, REWRITE],
   ] as const;
 
 describe('who may use the lessons', () => {
@@ -116,18 +127,26 @@ test('create, list, get, edit and rewrite', async () => {
       'ageGroup',
       'focusStage',
       'source',
-      'notAdapted',
+      'requestApplied',
       'revision',
       'createdAt',
       'updatedAt',
       'sections',
     ].sort(),
   );
-  expect(created).toMatchObject({ ...NEW, source: 'adapted', notAdapted: false, revision: 1 });
+  const { request: _request, ...choices } = NEW;
+  expect(created).toMatchObject({ ...choices, source: 'adapted', requestApplied: true, revision: 1 });
+  expect((await call('get', AVAILABILITY).expect(200)).body).toEqual({
+    aiAvailable: true,
+    units: [{ unitId: 'stranger', ageGroups: ['10-12', '13-15', '16-18'] }],
+  });
 
   const list = (await call('get', QUERY).expect(200)).body as ClassLessonsResponse;
-  expect(list).toMatchObject({ available: true, lessons: [{ id: created.id, duration: 10 }] });
-  expect((await call('get', `/${created.id}`).expect(200)).body).toEqual(created);
+  expect(list).toEqual({ lessons: [expect.objectContaining({ id: created.id, duration: 10 })] });
+  expect((await call('get', `/${created.id}`).expect(200)).body).toEqual({
+    ...created,
+    requestApplied: null,
+  });
 
   const edited = (
     await call('patch', `/${created.id}`, { revision: 1, texts: { 'opening-1': ' פתיח חדש ' } }).expect(200)
@@ -140,10 +159,15 @@ test('create, list, get, edit and rewrite', async () => {
   const old = await call('patch', `/${created.id}`, { revision: 1, texts: {} }).expect(409);
   expect(errorOf(old).code).toBe('lesson_conflict');
 
-  const rewritten = (
-    await call('post', `/${created.id}/rewrite`, { revision: 2, duration: 20, ageGroup: '16-18' }).expect(200)
-  ).body as ClassLessonView;
-  expect(rewritten).toMatchObject({ revision: 3, duration: 20, ageGroup: '16-18', source: 'adapted' });
+  const rewritten = (await call('post', `/${created.id}/rewrite`, { revision: 2, request: null }).expect(200))
+    .body as ClassLessonView;
+  expect(rewritten).toMatchObject({
+    revision: 3,
+    duration: 10,
+    ageGroup: '10-12',
+    source: 'adapted',
+    requestApplied: null,
+  });
   expect(rewritten.sections.some((section) => section.edited)).toBe(false);
   expect(rewritten.sections.find(({ id }) => id === 'opening-1')?.text).toMatch(new RegExp(`${MARK}$`));
 });
@@ -151,7 +175,7 @@ test('create, list, get, edit and rewrite', async () => {
 test('a lesson that does not exist is not found', async () => {
   const { call } = await classroom();
   for (const id of [NO_LESSON, 'not-an-id'])
-    for (const [method, rest, body] of EVERY_ENDPOINT(id).slice(2))
+    for (const [method, rest, body] of EVERY_ENDPOINT(id).slice(3))
       expect(errorOf(await call(method, rest, body).expect(404)).code).toBe('lesson_not_found');
 });
 
@@ -163,28 +187,52 @@ describe('requests that are not valid', () => {
     ['language', { lang: 'en' }],
     ['unknown key', { className: 'x' }],
     ['missing stage', { focusStage: undefined }],
+    ['missing request', { request: undefined }],
+    ['request that is not text', { request: 5 }],
+    ['request of 301 characters', { request: 'א'.repeat(301) }],
+    ['request with an email', { request: 'כתבו אל dana@school.org.il' }],
+    ['request with a link', { request: 'ראו https://example.com/a' }],
+    ['request with a bare domain', { request: 'ראו school.co.il' }],
+    ['request with 5 digits', { request: 'תלמיד 12345' }],
+    ['request with 5 Arabic digits', { request: 'תלמיד ١٢٣٤٥' }],
   ])('create: %s', async (_name, over) => {
     const { call, model } = await classroom();
     const answer = await call('post', '', { ...NEW, ...over }).expect(400);
     expect(errorOf(answer).code).toBe('invalid_request');
+    const { request } = { ...NEW, ...over } as { request: unknown };
+    if (typeof request === 'string') expect(JSON.stringify(answer.body)).not.toContain(request);
     expect(model.calls).toHaveLength(0);
+  });
+
+  test('a request is trimmed, a blank one is none, and 300 characters and 4 digits are allowed', async () => {
+    const { create, model } = await classroom();
+    expect((await create({ request: '  \n ' })).requestApplied).toBeNull();
+    expect(model.calls).toHaveLength(0);
+    await create({ request: `  ${REQUEST}\n` });
+    expect(JSON.parse(model.calls[0]?.messages[1]?.content ?? '')).toMatchObject({ teacherRequest: REQUEST });
+    expect((await create({ request: `  ${'א'.repeat(295)} 1234  ` })).requestApplied).not.toBeNull();
   });
 
   test('list, edit and rewrite', async () => {
     const { call, create } = await classroom();
     const { id } = await create();
-    const rewrite = { revision: 1, duration: 10, ageGroup: '10-12' };
+    const rewrite = REWRITE;
     for (const [method, rest, body] of [
       ['get', '?unitId=stranger', undefined],
       ['get', '?lang=he', undefined],
       ['get', '?unitId=stranger&lang=en', undefined],
       ['get', `${QUERY}&page=2`, undefined],
+      ['get', '/availability', undefined],
+      ['get', '/availability?lang=en', undefined],
+      ['get', `${AVAILABILITY}&unitId=stranger`, undefined],
       ['patch', `/${id}`, { texts: {} }],
       ['patch', `/${id}`, { revision: 1, texts: { 'opening-1': 5 } }],
       ['patch', `/${id}`, { revision: 1, texts: {}, duration: 10 }],
       ['patch', `/${id}`, { revision: 1, texts: { 'safety-1': 'טקסט' } }],
-      ['post', `/${id}/rewrite`, { ...rewrite, duration: 12 }],
-      ['post', `/${id}/rewrite`, { ...rewrite, ageGroup: '7-9' }],
+      ['post', `/${id}/rewrite`, { revision: 1 }],
+      ['post', `/${id}/rewrite`, { ...rewrite, duration: 15 }],
+      ['post', `/${id}/rewrite`, { ...rewrite, ageGroup: '16-18' }],
+      ['post', `/${id}/rewrite`, { ...rewrite, request: 'dana@school.org.il' }],
       ['post', `/${id}/rewrite`, { ...rewrite, revision: 0 }],
       ['post', `/${id}/rewrite`, { ...rewrite, focusStage: 1 }],
     ] as const)
@@ -197,9 +245,7 @@ test.each(['create', 'rewrite'] as const)(
   async (action) => {
     const { app, path, call, create, saved, teacherCookie, model, lines } = await classroom();
     const lesson = action === 'rewrite' ? await create() : null;
-    const [rest, body] = lesson
-      ? [`/${lesson.id}/rewrite`, { revision: 1, duration: 15, ageGroup: '16-18' }]
-      : ['', NEW];
+    const [rest, body] = lesson ? [`/${lesson.id}/rewrite`, REWRITE] : ['', NEW];
     const before = await saved();
     const asked = model.calls.length;
     model.answer(hangs);
@@ -240,6 +286,29 @@ test.each(['create', 'rewrite'] as const)(
     await call('post', rest, body).expect(lesson ? 200 : 201);
   },
 );
+
+test('the request is in no database row, no log line and no error body', async () => {
+  const { call, create, saved, model, lines } = await classroom();
+  const { id } = await create();
+  model.moderate(() => Promise.resolve(['request']));
+  for (const [rest, body] of [
+    ['', NEW],
+    [`/${id}/rewrite`, REWRITE],
+  ] as const) {
+    const answer = await call('post', rest, body).expect(400);
+    expect(errorOf(answer).code).toBe('lesson_request_rejected');
+    expect(JSON.stringify(answer.body)).not.toContain(REQUEST);
+  }
+  /* A body that is not JSON */
+  const broken = await call('post', '', undefined)
+    .set('Content-Type', 'application/json')
+    .send(`{"request":"${REQUEST}"`)
+    .expect(400);
+  expect(JSON.stringify(broken.body)).not.toContain(REQUEST);
+  expect(await saved()).toHaveLength(1);
+  expect(JSON.stringify(await saved())).not.toContain(REQUEST);
+  expect(JSON.stringify(lines)).not.toContain(REQUEST);
+});
 
 test('the log holds no text of a lesson', async () => {
   const { call, create, lines } = await classroom();

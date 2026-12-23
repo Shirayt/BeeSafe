@@ -52,8 +52,13 @@ export interface ClassLessonsRepository {
   create(input: NewClassLesson): Promise<ClassLesson>;
   /** A lesson of another class is `null`, like one that does not exist */
   find(classId: string, id: string): Promise<ClassLesson | null>;
-  /** The class's lessons about the unit, the newest first, at most `limit` */
-  listByClassUnit(classId: string, unitId: string, limit: number): Promise<ClassLesson[]>;
+  /** The class's lessons about the unit in `lang`, the newest first, at most `limit` */
+  listByClassUnit(
+    classId: string,
+    unitId: string,
+    lang: ClassLesson['lang'],
+    limit: number,
+  ): Promise<ClassLesson[]>;
   /** Replaces all the edited texts. Checked and written in one step, so of two writes at once only one is saved */
   saveEdits(
     classId: string,

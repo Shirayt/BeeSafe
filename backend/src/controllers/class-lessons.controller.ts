@@ -7,6 +7,7 @@ import {
   classParams,
   createClassLessonBody,
   editClassLessonBody,
+  lessonAvailabilityQuery,
   rewriteClassLessonBody,
 } from '../schemas/requests.ts';
 import type { ClassLessonsService } from '../services/class-lessons.service.ts';
@@ -23,6 +24,12 @@ export class ClassLessonsController {
   list: RequestHandler = async (req, res) => {
     const { params, query } = parseRequest(req, { params: classParams, query: classLessonsQuery });
     res.json(await this.#lessons.list(playerIdOf(res), params.classId, query));
+  };
+
+  /** GET /api/teacher/classes/:classId/lessons/availability */
+  availability: RequestHandler = async (req, res) => {
+    const { params, query } = parseRequest(req, { params: classParams, query: lessonAvailabilityQuery });
+    res.json(await this.#lessons.availability(playerIdOf(res), params.classId, query));
   };
 
   /** POST /api/teacher/classes/:classId/lessons */

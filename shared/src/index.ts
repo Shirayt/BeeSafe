@@ -198,6 +198,7 @@ export type {
 } from './api/class-insights.ts';
 export {
   LESSON_DURATIONS,
+  LESSON_REQUEST_MAX,
   LESSON_TEXT_MAX,
   type ClassLessonLang,
   type ClassLessonsQuery,
@@ -206,6 +207,8 @@ export {
   type ClassLessonView,
   type CreateClassLessonRequest,
   type EditClassLessonRequest,
+  type LessonAvailabilityQuery,
+  type LessonAvailabilityResponse,
   type LessonAgeGroup,
   type LessonDuration,
   type LessonSection,

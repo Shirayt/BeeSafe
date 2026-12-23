@@ -24,6 +24,8 @@ export const fails: ModelStep = () => Promise.reject(new Error('The vendor is do
 /** Never answers, whatever its signal says */
 export const hangs: ModelStep = () => new Promise(() => undefined);
 
+type Check = NonNullable<ModelTransport['moderator']>['check'];
+
 export function lessonModel(first: ModelStep = rewrites) {
   const calls: ModelCall[] = [];
   let step = first;
@@ -31,13 +33,20 @@ export function lessonModel(first: ModelStep = rewrites) {
     calls.push({ ...call, messages: structuredClone(call.messages) });
     return step(call);
   };
-  const transport: ModelTransport = Object.assign(send, { moderator: { check: () => Promise.resolve([]) } });
+  let check: Check = () => Promise.resolve([]);
+  const transport: ModelTransport = Object.assign(send, {
+    moderator: { check: (...args: Parameters<Check>) => check(...args) },
+  });
   return {
     ai: { transport, model: MODEL },
     calls,
     /** How the model answers from now on */
     answer: (next: ModelStep) => {
       step = next;
+    },
+    /** What the moderator says from now on. It flags nothing until then */
+    moderate: (next: Check) => {
+      check = next;
     },
   };
 }

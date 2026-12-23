@@ -5,6 +5,8 @@ import {
   type ClassLessonView,
   type CreateClassLessonRequest,
   type EditClassLessonRequest,
+  type LessonAvailabilityQuery,
+  type LessonAvailabilityResponse,
   type RewriteClassLessonRequest,
 } from '@beesafe/shared';
 import {
@@ -41,8 +43,9 @@ export type LessonModel = NonNullable<LessonAdapterOptions['ai']>;
 const MAX_LISTED = 20;
 
 /**
- * The lessons a teacher makes for her class about a ready-made unit: a base lesson, adapted by AI to another age, which she
- * may then edit. The model gets the unit's and the lesson's texts and an age group, and nothing about a class or a person
+ * The lessons a teacher makes for her class about a ready-made unit: a base lesson for the class's age, adapted by AI when
+ * she asks for something, which she may then edit. The model gets the unit's and the lesson's texts, their ages and her
+ * request, and nothing the server knows about a class or a person. The request is never saved or logged
  */
 export class ClassLessonsService {
   readonly #repos: LessonRepositories;
@@ -81,19 +84,31 @@ export class ClassLessonsService {
     this.#limits = limits;
   }
 
+  /** The units of the class a lesson can be made about, and whether the AI can be asked for changes */
+  async availability(
+    teacherId: string,
+    classId: string,
+    { lang }: LessonAvailabilityQuery,
+  ): Promise<LessonAvailabilityResponse> {
+    await requireOwnedClass(this.#repos, teacherId, classId);
+    const assignments = await this.#repos.assignments.listByClass(classId);
+    const units = await Promise.all(
+      [...new Set(assignments.map(({ unitId }) => unitId))].map(async (unitId) => {
+        const ageGroups = this.#baseLessons.ageGroups(unitId, lang, { allowDrafts: this.#allowDrafts });
+        return ageGroups.length > 0 && (await this.#isReadyMade(unitId)) ? { unitId, ageGroups } : null;
+      }),
+    );
+    return { aiAvailable: this.#hasModel, units: units.filter((unit) => unit !== null) };
+  }
+
   async list(
     teacherId: string,
     classId: string,
     { unitId, lang }: ClassLessonsQuery,
   ): Promise<ClassLessonsResponse> {
     await requireOwnedClass(this.#repos, teacherId, classId);
-    const hasBase = this.#baseLessons.ageGroups(unitId, lang, { allowDrafts: this.#allowDrafts }).length > 0;
-    const [available, lessons] = await Promise.all([
-      hasBase && this.#isOffered(classId, unitId),
-      this.#repos.classLessons.listByClassUnit(classId, unitId, MAX_LISTED),
-    ]);
+    const lessons = await this.#repos.classLessons.listByClassUnit(classId, unitId, lang, MAX_LISTED);
     return {
-      available,
       lessons: lessons.map(({ id, lang, duration, ageGroup, focusStage, createdAt, updatedAt }) => ({
         id,
         lang,
@@ -106,11 +121,11 @@ export class ClassLessonsService {
     };
   }
 
-  /** Saves a new lesson: adapted when its age needs it, and the base text when the model gives none that may be used */
+  /** Saves a new lesson: adapted when the teacher asked for something, and the base text when she did not or it failed */
   async create(
     viewer: UnitViewer,
     classId: string,
-    { unitId, lang, duration, ageGroup, focusStage }: CreateClassLessonRequest,
+    { unitId, lang, duration, ageGroup, focusStage, request }: CreateClassLessonRequest,
     signal?: AbortSignal,
   ): Promise<ClassLessonView> {
     await requireOwnedClass(this.#repos, viewer.playerId, classId);
@@ -118,25 +133,24 @@ export class ClassLessonsService {
     if (!base || !(await this.#isOffered(classId, unitId))) throw notAvailable();
     const adapted = await this.#adapt(
       viewer,
-      { lesson: base, duration, focusStage, request: null, fresh: false, signal },
-      false,
+      { lesson: base, duration, focusStage, request, fresh: false, signal },
+      this.#hasModel && request !== null,
     );
-    return this.#view(
-      await this.#repos.classLessons.create({
-        classId,
-        unitId,
-        lang,
-        baseLessonId: base.id,
-        baseLessonVersion: base.version,
-        duration,
-        ageGroup,
-        focusStage,
-        source: adapted.source,
-        model: adapted.model,
-        promptVersion: adapted.promptVersion,
-        generated: adapted.sections,
-      }),
-    );
+    const lesson = await this.#repos.classLessons.create({
+      classId,
+      unitId,
+      lang,
+      baseLessonId: base.id,
+      baseLessonVersion: base.version,
+      duration,
+      ageGroup,
+      focusStage,
+      source: adapted.source,
+      model: adapted.model,
+      promptVersion: adapted.promptVersion,
+      generated: adapted.sections,
+    });
+    return this.#view(lesson, request === null ? null : adapted.source === 'adapted');
   }
 
   async get(teacherId: string, classId: string, lessonId: string): Promise<ClassLessonView> {
@@ -168,7 +182,7 @@ export class ClassLessonsService {
     viewer: UnitViewer,
     classId: string,
     lessonId: string,
-    { revision, duration, ageGroup }: RewriteClassLessonRequest,
+    { revision, request }: RewriteClassLessonRequest,
     signal?: AbortSignal,
   ): Promise<ClassLessonView> {
     const lesson = await this.#requireLesson(viewer.playerId, classId, lessonId);
@@ -178,10 +192,10 @@ export class ClassLessonsService {
     if (base.id !== lesson.baseLessonId || base.version !== lesson.baseLessonVersion)
       throw new ConflictError('lesson_base_changed', 'The base lesson was changed since the lesson was made');
     if (!this.#hasModel) throw rewriteUnavailable();
-    const { focusStage } = lesson;
+    const { duration, ageGroup, focusStage } = lesson;
     const adapted = await this.#adapt(
       viewer,
-      { lesson: base, duration, focusStage, request: null, fresh: true, signal },
+      { lesson: base, duration, focusStage, request, fresh: true, signal },
       true,
     );
     if (adapted.source === 'base') throw rewriteUnavailable();
@@ -195,6 +209,7 @@ export class ClassLessonsService {
         duration,
         ageGroup,
       }),
+      request === null ? null : true,
     );
   }
 
@@ -224,7 +239,10 @@ export class ClassLessonsService {
   /** Whether the unit is a ready-made one that the class is assigned */
   async #isOffered(classId: string, unitId: string): Promise<boolean> {
     const assignments = await this.#repos.assignments.listByClass(classId);
-    if (!assignments.some((each) => each.unitId === unitId)) return false;
+    return assignments.some((each) => each.unitId === unitId) && this.#isReadyMade(unitId);
+  }
+
+  async #isReadyMade(unitId: string): Promise<boolean> {
     try {
       return (await this.#units.require(unitId)).createdBy === null;
     } catch (error) {
@@ -244,16 +262,15 @@ export class ClassLessonsService {
     return lesson;
   }
 
-  #saved(write: ClassLessonWrite): ClassLessonView {
+  #saved(write: ClassLessonWrite, requestApplied: boolean | null = null): ClassLessonView {
     if (write.status === 'conflict') throw conflict();
     if (write.status === 'not_found') throw notFound();
-    return this.#view(write.lesson);
+    return this.#view(write.lesson, requestApplied);
   }
 
   /** Without the model and the prompt version, which are not for the client */
-  #view(lesson: ClassLesson): ClassLessonView {
+  #view(lesson: ClassLesson, requestApplied: boolean | null = null): ClassLessonView {
     const { id, unitId, lang, duration, ageGroup, focusStage, source, revision } = lesson;
-    const writtenFor = this.#baseOf(lesson)?.writtenFor;
     const edits = new Map(Object.entries(lesson.editedTexts ?? {}));
     return {
       id,
@@ -263,7 +280,7 @@ export class ClassLessonsService {
       ageGroup,
       focusStage,
       source,
-      notAdapted: source === 'base' && writtenFor !== undefined && writtenFor !== ageGroup,
+      requestApplied,
       revision,
       createdAt: lesson.createdAt,
       updatedAt: lesson.updatedAt,

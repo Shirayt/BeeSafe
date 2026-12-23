@@ -11,9 +11,17 @@ const UNIT = 'stranger';
 const CLASS_NAME = 'Fictional class';
 const DAY = 24 * 60 * 60 * 1000;
 const VIEWER = { playerId: ME, role: 'teacher' } as const;
-/* The bundled lesson is written for 13-15 */
-const SAME_AGE = { unitId: UNIT, lang: 'he', duration: 10, ageGroup: '13-15', focusStage: null } as const;
-const OTHER_AGE = { ...SAME_AGE, ageGroup: '10-12' } as const;
+const REQUEST = 'הכיתה שלי משחקת הרבה ברובלוקס';
+/* The service gets one bundled lesson unless a test gives others: the one for the ages 13-15 */
+const PLAIN = {
+  unitId: UNIT,
+  lang: 'he',
+  duration: 10,
+  ageGroup: '13-15',
+  focusStage: null,
+  request: null,
+} as const;
+const ASKED = { ...PLAIN, request: REQUEST } as const;
 
 const code = (status: number, name: string) => ({ status, code: name });
 const invalid = code(400, 'invalid_request');
@@ -51,11 +59,13 @@ async function setUp({ assigned = true }: { assigned?: boolean } = {}) {
   const service = ({
     ai = model.ai,
     base = strangerLesson(),
+    bases = base ? [base] : [],
     allowDrafts = true,
     createdBy = null,
   }: {
     ai?: LessonModel | null;
     base?: BaseLesson | null;
+    bases?: BaseLesson[];
     allowDrafts?: boolean;
     createdBy?: string | null;
   } = {}) =>
@@ -65,7 +75,7 @@ async function setUp({ assigned = true }: { assigned?: boolean } = {}) {
         get: (...args) => units.get(...args),
         require: async (unitId) => ({ ...(await units.require(unitId)), createdBy }),
       },
-      baseLessons: new BaseLessonCatalog(base ? [base] : []),
+      baseLessons: new BaseLessonCatalog(bases),
       allowDrafts,
       ai,
       limits,
@@ -80,7 +90,7 @@ async function setUp({ assigned = true }: { assigned?: boolean } = {}) {
     later: (ms: number) => {
       time += ms;
     },
-    saved: () => classLessons.listByClassUnit(classId, UNIT, 100),
+    saved: () => classLessons.listByClassUnit(classId, UNIT, 'he', 100),
   };
 }
 
@@ -89,52 +99,65 @@ const textOf = (lesson: { sections: { id: string; text: string }[] }, id: string
 const baseTextOf = (id: string) => textOf(strangerLesson(), id) ?? '';
 
 describe('create', () => {
-  test('the age the lesson was written for: no call, no limit slot, and it is not "not adapted"', async () => {
+  test('with no request: the base text, no call, no limit slot, and nothing about a request', async () => {
     const { classId, model, acquire, service } = await setUp();
-    const lesson = await service().create(VIEWER, classId, SAME_AGE);
-    expect(lesson).toMatchObject({ ...SAME_AGE, source: 'base', notAdapted: false, revision: 1 });
+    const lesson = await service().create(VIEWER, classId, PLAIN);
+    const { request: _request, ...choices } = PLAIN;
+    expect(lesson).toMatchObject({ ...choices, source: 'base', requestApplied: null, revision: 1 });
     expect(textOf(lesson, 'opening-1')).toBe(baseTextOf('opening-1'));
     expect(lesson.sections.every(({ edited }) => !edited)).toBe(true);
     expect(model.calls).toHaveLength(0);
     expect(acquire).not.toHaveBeenCalled();
   });
 
-  test('another age: the unlocked sections are adapted, and the answer has no model', async () => {
+  test('with a request: the unlocked sections are adapted, and the answer has no model', async () => {
     const { classId, model, acquire, service, saved } = await setUp();
-    const lesson = await service().create(VIEWER, classId, OTHER_AGE);
-    expect(lesson).toMatchObject({ source: 'adapted', notAdapted: false });
+    const lesson = await service().create(VIEWER, classId, ASKED);
+    expect(lesson).toMatchObject({ source: 'adapted', requestApplied: true });
     expect(textOf(lesson, 'opening-1')).toBe(baseTextOf('opening-1') + MARK);
     expect(textOf(lesson, 'safety-1')).toBe(baseTextOf('safety-1'));
     expect(model.calls).toHaveLength(1);
     expect(acquire).toHaveBeenCalledTimes(1);
     expect(lesson).not.toHaveProperty('model');
     expect(lesson).not.toHaveProperty('promptVersion');
-    expect(await saved()).toMatchObject([{ model: 'test-model', promptVersion: 1 }]);
+    expect(await saved()).toMatchObject([{ model: 'test-model', promptVersion: 2 }]);
+    expect(JSON.stringify(await saved())).not.toContain(REQUEST);
+    expect((await service().get(ME, classId, lesson.id)).requestApplied).toBeNull();
   });
 
-  test('the model fails: the lesson is created from the base text, and says it is not adapted', async () => {
+  test('the model fails: the lesson is saved from the base text, and says the request was not applied', async () => {
     const { classId, model, service, saved } = await setUp();
     model.answer(fails);
-    const lesson = await service().create(VIEWER, classId, OTHER_AGE);
-    expect(lesson).toMatchObject({ source: 'base', notAdapted: true });
+    const lesson = await service().create(VIEWER, classId, ASKED);
+    expect(lesson).toMatchObject({ source: 'base', requestApplied: false });
     expect(textOf(lesson, 'opening-1')).toBe(baseTextOf('opening-1'));
     expect(await saved()).toHaveLength(1);
-    /* With no base lesson to compare to, nothing is said */
-    const gone = await service({ base: null }).get(ME, classId, lesson.id);
-    expect(gone.notAdapted).toBe(false);
+    expect(JSON.stringify(await saved())).not.toContain(REQUEST);
   });
 
-  test('no model: the base text, and no limit slot', async () => {
+  test('no model: the base text, no limit slot, and the request was not applied', async () => {
     const { classId, acquire, service } = await setUp();
-    const lesson = await service({ ai: null }).create(VIEWER, classId, OTHER_AGE);
-    expect(lesson).toMatchObject({ source: 'base', notAdapted: true });
+    const lesson = await service({ ai: null }).create(VIEWER, classId, ASKED);
+    expect(lesson).toMatchObject({ source: 'base', requestApplied: false });
     expect(acquire).not.toHaveBeenCalled();
+  });
+
+  test('a request the moderator flags is refused, with no call and nothing saved', async () => {
+    const { classId, model, service, saved } = await setUp();
+    model.moderate(() => Promise.resolve(['request']));
+    const error: unknown = await service()
+      .create(VIEWER, classId, ASKED)
+      .catch((e: unknown) => e);
+    expect(error).toMatchObject(code(400, 'lesson_request_rejected'));
+    expect(JSON.stringify(error) + (error as Error).message).not.toContain(REQUEST);
+    expect(model.calls).toHaveLength(0);
+    expect(await saved()).toEqual([]);
   });
 
   test('the model gets no class ID, class name or teacher ID', async () => {
     const { classId, model, service } = await setUp();
-    const { id } = await service().create(VIEWER, classId, OTHER_AGE);
-    await service().rewrite(VIEWER, classId, id, { revision: 1, duration: 15, ageGroup: '16-18' });
+    const { id } = await service().create(VIEWER, classId, ASKED);
+    await service().rewrite(VIEWER, classId, id, { revision: 1, request: REQUEST });
     expect(model.calls).toHaveLength(2);
     const sent = JSON.stringify(model.calls);
     for (const secret of [classId, CLASS_NAME, ME, id]) expect(sent).not.toContain(secret);
@@ -144,13 +167,10 @@ describe('create', () => {
 describe('a unit with no lesson', () => {
   const refused = async (setup: Awaited<ReturnType<typeof setUp>>, service: ClassLessonsService) => {
     const { classId, model, saved } = setup;
-    await expect(service.create(VIEWER, classId, OTHER_AGE)).rejects.toMatchObject(
+    await expect(service.create(VIEWER, classId, ASKED)).rejects.toMatchObject(
       code(404, 'lesson_not_available'),
     );
-    expect(await service.list(ME, classId, { unitId: UNIT, lang: 'he' })).toEqual({
-      available: false,
-      lessons: [],
-    });
+    expect((await service.availability(ME, classId, { lang: 'he' })).units).toEqual([]);
     expect(model.calls).toHaveLength(0);
     expect(await saved()).toEqual([]);
   };
@@ -167,38 +187,60 @@ describe('a unit with no lesson', () => {
     const setup = await setUp();
     await refused(setup, setup.service({ allowDrafts: false }));
   });
-  test('no base lesson in the language', async () => {
+  test('no base lesson at all', async () => {
     const setup = await setUp();
-    const { classId, service } = setup;
-    expect(await service().list(ME, classId, { unitId: UNIT, lang: 'ar' })).toMatchObject({
-      available: false,
-    });
-    expect(await service().list(ME, classId, { unitId: UNIT, lang: 'he' })).toMatchObject({
-      available: true,
-    });
-    await refused(setup, service({ base: null }));
+    await refused(setup, setup.service({ base: null }));
+  });
+  test('no base lesson for the age, even with one for another', async () => {
+    const { classId, service, saved } = await setUp();
+    await expect(service().create(VIEWER, classId, { ...PLAIN, ageGroup: '10-12' })).rejects.toMatchObject(
+      code(404, 'lesson_not_available'),
+    );
+    expect(await saved()).toEqual([]);
   });
 });
 
-test('the list has the newest 20, and only a summary of each', async () => {
+describe('availability', () => {
+  test('has the ages there is a lesson for, in the language asked for, and whether there is a model', async () => {
+    const { classId, service } = await setUp();
+    const bases = [strangerLesson('16-18'), strangerLesson('10-12')];
+    expect(await service({ bases }).availability(ME, classId, { lang: 'he' })).toEqual({
+      aiAvailable: true,
+      units: [{ unitId: UNIT, ageGroups: ['10-12', '16-18'] }],
+    });
+    expect(await service({ bases, ai: null }).availability(ME, classId, { lang: 'ar' })).toEqual({
+      aiAvailable: false,
+      units: [],
+    });
+  });
+
+  test('is not for a class of another teacher', async () => {
+    const { newClass, service } = await setUp();
+    const other = await newClass(OTHER);
+    await expect(service().availability(ME, other, { lang: 'he' })).rejects.toMatchObject(
+      code(404, 'class_not_found'),
+    );
+  });
+});
+
+test('the list has the newest 20 in the language asked for, and only a summary of each', async () => {
   const { classId, service, later } = await setUp();
   const ids: string[] = [];
   for (let i = 0; i < 21; i++) {
     later(1000);
-    ids.unshift((await service().create(VIEWER, classId, SAME_AGE)).id);
+    ids.unshift((await service().create(VIEWER, classId, PLAIN)).id);
   }
-  /* Asked in Arabic: `lang` is the saved lesson's, not the request's */
-  const { lessons } = await service().list(ME, classId, { unitId: UNIT, lang: 'ar' });
-  expect(new Set(lessons.map(({ lang }) => lang))).toEqual(new Set(['he']));
+  const { lessons } = await service().list(ME, classId, { unitId: UNIT, lang: 'he' });
   expect(lessons.map(({ id }) => id)).toEqual(ids.slice(0, 20));
   expect(Object.keys(lessons[0] ?? {}).sort()).toEqual(
     ['id', 'lang', 'duration', 'ageGroup', 'focusStage', 'createdAt', 'updatedAt'].sort(),
   );
+  expect(await service().list(ME, classId, { unitId: UNIT, lang: 'ar' })).toEqual({ lessons: [] });
 });
 
 test('a lesson is not found in another class of the same teacher', async () => {
   const { classId, newClass, service } = await setUp();
-  const { id } = await service().create(VIEWER, classId, SAME_AGE);
+  const { id } = await service().create(VIEWER, classId, PLAIN);
   const second = await newClass(ME);
   await expect(service().get(ME, second, id)).rejects.toMatchObject(code(404, 'lesson_not_found'));
   expect((await service().get(ME, classId, id)).id).toBe(id);
@@ -207,7 +249,7 @@ test('a lesson is not found in another class of the same teacher', async () => {
 describe('edits', () => {
   async function withLesson() {
     const setup = await setUp();
-    const lesson = await setup.service().create(VIEWER, setup.classId, SAME_AGE);
+    const lesson = await setup.service().create(VIEWER, setup.classId, PLAIN);
     const edit = (texts: Record<string, string>, revision = 1) =>
       setup.service().saveEdits(ME, setup.classId, lesson.id, { revision, texts });
     const stored = () => setup.classLessons.find(setup.classId, lesson.id);
@@ -287,12 +329,12 @@ describe('rewrite', () => {
   async function edited() {
     const setup = await setUp();
     const { classId, classLessons, service, model } = setup;
-    const { id } = await service().create(VIEWER, classId, { ...SAME_AGE, focusStage: 3 });
+    const { id } = await service().create(VIEWER, classId, { ...PLAIN, focusStage: 3 });
     await service().saveEdits(ME, classId, id, { revision: 1, texts: { 'opening-1': 'פתיח חדש' } });
     const stored = () => classLessons.find(classId, id);
     const before = await stored();
-    const rewrite = (of = service(), revision = 2, signal?: AbortSignal) =>
-      of.rewrite(VIEWER, classId, id, { revision, duration: 15, ageGroup: '13-15' }, signal);
+    const rewrite = (of = service(), revision = 2, signal?: AbortSignal, request: string | null = REQUEST) =>
+      of.rewrite(VIEWER, classId, id, { revision, request }, signal);
     const unchanged = async () => {
       expect(before?.editedTexts).toEqual({ 'opening-1': 'פתיח חדש' });
       expect(await stored()).toEqual(before);
@@ -301,21 +343,36 @@ describe('rewrite', () => {
     return { ...setup, id, rewrite, unchanged };
   }
 
-  test('replaces the text, for the same game, and clears the edits', async () => {
+  test('keeps the age, the duration and the game, replaces the text and clears the edits', async () => {
     const { rewrite, model } = await edited();
     const lesson = await rewrite();
     expect(lesson).toMatchObject({
       source: 'adapted',
-      notAdapted: false,
+      requestApplied: true,
       revision: 3,
-      duration: 15,
+      duration: 10,
+      ageGroup: '13-15',
       focusStage: 3,
     });
     expect(textOf(lesson, 'opening-1')).toBe(baseTextOf('opening-1') + MARK);
     expect(textOf(lesson, 'practice-stage-3')).toBe(baseTextOf('practice-stage-3') + MARK);
     expect(lesson.sections.some((section) => section.edited)).toBe(false);
-    /* The same age as the base lesson's, and still a new text */
     expect(model.calls).toHaveLength(1);
+  });
+
+  test('with no request: a new wording, and nothing about a request', async () => {
+    const { rewrite, service, model } = await edited();
+    const lesson = await rewrite(service(), 2, undefined, null);
+    expect(lesson).toMatchObject({ source: 'adapted', requestApplied: null, revision: 3 });
+    expect(model.calls).toHaveLength(1);
+  });
+
+  test('a request the moderator flags: nothing changes, and the model is not asked', async () => {
+    const { rewrite, model, unchanged } = await edited();
+    model.moderate(() => Promise.resolve(['request']));
+    await expect(rewrite()).rejects.toMatchObject(code(400, 'lesson_request_rejected'));
+    expect(model.calls).toHaveLength(0);
+    await unchanged();
   });
 
   test('the model fails: nothing changes', async () => {
@@ -381,18 +438,18 @@ describe('the limits', () => {
     const { classId, service, model, later, saved } = await setUp();
     const lessons = service();
     model.answer(fails);
-    for (let i = 0; i < 20; i++) await lessons.create(VIEWER, classId, OTHER_AGE);
+    for (let i = 0; i < 20; i++) await lessons.create(VIEWER, classId, ASKED);
     const asked = model.calls.length;
-    await expect(lessons.create(VIEWER, classId, OTHER_AGE)).rejects.toMatchObject(
+    await expect(lessons.create(VIEWER, classId, ASKED)).rejects.toMatchObject(
       code(429, 'lesson_rate_limited'),
     );
     expect(model.calls).toHaveLength(asked);
     expect(await saved()).toHaveLength(20);
     /* A lesson that needs no model has no limit */
-    await lessons.create(VIEWER, classId, SAME_AGE);
+    await lessons.create(VIEWER, classId, PLAIN);
     later(DAY);
     model.answer(rewrites);
-    expect((await lessons.create(VIEWER, classId, OTHER_AGE)).source).toBe('adapted');
+    expect((await lessons.create(VIEWER, classId, ASKED)).source).toBe('adapted');
   });
 
   test('a second request at the same time is refused, and an abort releases the first', async () => {
@@ -400,16 +457,16 @@ describe('the limits', () => {
     const lessons = service();
     model.answer(hangs);
     const caller = new AbortController();
-    const first = lessons.create(VIEWER, classId, OTHER_AGE, caller.signal);
+    const first = lessons.create(VIEWER, classId, ASKED, caller.signal);
     const ended = first.catch((error: unknown) => error);
     await vi.waitFor(() => {
       expect(model.calls).toHaveLength(1);
     });
-    await expect(lessons.create(VIEWER, classId, OTHER_AGE)).rejects.toMatchObject(code(429, 'lesson_busy'));
+    await expect(lessons.create(VIEWER, classId, ASKED)).rejects.toMatchObject(code(429, 'lesson_busy'));
     caller.abort();
     expect(await ended).toBe(caller.signal.reason);
     expect(await saved()).toEqual([]);
     model.answer(rewrites);
-    expect((await lessons.create(VIEWER, classId, OTHER_AGE)).source).toBe('adapted');
+    expect((await lessons.create(VIEWER, classId, ASKED)).source).toBe('adapted');
   });
 });

@@ -64,13 +64,18 @@ export class PostgresClassLessonsRepository implements ClassLessonsRepository {
     return row ? toLesson(row) : null;
   }
 
-  async listByClassUnit(classId: string, unitId: string, limit: number): Promise<ClassLesson[]> {
+  async listByClassUnit(
+    classId: string,
+    unitId: string,
+    lang: ClassLesson['lang'],
+    limit: number,
+  ): Promise<ClassLesson[]> {
     if (!isUuid(classId)) return [];
     /* The table's own columns: the names of LESSON are text */
     const rows = await this.#db.query(
-      `select ${LESSON} from class_lessons where class_id = $1 and unit_id = $2
-       order by class_lessons.created_at desc, class_lessons.id limit $3`,
-      [classId, unitId, limit],
+      `select ${LESSON} from class_lessons where class_id = $1 and unit_id = $2 and class_lessons.lang = $3
+       order by class_lessons.created_at desc, class_lessons.id limit $4`,
+      [classId, unitId, lang, limit],
     );
     return rows.map(toLesson);
   }

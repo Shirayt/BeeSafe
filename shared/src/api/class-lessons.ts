@@ -38,6 +38,9 @@ export type ClassLessonLang = 'he' | 'ar';
 /** The longest text a teacher may give a section */
 export const LESSON_TEXT_MAX = 3000;
 
+/** The longest request a teacher may write for a lesson */
+export const LESSON_REQUEST_MAX = 300;
+
 /** What a teacher chooses for a lesson. `focusStage`: the game it is about, or `null` when none stands out */
 interface LessonChoices {
   duration: LessonDuration;
@@ -51,8 +54,8 @@ export interface ClassLessonView extends LessonChoices {
   unitId: string;
   lang: ClassLessonLang;
   source: LessonTextSource;
-  /** The text is the base one, which was written for another age than the lesson's */
-  notAdapted: boolean;
+  /** After a create or a rewrite with a request: whether the AI's text was used. Otherwise `null` */
+  requestApplied: boolean | null;
   /** Sent back with a change, which is refused when the lesson was changed since */
   revision: number;
   /** ISO 8601 */
@@ -74,16 +77,28 @@ export interface ClassLessonsQuery {
 }
 
 export interface ClassLessonsResponse {
-  /** Whether a lesson about the unit can be created in the language that was asked for */
-  available: boolean;
-  /** The class's lessons about the unit, in any language, the newest first */
+  /** The class's lessons about the unit in the language that was asked for, the newest first */
   lessons: ClassLessonSummary[];
+}
+
+/** GET /availability?lang= */
+export interface LessonAvailabilityQuery {
+  lang: ClassLessonLang;
+}
+
+export interface LessonAvailabilityResponse {
+  /** Whether a request can be written: there is a model to answer it */
+  aiAvailable: boolean;
+  /** The units assigned to the class that a lesson can be made about, with the ages there is one for */
+  units: { unitId: string; ageGroups: LessonAgeGroup[] }[];
 }
 
 /** POST */
 export interface CreateClassLessonRequest extends LessonChoices {
   unitId: string;
   lang: ClassLessonLang;
+  /** What the teacher asks the AI for, in her own words. `null`: the lesson as it was written */
+  request: string | null;
 }
 
 /** PATCH /:lessonId. All the edits by section ID: they replace the ones made before */
@@ -92,9 +107,9 @@ export interface EditClassLessonRequest {
   texts: Record<string, string>;
 }
 
-/** POST /:lessonId/rewrite. The new text replaces the lesson's, with its edits */
+/** POST /:lessonId/rewrite. The new text replaces the lesson's, with its edits. Its age, duration and game stay */
 export interface RewriteClassLessonRequest {
   revision: number;
-  duration: LessonDuration;
-  ageGroup: LessonAgeGroup;
+  /** `null`: a new wording only */
+  request: string | null;
 }

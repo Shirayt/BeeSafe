@@ -75,6 +75,12 @@ const answersOf = (text: string): string[] => [...text.matchAll(ANSWER)].map((ma
 const isSame = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((value, i) => value === b[i]);
 
+/** Whether a teacher's request holds what must not be sent: an email, a link, or a number that could name a person */
+export const holdsForbiddenDetail = (request: string): boolean =>
+  matches(request, LINK).length > 0 ||
+  matches(request, EMAIL).length > 0 ||
+  /\d{5,}/.test(asciiDigits(request));
+
 function scriptRatio(text: string, lang: LessonLang): number {
   const letters = matches(text, LETTER).length;
   return letters === 0 ? 0 : matches(text, SCRIPTS[lang]).length / letters;

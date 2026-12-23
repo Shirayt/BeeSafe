@@ -45,17 +45,14 @@ async function appWith(options: Parameters<typeof testAppV5>[1]) {
         duration: 10,
         ageGroup: '10-12',
         focusStage: null,
+        request: 'אפשר משחק תפקידים?',
       }).expect(201)
     ).body as ClassLessonView;
   /** With no model the lesson is the base text, and cannot be rewritten */
   const expectNoModel = async () => {
     const lesson = await create();
-    expect(lesson.source).toBe('base');
-    const refused = await post(`${lessons}/${lesson.id}/rewrite`, {
-      revision: 1,
-      duration: 10,
-      ageGroup: '10-12',
-    }).expect(503);
+    expect(lesson).toMatchObject({ source: 'base', requestApplied: false });
+    const refused = await post(`${lessons}/${lesson.id}/rewrite`, { revision: 1, request: null }).expect(503);
     expect(errorOf(refused).code).toBe('lesson_rewrite_unavailable');
   };
   const warnings = () => context.lines.filter(({ msg }) => msg === WARNING);

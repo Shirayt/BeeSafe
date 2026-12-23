@@ -93,7 +93,7 @@ export function classLessonsRepositoryContract(setUp: SetUp): void {
       expect(await lessons.find(a, 'not-an-id')).toBeNull();
     });
 
-    test('lists the lessons of one class and unit, the newest first, up to the limit', async () => {
+    test('lists the lessons of one class, unit and language, the newest first, up to the limit', async () => {
       const { lessons, a, b } = await fixture();
       const ids: string[] = [];
       for (let n = 0; n < 3; n += 1) {
@@ -102,12 +102,14 @@ export function classLessonsRepositoryContract(setUp: SetUp): void {
         await wait(5);
       }
       await lessons.create(newLesson(a, { unitId: 'bully' }));
+      const arabic = await lessons.create(newLesson(a, { lang: 'ar' }));
       await lessons.create(newLesson(b));
       const list = async (limit: number) =>
-        (await lessons.listByClassUnit(a, 'stranger', limit)).map(({ id }) => id);
+        (await lessons.listByClassUnit(a, 'stranger', 'he', limit)).map(({ id }) => id);
       expect(await list(10)).toEqual(ids);
       expect(await list(2)).toEqual(ids.slice(0, 2));
-      expect(await lessons.listByClassUnit(MISSING, 'stranger', 10)).toEqual([]);
+      expect(await lessons.listByClassUnit(a, 'stranger', 'ar', 10)).toEqual([arabic]);
+      expect(await lessons.listByClassUnit(MISSING, 'stranger', 'he', 10)).toEqual([]);
     });
 
     test('saveEdits saves the texts at the next revision, and keeps what was generated', async () => {
@@ -201,13 +203,13 @@ export function classLessonsRepositoryContract(setUp: SetUp): void {
         await expect(lessons.create(newLesson(a, each))).rejects.toThrow();
         await expect(lessons.replaceGenerated(a, created.id, 1, { ...adapted, ...each })).rejects.toThrow();
       }
-      expect(await lessons.listByClassUnit(a, 'stranger', 10)).toEqual([created]);
+      expect(await lessons.listByClassUnit(a, 'stranger', 'he', 10)).toEqual([created]);
     });
 
     test('a lesson of a class that does not exist is not saved', async () => {
       const { lessons } = await fixture();
       await expect(lessons.create(newLesson(MISSING))).rejects.toThrow();
-      expect(await lessons.listByClassUnit(MISSING, 'stranger', 10)).toEqual([]);
+      expect(await lessons.listByClassUnit(MISSING, 'stranger', 'he', 10)).toEqual([]);
     });
   });
 }

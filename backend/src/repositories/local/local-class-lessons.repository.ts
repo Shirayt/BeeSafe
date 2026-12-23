@@ -50,11 +50,16 @@ export class LocalClassLessonsRepository implements ClassLessonsRepository {
     );
   }
 
-  listByClassUnit(classId: string, unitId: string, limit: number): Promise<ClassLesson[]> {
+  listByClassUnit(
+    classId: string,
+    unitId: string,
+    lang: ClassLesson['lang'],
+    limit: number,
+  ): Promise<ClassLesson[]> {
     return this.#store.read(({ classLessons }) =>
       structuredClone(
         classLessons
-          .filter((lesson) => lesson.classId === classId && lesson.unitId === unitId)
+          .filter((lesson) => lesson.classId === classId && lesson.unitId === unitId && lesson.lang === lang)
           .sort(newestFirst)
           .slice(0, limit),
       ),
