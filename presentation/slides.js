@@ -103,39 +103,10 @@ window.DECK_SLIDES = (() => {
         (side, i) => `
         <section class="side side-${i} rise" ${rise(2 + i * 7)}>
           ${tag(side.audience)}
-          <dl>${each(side.rows, ([ask, answer], n) => `<div class="rise" ${rise(4 + i * 7 + n * 2)}><dt>${ask}</dt><dd>${answer}</dd></div>`)}</dl>
-        </section>`,
-      )}</div>
-      <div class="side-bee">${art.queenb('live')}</div>`,
-  };
-
-  const why = {
-    id: 'why',
-    html: (t) => `
-      <h2>${t.title}</h2>
-      <div class="sides">${each(
-        t.sides,
-        (side, i) => `
-        <section class="side side-${i} rise" ${rise(2 + i * 7)}>
-          <div class="side-icon">${art.hex()}${i ? art.games[1] : art.icons.shield}</div>
-          <h3>${side.name}</h3>
           <ul class="ticks">${each(side.points, (p, n) => `<li class="rise" ${rise(4 + i * 7 + n * 2)}>${p}</li>`)}</ul>
         </section>`,
       )}</div>
-      <div class="side-bee">${art.queenb('live')}</div>
-      <p class="punch rise" ${rise(18)}>${t.punch}</p>`,
-    async enter(root, ctx) {
-      const bee = root.querySelector('.side-bee');
-      const sides = [...root.querySelectorAll('.side')];
-      await ctx.wait(1500);
-      for (;;)
-        for (const side of sides) {
-          bee.style.left = `${side.parentNode.offsetLeft + side.offsetLeft + side.offsetWidth / 2}px`;
-          await ctx.wait(1000);
-          flash(side.querySelector('.side-icon'), 'fed');
-          await ctx.wait(3000);
-        }
-    },
+      <div class="side-bee">${art.queenb('live')}</div>`,
   };
 
   /** לחיצה על אחד מהרכיבים מסמנת אותו (on) ומכבה את האחרים. pick מקבל את המספר שלו */
@@ -176,15 +147,14 @@ window.DECK_SLIDES = (() => {
     html: (t) => `
       <h2>${t.title}</h2>
       <div class="helper">
-        ${each(t.cards, (c, i) => `<div class="guard guard-${i} rise" ${rise(4 + i * 3)}><div class="guard-icon">${art.hex()}${art.icons[c.icon]}</div><div><b>${c.name}</b><span>${c.text}</span></div></div>`)}
+        ${each(t.cards, (c, i) => `<div class="guard guard-${i} rise" ${rise(4 + i * 3)}><div class="guard-icon">${art.hex()}${art.icons[c.icon]}</div><b>${c.name}</b></div>`)}
         <div class="helper-bee pop" ${rise(1)}>
           <div class="helper-body">${art.queenb('live')}</div>
           <button type="button" class="helper-name" title="${t.nameHint}">${t.names[0]}</button>
           <div class="skins">${each(t.skins, (skin, i) => `<button type="button" class="${i ? '' : 'on'}" style="--skin:${skin.color}" aria-label="${skin.xp ?? 0} XP">${skin.xp ? `<small dir="ltr">${skin.xp} XP</small>` : ''}</button>`)}</div>
-          <p>${t.skinHint}</p>
         </div>
       </div>
-      <div class="class-view rise" ${rise(17)}>${tag('teachers')}<div><b>${t.teacher.name}</b><span>${t.teacher.text}</span></div><mark>${t.teacher.badge}</mark></div>
+      <div class="class-view rise" ${rise(17)}>${tag('teachers')}<b>${t.teacher.name}</b><mark>${t.teacher.badge}</mark></div>
       <p class="chat-status rise" ${rise(19)}>${t.status}</p>`,
     ready(root, t) {
       const body = root.querySelector('.helper-body');
@@ -216,7 +186,6 @@ window.DECK_SLIDES = (() => {
         <article class="engine rise" ${rise(5 + i * 2)}>
           <div class="engine-icon">${art.hex()}${art.games[i]}</div>
           <h3>${engine.game}</h3>
-          <div class="fixed"><b>${engine.rule}</b></div>
           <div class="story"><p>${t.units[0].stories[i]}</p></div>
         </article>`,
       )}</div>`,
@@ -285,10 +254,9 @@ window.DECK_SLIDES = (() => {
         <section class="flow rise" ${rise(2 + f * 5)}>
           <h3>${flow.name}</h3>
           <ol>${each(flow.steps, (step, i) => `<li class="${i === flow.ai ? 'ai' : ''}">${step}</li>`)}</ol>
-          <p>${flow.note}</p>
         </section>`,
       )}</div>
-      <div class="tools">${each(t.items, (item, i) => `<p class="rise" ${rise(13 + i * 2)}><b class="tech" dir="ltr">${item.tech}</b>${item.why}</p>`)}</div>`,
+      <div class="tools">${each(t.items, (tech, i) => `<b class="tech rise" ${rise(13 + i * 2)} dir="ltr">${tech}</b>`)}</div>`,
     async enter(root, ctx) {
       const flows = [...root.querySelectorAll('.flow')].map((flow) => [...flow.querySelectorAll('li')]);
       await ctx.wait(1800);
@@ -390,7 +358,6 @@ window.DECK_SLIDES = (() => {
     problem,
     teacher,
     product,
-    why,
     games,
     buddy,
     generic,

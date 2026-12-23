@@ -2204,7 +2204,7 @@ html[dir='ltr'] .bye .tagline {
   line-height: 1.2;
 }
 .s-product .sides {
-  top: 330px;
+  top: 390px;
 }
 .s-product .side {
   padding-block: 84px 60px;
@@ -2213,7 +2213,7 @@ html[dir='ltr'] .bye .tagline {
   gap: 40px;
 }
 .s-product .side-bee {
-  top: 210px;
+  top: 270px;
 }
 .slide.s-games .punch {
   bottom: 112px;
@@ -2238,9 +2238,6 @@ html[dir='ltr'] .bye .tagline {
   font-size: 39px;
   line-height: 1.35;
 }
-html[dir='ltr'] .s-why h2 {
-  font-size: 62px;
-}
 html[dir='ltr'] .ribbon {
   font-size: 34px;
 }
@@ -2253,4 +2250,93 @@ html[dir='ltr'] .flow li {
 
 .hurdles h3 {
   text-wrap: balance;
+}
+
+/* ---- עוד פחות מלל ---- */
+.s-product .side .ticks {
+  display: grid;
+  gap: 44px;
+  font:
+    600 48px/1.15 Fredoka,
+    sans-serif;
+}
+.helper .guard b {
+  flex: 1;
+  font-size: 46px;
+  line-height: 1.15;
+}
+.class-view > b {
+  flex: 1;
+}
+.s-generic .story {
+  flex: 1;
+  margin-block-start: 26px;
+}
+.s-generic .story p {
+  font-size: 42px;
+}
+.slide.s-generic .ribbon {
+  font-size: 38px;
+}
+.s-phone .topics {
+  justify-content: flex-start;
+  gap: 30px;
+}
+.s-phone .case {
+  top: 335px;
+}
+.s-phone .views {
+  top: 690px;
+}
+.s-phone .view {
+  block-size: 250px;
+}
+.s-phone .view ol {
+  display: flex;
+  gap: 48px;
+  margin-block-start: 26px;
+  padding: 0;
+  list-style: none;
+}
+.s-phone .view li {
+  position: relative;
+  flex: 1;
+  padding: 16px 10px 22px;
+  border-radius: 26px;
+  background: #fff;
+  font:
+    600 44px Fredoka,
+    sans-serif;
+  text-align: center;
+}
+.s-phone .view li + li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: -34px;
+  inline-size: 20px;
+  block-size: 26px;
+  margin-block-start: -13px;
+  background: var(--honey-deep);
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+html[dir='ltr'] .s-phone .view li + li::before {
+  transform: scaleX(-1);
+}
+.s-stack .flows {
+  top: 215px;
+  gap: 44px;
+}
+.s-stack .flow {
+  padding: 34px 44px 24px;
+}
+.s-stack .flow h3 {
+  font-size: 50px;
+}
+.s-stack .flow li {
+  block-size: 124px;
+}
+.s-stack .tools {
+  top: 868px;
+  justify-items: center;
 }
