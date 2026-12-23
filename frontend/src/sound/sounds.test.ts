@@ -3,24 +3,36 @@ import { createSounds } from './sounds.ts';
 
 /* A small fake of Web Audio: what the sounds ask it for */
 function fakeAudio() {
-  const started: number[] = [];
+  const started: string[] = [];
+  const param = () => ({ value: 0, setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() });
+  const node = () => ({ connect: <T>(next: T) => next });
   class FakeAudioContext {
     currentTime = 0;
+    sampleRate = 100;
     destination = {};
     createOscillator() {
       const oscillator = {
+        ...node(),
         type: '',
         frequency: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
-        connect: () => ({ connect: vi.fn() }),
         start: () => {
-          started.push(1);
+          started.push('tone');
         },
         stop: vi.fn(),
       };
       return oscillator;
     }
     createGain() {
-      return { gain: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() } };
+      return { ...node(), gain: param() };
+    }
+    createBiquadFilter() {
+      return { ...node(), type: '', Q: param(), frequency: param() };
+    }
+    createBuffer(_channels: number, length: number) {
+      return { getChannelData: () => new Float32Array(length) };
+    }
+    createBufferSource() {
+      return { ...node(), buffer: null, start: () => started.push('noise') };
     }
   }
   vi.stubGlobal('AudioContext', FakeAudioContext);
@@ -40,6 +52,16 @@ test('a sound plays, and a muted one does not', () => {
   expect(started).toHaveLength(1);
 });
 
+test('the splat is a burst of noise over a low thump, and a muted one is silent', () => {
+  const started = fakeAudio();
+  const sounds = createSounds();
+  sounds.splat();
+  expect(started.sort()).toEqual(['noise', 'tone']);
+  sounds.setMuted(true);
+  sounds.splat();
+  expect(started).toHaveLength(2);
+});
+
 test('a melody plays its notes one after another', () => {
   vi.useFakeTimers();
   const played: number[] = [];
@@ -54,5 +76,6 @@ test('without audio in the browser the page goes on in silence', () => {
   vi.stubGlobal('AudioContext', undefined);
   expect(() => {
     createSounds().tone(440, 0.2);
+    createSounds().splat();
   }).not.toThrow();
 });

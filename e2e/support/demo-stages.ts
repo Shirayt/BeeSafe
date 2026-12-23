@@ -62,9 +62,6 @@ export async function playSwarm(page: Page) {
   const start = page.getByRole('button', { name: 'לעוף עם QueenB' });
   await untilShown(page, start);
   await start.click();
-  const ready = page.getByRole('dialog', { name: 'מוכנה?' });
-  await untilShown(page, ready);
-  await ready.getByRole('button', { name: 'לעוף!' }).click();
   await page.clock.runFor(81_000);
   await expect(page.locator('#honeyBtn')).toBeHidden();
   const friend = await friendSpot(page);

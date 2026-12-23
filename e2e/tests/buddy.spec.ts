@@ -113,8 +113,6 @@ test('the closet: her chat says where she is, with the closet’s questions', as
 test('stage 4 on a desktop: she floats, and pressing her pauses the flight', async ({ page, request }) => {
   const bee = await openPage(page, request, '/units/stranger/stages/4');
   await page.getByRole('button', { name: 'לעוף עם QueenB' }).click();
-  const ready = page.getByRole('dialog', { name: 'מוכנה?' });
-  await ready.getByRole('button', { name: 'לעוף!' }).click();
   await expect(page.locator('body.playing')).toHaveCount(1);
   await bee.click();
   await expect(page.getByRole('dialog', { name: 'הפסקה' })).toBeVisible();

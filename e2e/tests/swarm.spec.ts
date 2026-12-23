@@ -5,7 +5,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { newPlayer } from '../support/player.ts';
 import { friendSpot, untilShown } from '../support/swarm.ts';
 
-/** The basic level's time to collect, and a little more */
+/** The time to collect, and a little more */
 const COLLECT_MS = 81_000;
 
 /** A new player who has chosen their bee, on a paused clock with fixed chance */
@@ -20,17 +20,13 @@ async function setUp(page: Page, request: APIRequestContext) {
   return player;
 }
 
-/** From the brief to "fly!", in the basic level */
+/** From the brief to the flight */
 async function fly(page: Page) {
   await page.goto('/units/stranger/stages/4');
   const start = page.getByRole('button', { name: 'לעוף עם QueenB' });
   await untilShown(page, start);
   await start.click();
-  const ready = page.getByRole('dialog', { name: 'מוכנה?' });
-  await untilShown(page, ready);
-  await expect(ready.getByRole('button', { name: 'לעוף!' })).toBeFocused();
-  await ready.getByRole('button', { name: 'לעוף!' }).click();
-  await expect(ready).toBeHidden();
+  await expect(page.locator('#arena')).toBeVisible();
 }
 
 test('stage 4: the time runs out, QueenB flies to the friend, the score is saved, and the certificate is next', async ({

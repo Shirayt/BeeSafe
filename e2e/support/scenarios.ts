@@ -177,25 +177,26 @@ const STAGE_4 = {
    software, by several workers) can take more than a second between the two */
 const CLOCK_START = new Date('2026-12-01T10:00:00Z');
 const CLOCK_PAUSED = new Date('2026-12-01T10:00:05Z');
-/* Both pages say "fly!" at this moment of their clock, so the same frames follow */
+/* Both pages start at this moment of their clock, so the same frames follow */
 const FLY_AT_MS = 5000;
 /* QueenB's pictures are made from SVG, which the browser decodes on its own time, not the page's clock */
 const PICTURES_MS = 400;
 
-/** The arena of stage 4 behind its "ready?" card, in the basic level, at FLY_AT_MS of the page's clock */
-async function openArena(page: Page) {
-  await untilShown(page, page.locator('#brief .qbb svg'));
-  await page.locator('#go').click();
-  await untilShown(page, page.locator('.over .card'));
+/** The brief of stage 4 at FLY_AT_MS of the page's clock, with its demo drawn */
+async function swarmBrief(page: Page) {
+  await untilShown(page, page.locator('#brief .brief-bee svg'));
+  await page.clock.runFor(100);
   await page.waitForTimeout(PICTURES_MS);
   const now = await page.evaluate(() => performance.now());
   await page.clock.runFor(Math.max(0, Math.round(FLY_AT_MS - now)));
 }
 
-/** "Fly!", and `ms` of the game */
+/** From the brief to the flight, and `ms` of the game */
 async function fly(page: Page, ms: number) {
-  await openArena(page);
-  await page.locator('.over .btn').click();
+  await swarmBrief(page);
+  await page.locator('#go').click();
+  /* The arena asks for pictures of its own size */
+  await page.waitForTimeout(PICTURES_MS);
   await page.clock.runFor(ms);
 }
 
@@ -459,25 +460,23 @@ export const SCENARIOS: Scenario[] = [
     act: (page) => playKingdom(page, 3, 2500),
     ready: (page) => page.locator('#bossbar'),
   },
-  { name: 'stage-4-brief', ...STAGE_4, ready: (page) => page.locator('#brief .qbb svg') },
+  {
+    name: 'stage-4-brief',
+    ...STAGE_4,
+    frames: true,
+    act: swarmBrief,
+    ready: (page) => page.locator('#brief .brief-bee svg'),
+  },
   {
     name: 'stage-4-dark',
     ...STAGE_4,
-    act: async (page) => {
-      await page.locator('#brief .qbb svg').waitFor();
-      await page.locator('#themeBtn').click();
-    },
-    ready: (page) => page.locator('#brief .qbb svg'),
-  },
-  {
-    name: 'stage-4-ready',
-    ...STAGE_4,
     frames: true,
     act: async (page) => {
-      await openArena(page);
+      await swarmBrief(page);
+      await page.locator('#themeBtn').click();
       await page.clock.runFor(100);
     },
-    ready: (page) => page.locator('.over .card'),
+    ready: (page) => page.locator('#brief .brief-bee svg'),
   },
   {
     name: 'stage-4-flight',

@@ -7,17 +7,17 @@ import { usePageStyles } from '../../../hooks/use-page-styles.ts';
 import { useStageProgress } from '../../../hooks/use-stage-progress.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
 import { useBuddyListener, useFlying } from '../../../queenb/buddy/use-buddy.ts';
+import { QueenB } from '../../../queenb/QueenB.tsx';
 import { useBee } from '../../../queenb/use-bee.ts';
 import { useSound } from '../../../sound/sound-context.ts';
 import { GameCard } from '../kit/GameCard.tsx';
-import { LevelButtons, type Level } from '../kit/LevelButtons.tsx';
-import { QueenBOpening } from '../kit/QueenBLines.tsx';
 import { stageSheets } from '../kit/stage-sheets.ts';
 import { UnlockDialog } from '../kit/UnlockDialog.tsx';
 import { useStageXp } from '../kit/use-stage-xp.ts';
 import type { StagePageProps } from '../stage-page-props.ts';
 import { Feedback, type FeedbackLine } from './Feedback.tsx';
 import { Garden } from './Garden.tsx';
+import { HowToPlay } from './HowToPlay.tsx';
 import { measureText } from './measure-text.ts';
 import { prefersReducedMotion } from '../kit/reduced-motion.ts';
 import { SpriteSheet } from './SpriteSheet.tsx';
@@ -26,7 +26,7 @@ import page from './swarm.css?inline';
 import { SwarmArena } from './SwarmArena.tsx';
 import type { Sprites } from './swarm-draw.ts';
 import { SwarmEnd } from './SwarmEnd.tsx';
-import { bloomsOpen, collectXp, LEVELS, SwarmGame, type SwarmEvent, type SwarmResult } from './swarm-game.ts';
+import { bloomsOpen, collectXp, RULES, SwarmGame, type SwarmEvent, type SwarmResult } from './swarm-game.ts';
 import { useThemeSwitch } from '../../../hooks/use-theme-switch.ts';
 
 const SHEETS = stageSheets(page);
@@ -35,6 +35,8 @@ const SHEETS = stageSheets(page);
 const LINE_MS = 4800;
 const FRIEND_LINE_MS = 6000;
 const CONFETTI = 60;
+/** The splat is heard first, then the sound of a right answer */
+const SPLAT_LEAD_MS = 110;
 
 type Phase = 'brief' | 'game' | 'end';
 
@@ -76,9 +78,8 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
   const { saveXp, unlocked, closeUnlocked } = useStageProgress(unit.id, stage);
 
   const [phase, setPhase] = useState<Phase>('brief');
-  const [level, setLevel] = useState<Level>('easy');
   const [game, setGame] = useState<SwarmGame | null>(null);
-  const [card, setCard] = useState<'ready' | 'pause' | null>(null);
+  const [paused, setPaused] = useState(false);
   const [hud, setHud] = useState<Hud | null>(null);
   const [collected, setCollected] = useState(0);
   const [line, setLine] = useState<FeedbackLine | null>(null);
@@ -116,7 +117,7 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
     saveXp(setXp(ended.xp));
     setResult(ended);
     setGame(null);
-    setCard(null);
+    setPaused(false);
     setPhase('end');
     melody([523, 659, 784, 1046], 130, 0.25);
     throwConfetti({ count: CONFETTI });
@@ -142,7 +143,8 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
       case 'honeyLanded':
         if (event.right) {
           say('good', t('swarm.feedback.rightAvoid', { text: event.action.text }), event.action.why);
-          goodSound();
+          sound.splat();
+          setTimeout(goodSound, SPLAT_LEAD_MS);
         } else {
           say('bad', t('swarm.feedback.actuallyHelps', { text: event.action.text }), event.action.why);
           badSound();
@@ -181,7 +183,7 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
   });
 
   const start = () => {
-    const next = new SwarmGame(squad, LEVELS[level], {
+    const next = new SwarmGame(squad, RULES, {
       measure: measureText,
       reducedMotion: prefersReducedMotion,
       onEvent: (event) => {
@@ -194,28 +196,27 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
     setCollected(0);
     setLine(null);
     setResult(null);
-    setCard('ready');
+    setPaused(false);
     setPhase('game');
+    /* The game begins at once: its first bubble comes a moment later, away from QueenB */
+    next.go();
+    tap();
   };
 
-  /* A new game: the arena comes into view */
+  /* A new game: the arena comes into view, and the focus moves to it from the button that started it */
   useEffect(() => {
     if (!game) return;
+    gameRef.current?.focus({ preventScroll: true });
     const top = gameRef.current?.getBoundingClientRect().top ?? 0;
     window.scrollTo({ top: top + window.scrollY - 8, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }, [game]);
 
-  const fly = () => {
-    game?.go();
-    setCard(null);
-    tap();
-  };
   const pause = () => {
-    if (game?.pause()) setCard('pause');
+    if (game?.pause()) setPaused(true);
   };
   const resume = () => {
     game?.resume();
-    setCard(null);
+    setPaused(false);
   };
   const togglePause = () => {
     if (game?.state === 'play') pause();
@@ -223,7 +224,7 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
   };
 
   /* While she flies, the bee is out of the way on a narrow screen; pressing the bee pauses the game */
-  useFlying(phase === 'game' && card === null);
+  useFlying(phase === 'game' && !paused);
   useBuddyListener((event) => {
     if (event.type === 'engaged') pause();
   });
@@ -245,38 +246,16 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
         {phase === 'brief' && (
           <div className="brief-scene" id="briefScene">
             <section className="brief box" id="brief">
-              <QueenBOpening stage={stage} />
-              <span className="tag" {...lang}>
-                {content.brief.tag}
-              </span>
-              <h2 {...lang}>{content.brief.title}</h2>
+              <div className="brief-top">
+                <span className="brief-bee">
+                  <QueenB look={look} expression="happy" />
+                </span>
+                <h2 {...lang}>{content.title}</h2>
+              </div>
               <p id="scen" {...actionsLang}>
                 {squad.scenario}
               </p>
-              <p {...lang}>{content.brief.text}</p>
-              <div className="parts" {...lang}>
-                {(['a', 'b'] as const).map((part, i) => {
-                  const howToPlay = plan.howToPlay[i];
-                  return (
-                    <div key={part} className={part} id={`part${part.toUpperCase()}`}>
-                      <b>{friendText(howToPlay?.title ?? '')}</b>
-                      {friendText(howToPlay?.text ?? '')}
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="keys">{t('swarm.brief.keys')}</p>
-              <LevelButtons
-                level={level}
-                onChange={(picked) => {
-                  setLevel(picked);
-                  tap();
-                }}
-                hints={{
-                  easy: t('swarm.brief.easy', { seconds: LEVELS.easy.seconds }),
-                  hard: t('swarm.brief.hard'),
-                }}
-              />
+              <HowToPlay sprites={sprites} dark={theme.dark} onSpriteWidth={setSpriteWidth} />
               <button type="button" className="btn" id="go" onClick={start}>
                 {t('swarm.brief.start')}
               </button>
@@ -285,7 +264,7 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
         )}
 
         {phase === 'game' && game && hud && (
-          <section className="game on" id="game" ref={gameRef}>
+          <section className="game on" id="game" ref={gameRef} tabIndex={-1}>
             <div className="screen" id="screen">
               <Garden open={bloomsOpen(collected, squad.helpful.length)} />
               <SwarmArena
@@ -323,23 +302,23 @@ export function SwarmPage({ unit, stage, swarm }: StagePageProps) {
                   id="honeyBtn"
                   aria-label={t('swarm.game.honeyLabel')}
                   hidden={!hud.collecting}
-                  onClick={() => {
-                    game.shootHoney();
+                  /* On the press, not on the click: a second finger sends no click while the first one steers */
+                  onPointerDown={(event) => {
+                    if (event.button === 0) game.shootHoney();
+                  }}
+                  /* Only from the keyboard or a screen reader: a pointer's click already shot when it was pressed */
+                  onClick={(event) => {
+                    if (event.detail === 0) game.shootHoney();
                   }}
                 >
-                  <span>{t('swarm.game.honey')}</span> ✦
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C9 7 5.5 10.5 5.5 15a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2Z" />
+                  </svg>
+                  <span>{t('swarm.game.honey')}</span>
                 </button>
               </div>
               <Feedback line={line} />
-              {card === 'ready' && (
-                <GameCard title={t('swarm.ready.title')}>
-                  <p>{t('swarm.ready.text')}</p>
-                  <button type="button" className="btn" onClick={fly}>
-                    {t('swarm.ready.go')}
-                  </button>
-                </GameCard>
-              )}
-              {card === 'pause' && (
+              {paused && (
                 <GameCard title={t('swarm.pause.title')}>
                   <p>{t('swarm.pause.text')}</p>
                   <button type="button" className="btn" onClick={resume}>

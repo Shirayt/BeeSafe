@@ -910,3 +910,17 @@ body {
   --creature: #e0413c;
   --creature-ink: light-dark(#2d2545, #75689f); /* lighter in dark mode, to be seen on the night sky */
 }
+
+/* ---- The bee squad's honey (pages/stage/swarm/honey-draw.ts): the drop QueenB throws and its splash ----
+   Fluid honey, seen through a little. It is as bright in dark mode; only the sparks change, to be seen on the page */
+:root {
+  --honey-fluid-light: rgba(255, 214, 82, 0.88);
+  --honey-fluid-body: rgba(247, 163, 12, 0.86);
+  --honey-fluid-amber: rgba(194, 92, 4, 0.92);
+  --honey-fluid-rim: rgba(142, 66, 2, 0.6);
+  --honey-fluid-shine: rgba(255, 253, 242, 0.95);
+  --honey-fluid-glow: rgba(255, 220, 104, 0.7);
+  --honey-fluid-shadow: rgba(80, 45, 0, 0.2);
+  --honey-fluid-spark: light-dark(#e2a224, #ffe27c);
+  --honey-fluid-clear: rgba(247, 163, 12, 0); /* the body's colour with no alpha: the end of the trail */
+}

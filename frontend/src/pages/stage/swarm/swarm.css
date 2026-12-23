@@ -111,28 +111,26 @@ body {
 }
 /* ---- The brief: the phone investigation's, with this game's own words ---- */
 .brief-scene {
-  margin: 3vh auto 0;
+  margin: 0 auto;
 }
 .brief {
   max-width: 560px;
   margin: 0 auto;
-  padding: clamp(20px, 3.5vw, 32px);
+  padding: clamp(16px, 2.5vw, 24px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
-.brief .qbb {
-  margin: 0;
+/* QueenB and the game's name */
+.brief-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
-.brief .tag {
-  align-self: flex-start;
-  background: var(--honey-soft);
-  color: light-dark(var(--deep), var(--honey));
-  border: 1px solid var(--honey-line);
-  border-radius: 99px;
-  padding: 2px 12px;
-  font-size: 13px;
-  font-weight: 700;
+.brief-bee {
+  width: 72px;
+  flex: none;
 }
 .brief h2 {
   margin: 0;
@@ -142,7 +140,7 @@ body {
 .brief p {
   margin: 0;
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 /* The story: the phone investigation's message card */
 .brief #scen {
@@ -151,66 +149,111 @@ body {
   border-radius: 18px;
   padding: 12px 16px;
 }
-/* How to play: the phone investigation's mission, its parts as its steps */
-.parts {
+/* How to play: the demo in a small arena, and under it the controls of its two actions. The one the demo shows now is
+   marked */
+.how {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 12px;
+  padding: 10px 12px 12px;
   background: var(--surface-warm);
   border: 1px solid var(--honey-line);
   border-radius: 18px;
 }
-.parts div {
-  background: var(--surface);
-  border: 1px solid var(--honey-line);
-  border-radius: 12px;
-  padding: 10px 12px;
-  color: var(--ink);
-  font-size: 15px;
-  text-align: start;
-}
-.parts b {
-  font-family: Fredoka, Rubik, sans-serif;
-  font-weight: 600;
+.how h3 {
+  margin: 0;
   font-size: 18px;
-  display: block;
+  line-height: 1.3;
   color: var(--game-honey-ink);
 }
-.keys {
-  font-size: 14px;
-  color: var(--soft);
-}
-.diff {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.diff button {
-  flex: 1 1 150px;
-  text-align: start;
+.how .how-demo {
   border: 1px solid var(--honey-line);
   border-radius: 14px;
-  padding: 10px 14px;
+  box-shadow: none;
+}
+.how-demo canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.how-demo .blooms {
+  display: none;
+}
+.how-keys {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.how-keys li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: var(--shadow-1);
-  min-height: 48px;
-  transition: background-color 0.12s;
-}
-.diff button:hover {
-  background: var(--honey-soft);
-}
-.diff button[aria-pressed='true'] {
-  background: var(--honey);
-  color: var(--deep);
-  border-color: var(--honey-deep);
-  box-shadow: 0 2px 0 var(--honey-deep);
-}
-.diff small {
-  display: block;
+  border: 1px solid var(--honey-line);
+  border-radius: 12px;
   font-size: 13px;
-  opacity: 0.85;
+  line-height: 1.35;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.how-keys li[data-on='true'] {
+  background: var(--honey-soft);
+  border-color: var(--honey-deep);
+}
+.how-keys b {
+  display: block;
+  font-size: 15px;
+}
+.how-keys li > svg {
+  flex: none;
+  width: 56px;
+  height: 38px;
+}
+.how-keys .key {
+  fill: var(--surface);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.how-keys .mark {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The honey button, as in the game, and the space key */
+.how-honey {
+  flex: none;
+  width: 56px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+.how-honey svg {
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: #fbc63f;
+  color: #342312;
+  box-shadow: 0 2px 0 #634318;
+}
+.how-honey kbd {
+  width: 100%;
+  text-align: center;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  background: var(--surface);
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
 }
 /* Its start button: as wide as the card, as the phone investigation's */
 .brief #go {
@@ -219,9 +262,33 @@ body {
   border-radius: 16px;
   box-shadow: 0 4px 0 var(--honey-deep);
 }
+/* On a phone each control is a column, its picture over its words, and everything is a little tighter */
 @media (max-width: 560px) {
-  .parts {
-    grid-template-columns: minmax(0, 1fr);
+  .brief {
+    gap: 10px;
+    padding: 12px 14px 16px;
+  }
+  .brief-bee {
+    width: 54px;
+  }
+  .brief #scen {
+    padding: 8px 12px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .how {
+    gap: 6px;
+    padding: 8px;
+  }
+  .how-keys b {
+    font-size: 14px;
+  }
+  .how-keys li {
+    flex-direction: column;
+    justify-content: flex-start;
+    text-align: center;
+    gap: 6px;
+    padding: 8px 4px;
   }
 }
 
@@ -232,6 +299,10 @@ body {
 }
 .game.on {
   display: flex;
+}
+/* It gets the focus when the game starts, only so that the keyboard goes on from there */
+.game:focus {
+  outline: none;
 }
 /* the arena fills the frame: full width, and as tall as the window allows */
 .screen {
@@ -278,11 +349,20 @@ body {
 .garden .leaf {
   fill: var(--leaf);
 }
-.garden .cloud {
+/* Placed by their middle; they keep their shape whatever the arena's */
+.sky {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.sky.cloud {
+  width: clamp(64px, 11%, 124px);
   fill: light-dark(#fff, #a59bcb);
   opacity: 0.35;
 }
-.garden .sparkle {
+.sky.sparkle {
+  width: 22px;
+  height: 22px;
   fill: light-dark(#f6c85f, #d4c5ff);
   opacity: 0.5;
 }
@@ -364,6 +444,10 @@ body {
 }
 .hud .shoot {
   pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  touch-action: manipulation;
   min-height: 44px;
   padding: 3px 12px;
   border: 0;
@@ -373,8 +457,58 @@ body {
   font-weight: 800;
   box-shadow: 0 4px 0 #634318;
 }
+.hud .shoot svg {
+  width: 16px;
+  height: 16px;
+}
+.hud .shoot:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #634318;
+}
 .hud .shoot[hidden] {
   display: none;
+}
+/* On a phone or a tablet the honey is under the thumb, in the strip at the bottom that bubbles never enter
+   (SwarmGame.bottom: 64 px, or 96 on a phone), and the feedback line moves beside it. The same corner in every
+   language, as the action button of touch games */
+@media (max-width: 560px), (pointer: coarse) {
+  .screen {
+    --shoot-size: 50px;
+    --shoot-gap: 7px;
+  }
+  .hud {
+    bottom: 0;
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+  .hud .shoot {
+    position: absolute;
+    right: 0; /* כיוון קבוע */
+    bottom: var(--shoot-gap);
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    width: var(--shoot-size);
+    height: var(--shoot-size);
+    padding: 0;
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  .screen:has(.shoot:not([hidden])) .fb {
+    left: calc((100% - var(--shoot-size) - 10px) / 2); /* כיוון קבוע */
+    max-width: min(560px, calc(100% - var(--shoot-size) - 26px));
+  }
+}
+@media (max-width: 560px) {
+  .screen {
+    --shoot-size: 64px;
+    --shoot-gap: 14px;
+  }
+  .hud .shoot svg {
+    width: 24px;
+    height: 24px;
+  }
 }
 @media (max-width: 380px) {
   .hud {
@@ -385,8 +519,24 @@ body {
     padding: 2px 6px;
     font-size: 13px;
   }
-  .hud .shoot {
-    padding-inline: 8px;
+}
+/* A computer with no touch screen: the space key shoots, so there is no honey button, in the game or in its controls in
+   the brief. A laptop with a touch screen keeps it */
+.no-touch {
+  display: none;
+}
+@media not all and (any-pointer: coarse) {
+  .hud .shoot,
+  .how-honey svg,
+  .with-touch {
+    display: none;
+  }
+  .no-touch {
+    display: inline;
+  }
+  .screen:has(.shoot:not([hidden])) .fb {
+    left: 50%; /* כיוון קבוע */
+    max-width: min(560px, 94%);
   }
 }
 /* feedback line: HTML (sharp, readable, announced by screen readers). Two lines: what you touched + why */
@@ -425,6 +575,14 @@ body {
 }
 .fb.bad b {
   color: light-dark(#b23a0e, #ffb4a2);
+}
+/* Beside the honey button it is narrower, so it is also more compact, to stay in the strip under the bubbles */
+@media (max-width: 560px) {
+  .fb {
+    padding: 5px 12px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
 }
 @keyframes fbIn {
   from {

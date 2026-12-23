@@ -121,8 +121,8 @@ export function gameFacts(
       const who = friend ? `${friend}, a friend in trouble` : 'a friend in trouble';
       return [
         `QueenB flies with a swarm to help ${who}. Speech bubbles float by, each with an action; all look alike, so the student reads first.`,
-        `Touching a bubble that helps brings more bees to the swarm. A bubble that does not help: get close and shoot honey at it ("${t.swarm.honey}" button or space); touching it makes bees leave. A frame marks the nearest bubble.`,
-        `Controls: mouse or finger steer QueenB, keyboard arrows or WASD, P to pause. Easy level: slow bubbles, fewer unhelpful ones, 80 seconds. Hard level: fast bubbles, more unhelpful ones, 60 seconds.`,
+        `Touching a bubble that helps brings more bees to the swarm. A bubble that does not help: get close and shoot honey at it (space on a computer, the "${t.swarm.honey}" button on a touch screen); touching it makes bees leave. A frame marks the nearest bubble.`,
+        `Controls: mouse or finger steer QueenB, keyboard arrows or WASD, P to pause. The game lasts 80 seconds, with no levels to choose from.`,
         `When the time is over, QueenB flies to the friend with the swarm: the bigger it is, the stronger the circle around them. The end rates it with honey jars.`,
         `Why: helping is teamwork, and those around someone in trouble can help. That is what the stage teaches: the role of the people around.`,
       ];
