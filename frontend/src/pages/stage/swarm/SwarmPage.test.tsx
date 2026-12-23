@@ -273,6 +273,7 @@ test('a unit in the template plays its own friend, actions and lesson', async ()
   const end = document.querySelector<HTMLElement>('#end');
   expect(end?.querySelector('.key')).toHaveTextContent('שיעור על עזרה');
   expect(end?.querySelector('#lMore')).toHaveTextContent('לעזור');
+  expect(end?.querySelector('#lGood')).toBeNull();
 });
 
 test('"how to play" pauses the flight, and the pause stays when it closes, also with Escape', async () => {

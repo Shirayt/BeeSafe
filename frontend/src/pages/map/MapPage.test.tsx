@@ -227,12 +227,12 @@ test('the way to QueenB’s closet is in the header, and says “new!” when it
   expect(link.closest('header')).not.toBeNull();
 });
 
-test('QueenB’s house says how many special items are open, and “new!” when more opened since the last look', async () => {
+test('QueenB’s house is “my closet”, with the XP, and says “new!” when more items opened since the last look', async () => {
   mockStudentApi({ player: { beeChosen: true, closetSeen: 0 }, scores: [score('stranger', 1, 30)] });
   renderApp('/');
-  const house = await screen.findByRole('link', { name: /^הארון של QueenB ?חדש!/ });
+  const house = await screen.findByRole('link', { name: /^הארון שלי ?חדש!/ });
   expect(house).toHaveClass('house');
-  expect(house).toHaveTextContent('2 מתוך 68 פריטים מיוחדים נפתחו · הבא ב־35 XP');
+  expect(house).not.toHaveTextContent('פריטים מיוחדים');
   expect(house).toHaveTextContent('30 XP');
   expect(house).toHaveAttribute('href', '/closet');
 });
