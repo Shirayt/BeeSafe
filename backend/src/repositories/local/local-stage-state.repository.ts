@@ -17,6 +17,14 @@ export class LocalStageStateRepository implements StageStateRepository {
     this.#options = options;
   }
 
+  async listByPlayers(playerIds: readonly string[]): Promise<StageState[]> {
+    const wanted = new Set(playerIds);
+    const states = await this.#store.read((data) =>
+      data.stageState.filter((state) => wanted.has(state.playerId)),
+    );
+    return structuredClone(states);
+  }
+
   async find(key: StageStateId): Promise<StageState | null> {
     const state = await this.#store.read((data) => data.stageState.find(isState(key)));
     return state ? structuredClone(state) : null;

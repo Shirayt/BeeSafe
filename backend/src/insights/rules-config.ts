@@ -12,3 +12,9 @@ export const CLASS_RULES = {
   clearGap: 0.25,
   maxSecondary: 2,
 } as const;
+
+/** After this many days without progress, a student who still visits is stalled; without a visit too, inactive */
+export const STALL_DAYS = 7;
+
+/** The worlds of stage 2. All of them cleared and no score means the student did not open the stage's summary */
+export const WORLDS_TOTAL = 4;
