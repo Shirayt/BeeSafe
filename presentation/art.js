@@ -72,6 +72,9 @@ window.DECK_ART = (() => {
       '<path d="M8 9h16c3 2.5 4 5 4 9 0 7-3 11-6 11H10c-3 0-6-4-6-11 0-4 1-6.5 4-9z"/><rect x="7" y="3" width="18" height="6" rx="2.5"/><path d="M16 13.5l4.3 2.5v5L16 23.5 11.700 21v-5z"/>',
     ),
   ];
+  /* הלוגו של האתר, כמו ב-BeeSafeLogo.tsx */
+  const logo = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="bslogo"><path d="M60 18C89 18 103 42 103 68C103 94 85 107 60 107C35 107 17 94 17 68C17 42 31 18 60 18Z" /></clipPath></defs><g fill="#FFF8DC" fill-opacity=".9" stroke="#9CC9E8" stroke-width="1.6"><ellipse cx="24" cy="36" rx="19" ry="12" transform="rotate(-32 24 36)" /><ellipse cx="21" cy="54" rx="12" ry="7.5" transform="rotate(-12 21 54)" /><ellipse cx="96" cy="36" rx="19" ry="12" transform="rotate(32 96 36)" /><ellipse cx="99" cy="54" rx="12" ry="7.5" transform="rotate(12 99 54)" /></g><path d="M50 23Q45 12 38 8M70 23Q75 12 82 8" stroke="#2D2545" stroke-width="2.8" stroke-linecap="round" fill="none" /><g fill="#C98F00" stroke="#2D2545" stroke-width="1.6"><circle cx="38" cy="8" r="5" /><circle cx="82" cy="8" r="5" /></g><g fill="#FFD23F"><ellipse cx="20" cy="76" rx="7" ry="11" transform="rotate(20 20 76)" /><ellipse cx="100" cy="76" rx="7" ry="11" transform="rotate(-20 100 76)" /></g><g fill="#2D2545" opacity=".7"><ellipse cx="46" cy="106" rx="9" ry="5" /><ellipse cx="74" cy="106" rx="9" ry="5" /></g><path d="M60 18C89 18 103 42 103 68C103 94 85 107 60 107C35 107 17 94 17 68C17 42 31 18 60 18Z" fill="#FFD23F" /><g clip-path="url(#bslogo)" fill="#2D2545" opacity=".88"><rect y="84" width="120" height="8" rx="2" /><rect y="98" width="120" height="8" rx="2" /></g><path d="M60 18C89 18 103 42 103 68C103 94 85 107 60 107C35 107 17 94 17 68C17 42 31 18 60 18Z" fill="none" stroke="#C98F00" stroke-width="1.5" opacity=".5" /><path d="M38 30C44 24 52 22 58 22" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5" fill="none" /><g fill="#FF8FAB" opacity=".55"><ellipse cx="35" cy="67" rx="6" ry="3.6" /><ellipse cx="85" cy="67" rx="6" ry="3.6" /></g><g fill="#2D2545"><ellipse cx="46" cy="55" rx="5.2" ry="6.5" /><ellipse cx="74" cy="55" rx="5.2" ry="6.5" /></g><g fill="#fff"><circle cx="47.6" cy="52.8" r="1.8" /><circle cx="75.6" cy="52.8" r="1.8" /></g><path d="M54 70Q60 75.5 66 70" stroke="#2D2545" stroke-width="3" stroke-linecap="round" fill="none" /></svg>`;
+
   const icons = {
     wrench: line(
       '<path d="M27 8.500a7 7 0 0 1-9.500 8L9 25a3 3 0 0 1-4.300-4.200l8.700-8.500a7 7 0 0 1 8.500-9.200L18 7l1 5 5 1z"/>',
@@ -135,5 +138,5 @@ window.DECK_ART = (() => {
     ),
   };
 
-  return { queenb, hive, hex, drop, drip, cloud, games, icons };
+  return { queenb, hive, hex, drop, drip, cloud, games, icons, logo };
 })();

@@ -604,29 +604,6 @@ svg {
 .col-main h2 {
   position: static;
 }
-.turns {
-  display: flex;
-  gap: 30px;
-  margin-block: 130px 130px;
-}
-.turns li {
-  flex: 1;
-  padding: 96px 10px;
-  border-radius: 34px;
-  text-align: center;
-  font:
-    700 58px Fredoka,
-    sans-serif;
-  background: #fff;
-  box-shadow: var(--shadow);
-}
-.turn-1 {
-  background: var(--honey-soft) !important;
-}
-.turn-2 {
-  background: var(--no-bg) !important;
-  color: var(--no);
-}
 .phone {
   left: 110px;
   top: 90px;
@@ -1650,13 +1627,6 @@ button.game {
     600 32px Fredoka,
     sans-serif;
 }
-.chat-status {
-  inset-inline: 90px;
-  top: 926px;
-  text-align: center;
-  font-size: 32px;
-  color: var(--soft);
-}
 
 /* ---- המחולל: שלושה צעדים, ולומדות בלחיצה ---- */
 .topics button {
@@ -1695,9 +1665,6 @@ button.game {
 }
 
 /* ---- תיק החקירה מבפנים ---- */
-.s-phone .topics {
-  top: 190px;
-}
 .case {
   inset-inline: 90px;
   top: 305px;
@@ -2124,15 +2091,6 @@ html[dir='ltr'] .bye .tagline {
 }
 
 /* פחות מלל: מקום גדול יותר למה שנשאר */
-.s-problem .turns {
-  margin-block: 210px 0;
-}
-.s-problem .turns li {
-  display: grid;
-  place-items: center;
-  block-size: 330px;
-  padding: 20px;
-}
 .s-teacher .hurdles {
   top: 420px;
 }
@@ -2156,20 +2114,8 @@ html[dir='ltr'] .bye .tagline {
 .s-product .side-bee {
   top: 270px;
 }
-.slide.s-games .punch {
-  bottom: 112px;
-  left: 50%;
-  translate: -50% 0;
-}
 .s-generic .fixed {
   padding-block: 10px 24px;
-}
-.s-phone .views {
-  top: 625px;
-}
-.s-phone .view {
-  block-size: 340px;
-  padding: 30px 48px;
 }
 .s-phone .view h3 {
   font-size: 46px;
@@ -2212,19 +2158,6 @@ html[dir='ltr'] .flow li {
 }
 .s-generic .story p {
   font-size: 42px;
-}
-.s-phone .topics {
-  justify-content: flex-start;
-  gap: 30px;
-}
-.s-phone .case {
-  top: 335px;
-}
-.s-phone .views {
-  top: 690px;
-}
-.s-phone .view {
-  block-size: 250px;
 }
 .s-phone .view ol {
   display: flex;
@@ -2286,34 +2219,75 @@ html[dir='ltr'] .s-phone .view li + li::before {
   block-size: 510px;
 }
 
-/* ---- הייחודיות: משפט אחד גדול ---- */
-.edge {
-  inset-inline-start: 90px;
-  top: 285px;
-  inline-size: 1080px;
+/* ---- הלוח והדבורים משמאל, הנקודות מימין, בשתי השפות ---- */
+.s-problem .class {
+  inset-inline: auto;
+  left: 190px;
+  top: 205px;
+  inline-size: 720px;
 }
-.edge .gap {
-  font:
-    700 88px/1.2 Fredoka,
-    sans-serif;
-  text-wrap: balance;
+.s-problem .board {
+  block-size: 500px;
 }
-.edge .punch {
-  margin-block-start: 70px;
-  font-size: 44px;
+.s-problem .desk {
+  inline-size: 208px;
 }
-.edge-bee {
-  inset-inline-end: 130px;
-  top: 250px;
+.s-problem .moans {
+  left: 1090px;
+  top: 340px;
   display: grid;
-  place-items: center;
-  inline-size: 520px;
-  block-size: 588px;
+  gap: 74px;
+  inline-size: 740px;
+  font:
+    700 72px/1.1 Fredoka,
+    sans-serif;
 }
-.edge-bee .hex {
-  fill: var(--honey-soft);
+
+.logo {
+  left: 50%;
+  top: 190px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
 }
-.edge-bee .qb {
-  position: relative;
-  inline-size: 330px;
+.logo svg {
+  inline-size: 170px;
+}
+.logo b {
+  font:
+    700 104px Fredoka,
+    sans-serif;
+}
+.s-product .sides {
+  top: 450px;
+}
+.s-games .games {
+  margin-block-start: 50px;
+}
+.s-buddy .helper {
+  margin-block-start: 40px;
+}
+.s-buddy .class-view {
+  top: 820px;
+}
+.s-phone .case {
+  top: 270px;
+}
+.s-phone .views {
+  top: 670px;
+}
+.s-phone .view {
+  block-size: 270px;
+  padding: 34px 48px;
+}
+.s-stack .tools {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.s-stack .flow:first-child li {
+  font-size: 42px;
+}
+.s-games .game strong {
+  font-size: 46px;
 }

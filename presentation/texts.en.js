@@ -35,16 +35,16 @@ window.DECK_TEXTS.en = {
     problem: {
       seconds: 13,
       audience: 'students',
-      title: '“Another online safety talk?”',
+      title: '“Not this again...”',
       board: ['Online Safety', 'Lesson 14, page 32'],
       points: ['Boring', 'No effort', 'No real learning'],
       speech:
         "Let's start with the students. For most of them, online safety is just another lecture. It's boring, so they tune out, and very little of it stays with them.",
     },
     teacher: {
-      seconds: 14,
+      seconds: 21,
       audience: 'teachers',
-      title: 'It’s not easy for teachers either',
+      title: 'It’s not easy for teachers either...',
       cards: [
         {
           icon: 'wrench',
@@ -60,7 +60,7 @@ window.DECK_TEXTS.en = {
         },
       ],
       speech:
-        "It's not easy for teachers either. Creating an engaging digital lesson is hard. Existing ones come with fixed content that may not suit the class, and adapting them takes too long.",
+        "It's not easy for teachers either. Creating an engaging digital lesson is hard. Existing ones come with fixed content that may not suit the class, and adapting them takes too long. And parents and teachers didn't grow up in this digital world, so it's hard for them to know what to focus on.",
     },
     product: {
       seconds: 22,
@@ -84,7 +84,7 @@ window.DECK_TEXTS.en = {
       title: 'Four games, four skills',
       games: [
         {
-          name: 'The Case File',
+          name: 'The Missing Link',
           skill: 'Understand the topic',
         },
         {
@@ -101,8 +101,7 @@ window.DECK_TEXTS.en = {
         },
       ],
       speech:
-        'How does it work? Every unit has four games, and each builds a different skill. In the Case File, they understand the topic. In Bee Kingdom, they spot the warning signs. In the Time Machine, they react in real time. And in Helping Swarm, they support a friend.',
-      punch: 'Skills that stay with them after the game',
+        'How does it work? Every unit has four games, and each builds a different skill. In The Missing Link, they understand the topic. In Bee Kingdom, they spot the warning signs. In the Time Machine, they react in real time. And in Helping Swarm, they support a friend.',
     },
     buddy: {
       seconds: 27,
@@ -149,7 +148,6 @@ window.DECK_TEXTS.en = {
         badge: 'Coming soon',
         name: 'Class insights for teachers',
       },
-      status: 'The AI chat will open to students once its safety is approved',
       speech:
         "QueenB is with students all the way. She knows where they are in the game and gives them a hint, never the answer. Chats aren't saved, and if something serious comes up, she sends them to a trusted adult. Students can name her and unlock new looks. The AI chat will open once its safety is approved. And soon, teachers will get class insights, without any names.",
     },
@@ -159,7 +157,7 @@ window.DECK_TEXTS.en = {
       title: 'Same games. Any topic.',
       engines: [
         {
-          game: 'The Case File',
+          game: 'The Missing Link',
         },
         {
           game: 'Bee Kingdom',
@@ -215,37 +213,9 @@ window.DECK_TEXTS.en = {
     phone: {
       seconds: 28,
       audience: 'students',
-      title: 'A closer look: The Case File',
+      title: 'A closer look: The Missing Link',
       hintLabel: 'Hint',
       linkLabel: 'Match!',
-      cases: [
-        {
-          unit: 'The Too-Nice Stranger',
-          a: {
-            app: 'Pixo',
-            text: 'Danny sent you a gift!',
-          },
-          b: {
-            app: 'Messages',
-            text: 'After I gave you a gift, I thought you trusted me.',
-          },
-          hint: 'Look for a match in Messages',
-          answer: 'The gift was a way to pressure her',
-        },
-        {
-          unit: 'Words That Hurt',
-          a: {
-            app: 'Messages',
-            text: 'If you tell the teacher, it will only get worse',
-          },
-          b: {
-            app: 'Notes',
-            text: 'I left two groups.',
-          },
-          hint: 'Look for a match in Notes',
-          answer: 'The threat was meant to keep Omer quiet',
-        },
-      ],
       player: {
         name: 'The student',
         steps: ['Collect', 'Connect', 'Explain'],
@@ -255,22 +225,27 @@ window.DECK_TEXTS.en = {
         steps: ['Load', 'Build', 'Hint'],
       },
       speech:
-        "Let's take a closer look at the Case File. Students explore a phone, collect clues, connect two of them and explain the connection. If they get stuck, a hint tells them where to look. Behind the scenes, the game knows nothing about the story. It loads a list of clues and connections, builds the phone from it, and creates the hints. That's why any new lesson fits right in.",
+        "Let's take a closer look at The Missing Link. Students explore a phone, collect clues, connect two of them and explain the connection. If they get stuck, a hint tells them where to look. Behind the scenes, the game knows nothing about the story. It loads a list of clues and connections, builds the phone from it, and creates the hints. That's why any new lesson fits right in.",
+      match: {
+        a: {
+          app: 'Pixo',
+          text: 'Danny sent you a gift!',
+        },
+        b: {
+          app: 'Messages',
+          text: 'After I gave you a gift, I thought you trusted me.',
+        },
+        hint: 'Look for a match in Messages',
+        answer: 'The gift was a way to pressure her',
+      },
     },
     stack: {
-      seconds: 24,
+      seconds: 27,
       title: 'AI writes. Our algorithms decide.',
       flows: [
         {
           name: 'Lesson generator',
-          steps: [
-            'Topic and age',
-            'AI draft',
-            'Structure check',
-            'Policy check',
-            'Content check',
-            'Teacher review',
-          ],
+          steps: ['Topic and age', 'AI draft', 'Structure check', 'Teacher approval'],
           ai: 1,
         },
         {
@@ -279,21 +254,13 @@ window.DECK_TEXTS.en = {
           ai: 4,
         },
       ],
-      items: ['three.js', 'PixiJS', 'Canvas 2D', 'Supabase'],
+      items: ['three.js', 'PixiJS', 'Canvas 2D', 'Supabase', 'Render'],
       speech:
-        'The heart of our technology is the logic around the AI. Every AI draft goes through three checks: structure, policy and content. If one fails, the AI gets a list of what to fix, for up to three attempts. In the chat, a safety check comes first, so sensitive messages never reach the AI.',
-    },
-    unique: {
-      seconds: 14,
-      title: 'What makes us different?',
-      gap: 'Parents and teachers didn’t grow up in this digital world',
-      punch: 'We show them what matters and what to look for',
-      speech:
-        "What makes us different? Parents and teachers didn't grow up in this digital world, so it's hard for them to know what to focus on. BeeSafe gives them a clear place to start.",
+        "The heart of our technology is the logic around the AI. Every AI draft is checked automatically before it reaches the teacher. If something is wrong, the AI gets a list of what to fix, for up to three attempts. And nothing is published without the teacher's approval. In the chat, a safety check comes first, so sensitive messages never reach the AI. And if we have a ready-made answer, we don't use the AI at all.",
     },
     features: {
-      seconds: 6,
-      title: 'Designed for everyone',
+      seconds: 8,
+      title: 'Small features that make a difference',
       big: [
         {
           icon: 'globe',
@@ -305,7 +272,7 @@ window.DECK_TEXTS.en = {
         },
         {
           icon: 'speech',
-          name: 'Personalized text',
+          name: 'Wording for boys and girls',
         },
         {
           icon: 'moon',
@@ -346,10 +313,11 @@ window.DECK_TEXTS.en = {
           name: 'Computer and phone',
         },
       ],
-      speech: 'We designed it for everyone, with multiple languages, voice recognition and accessibility.',
+      speech:
+        'And some small features make a big difference: multiple languages, voice recognition, wording that fits boys and girls, light and dark mode, and accessibility.',
     },
     next: {
-      seconds: 7,
+      seconds: 9,
       title: 'What’s next?',
       steps: [
         {

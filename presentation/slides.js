@@ -77,10 +77,8 @@ window.DECK_SLIDES = (() => {
   const problem = {
     id: 'problem',
     html: (t) => `
-      <div class="col-main">
-        <h2>${t.title}</h2>
-        <ol class="turns">${each(t.points, (p, i) => `<li class="rise turn-${i}" ${rise(5 + i * 6)}>${p}</li>`)}</ol>
-      </div>
+      <h2>${t.title}</h2>
+      <ul class="ticks moans">${each(t.points, (p, i) => `<li class="rise" ${rise(8 + i * 5)}>${p}</li>`)}</ul>
       <div class="class">
         <div class="board rise" ${rise(1)}><b>${t.board[0]}</b><span>${t.board[1]}</span><i></i><i></i><i></i><i></i></div>
         <div class="desks">${each([0, 1, 2], (_, i) => `<div class="desk rise" ${rise(3 + i * 2)}>${art.queenb('asleep')}<em>z</em><em>z</em><em>z</em></div>`)}</div>
@@ -106,7 +104,7 @@ window.DECK_SLIDES = (() => {
           <ul class="ticks">${each(side.points, (p, n) => `<li class="rise" ${rise(4 + i * 7 + n * 2)}>${p}</li>`)}</ul>
         </section>`,
       )}</div>
-      <div class="side-bee">${art.queenb('live')}</div>`,
+      <p class="logo pop" ${rise(1)} dir="ltr">${art.logo}<b>BeeSafe</b></p>`,
   };
 
   /** לחיצה על אחד מהרכיבים מסמנת אותו (on) ומכבה את האחרים. pick מקבל את המספר שלו */
@@ -130,8 +128,7 @@ window.DECK_SLIDES = (() => {
           <span class="game-icon">${art.hex()}${art.games[i]}</span>
           <strong>${g.name}</strong><em>${g.skill}</em>
         </button>`,
-      )}</div>
-      <p class="punch rise" ${rise(11)}>${t.punch}</p>`,
+      )}</div>`,
     /* הכרטיסים נדלקים רק בלחיצה, בקצב של מי שמציגה */
     ready(root) {
       const cards = [...root.querySelectorAll('.game')];
@@ -154,8 +151,7 @@ window.DECK_SLIDES = (() => {
           <div class="skins">${each(t.skins, (skin, i) => `<button type="button" class="${i ? '' : 'on'}" style="--skin:${skin.color}" aria-label="${skin.xp ?? 0} XP">${skin.xp ? `<small dir="ltr">${skin.xp} XP</small>` : ''}</button>`)}</div>
         </div>
       </div>
-      <div class="class-view rise" ${rise(17)}>${tag('teachers')}<b>${t.teacher.name}</b><mark>${t.teacher.badge}</mark></div>
-      <p class="chat-status rise" ${rise(19)}>${t.status}</p>`,
+      <div class="class-view rise" ${rise(17)}>${tag('teachers')}<b>${t.teacher.name}</b><mark>${t.teacher.badge}</mark></div>`,
     ready(root, t) {
       const body = root.querySelector('.helper-body');
       const name = root.querySelector('.helper-name');
@@ -211,38 +207,15 @@ window.DECK_SLIDES = (() => {
     id: 'phone',
     html: (t) => `
       <h2>${t.title}</h2>
-      ${topicsHtml(t.cases.map((c) => c.unit))}
-      <div class="case">
-        <div class="clue clue-a"><small></small><p></p></div>
+      <div class="case play">
+        <div class="clue clue-a"><small>${t.match.a.app}</small><p>${t.match.a.text}</p></div>
         <div class="case-link">${art.hex()}<b>${t.linkLabel}</b></div>
-        <div class="clue clue-b"><small></small><p></p></div>
-        <p class="case-hint"><b>${art.icons.bulb}${t.hintLabel}</b><span></span></p>
-        <p class="case-answer"></p>
+        <div class="clue clue-b"><small>${t.match.b.app}</small><p>${t.match.b.text}</p></div>
+        <p class="case-hint"><b>${art.icons.bulb}${t.hintLabel}</b><span>${t.match.hint}</span></p>
+        <p class="case-answer">${t.match.answer}</p>
       </div>
       <div class="views">${each([t.player, t.system], (view, v) => `<section class="view view-${v} rise" ${rise(4 + v * 4)}><h3>${view.name}</h3><ol>${each(view.steps, (step) => `<li>${step}</li>`)}</ol></section>`)}</div>`,
-    ready(root, t) {
-      const box = root.querySelector('.case');
-      const set = (selector, text) => {
-        root.querySelector(selector).textContent = text;
-      };
-      const show = (i) => {
-        const now = t.cases[i];
-        set('.clue-a small', now.a.app);
-        set('.clue-a p', now.a.text);
-        set('.clue-b small', now.b.app);
-        set('.clue-b p', now.b.text);
-        set('.case-hint span', now.hint);
-        set('.case-answer', now.answer);
-        /* מתחיל את הסיפור מחדש: ראיה, רמז, ראיה, קשר, הסבר */
-        box.classList.remove('play');
-        void box.offsetWidth;
-        box.classList.add('play');
-      };
-      choose([...root.querySelectorAll('.topics button')], show);
-      show(0);
-    },
   };
-
   const stack = {
     id: 'stack',
     html: (t) => `
@@ -268,17 +241,6 @@ window.DECK_SLIDES = (() => {
           await ctx.wait(700);
         }
     },
-  };
-
-  const unique = {
-    id: 'unique',
-    html: (t) => `
-      <h2>${t.title}</h2>
-      <div class="edge">
-        <p class="gap rise" ${rise(2)}>${t.gap}</p>
-        <p class="punch rise" ${rise(12)}>${t.punch}</p>
-      </div>
-      <div class="edge-bee pop" ${rise(9)}>${art.hex()}${art.queenb('live')}</div>`,
   };
 
   /* מקומות התאים בכוורת, בפיקסלים: [מהצד, מלמעלה] */
@@ -364,7 +326,6 @@ window.DECK_SLIDES = (() => {
     generic,
     phone,
     stack,
-    unique,
     features,
     next,
     video,
