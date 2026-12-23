@@ -1,4 +1,5 @@
-/* The sky and the honey around the home page. Decorations only, all hidden from screen readers */
+/* The sky and the honey around the home page and the teacher pages (styles/sky.css). Decorations only, all hidden
+   from screen readers */
 
 export function Cloud({ className = '' }: { className?: string }) {
   return (
@@ -21,7 +22,7 @@ export function Sky() {
   );
 }
 
-/** Honey running down the corner of the unit's card */
+/** Honey running down the corner of a card: the unit's on the map, the class panel on the teacher's home */
 export function HoneyDrip() {
   return (
     <svg className="drip" viewBox="0 0 210 104" aria-hidden="true">

@@ -33,7 +33,7 @@ import { useSound } from '../../sound/sound-context.ts';
 import entry from '../../styles/entry.css?inline';
 import { SKY_PAGE, sheets } from '../../styles/sheets.ts';
 import { LoadingPage } from '../LoadingPage.tsx';
-import { Sky } from '../map/SkyDecor.tsx';
+import { Sky } from '../../components/SkyDecor.tsx';
 
 const SHEETS = [...SKY_PAGE, sheets.says, entry];
 

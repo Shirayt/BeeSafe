@@ -1,5 +1,5 @@
-/* The sky of the student pages that have it: the map, the login, QueenB's welcome and the settings. Its colours are
-   in theme.css (Home Page / Unit Map); the clouds are pages/map/SkyDecor.tsx */
+/* The sky of the pages that have it: the map, the login, QueenB's welcome, the settings and the teacher pages. Its
+   colours are in theme.css (Home Page / Unit Map); the clouds and the honey are components/SkyDecor.tsx */
 body {
   background-color: var(--sky-bottom);
   background-image: linear-gradient(var(--sky-top), var(--sky-bottom));
@@ -56,4 +56,29 @@ body {
   to {
     transform: translateX(22px);
   }
+}
+/* The clouds stay still behind the teacher pages */
+.teacher-app .cloud {
+  animation: none;
+}
+
+/* ---- Honey running down the corner of a card: the map's units (.unit) and the teacher's class panel ---- */
+.unit .drip,
+.honey-panel .drip {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 70px;
+  scale: calc(-1 * var(--to-end)) 1;
+}
+.drip-honey {
+  fill: var(--honey);
+  stroke: var(--honey-deep);
+  stroke-width: 1.5;
+}
+.drip-shine {
+  fill: none;
+  stroke: var(--hive-shine);
+  stroke-width: 4;
+  stroke-linecap: round;
 }

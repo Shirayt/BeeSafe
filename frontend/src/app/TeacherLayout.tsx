@@ -42,8 +42,9 @@ function TeacherDocument() {
       root.dir = before.dir;
     };
   }, [lang, dir]);
+  /* teacher-app: the sky's colours and the honey buttons on every teacher page (styles/sky-scope.css) */
   return (
-    <div lang={lang} dir={dir}>
+    <div className="teacher-app" lang={lang} dir={dir}>
       {/* A change of language loads content again: the wait shows here, inside the teacher pages */}
       <Suspense fallback={<LoadingPage />}>
         <Outlet />

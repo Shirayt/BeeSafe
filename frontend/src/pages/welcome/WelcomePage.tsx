@@ -28,7 +28,7 @@ import { useBee } from '../../queenb/use-bee.ts';
 import entry from '../../styles/entry.css?inline';
 import { SKY_PAGE, sheets } from '../../styles/sheets.ts';
 import { LoadingPage } from '../LoadingPage.tsx';
-import { Sky } from '../map/SkyDecor.tsx';
+import { Sky } from '../../components/SkyDecor.tsx';
 import { DRESSED_SLOTS, openItems, type DressTab, type Tile } from './welcome-items.ts';
 import { AddressStep, DiscoverStep, DressStep, LanguageStep, ReadyStep } from './WelcomeSteps.tsx';
 

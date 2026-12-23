@@ -1,5 +1,6 @@
 import type { ClassAssignmentView } from '@beesafe/shared';
 import { useTranslation } from 'react-i18next';
+import { FIELD } from '../../../components/field.ts';
 
 export interface UnitPickerProps {
   assignments: ClassAssignmentView[];
@@ -19,7 +20,7 @@ export function UnitPicker({ assignments, value, onChange }: UnitPickerProps) {
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="tw:min-h-12 tw:max-w-full tw:rounded-[14px] tw:border-[1.5px] tw:border-line tw:bg-card tw:px-4 tw:text-ink"
+        className={`${FIELD} tw:max-w-full`}
       >
         {assignments.map(({ id, unit }) => (
           <option key={id} value={unit.id}>

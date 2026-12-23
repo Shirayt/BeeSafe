@@ -13,17 +13,17 @@ import { DEFAULT_LANG } from '../../i18n/languages.ts';
 import { isUnitFinished } from '../../lib/finished-units.ts';
 import { useBuddyPlace } from '../../queenb/buddy/use-buddy.ts';
 import { useBee } from '../../queenb/use-bee.ts';
-import { SKY_PAGE } from '../../styles/sheets.ts';
+import { Sky } from '../../components/SkyDecor.tsx';
+import { SKY_PAGE, sheets } from '../../styles/sheets.ts';
 import map from './map.css?inline';
 import { MapTools } from './MapTools.tsx';
 import { QueenHouse } from './QueenHouse.tsx';
-import { Sky } from './SkyDecor.tsx';
 import { StagePath } from './StagePath.tsx';
 import { UnitCard } from './UnitCard.tsx';
 import { stageScores, stageStates, unitsOnMap } from './units-on-map.ts';
 import { useNewlyDone } from './use-newly-done.ts';
 
-const SHEETS = [...SKY_PAGE, map];
+const SHEETS = [...SKY_PAGE, sheets.skyScope, map];
 
 /** / : the player's units, QueenB's house (the way to her closet, which the header has too) and the current unit's
     stages. A player who has not met QueenB yet meets her first, on /welcome */

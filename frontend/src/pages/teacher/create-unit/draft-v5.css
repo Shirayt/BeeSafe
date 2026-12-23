@@ -3,17 +3,21 @@
   gap: 0.35rem;
   margin-block: 0.65rem;
 }
+/* As the fields of the first step (create-unit.css, .fld) */
 .v5-review textarea {
   width: 100%;
+  min-height: 48px;
   box-sizing: border-box;
   font: inherit;
   padding: 0.55rem;
-  border-radius: 0.65rem;
-  border: 1px solid #baa9ca;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
   resize: vertical;
 }
 .v5-entry {
-  border-inline-start: 3px solid #ebddeb;
+  border-inline-start: 3px solid var(--line);
   padding-inline-start: 0.8rem;
   margin-block: 1rem;
 }
@@ -26,8 +30,4 @@
 .v5-saved {
   margin-block: 1rem;
   overflow-wrap: anywhere;
-}
-.v5-review .n {
-  background: #7154ae;
-  color: white;
 }
