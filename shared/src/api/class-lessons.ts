@@ -1,4 +1,5 @@
 /** A lesson a teacher gives in class about a unit: its sections, picked by how long the lesson is and by a game */
+import type { StageNumber } from '../model/progress.ts';
 import type { GenerationAgeGroup } from './generate.ts';
 
 /** How long a lesson can be, in minutes */
@@ -25,4 +26,73 @@ export interface LessonSection {
   /** 0 for a section that takes no class time */
   minutes: number;
   text: string;
+}
+
+/* ===== /api/teacher/classes/:classId/lessons ===== */
+
+/** The languages a lesson can be in */
+export type ClassLessonLang = 'he' | 'ar';
+
+/** The longest text a teacher may give a section */
+export const LESSON_TEXT_MAX = 3000;
+
+/** What a teacher chooses for a lesson. `focusStage`: the game it is about, or `null` when none stands out */
+interface LessonChoices {
+  duration: LessonDuration;
+  ageGroup: LessonAgeGroup;
+  focusStage: StageNumber | null;
+}
+
+/** A lesson with its merged texts: the teacher's edit of a section where there is one */
+export interface ClassLessonView extends LessonChoices {
+  id: string;
+  unitId: string;
+  lang: ClassLessonLang;
+  source: LessonTextSource;
+  /** The text is the base one, which was written for another age than the lesson's */
+  notAdapted: boolean;
+  /** Sent back with a change, which is refused when the lesson was changed since */
+  revision: number;
+  /** ISO 8601 */
+  createdAt: string;
+  /** ISO 8601 */
+  updatedAt: string;
+  sections: (LessonSection & { edited: boolean })[];
+}
+
+export type ClassLessonSummary = Pick<
+  ClassLessonView,
+  'id' | 'duration' | 'ageGroup' | 'focusStage' | 'createdAt' | 'updatedAt'
+>;
+
+/** GET ?unitId=&lang= */
+export interface ClassLessonsQuery {
+  unitId: string;
+  lang: ClassLessonLang;
+}
+
+export interface ClassLessonsResponse {
+  /** Whether a lesson about the unit can be created in the language that was asked for */
+  available: boolean;
+  /** The class's lessons about the unit, in any language, the newest first */
+  lessons: ClassLessonSummary[];
+}
+
+/** POST */
+export interface CreateClassLessonRequest extends LessonChoices {
+  unitId: string;
+  lang: ClassLessonLang;
+}
+
+/** PATCH /:lessonId. All the edits by section ID: they replace the ones made before */
+export interface EditClassLessonRequest {
+  revision: number;
+  texts: Record<string, string>;
+}
+
+/** POST /:lessonId/rewrite. The new text replaces the lesson's, with its edits */
+export interface RewriteClassLessonRequest {
+  revision: number;
+  duration: LessonDuration;
+  ageGroup: LessonAgeGroup;
 }

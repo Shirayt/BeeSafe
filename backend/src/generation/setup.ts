@@ -61,6 +61,8 @@ export type GenerationSetup =
   | {
       kind: 'model';
       provider: ModelProvider;
+      /** The vendor's connection, which the provider uses too. It holds the key: never log it */
+      transport: ModelTransport;
       moderator: Moderator;
       vendor: string;
       model: string;
@@ -102,6 +104,7 @@ export function resolveGeneration(settings: GenerationSettings, plugins: Generat
   return {
     kind: 'model',
     provider: new ModelProvider(model, transport, vendor),
+    transport,
     moderator,
     vendor,
     model,

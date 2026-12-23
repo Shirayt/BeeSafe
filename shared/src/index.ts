@@ -198,11 +198,20 @@ export type {
 } from './api/class-insights.ts';
 export {
   LESSON_DURATIONS,
+  LESSON_TEXT_MAX,
+  type ClassLessonLang,
+  type ClassLessonsQuery,
+  type ClassLessonsResponse,
+  type ClassLessonSummary,
+  type ClassLessonView,
+  type CreateClassLessonRequest,
+  type EditClassLessonRequest,
   type LessonAgeGroup,
   type LessonDuration,
   type LessonSection,
   type LessonSectionType,
   type LessonTextSource,
+  type RewriteClassLessonRequest,
 } from './api/class-lessons.ts';
 
 /* QueenB's chat: the text as it is compared, and the safety check of the client and the server */

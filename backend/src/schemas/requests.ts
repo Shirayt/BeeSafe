@@ -11,15 +11,20 @@ import {
   GENERATION_LANGS,
   GENERATION_LIMITS,
   CHAT_SPEAKERS,
+  LESSON_DURATIONS,
   QUEENB_CHAT_LIMITS,
   STAGE_STATE_KEYS,
   type AssignClassUnitRequest,
+  type ClassLessonsQuery,
+  type CreateClassLessonRequest,
+  type EditClassLessonRequest,
   type ListUnitsQuery,
   type LoginRequest,
   type PublishPostRequest,
   type PublishUnitRequest,
   type QueenbChatRequest,
   type RecordVisitRequest,
+  type RewriteClassLessonRequest,
   type SaveScoreRequest,
   type SaveStageStateRequest,
   type SetAddressFormRequest,
@@ -27,6 +32,7 @@ import {
 } from '@beesafe/shared';
 import { z } from 'zod';
 import { holdsPersonalDetail } from '../generation/policy.ts';
+import { LESSON_LANGS } from '../lessons/base-lesson.ts';
 import { jsonValue, stageNumber } from './records.ts';
 
 /* An ID in a path or a body, as it is: made by the server (a UUID) or written in the content (`bully`) */
@@ -166,6 +172,38 @@ export const generateUnitBody = z.strictObject({
     .max(GENERATION_LIMITS.objectives.count)
     .optional(),
 });
+
+/* ===== The lessons of a class ===== */
+
+export const classLessonParams = z.object({ classId: z.uuid(), lessonId: id });
+
+export const classLessonsQuery = z.strictObject({
+  unitId: id,
+  lang: z.enum(LESSON_LANGS),
+}) satisfies z.ZodType<ClassLessonsQuery>;
+
+const lessonLength = z.literal(LESSON_DURATIONS);
+const lessonRevision = z.int().positive();
+
+export const createClassLessonBody = z.strictObject({
+  unitId: id,
+  lang: z.enum(LESSON_LANGS),
+  duration: lessonLength,
+  ageGroup: z.enum(GENERATION_AGE_GROUPS),
+  focusStage: stageNumber.nullable(),
+}) satisfies z.ZodType<CreateClassLessonRequest>;
+
+/* Which sections may be edited, and with what text, is checked by ClassLessonsService: it knows the lesson */
+export const editClassLessonBody = z.strictObject({
+  revision: lessonRevision,
+  texts: z.record(z.string(), z.string()),
+}) satisfies z.ZodType<EditClassLessonRequest>;
+
+export const rewriteClassLessonBody = z.strictObject({
+  revision: lessonRevision,
+  duration: lessonLength,
+  ageGroup: z.enum(GENERATION_AGE_GROUPS),
+}) satisfies z.ZodType<RewriteClassLessonRequest>;
 
 /* ===== QueenB ===== */
 
