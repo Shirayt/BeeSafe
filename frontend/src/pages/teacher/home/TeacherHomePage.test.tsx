@@ -3,7 +3,7 @@ import type { ClassAssignmentView, StageNumber } from '@beesafe/shared';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { expect, test } from 'vitest';
+import { beforeEach, expect, test } from 'vitest';
 import he from '../../../i18n/locales/he.json';
 import { renderApp } from '../../../test/render.tsx';
 import { server } from '../../../test/server.ts';
@@ -47,6 +47,22 @@ const student = (name: string, stages: StageNumber[], lastVisit: string | null) 
 const withProgress = (...units: { unitId: string; students: ReturnType<typeof student>[] }[]) => {
   server.use(http.get(progressPath, () => HttpResponse.json({ units })));
 };
+
+/* The card above the numbers has its own tests (InsightsCard.test.tsx) */
+beforeEach(() => {
+  server.use(
+    http.get('/api/teacher/classes/one/insights', () =>
+      HttpResponse.json({
+        rulesVersion: 1,
+        computedAt: '2026-12-20T08:00:00.000Z',
+        totals: { roster: 10, entered: 10, progressed: 10, inactive: 0 },
+        units: [],
+        primary: { state: 'ON_TRACK', action: 'NONE' },
+        secondary: [],
+      }),
+    ),
+  );
+});
 
 /** The number next to a label, in a tile or a card */
 const numberOf = (label: string) => screen.getByText(label).previousElementSibling;
