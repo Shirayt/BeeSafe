@@ -1,7 +1,9 @@
 /* המנוע: גודל, ניווט, מקלדת, התקדמות ומסך הדוברת. עובד מקובץ מקומי, בלי שרת ובלי אינטרנט. */
 (() => {
   const params = new URLSearchParams(location.search);
-  const lang = params.get('lang') in window.DECK_TEXTS ? params.get('lang') : 'he';
+  /* השפה: מהכתובת (?lang=en), ואם אין, מהתגית html של הקובץ שנפתח */
+  const lang =
+    [params.get('lang'), document.documentElement.lang].find((key) => key in window.DECK_TEXTS) ?? 'he';
   const texts = window.DECK_TEXTS[lang];
   const art = window.DECK_ART;
   const WIDTH = 1920;

@@ -1375,35 +1375,50 @@ svg {
   }
 }
 .ahead .cell {
-  inline-size: 350px;
-  block-size: 394px;
+  inline-size: 330px;
+  block-size: 372px;
+  gap: 8px;
   direction: rtl;
 }
 .ahead .cell b {
-  font-size: 52px;
+  font-size: 46px;
   inline-size: 270px;
 }
+.ahead .cell span {
+  font-size: 32px;
+  inline-size: 250px;
+  line-height: 1.15;
+}
 .ahead-0 {
-  left: 1230px;
-  top: 180px;
+  left: 1410px;
+  top: 215px;
 }
 .ahead-1 {
-  left: 700px;
-  top: 110px;
+  left: 1060px;
+  top: 60px;
 }
 .ahead-2 {
-  left: 180px;
-  top: 10px;
+  left: 710px;
+  top: 215px;
 }
-.ahead-1 .hex {
+.ahead-3 {
+  left: 360px;
+  top: 60px;
+}
+.ahead-4 {
+  left: 10px;
+  top: 215px;
+}
+.ahead-1 .hex,
+.ahead-3 .hex {
   fill: var(--straw);
 }
-.ahead-2 .hex {
-  fill: var(--honey-soft);
+.ahead-4 .hex {
+  fill: var(--rich);
 }
 .ahead-bee {
-  left: -40px;
-  top: -90px;
+  left: 40px;
+  top: -40px;
   inline-size: 210px;
 }
 
@@ -1679,4 +1694,388 @@ svg {
 
 .combs .cell b {
   inline-size: 200px;
+}
+
+/* ---- למה דווקא זה: חובה והנאה ---- */
+.sides {
+  inset-inline: 90px;
+  top: 300px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+}
+.side {
+  position: relative;
+  padding: 88px 60px 50px;
+  border-radius: 44px;
+  background: #fff;
+  border: 4px solid var(--sky-line);
+  box-shadow: var(--shadow);
+}
+.side-1 {
+  background: var(--honey-soft);
+  border-color: var(--honey-deep);
+}
+.side-icon {
+  position: absolute;
+  inset-inline-end: 50px;
+  top: -62px;
+  display: grid;
+  place-items: center;
+  inline-size: 150px;
+  block-size: 170px;
+}
+.side-0 .side-icon .hex {
+  fill: #fff;
+  stroke: var(--sky-strong);
+}
+.side-icon .icon {
+  position: relative;
+}
+.side h3 {
+  margin-block: -30px 34px;
+  font-size: 58px;
+}
+.side-bee {
+  left: 50%;
+  top: 170px;
+  inline-size: 150px;
+  translate: -50% 0;
+  transition: left 1s ease-in-out;
+}
+.s-why .punch,
+.s-added .punch {
+  bottom: 112px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* ---- המנוע קבוע, הסיפור מתחלף ---- */
+.topics {
+  inset-inline: 90px;
+  top: 212px;
+  display: flex;
+  justify-content: space-between;
+}
+.topics li {
+  padding: 14px 40px 18px;
+  border-radius: 99px;
+  border: 4px solid var(--honey-line);
+  background: #fff;
+  font:
+    600 40px Fredoka,
+    sans-serif;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.topics li.on {
+  background: var(--honey);
+  border-color: var(--honey-deep);
+}
+.engines {
+  inset-inline: 90px;
+  top: 395px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+}
+.engine {
+  display: flex;
+  flex-direction: column;
+  block-size: 540px;
+  text-align: center;
+  background: var(--cream);
+  border: 3px solid var(--honey-line);
+  border-radius: 40px;
+  box-shadow: var(--shadow);
+}
+.engine-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 120px;
+  block-size: 136px;
+  margin: -62px auto 6px;
+}
+.engine-icon .icon {
+  position: relative;
+  inline-size: 58px;
+}
+.engine h3 {
+  font-size: 46px;
+}
+.engine small {
+  display: block;
+  font:
+    500 28px Fredoka,
+    sans-serif;
+  color: var(--soft);
+}
+.fixed {
+  padding: 16px 20px 24px;
+}
+.fixed b {
+  font:
+    500 37px/1.2 Rubik,
+    sans-serif;
+}
+.story {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  margin: 0 18px 18px;
+  padding: 14px 22px;
+  border-radius: 28px;
+  background: var(--honey);
+}
+.story small {
+  color: var(--honey-ink);
+}
+.story p {
+  font:
+    600 40px/1.18 Fredoka,
+    sans-serif;
+}
+
+/* ---- למה הטכנולוגיות האלה ---- */
+.stack {
+  inset-inline: 90px;
+  top: 235px;
+  display: grid;
+  grid-template: repeat(2, 335px) / repeat(3, 1fr);
+  gap: 36px;
+}
+.stack article {
+  padding: 48px 44px;
+  border-radius: 40px;
+  background: #fff;
+  border: 3px solid var(--sky-line);
+  box-shadow: var(--shadow);
+}
+.stack .tech {
+  font-size: 44px;
+  padding: 8px 34px 12px;
+}
+.stack p {
+  margin-block-start: 26px;
+  font-size: 41px;
+  font-weight: 500;
+  line-height: 1.28;
+}
+
+/* ---- מה חדש ---- */
+.versus {
+  inset-inline: 90px;
+  top: 210px;
+  display: grid;
+  gap: 18px;
+}
+.versus p {
+  display: grid;
+  grid-template-columns: 1fr 74px 1.15fr;
+  align-items: center;
+  gap: 34px;
+}
+.versus-head {
+  font:
+    600 38px Fredoka,
+    sans-serif;
+  color: var(--soft);
+}
+.versus-head span,
+.versus-row span {
+  text-align: end;
+}
+.versus-head b {
+  grid-column: 3;
+  padding-inline-start: 44px;
+}
+.versus-row span {
+  font-size: 46px;
+  color: var(--soft);
+}
+.versus-row b {
+  position: relative;
+  block-size: 84px;
+}
+.versus-row .icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 38px;
+}
+html[dir='ltr'] .versus-row .icon {
+  transform: scaleX(-1);
+}
+.versus-row strong {
+  padding: 22px 44px 26px;
+  border-radius: 34px;
+  background: #fff;
+  border: 4px solid var(--honey-line);
+  font:
+    700 50px/1.1 Fredoka,
+    sans-serif;
+  box-shadow: var(--shadow);
+}
+
+/* ---- הפרטים הקטנים ---- */
+.perks {
+  inset-inline: 90px;
+  top: 250px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.perks .cell {
+  inline-size: 256px;
+  block-size: 290px;
+}
+.perks .cell b {
+  font-size: 36px;
+  inline-size: 200px;
+}
+.perks .cell:nth-child(7) {
+  margin-inline-start: 134px;
+}
+.perks .cell:nth-child(n + 7) {
+  margin-block-start: -40px;
+}
+.perks .cell:nth-child(even) .hex {
+  fill: var(--straw);
+}
+
+/* ---- הגרסה באנגלית: אותו עיצוב, במראה ---- */
+html[dir='ltr'] .open-hive {
+  left: auto;
+  right: 110px;
+}
+html[dir='ltr'] .open-bee {
+  left: auto;
+  right: 600px;
+}
+html[dir='ltr'] .active .open-bee {
+  animation-name: bee-out-ltr;
+}
+@keyframes bee-out-ltr {
+  from {
+    opacity: 0;
+    transform: translate(300px, 480px) scale(0.2);
+  }
+  30% {
+    opacity: 1;
+  }
+  65% {
+    transform: translate(-60px, 60px) scale(0.9) rotate(-12deg);
+  }
+}
+html[dir='ltr'] .phone {
+  left: auto;
+  right: 110px;
+}
+html[dir='ltr'] .msg {
+  border-radius: 8px 32px 32px;
+  transform-origin: 0 0 !important;
+}
+html[dir='ltr'] .map-shot {
+  left: auto;
+  right: 120px;
+  rotate: 2deg;
+}
+html[dir='ltr'] .doc {
+  right: auto;
+  left: 90px;
+}
+html[dir='ltr'] .combs {
+  left: auto;
+  right: 110px;
+}
+html[dir='ltr'] .gen > *,
+html[dir='ltr'] .ahead .cell {
+  direction: ltr;
+}
+html[dir='ltr'] .teacher-in {
+  left: 0;
+}
+html[dir='ltr'] .model {
+  left: 315px;
+}
+html[dir='ltr'] .gate-0 {
+  left: 625px;
+}
+html[dir='ltr'] .gate-1 {
+  left: 865px;
+}
+html[dir='ltr'] .gate-2 {
+  left: 1105px;
+}
+html[dir='ltr'] .teacher-out {
+  left: 1370px;
+}
+html[dir='ltr'] .gen-back,
+html[dir='ltr'] .ahead > svg:first-child {
+  transform: scaleX(-1);
+}
+html[dir='ltr'] .arch {
+  left: 90px;
+}
+html[dir='ltr'] .layer b {
+  text-align: right;
+}
+html[dir='ltr'] .client b {
+  text-align: left;
+}
+html[dir='ltr'] .shared {
+  left: 1500px;
+}
+html[dir='ltr'] .arch-bee {
+  left: 1555px;
+}
+html[dir='ltr'] :is(.guard-0, .guard-1) {
+  right: auto;
+  left: 0;
+}
+html[dir='ltr'] :is(.guard-2, .guard-3) {
+  left: auto;
+  right: 0;
+}
+html[dir='ltr'] .teacher-shot {
+  left: auto;
+  right: 90px;
+  rotate: -1.5deg;
+}
+html[dir='ltr'] .ahead-0 {
+  left: 0;
+}
+html[dir='ltr'] .ahead-1 {
+  left: 350px;
+}
+html[dir='ltr'] .ahead-2 {
+  left: 700px;
+}
+html[dir='ltr'] .ahead-3 {
+  left: 1050px;
+}
+html[dir='ltr'] .ahead-4 {
+  left: 1400px;
+}
+html[dir='ltr'] .ahead-bee {
+  left: 1490px;
+}
+html[dir='ltr'] .answer-bee {
+  left: auto;
+  right: 100px;
+}
+html[dir='ltr'] .msg {
+  font-size: 34px;
+}
+html[dir='ltr'] .phone-chat {
+  gap: 20px;
+}
+html[dir='ltr'] .doc code {
+  font-size: 40px;
+}
+html[dir='ltr'] .trail .cell b {
+  font-size: 36px;
 }

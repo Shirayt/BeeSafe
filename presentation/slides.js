@@ -57,6 +57,115 @@ window.DECK_SLIDES = (() => {
       </figure>`,
   };
 
+  const why = {
+    id: 'why',
+    html: (t) => `
+      <h2>${t.title}</h2>
+      <div class="sides">${each(
+        t.sides,
+        (side, i) => `
+        <section class="side side-${i} rise" ${rise(2 + i * 9)}>
+          <div class="side-icon">${art.hex()}${i ? art.games[1] : art.icons.shield}</div>
+          <h3>${side.name}</h3>
+          <ul class="ticks">${each(side.points, (p, n) => `<li class="rise" ${rise(4 + i * 9 + n * 2)}>${p}</li>`)}</ul>
+        </section>`,
+      )}</div>
+      <div class="side-bee">${art.queenb('live')}</div>
+      <p class="punch rise" ${rise(20)}>${t.punch}</p>`,
+    async enter(root, ctx) {
+      const bee = root.querySelector('.side-bee');
+      const sides = [...root.querySelectorAll('.side')];
+      await ctx.wait(1500);
+      for (;;)
+        for (const side of sides) {
+          bee.style.left = `${side.parentNode.offsetLeft + side.offsetLeft + side.offsetWidth / 2}px`;
+          await ctx.wait(1000);
+          flash(side.querySelector('.side-icon'), 'fed');
+          await ctx.wait(3000);
+        }
+    },
+  };
+
+  const generic = {
+    id: 'generic',
+    html: (t) => `
+      <h2>${t.title}</h2>
+      <ol class="topics">${each(t.units, (unit, i) => `<li class="rise" ${rise(1 + i)}>${unit.name}</li>`)}</ol>
+      <div class="engines">${each(
+        t.engines,
+        (engine, i) => `
+        <article class="engine rise" ${rise(4 + i * 2)}>
+          <div class="engine-icon">${art.hex()}${art.games[i]}</div>
+          <h3>${engine.game}</h3>
+          <div class="fixed"><small>${t.fixedLabel}</small><b>${engine.rule}</b></div>
+          <div class="story"><small>${t.storyLabel}</small><p>${t.units[0].stories[i]}</p></div>
+        </article>`,
+      )}</div>`,
+    async enter(root, ctx) {
+      const topics = [...root.querySelectorAll('.topics li')];
+      const stories = [...root.querySelectorAll('.story')];
+      const show = (unit) => {
+        for (const [i, topic] of topics.entries()) topic.classList.toggle('on', i === unit);
+      };
+      const tell = (unit, i) => {
+        stories[i].querySelector('p').textContent = ctx.t.units[unit].stories[i];
+      };
+      show(0);
+      for (const i of stories.keys()) tell(0, i);
+      await ctx.wait(4200);
+      for (let unit = 1; ; unit = (unit + 1) % topics.length) {
+        show(unit);
+        flash(topics[unit], 'fed');
+        for (const i of stories.keys()) {
+          await ctx.wait(180);
+          tell(unit, i);
+          flash(stories[i], 'fed', 500);
+        }
+        await ctx.wait(2600);
+      }
+    },
+    /* מי שביקשה פחות תנועה רואה את היחידה הראשונה מסומנת */
+    ready(root) {
+      root.querySelector('.topics li').classList.add('on');
+    },
+  };
+
+  const stack = {
+    id: 'stack',
+    html: (t) => `
+      <h2>${t.title}</h2>
+      <div class="stack">${each(t.items, (item, i) => `<article class="rise" ${rise(2 + i * 4)}><b class="tech" dir="ltr">${item.tech}</b><p>${item.why}</p></article>`)}</div>`,
+  };
+
+  const added = {
+    id: 'added',
+    html: (t) => `
+      <h2>${t.title}</h2>
+      <div class="versus">
+        <p class="versus-head rise" ${rise(1)}><span>${t.beforeLabel}</span><b>${t.afterLabel}</b></p>
+        ${each(t.rows, (row, i) => `<p class="versus-row rise" ${rise(3 + i * 4)}><span>${row.before}</span><b>${art.hex()}${art.icons.arrow}</b><strong class="pop" ${rise(5 + i * 4)}>${row.after}</strong></p>`)}
+      </div>
+      <p class="punch rise" ${rise(21)}>${t.punch}</p>`,
+  };
+
+  const features = {
+    id: 'features',
+    html: (t) => `
+      <h2>${t.title}</h2>
+      <div class="perks">${each(t.items, (item, i) => `<div class="cell pop" ${rise(1 + i)}>${art.hex()}${art.icons[item.icon]}<b>${item.name}</b></div>`)}</div>`,
+    async enter(root, ctx) {
+      const cells = [...root.querySelectorAll('.cell')];
+      await ctx.wait(2600);
+      for (;;) {
+        for (const cell of cells) {
+          flash(cell, 'fed', 600);
+          await ctx.wait(330);
+        }
+        await ctx.wait(1500);
+      }
+    },
+  };
+
   const solution = {
     id: 'solution',
     html: (t) => `
@@ -261,8 +370,8 @@ window.DECK_SLIDES = (() => {
     html: (t) => `
       <h2>${t.title}</h2>
       <div class="ahead">
-        <svg viewBox="0 0 1740 560" aria-hidden="true"><path d="M1740 470C1500 520 1500 330 1400 330S1080 380 870 300 560 200 340 190 120 80 0 60"/></svg>
-        ${each(t.steps, (s, i) => `<div class="cell ahead-${i} pop" ${rise(2 + i * 3)}>${art.hex()}<b>${s}</b></div>`)}
+        <svg viewBox="0 0 1740 560" aria-hidden="true"><path d="M1740 500C1650 540 1600 420 1500 400S1250 330 1180 260 960 420 870 400 620 220 520 220 300 330 200 210 80 60 0 40"/></svg>
+        ${each(t.steps, (s, i) => `<div class="cell ahead-${i} pop" ${rise(2 + i * 3)}>${art.hex()}<b>${s.name}</b><span>${s.text}</span></div>`)}
         <div class="ahead-bee">${art.queenb('live')}</div>
       </div>`,
   };
@@ -332,13 +441,18 @@ window.DECK_SLIDES = (() => {
     main: [
       opening,
       problem,
+      why,
       solution,
       games,
       template,
+      generic,
       generator,
       architecture,
+      stack,
       security,
+      added,
       value,
+      features,
       next,
       video,
       closing,

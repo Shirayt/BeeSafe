@@ -73,6 +73,7 @@ window.DECK_ART = (() => {
     ),
   ];
   const icons = {
+    arrow: line('<path fill="none" d="M27 16H6M14 7l-9 9 9 9"/>'),
     table: line('<rect x="4" y="6" width="24" height="20" rx="3"/><path d="M4 13h24M12 13v13"/>'),
     print: line(
       '<path d="M8 24c2-3 2-6 2-8a6 6 0 0 1 12 0c0 4-.5 8-2 11M14 27c2-4 2-7 2-11M5 18v-2a11 11 0 0 1 22 0c0 2 0 4-.5 6"/>',
@@ -83,6 +84,38 @@ window.DECK_ART = (() => {
     ),
     lock: line(
       '<rect x="6" y="14" width="20" height="14" rx="4"/><path d="M10 14v-4a6 6 0 0 1 12 0v4M16 20v3"/>',
+    ),
+    globe: line(
+      '<circle cx="16" cy="16" r="12"/><path fill="none" d="M4 16h24M16 4c8 8 8 16 0 24M16 4c-8 8-8 16 0 24"/>',
+    ),
+    speech: line(
+      '<path d="M7 5h18a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4H15l-7 6v-6H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z"/><path d="M9 11h14M9 16h9"/>',
+    ),
+    tag: line('<path d="M4 5h11l13 13-10 10L4 15z"/><circle cx="10" cy="11" r="2"/>'),
+    hanger: line(
+      '<path fill="none" d="M12.500 8.500a3.500 3.500 0 1 1 3.500 3.500v3"/><path d="M16 15 3.500 24a1.500 1.500 0 0 0 1 2.500h23a1.500 1.500 0 0 0 1-2.500z"/>',
+    ),
+    flame: line(
+      '<path d="M16 3c1 6 8 8 8 16a8 8 0 0 1-16 0c0-4 2-6 4-8 0 2 1 4 2 4 2-3 1-8 2-12z"/><path d="M16 27c-3 0-4-4 0-7 4 3 3 7 0 7z"/>',
+    ),
+    cup: line(
+      '<path d="M9 4h14v8a7 7 0 0 1-14 0z"/><path fill="none" d="M9 6H4c0 5 2 7 5 7M23 6h5c0 5-2 7-5 7M16 19v5"/><path d="M10 28c0-3 2-4 6-4s6 1 6 4z"/>',
+    ),
+    mic: line(
+      '<rect x="11" y="3" width="10" height="16" rx="5"/><path fill="none" d="M6 15a10 10 0 0 0 20 0M16 25v4M11 29h10"/>',
+    ),
+    bulb: line(
+      '<path d="M12 23c0-4-5-5-5-11a9 9 0 0 1 18 0c0 6-5 7-5 11z"/><path d="M12.500 27h7M16 23v-7M13 13l3 3 3-3"/>',
+    ),
+    moon: line('<path d="M20 4a12.500 12.500 0 1 0 8 17A11 11 0 0 1 20 4z"/>'),
+    sound: line(
+      '<path d="M4 12h6l8-7v22l-8-7H4z"/><path fill="none" d="M22 11a7 7 0 0 1 0 10M25.500 7.500a12 12 0 0 1 0 17"/>',
+    ),
+    feather: line(
+      '<path d="M27 5C15 4 8 11 8 22c11 1 18-5 19-17z"/><path fill="none" d="M4 28 20 12M13 19h7"/>',
+    ),
+    devices: line(
+      '<rect x="3" y="6" width="20" height="14" rx="2.500"/><path d="M9 25h7M13 20v5"/><rect x="20" y="13" width="9" height="15" rx="2.500"/>',
     ),
   };
 
