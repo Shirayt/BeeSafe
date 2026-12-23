@@ -4,7 +4,9 @@ import { credentialsFor, newPlayer } from '../support/player.ts';
 test('a signed-out visitor and a student cannot open teacher pages', async ({ page, request }) => {
   await page.goto('/teacher/create-unit');
   await expect(page).toHaveURL('/login');
-  await newPlayer(page, request);
+  const player = await newPlayer(page, request);
+  /* Past the welcome, so that home is the map */
+  await player.update({ beeChosen: true });
   for (const path of ['/teacher/dashboard', '/teacher/create-unit']) {
     await page.goto(path);
     await expect(page).toHaveURL('/');
