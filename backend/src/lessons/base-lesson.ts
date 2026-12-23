@@ -1,6 +1,7 @@
 /**
  * A base lesson: the reviewed text a class lesson about a unit is made from, as written in
- * content/<lang>/lessons/<unitId>.json. It holds the sections of every duration and stage, and select-sections.ts picks.
+ * content/<lang>/lessons/<unitId>.<ageGroup>.json. It holds the sections of every duration and stage, and
+ * select-sections.ts picks.
  */
 import {
   GENERATION_AGE_GROUPS,
@@ -64,14 +65,18 @@ const sectionSchema = z.strictObject({
   minutes: z.int().nonnegative(),
   stage: stageNumber.nullable(),
   text: notBlank('text'),
+  fixedText: notBlank('fixedText').nullable(),
 }) satisfies z.ZodType<BaseLessonSection>;
 
 /** What is wrong with one section, by the rules of its type */
-function sectionProblems({ type, audience, locked, durations, minutes, stage }: BaseLessonSection): string[] {
+function sectionProblems(section: BaseLessonSection): string[] {
+  const { type, audience, locked, durations, minutes, stage, fixedText } = section;
   const problems: string[] = [];
   const everyDuration = LESSON_DURATIONS.every((duration) => durations.includes(duration));
   const mustLock = LOCKED_TYPES.has(type);
   if (locked !== mustLock) problems.push(`a ${type} section must ${mustLock ? '' : 'not '}be locked`);
+  /* All of a locked section is fixed already */
+  if (locked && fixedText !== null) problems.push('a locked section must not have a fixedText');
   if ((mustLock || type === 'practice') && !everyDuration)
     problems.push(`a ${type} section must be available in every duration`);
   const forTeacher = TEACHER_TYPES.has(type);

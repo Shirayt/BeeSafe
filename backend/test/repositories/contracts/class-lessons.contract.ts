@@ -19,12 +19,13 @@ const section = (id: string, text: string): LessonSection => ({
   locked: false,
   minutes: 2,
   text,
+  fixedText: null,
 });
 const newLesson = (classId: string, over: Partial<NewClassLesson> = {}): NewClassLesson => ({
   classId,
   unitId: 'stranger',
   lang: 'he',
-  baseLessonId: 'stranger-base',
+  baseLessonId: 'stranger-base-13-15',
   baseLessonVersion: 1,
   duration: 10,
   ageGroup: '13-15',
@@ -32,7 +33,11 @@ const newLesson = (classId: string, over: Partial<NewClassLesson> = {}): NewClas
   source: 'base',
   model: null,
   promptVersion: null,
-  generated: [section('opening-1', TEXT), section('closing-1', 'סיכום')],
+  generated: [
+    section('opening-1', TEXT),
+    { ...section('practice-stage-3', 'תרגול'), fixedText: TEXT },
+    section('closing-1', 'סיכום'),
+  ],
   ...over,
 });
 const adapted: GeneratedClassLesson = {

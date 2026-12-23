@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
+import type { LessonAgeGroup } from '@beesafe/shared';
 import type { BaseLesson } from '../../src/lessons/base-lesson.ts';
 
-const FILE = new URL('../../content/he/lessons/stranger.json', import.meta.url);
-
-/** A new copy of the bundled lesson, so a test may change it. The first base-lesson test checks that it is valid */
-export const strangerLesson = (): BaseLesson => JSON.parse(readFileSync(FILE, 'utf8')) as BaseLesson;
+/** A new copy of a bundled lesson, so a test may change it. The first base-lesson tests check that each is valid */
+export const strangerLesson = (ageGroup: LessonAgeGroup = '13-15'): BaseLesson =>
+  JSON.parse(
+    readFileSync(new URL(`../../content/he/lessons/stranger.${ageGroup}.json`, import.meta.url), 'utf8'),
+  ) as BaseLesson;

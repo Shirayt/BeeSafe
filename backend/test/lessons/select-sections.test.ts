@@ -48,6 +48,7 @@ test('a section has only the fields of LessonSection', () => {
   for (const section of selectLessonSections(strangerLesson(), { duration: 20, focusStage: 1 }))
     expect(Object.keys(section).sort()).toEqual([
       'audience',
+      'fixedText',
       'id',
       'locked',
       'minutes',
@@ -55,6 +56,15 @@ test('a section has only the fields of LessonSection', () => {
       'title',
       'type',
     ]);
+});
+
+test('a section keeps its fixed text', () => {
+  const fixedTextIn = (focusStage: 2 | 3) =>
+    selectLessonSections(strangerLesson(), { duration: 10, focusStage }).find(
+      ({ type }) => type === 'practice',
+    )?.fixedText;
+  expect(fixedTextIn(3)).toBe(strangerLesson().sections.find(({ stage }) => stage === 3)?.fixedText);
+  expect(fixedTextIn(2)).toBeNull();
 });
 
 test('the lesson is not changed, nor by a change to what was selected', () => {

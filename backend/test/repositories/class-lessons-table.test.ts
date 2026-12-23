@@ -13,7 +13,7 @@ const VALID = {
   class_id: CLASS,
   unit_id: 'stranger',
   lang: 'he',
-  base_lesson_id: 'stranger-base',
+  base_lesson_id: 'stranger-base-13-15',
   base_lesson_version: 1,
   duration: 10,
   age_group: '13-15',
@@ -68,6 +68,22 @@ test('the class lessons repository never gives a row whose JSON is not a lesson'
   const [row] = await insert({ generated: '[{"id":"opening-1"}]' });
   if (!row) throw new Error('Expected a row');
   await expect(new PostgresClassLessonsRepository(db).find(CLASS, row.id)).rejects.toThrow();
+});
+
+test('a lesson saved before the fixed texts is read with none', async () => {
+  const old = {
+    id: 'opening-1',
+    type: 'opening',
+    title: 'פתיח',
+    audience: 'class',
+    locked: false,
+    minutes: 2,
+    text: 'טקסט',
+  };
+  const [row] = await insert({ generated: JSON.stringify([old]) });
+  if (!row) throw new Error('Expected a row');
+  const lesson = await new PostgresClassLessonsRepository(db).find(CLASS, row.id);
+  expect(lesson?.generated).toEqual([{ ...old, fixedText: null }]);
 });
 
 test('class lessons go with their class, and keep their unit', async () => {

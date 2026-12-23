@@ -1,5 +1,7 @@
+import { GENERATION_AGE_GROUPS, LESSON_DURATIONS, STAGES } from '@beesafe/shared';
 import { describe, expect, test } from 'vitest';
 import { baseLessonSchema, type BaseLesson, type BaseLessonSection } from '../../src/lessons/base-lesson.ts';
+import { selectLessonSections } from '../../src/lessons/select-sections.ts';
 import { strangerLesson } from './fixtures.ts';
 
 function section(lesson: BaseLesson, id: string): BaseLessonSection {
@@ -13,12 +15,41 @@ const without = (lesson: BaseLesson, id: string): void => {
 const messagesOf = (lesson: unknown): string[] =>
   baseLessonSchema.safeParse(lesson).error?.issues.map(({ message }) => message) ?? [];
 
-test('the stranger lesson is valid, a draft, and has a practice for each stage', () => {
-  const lesson = baseLessonSchema.parse(strangerLesson());
-  expect(lesson).toMatchObject({ unitId: 'stranger', lang: 'he', status: 'draft', approval: null });
-  expect(lesson.sections.filter(({ type }) => type === 'practice').map(({ stage }) => stage)).toEqual([
-    1, 2, 3, 4,
-  ]);
+describe.each(GENERATION_AGE_GROUPS)('the stranger lesson for the ages %s', (ageGroup) => {
+  test('is valid, a draft, and has a practice for each stage', () => {
+    const lesson = baseLessonSchema.parse(strangerLesson(ageGroup));
+    expect(lesson).toMatchObject({
+      unitId: 'stranger',
+      lang: 'he',
+      status: 'draft',
+      writtenFor: ageGroup,
+      approval: null,
+    });
+    expect(lesson.sections.filter(({ type }) => type === 'practice').map(({ stage }) => stage)).toEqual([
+      1, 2, 3, 4,
+    ]);
+  });
+
+  test('adds up to its minutes in every duration and stage', () => {
+    for (const duration of LESSON_DURATIONS)
+      for (const { n: focusStage } of STAGES)
+        expect(
+          selectLessonSections(strangerLesson(ageGroup), { duration, focusStage }).reduce(
+            (sum, { minutes }) => sum + minutes,
+            0,
+          ),
+        ).toBe(duration);
+  });
+
+  test('has the same safety messages and teacher note as the others', () => {
+    for (const id of ['safety-1', 'teacher-note-1'])
+      expect(section(strangerLesson(ageGroup), id)).toEqual(section(strangerLesson(), id));
+  });
+
+  test('has a fixed text in the practices of stages 3 and 4', () => {
+    for (const id of ['practice-stage-3', 'practice-stage-4'])
+      expect(section(strangerLesson(ageGroup), id).fixedText).toMatch(/\p{Script=Hebrew}/u);
+  });
 });
 
 test('an approved lesson with its approval is valid', () => {
@@ -45,6 +76,21 @@ describe('a lesson is refused when', () => {
     ],
     ['a title is blank', (l) => (section(l, 'goal-1').title = ' '), /title must not be blank/],
     ['a text is blank', (l) => (section(l, 'goal-1').text = '\n'), /text must not be blank/],
+    [
+      'a fixed text is blank',
+      (l) => (section(l, 'practice-stage-3').fixedText = ' \n'),
+      /fixedText must not be blank/,
+    ],
+    [
+      'a section does not say whether it has a fixed text',
+      (l) => Reflect.deleteProperty(section(l, 'opening-1'), 'fixedText'),
+      /expected string, received undefined/,
+    ],
+    [
+      'a locked section has a fixed text',
+      (l) => (section(l, 'safety-1').fixedText = 'משפט קבוע.'),
+      /a locked section must not have a fixedText/,
+    ],
     ['a goal is not locked', (l) => (section(l, 'goal-1').locked = false), /a goal section must be locked/],
     [
       'a safety section is not locked',

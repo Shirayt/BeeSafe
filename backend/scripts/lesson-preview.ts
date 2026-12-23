@@ -1,5 +1,5 @@
 /**
- * Adapts the base lesson of the "stranger" unit with the real model, and writes a report for people to review.
+ * Adapts the base lessons of the "stranger" unit with the real model, and writes a report for people to review.
  *
  *   npm run lesson:preview -- --dry-run     lists the cases, with no call
  *   npm run lesson:preview -- --case 1      runs one case
@@ -222,9 +222,15 @@ export async function main(
 
   /* Everything that can stop the run comes before the first call, which costs money */
   const { transport, model } = modelOf(env, plugins);
-  const lesson = new BaseLessonCatalog(await loadBaseLessons()).find(UNIT_ID, LANG, { allowDrafts: true });
+  const catalog = new BaseLessonCatalog(await loadBaseLessons());
+  const lessonFor = ({ ageGroup }: PreviewCase): BaseLesson => {
+    const lesson = catalog.find(UNIT_ID, LANG, ageGroup, { allowDrafts: true });
+    if (!lesson) throw new Error(`There is no ${LANG} base lesson "${UNIT_ID}" for the ages ${ageGroup}`);
+    return lesson;
+  };
+  const runs = cases.map((each) => ({ each, lesson: lessonFor(each) }));
   const unit = (await loadReadyContentV5()).units.find(({ id, lang }) => id === UNIT_ID && lang === LANG);
-  if (!lesson || !unit) throw new Error(`There is no ${LANG} base lesson or unit "${UNIT_ID}"`);
+  if (!unit) throw new Error(`There is no ${LANG} unit "${UNIT_ID}"`);
   await mkdir(outDir, { recursive: true });
   const date = new Date();
   const file = join(outDir, `${date.toISOString().slice(0, 19).replaceAll(':', '-')}.md`);
@@ -239,7 +245,7 @@ export async function main(
     },
   });
   const results: PreviewResult[] = [];
-  for (const each of cases) {
+  for (const { each, lesson } of runs) {
     log = NO_LOG;
     const { duration, ageGroup, focusStage } = each;
     const adapted = await adapter

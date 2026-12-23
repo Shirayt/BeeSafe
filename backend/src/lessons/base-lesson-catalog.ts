@@ -1,7 +1,10 @@
-/** The base lessons bundled with the server, one file for each unit and language: content/<lang>/lessons/<unitId>.json */
+/**
+ * The base lessons bundled with the server, one file for each unit, age group and language:
+ * content/<lang>/lessons/<unitId>.<ageGroup>.json
+ */
 import { readdir } from 'node:fs/promises';
-import { basename, join } from 'node:path';
-import { isRecord } from '@beesafe/shared';
+import { join } from 'node:path';
+import { GENERATION_AGE_GROUPS, isRecord, type LessonAgeGroup } from '@beesafe/shared';
 import { z } from 'zod';
 import { CONTENT_DIR } from '../config/paths.ts';
 import { ContentError, readJson } from '../content/content-files.ts';
@@ -11,10 +14,14 @@ export async function loadBaseLessons(contentRoot: string = CONTENT_DIR): Promis
   const lessons: BaseLesson[] = [];
   for (const lang of LESSON_LANGS)
     lessons.push(...(await readLessons(join(contentRoot, lang, 'lessons'), lang)));
+  /* A saved lesson names its base lesson by this ID */
+  const ids = lessons.map(({ id }) => id);
+  const repeated = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (repeated !== undefined) throw new ContentError(`Two base lessons have the id "${repeated}"`);
   return lessons;
 }
 
-/** The lessons in one language's folder, each named by its unit's ID. A language with no folder has no lessons */
+/** The lessons in one language's folder, each named by its unit's ID and its ages. A language with no folder has no lessons */
 async function readLessons(folder: string, lang: LessonLang): Promise<BaseLesson[]> {
   let names: string[];
   try {
@@ -30,8 +37,11 @@ async function readLessons(folder: string, lang: LessonLang): Promise<BaseLesson
     if (!parsed.success)
       throw new ContentError(`${file} is not a valid base lesson:\n${z.prettifyError(parsed.error)}`);
     const lesson = parsed.data;
-    if (lesson.unitId !== basename(name, '.json'))
-      throw new ContentError(`${file} is for the unit "${lesson.unitId}", not "${basename(name, '.json')}"`);
+    const expected = `${lesson.unitId}.${lesson.writtenFor}.json`;
+    if (name !== expected)
+      throw new ContentError(
+        `${file} is for the unit "${lesson.unitId}" and the ages ${lesson.writtenFor}, so its name must be ${expected}`,
+      );
     if (lesson.lang !== lang)
       throw new ContentError(`${file} is in "${lesson.lang}", but it is in the folder of "${lang}"`);
     lessons.push(lesson);
@@ -46,10 +56,25 @@ export class BaseLessonCatalog {
     this.#lessons = lessons;
   }
 
-  /** The unit's lesson in exactly this language, or `null`. A draft only when `allowDrafts` is true */
-  find(unitId: string, lang: string, { allowDrafts }: { allowDrafts: boolean }): BaseLesson | null {
-    const lesson = this.#lessons.find((each) => each.unitId === unitId && each.lang === lang);
-    if (!lesson || (lesson.status === 'draft' && !allowDrafts)) return null;
-    return lesson;
+  /** The unit's lesson in exactly this language and for exactly these ages, or `null`. A draft only with `allowDrafts` */
+  find(
+    unitId: string,
+    lang: string,
+    ageGroup: LessonAgeGroup,
+    options: { allowDrafts: boolean },
+  ): BaseLesson | null {
+    return this.#of(unitId, lang, options).find(({ writtenFor }) => writtenFor === ageGroup) ?? null;
+  }
+
+  /** The ages `find` has a lesson for, the youngest first */
+  ageGroups(unitId: string, lang: string, options: { allowDrafts: boolean }): LessonAgeGroup[] {
+    const ages = new Set(this.#of(unitId, lang, options).map(({ writtenFor }) => writtenFor));
+    return GENERATION_AGE_GROUPS.filter((ageGroup) => ages.has(ageGroup));
+  }
+
+  #of(unitId: string, lang: string, { allowDrafts }: { allowDrafts: boolean }): BaseLesson[] {
+    return this.#lessons.filter(
+      (each) => each.unitId === unitId && each.lang === lang && (allowDrafts || each.status !== 'draft'),
+    );
   }
 }

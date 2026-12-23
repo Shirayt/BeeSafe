@@ -214,9 +214,22 @@ function addClassLessons(json: unknown): unknown {
   return { ...json, classLessons: [] };
 }
 
+/** The sections of a lesson saved before the fixed texts (2026-12-23) have none, in the same way */
+function addFixedTexts(json: unknown): unknown {
+  if (!isRecord(json) || !Array.isArray(json.classLessons)) return json;
+  const withFixedText = (section: unknown): unknown =>
+    isRecord(section) && !('fixedText' in section) ? { ...section, fixedText: null } : section;
+  const classLessons = json.classLessons.map((lesson: unknown) =>
+    isRecord(lesson) && Array.isArray(lesson.generated)
+      ? { ...lesson, generated: lesson.generated.map(withFixedText) }
+      : lesson,
+  );
+  return { ...json, classLessons };
+}
+
 /** An older file as the current format, one version at a time */
 export function upgradeData(json: unknown): unknown {
-  return addClassLessons(addClassSnapshots(addClassOwners(addEducation(json))));
+  return addFixedTexts(addClassLessons(addClassSnapshots(addClassOwners(addEducation(json)))));
 }
 
 /** Data that is not in the shape of LocalData, so it is never saved, and never read as if it were */

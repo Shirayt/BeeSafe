@@ -32,6 +32,8 @@ const lessonSection = z.strictObject({
   locked: z.boolean(),
   minutes: z.int().nonnegative(),
   text: z.string(),
+  /* A lesson saved before the fixed texts (2026-12-23) has none */
+  fixedText: z.string().nullable().default(null),
 }) satisfies z.ZodType<LessonSection>;
 
 const generatedFields = {

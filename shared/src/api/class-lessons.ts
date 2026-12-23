@@ -26,6 +26,8 @@ export interface LessonSection {
   /** 0 for a section that takes no class time */
   minutes: number;
   text: string;
+  /** Sentences shown after the text exactly as they were written: neither AI nor a teacher changes them. `null`: none */
+  fixedText: string | null;
 }
 
 /* ===== /api/teacher/classes/:classId/lessons ===== */

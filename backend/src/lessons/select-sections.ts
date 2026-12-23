@@ -20,7 +20,7 @@ export function selectLessonSections(
   const focus = focusStage ?? DEFAULT_FOCUS_STAGE;
   return lesson.sections
     .filter(({ durations, stage }) => durations.includes(duration) && (stage === null || stage === focus))
-    .map(({ id, type, title, audience, locked, minutes, text }) => ({
+    .map(({ id, type, title, audience, locked, minutes, text, fixedText }) => ({
       id,
       type,
       title,
@@ -28,5 +28,6 @@ export function selectLessonSections(
       locked,
       minutes,
       text,
+      fixedText,
     }));
 }

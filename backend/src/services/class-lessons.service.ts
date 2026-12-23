@@ -86,12 +86,13 @@ export class ClassLessonsService {
     { unitId, lang }: ClassLessonsQuery,
   ): Promise<ClassLessonsResponse> {
     await requireOwnedClass(this.#repos, teacherId, classId);
-    const [base, lessons] = await Promise.all([
-      this.#availableBase(classId, unitId, lang),
+    const hasBase = this.#baseLessons.ageGroups(unitId, lang, { allowDrafts: this.#allowDrafts }).length > 0;
+    const [available, lessons] = await Promise.all([
+      hasBase && this.#isOffered(classId, unitId),
       this.#repos.classLessons.listByClassUnit(classId, unitId, MAX_LISTED),
     ]);
     return {
-      available: base !== null,
+      available,
       lessons: lessons.map(({ id, lang, duration, ageGroup, focusStage, createdAt, updatedAt }) => ({
         id,
         lang,
@@ -112,8 +113,8 @@ export class ClassLessonsService {
     signal?: AbortSignal,
   ): Promise<ClassLessonView> {
     await requireOwnedClass(this.#repos, viewer.playerId, classId);
-    const base = await this.#availableBase(classId, unitId, lang);
-    if (!base) throw notAvailable();
+    const base = this.#baseOf({ unitId, lang, ageGroup });
+    if (!base || !(await this.#isOffered(classId, unitId))) throw notAvailable();
     const adapted = await this.#adapt(
       viewer,
       { lesson: base, duration, ageGroup, focusStage, fresh: false, signal },
@@ -215,26 +216,20 @@ export class ClassLessonsService {
     }
   }
 
-  /** The base lesson of a ready-made unit the class is assigned, or `null` when no lesson can be made */
-  async #availableBase(
-    classId: string,
-    unitId: string,
-    lang: ClassLessonsQuery['lang'],
-  ): Promise<BaseLesson | null> {
-    const base = this.#baseOf({ unitId, lang });
-    if (!base) return null;
+  /** Whether the unit is a ready-made one that the class is assigned */
+  async #isOffered(classId: string, unitId: string): Promise<boolean> {
     const assignments = await this.#repos.assignments.listByClass(classId);
-    if (!assignments.some((each) => each.unitId === unitId)) return null;
+    if (!assignments.some((each) => each.unitId === unitId)) return false;
     try {
-      return (await this.#units.require(unitId)).createdBy === null ? base : null;
+      return (await this.#units.require(unitId)).createdBy === null;
     } catch (error) {
-      if (error instanceof NotFoundError) return null;
+      if (error instanceof NotFoundError) return false;
       throw error;
     }
   }
 
-  #baseOf({ unitId, lang }: Pick<ClassLesson, 'unitId' | 'lang'>): BaseLesson | null {
-    return this.#baseLessons.find(unitId, lang, { allowDrafts: this.#allowDrafts });
+  #baseOf({ unitId, lang, ageGroup }: Pick<ClassLesson, 'unitId' | 'lang' | 'ageGroup'>): BaseLesson | null {
+    return this.#baseLessons.find(unitId, lang, ageGroup, { allowDrafts: this.#allowDrafts });
   }
 
   async #requireLesson(teacherId: string, classId: string, lessonId: string): Promise<ClassLesson> {
