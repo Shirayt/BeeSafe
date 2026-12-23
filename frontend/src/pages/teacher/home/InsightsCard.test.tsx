@@ -9,7 +9,7 @@ import type {
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { stages } from '../../../content/he/stages.ts';
 import he from '../../../i18n/locales/he.json';
 import { renderApp } from '../../../test/render.tsx';
@@ -299,4 +299,69 @@ test.each([
     '/teacher/classes/one/units',
   );
   expect(shown.queryByRole('link', { name: lessonButton })).not.toBeInTheDocument();
+});
+
+const quiet = states.filter(({ insight }) => insight.action === 'NONE');
+const offerLine = 'אפשר להכין שיעור ליחידה "Bullying", מותאם לכיתה שלך.';
+/** Availability with these units, in the order they were assigned */
+const offering = (aiAvailable: boolean, ...unitIds: string[]) =>
+  withAvailability(() =>
+    HttpResponse.json({ aiAvailable, units: unitIds.map((unitId) => ({ unitId, ageGroups: ['13-15'] })) }),
+  );
+const answered = async (asked: ReturnType<typeof withAvailability>) => {
+  await vi.waitFor(() => {
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+};
+
+describe.each(quiet)('$insight.state', ({ insight, title }) => {
+  test.each([
+    { ai: true, name: 'הכנת שיעור בעזרת AI' },
+    { ai: false, name: lessonButton },
+  ])('offers a lesson for the first available unit, AI $ai', async ({ ai, name }) => {
+    const asked = offering(ai, 'u2');
+    withInsights(insight);
+    renderApp('/teacher/classes/one');
+    const shown = await card(title);
+    expect(await shown.findByRole('link', { name })).toHaveAttribute(
+      'href',
+      '/teacher/classes/one/lessons/new?unitId=u2',
+    );
+    expect(shown.getByText(offerLine)).toBeVisible();
+    expect([...shown.queryAllByRole('button'), ...shown.queryAllByRole('link')]).toHaveLength(1);
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ['there is no available unit', () => HttpResponse.json({ aiAvailable: true, units: [] })],
+    ['availability is loading', () => delay('infinite').then(available('u2'))],
+    ['availability failed', () => new HttpResponse(null, { status: 503 })],
+  ])('has no button when %s', async (_name, respond) => {
+    const asked = withAvailability(respond);
+    withInsights(insight);
+    renderApp('/teacher/classes/one');
+    const shown = await card(title);
+    await answered(asked);
+    expect([...shown.queryAllByRole('button'), ...shown.queryAllByRole('link')]).toHaveLength(0);
+    expect(shown.queryByText(/אפשר להכין שיעור/)).not.toBeInTheDocument();
+  });
+});
+
+test('a unit the class list does not have yet: the button without the line', async () => {
+  offering(false, 'u9');
+  withInsights(ON_TRACK);
+  renderApp('/teacher/classes/one');
+  const shown = await card(texts.onTrack.title);
+  expect(await shown.findByRole('link', { name: lessonButton })).toBeVisible();
+  expect(shown.queryByText(/אפשר להכין שיעור/)).not.toBeInTheDocument();
+});
+
+test('a state with a required action and no button stays without one', async () => {
+  const asked = offering(true, 'u2');
+  withInsights({ state: 'STALLED_SAME_GAME', action: 'DEMONSTRATE_GAME', stage: 3 });
+  renderApp('/teacher/classes/one');
+  const shown = await card(`בכמה יחידות, לפחות חצי מהתלמידים שהגיעו ל"${game}" לא התקדמו השבוע`);
+  await answered(asked);
+  expect(shown.queryByRole('link')).not.toBeInTheDocument();
+  expect(shown.queryByRole('button')).not.toBeInTheDocument();
 });

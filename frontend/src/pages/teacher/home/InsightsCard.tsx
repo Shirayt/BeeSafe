@@ -14,7 +14,7 @@ import { Card } from '../../../components/Card.tsx';
 import { SectionTitle } from '../../../components/Heading.tsx';
 import { useContent } from '../../../content/content.ts';
 import { Loading } from '../classes/states.tsx';
-import { useNewLessonLink } from '../lessons/use-lesson-availability.ts';
+import { useLessonAvailability, useNewLessonLink } from '../lessons/use-lesson-availability.ts';
 
 /** What a state says to the teacher */
 interface InsightText {
@@ -37,9 +37,17 @@ export function InsightsCard({ classroom }: { classroom: TeacherClassView }) {
   const insights = useQuery(classInsightsQuery(classroom.id));
   /* Asked for with the insights, so the button is right as soon as they show */
   const newLessonLink = useNewLessonLink(classroom.id);
+  const availability = useLessonAvailability(classroom.id);
 
   if (insights.data)
-    return <Insights classroom={classroom} insights={insights.data} newLessonLink={newLessonLink} />;
+    return (
+      <Insights
+        classroom={classroom}
+        insights={insights.data}
+        newLessonLink={newLessonLink}
+        availability={availability}
+      />
+    );
   if (insights.isError)
     return (
       <Card className={`${CARD} tw:flex tw:flex-col tw:items-start tw:gap-3`}>
@@ -69,10 +77,12 @@ function Insights({
   classroom,
   insights,
   newLessonLink,
+  availability,
 }: {
   classroom: TeacherClassView;
   insights: ClassInsightsResponse;
   newLessonLink: ReturnType<typeof useNewLessonLink>;
+  availability: ReturnType<typeof useLessonAvailability>;
 }) {
   const { t } = useTranslation();
   const headingId = useId();
@@ -90,6 +100,10 @@ function Insights({
     insights.primary.action === 'PREPARE_LESSON'
       ? newLessonLink(insights.primary.unitId, insights.primary.stage)
       : null;
+  /* With nothing to do about the class, a lesson is offered: the first assigned unit that can have one */
+  const offered = insights.primary.action === 'NONE' ? availability?.units[0]?.unitId : undefined;
+  const offeredLink = offered ? newLessonLink(offered) : null;
+  const offeredTitle = offered && unitTitle(classroom, offered);
 
   async function copyReminder() {
     try {
@@ -120,6 +134,16 @@ function Insights({
           ) : (
             <Button onClick={() => void copyReminder()}>{action.label}</Button>
           ))}
+        {offeredLink && (
+          <div className="tw:flex tw:max-w-[360px] tw:flex-col tw:items-start tw:gap-2">
+            {offeredTitle && (
+              <p className="tw:m-0">{t('classInsights.lesson.line', { unit: offeredTitle })}</p>
+            )}
+            <Button to={offeredLink}>
+              {availability?.aiAvailable ? t('classInsights.lesson.aiButton') : t('classLessons.new.title')}
+            </Button>
+          </div>
+        )}
       </div>
       {/* On the page before it says anything, so that a screen reader reads what comes into it */}
       {action?.to === 'copyReminder' && (
