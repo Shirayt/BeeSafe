@@ -279,7 +279,7 @@ function assemble({
       me: new MeController(playersService, progress),
       feed: new FeedController(feed),
       classAssignments: new ClassAssignmentsController(new ClassAssignmentsService(repositories, catalog)),
-      classInsights: new ClassInsightsController(new ClassInsightsService(repositories, now)),
+      classInsights: new ClassInsightsController(new ClassInsightsService(repositories, now, logger)),
       queenb: new QueenbController(queenbChat),
     },
   };

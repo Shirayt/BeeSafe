@@ -7,7 +7,7 @@ import {
   type MetricsState,
 } from '../../src/insights/class-metrics.ts';
 import type { ClassRulesInput } from '../../src/insights/class-rules.ts';
-import { daysBetween, israelDay } from '../../src/insights/israel-day.ts';
+import { daysBetween, israelDay, weekStart } from '../../src/insights/israel-day.ts';
 
 type UnitMetrics = ClassRulesInput['units'][number];
 /** atStage, completed, stalled */
@@ -208,6 +208,15 @@ test('the input is not changed', () => {
 test('a day is the one in Israel, in winter and in summer time', () => {
   expect(israelDay('2026-01-10T22:30:00Z')).toBe('2026-01-11');
   expect(israelDay('2026-07-10T21:30:00Z')).toBe('2026-07-11');
+});
+
+test.each([
+  ['a Sunday', '2026-12-20', '2026-12-20'],
+  ['the middle of the week', '2026-12-23', '2026-12-20'],
+  ['a Saturday', '2026-12-26', '2026-12-20'],
+  ['a week over the new year', '2027-01-01', '2026-12-27'],
+])('a week starts on its Sunday: %s', (_name, day, sunday) => {
+  expect(weekStart(day)).toBe(sunday);
 });
 
 test('days are counted by the calendar, also over a clock change', () => {

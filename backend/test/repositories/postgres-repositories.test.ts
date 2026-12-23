@@ -8,6 +8,7 @@ import { describe, expect, test } from 'vitest';
 import { createPostgresSharedRepositories } from '../../src/repositories/postgres/create-postgres-shared-repositories.ts';
 import { ClassAssignmentsService } from '../../src/services/class-assignments.service.ts';
 import { emptyTables, migratedDatabase, pgliteDb } from '../fixtures/pglite.ts';
+import { classSnapshotsRepositoryContract } from './contracts/class-snapshots.contract.ts';
 import { educationContract } from './contracts/education.contract.ts';
 import { feedRepositoryContract } from './contracts/feed.contract.ts';
 import { playersRepositoryContract } from './contracts/players.contract.ts';
@@ -55,6 +56,7 @@ describe('the Postgres repositories', () => {
   scoresRepositoryContract(setUp);
   stageStateRepositoryContract(setUp);
   feedRepositoryContract(setUp);
+  classSnapshotsRepositoryContract(setUp);
 });
 
 test('class progress takes the same number of queries for one student and for a full class', async () => {
@@ -130,6 +132,7 @@ test('the browser’s keys can read nothing: every table has Row Level Security 
   expect(rows.map((row) => row.relname)).toEqual([
     'assignments',
     'class_members',
+    'class_weekly_snapshots',
     'classes',
     'feed_posts',
     'feed_reactions',

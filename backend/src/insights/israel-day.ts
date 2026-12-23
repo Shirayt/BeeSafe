@@ -24,3 +24,9 @@ function utcTime(day: string): number {
 /** Whole calendar days from one YYYY-MM-DD to another; 0 when `toDay` is the earlier one */
 export const daysBetween = (fromDay: string, toDay: string): number =>
   Math.max(0, Math.round((utcTime(toDay) - utcTime(fromDay)) / DAY_MS));
+
+/** The Sunday that starts the week of a YYYY-MM-DD, as YYYY-MM-DD */
+export function weekStart(day: string): string {
+  const time = utcTime(day);
+  return new Date(time - new Date(time).getUTCDay() * DAY_MS).toISOString().slice(0, 10);
+}

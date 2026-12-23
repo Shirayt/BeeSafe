@@ -1,24 +1,27 @@
 import type { ClassInsightsResponse } from '@beesafe/shared';
 import { computeClassMetrics, type MetricsStudent } from '../insights/class-metrics.ts';
 import { evaluateClassRules } from '../insights/class-rules.ts';
-import { israelDay } from '../insights/israel-day.ts';
+import { israelDay, weekStart } from '../insights/israel-day.ts';
 import { RULES_VERSION } from '../insights/rules-config.ts';
+import type { Logger } from '../logger.ts';
 import type { SharedRepositories } from '../repositories/repositories.ts';
 import { requireOwnedClass } from './class-access.ts';
 
 type InsightRepositories = Pick<
   SharedRepositories,
-  'organizations' | 'classes' | 'memberships' | 'assignments' | 'scores' | 'stageState'
+  'organizations' | 'classes' | 'memberships' | 'assignments' | 'scores' | 'stageState' | 'classSnapshots'
 >;
 
 /** What the saved progress of a class says to its teacher. Counts only: nothing here names or identifies a student. */
 export class ClassInsightsService {
   readonly #repos: InsightRepositories;
   readonly #now: () => Date;
+  readonly #logger: Pick<Logger, 'warn'> | undefined;
 
-  constructor(repos: InsightRepositories, now: () => Date = () => new Date()) {
+  constructor(repos: InsightRepositories, now: () => Date = () => new Date(), logger?: Pick<Logger, 'warn'>) {
     this.#repos = repos;
     this.#now = now;
+    this.#logger = logger;
   }
 
   /** The insights about a teacher's own class, from the same active students and units as the class progress. */
@@ -48,8 +51,8 @@ export class ClassInsightsService {
       ({ playerId, displayName, role, isActive, lastVisit }): MetricsStudent[] => {
         if (!isActive || role !== 'student' || !displayName) return [];
         const joinedAt = joined.get(playerId);
-        /* The error is logged, so it does not say which student */
-        if (joinedAt === undefined) throw new Error('An active student of the class has no membership');
+        /* She joined or left between the two reads: she is not in this answer */
+        if (joinedAt === undefined) return [];
         return [{ playerId, lastVisit, joinedAt }];
       },
     );
@@ -63,15 +66,16 @@ export class ClassInsightsService {
             this.#repos.stageState.listByPlayers(playerIds),
           ]);
 
+    const today = israelDay(computedAt);
     const metrics = computeClassMetrics({
-      today: israelDay(computedAt),
+      today,
       students,
       units: [...assigned].map(([unitId, assignedAt]) => ({ unitId, assignedAt })),
       scores,
       states,
     });
     const { primary, secondary } = evaluateClassRules(metrics);
-    return {
+    const response: ClassInsightsResponse = {
       rulesVersion: RULES_VERSION,
       computedAt,
       totals: metrics.totals,
@@ -85,5 +89,28 @@ export class ClassInsightsService {
       primary,
       secondary,
     };
+    if (response.totals.roster > 0) await this.#saveSnapshot(classId, weekStart(today), response);
+    return response;
+  }
+
+  /** Keeps the first insights of the week. The teacher gets her answer also when they cannot be saved */
+  async #saveSnapshot(
+    classId: string,
+    week: string,
+    { rulesVersion, totals, units, primary }: ClassInsightsResponse,
+  ): Promise<void> {
+    try {
+      await this.#repos.classSnapshots.insertIfMissing({
+        classId,
+        weekStart: week,
+        rulesVersion,
+        metrics: { totals, units, primary },
+      });
+    } catch (error) {
+      this.#logger?.warn(
+        { classId, weekStart: week, err: error },
+        'The weekly snapshot of the class was not saved',
+      );
+    }
   }
 }

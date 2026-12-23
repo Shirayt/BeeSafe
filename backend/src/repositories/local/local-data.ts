@@ -15,6 +15,7 @@ import {
   type StageState,
 } from '@beesafe/shared';
 import { z } from 'zod';
+import { classSnapshotSchema } from '../../schemas/class-snapshots.ts';
 import { educationFields } from '../../schemas/education.ts';
 import {
   dateTime,
@@ -24,6 +25,7 @@ import {
   stageScoreSchema,
   stageStateSchema,
 } from '../../schemas/records.ts';
+import type { ClassWeeklySnapshot } from '../class-snapshots.repository.ts';
 import type { Account } from '../education.ts';
 import { validEducation } from './education-integrity.ts';
 
@@ -53,6 +55,7 @@ export interface LocalData extends z.infer<z.ZodObject<typeof educationFields>> 
   /** The posts players published; the sample posts are in the content files */
   feedPosts: FeedPost[];
   feedReactions: FeedReaction[];
+  classSnapshots: ClassWeeklySnapshot[];
 }
 
 export const emptyData = (): LocalData => ({
@@ -69,6 +72,7 @@ export const emptyData = (): LocalData => ({
   stageState: [],
   feedPosts: [],
   feedReactions: [],
+  classSnapshots: [],
 });
 
 const unitRowSchema = z.strictObject({
@@ -96,9 +100,20 @@ const format2Schema = z.strictObject({
   feedReactions: z.array(feedReactionSchema),
 });
 
+/** As the table's keys: a snapshot's class exists, and has one snapshot a week */
+const validSnapshots = ({ classes, classSnapshots }: LocalData): boolean => {
+  const ids = new Set(classes.map(({ id }) => id));
+  const weeks = new Set(classSnapshots.map(({ classId, weekStart }) => `${classId}:${weekStart}`));
+  return weeks.size === classSnapshots.length && classSnapshots.every(({ classId }) => ids.has(classId));
+};
+
 export const localDataSchema = format2Schema
-  .extend({ format: z.literal(4), ...educationFields })
-  .refine(validEducation, 'Invalid education references or duplicate records') satisfies z.ZodType<LocalData>;
+  .extend({ format: z.literal(4), ...educationFields, classSnapshots: z.array(classSnapshotSchema) })
+  .refine(validEducation, 'Invalid education references or duplicate records')
+  .refine(
+    validSnapshots,
+    'Invalid class snapshot references or duplicate records',
+  ) satisfies z.ZodType<LocalData>;
 
 export function inactiveAccount(player: Player): Account {
   return {
@@ -170,9 +185,15 @@ function addEducation(json: unknown): unknown {
   return { ...emptyData(), ...parsed.data, format: 3, accounts: parsed.data.players.map(inactiveAccount) };
 }
 
+/** A format 4 file saved before the class snapshots (2026-12-23) has none. Its format stays 4: nothing else changed */
+function addClassSnapshots(json: unknown): unknown {
+  if (!isRecord(json) || json.format !== 4 || 'classSnapshots' in json) return json;
+  return { ...json, classSnapshots: [] };
+}
+
 /** An older file as the current format, one version at a time */
 export function upgradeData(json: unknown): unknown {
-  return addClassOwners(addEducation(json));
+  return addClassSnapshots(addClassOwners(addEducation(json)));
 }
 
 /** Data that is not in the shape of LocalData, so it is never saved, and never read as if it were */

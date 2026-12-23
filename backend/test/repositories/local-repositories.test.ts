@@ -6,6 +6,7 @@ import { FileStore } from '../../src/repositories/local/file-store.ts';
 import { MemoryStore } from '../../src/repositories/local/memory-store.ts';
 import { content } from '../fixtures/content.ts';
 import { temporaryFolder } from '../fixtures/temporary-folder.ts';
+import { classSnapshotsRepositoryContract } from './contracts/class-snapshots.contract.ts';
 import { educationContract } from './contracts/education.contract.ts';
 import { feedRepositoryContract } from './contracts/feed.contract.ts';
 import { playersRepositoryContract } from './contracts/players.contract.ts';
@@ -24,6 +25,7 @@ const contracts = [
   scoresRepositoryContract,
   stageStateRepositoryContract,
   feedRepositoryContract,
+  classSnapshotsRepositoryContract,
 ];
 
 const stores: [string, SetUp][] = [

@@ -45,9 +45,11 @@ async function classOf(count: number) {
     await scores.saveBest({ playerId, unitId: UNIT, stage: 1, bestXp: 50 });
     return playerId;
   };
-  for (let i = 0; i < count; i++) await addStudent();
-  const service = new ClassInsightsService(repositories, () => LATER);
-  return { repositories, classId, addStudent, insights: () => service.insights(ME, classId) };
+  const playerIds: string[] = [];
+  for (let i = 0; i < count; i++) playerIds.push(await addStudent());
+  const insights = (now = LATER, logger?: { warn: () => void }) =>
+    new ClassInsightsService(repositories, () => now, logger).insights(ME, classId);
+  return { repositories, classId, playerIds, addStudent, insights };
 }
 
 test('ten students who stopped after stage 1 are stalled at stage 2', async () => {
@@ -90,4 +92,51 @@ test('the progress of ten students is read in one call for the scores and one fo
     expect(read).toHaveBeenCalledTimes(1);
     expect(read.mock.calls[0]?.[0]).toHaveLength(10);
   }
+});
+
+test('a student who joined or left between the two reads is left out, with no error', async () => {
+  const { repositories, classId, insights } = await classOf(10);
+  const [, ...others] = await repositories.memberships.listByClass(classId);
+  vi.spyOn(repositories.memberships, 'listByClass').mockResolvedValue(others);
+  expect((await insights()).totals.roster).toBe(9);
+});
+
+test('the first insights of a week are saved, and the next week has its own', async () => {
+  const { repositories, classId, insights } = await classOf(10);
+  const { rulesVersion, totals, units, primary } = await insights();
+  await insights(new Date('2026-12-26T10:00:00.000Z'));
+  const first = { classId, weekStart: '2026-12-20', rulesVersion, metrics: { totals, units, primary } };
+  expect(await repositories.classSnapshots.listByClass(classId)).toEqual([first]);
+  await insights(new Date('2026-12-27T10:00:00.000Z'));
+  const saved = await repositories.classSnapshots.listByClass(classId);
+  expect(saved).toHaveLength(2);
+  expect(saved[0]).toEqual(first);
+  expect(saved[1]?.weekStart).toBe('2026-12-27');
+});
+
+test('a class with no students has no snapshot', async () => {
+  const { repositories, classId, insights } = await classOf(0);
+  await insights();
+  expect(await repositories.classSnapshots.listByClass(classId)).toEqual([]);
+});
+
+test('a snapshot that cannot be saved changes nothing in the answer, and is logged once', async () => {
+  const { repositories, classId, insights } = await classOf(10);
+  const expected = await insights();
+  const error = new Error('no database');
+  vi.spyOn(repositories.classSnapshots, 'insertIfMissing').mockRejectedValue(error);
+  const warn = vi.fn();
+  expect(await insights(LATER, { warn })).toEqual(expected);
+  expect(warn).toHaveBeenCalledTimes(1);
+  expect(warn).toHaveBeenCalledWith({ classId, weekStart: '2026-12-20', err: error }, expect.any(String));
+});
+
+test('a snapshot holds no name or ID of a student', async () => {
+  const { repositories, classId, playerIds, insights } = await classOf(10);
+  await insights();
+  const saved = await repositories.classSnapshots.listByClass(classId);
+  expect(saved).toHaveLength(1);
+  expect(playerIds).toHaveLength(10);
+  for (const secret of ['Fictional student', ...playerIds])
+    expect(JSON.stringify(saved)).not.toContain(secret);
 });
