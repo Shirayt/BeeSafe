@@ -6,6 +6,7 @@ import { PostgresFeedRepository } from './postgres-feed.repository.ts';
 import { PostgresPlayersRepository } from './postgres-players.repository.ts';
 import { PostgresScoresRepository } from './postgres-scores.repository.ts';
 import { PostgresStageStateRepository } from './postgres-stage-state.repository.ts';
+import { PostgresTopicSignalsRepository } from './postgres-topic-signals.repository.ts';
 
 export function createPostgresSharedRepositories(db: Db): SharedRepositories {
   return {
@@ -15,5 +16,6 @@ export function createPostgresSharedRepositories(db: Db): SharedRepositories {
     scores: new PostgresScoresRepository(db),
     stageState: new PostgresStageStateRepository(db),
     feed: new PostgresFeedRepository(db),
+    topicSignals: new PostgresTopicSignalsRepository(db),
   };
 }

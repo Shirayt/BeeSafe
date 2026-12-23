@@ -11,6 +11,7 @@ import { createLogger } from '../src/logger.ts';
 import type { Db } from '../src/repositories/postgres/db.ts';
 import { startServer } from '../src/server.ts';
 import { DEMO_LOGIN_IDS } from './demo-data.ts';
+import { seedTopicDemo } from './topic-demo.ts';
 
 /**
  * The generation settings of a .env file, and the OpenAI key generation shares with the chat, and nothing else:
@@ -59,7 +60,7 @@ export function readChatEnv(file: URL | string = new URL('../.env', import.meta.
   return chatEnvOf(text);
 }
 
-export function localLoginConfig(env: NodeJS.ProcessEnv, { chat = false } = {}) {
+export function localLoginConfig(env: NodeJS.ProcessEnv, { chat = false, alerts = false } = {}) {
   if (env.NODE_ENV === 'production' || env.DATA_STORE === 'supabase')
     throw new Error('Local login cannot run in production or with Supabase storage');
   return loadConfig({
@@ -81,6 +82,10 @@ export function localLoginConfig(env: NodeJS.ProcessEnv, { chat = false } = {}) 
     /* --chat: the chat with QueenB on, for testing it locally: with the fake provider (no AI service) unless
        QUEENB_CHAT_PROVIDER says openai or gemini */
     QUEENB_CHAT_ENABLED: String(chat),
+    /* --alerts: the class's topics on, with a fictional class to show them (startLocalLogin) */
+    CLASS_TOPIC_ALERTS: String(alerts),
+    /* The demo shows exact counts ("19 of 30"); a real class sees them rounded down ("at least 15") */
+    CLASS_TOPIC_EXACT_COUNTS: String(alerts),
     ...(chat && {
       QUEENB_CHAT_PROVIDER: env.QUEENB_CHAT_PROVIDER,
       GEMINI_API_KEY: env.GEMINI_API_KEY,
@@ -121,6 +126,8 @@ const REHEARSAL_TEACHER_ID = '000000099';
 export interface LocalLoginOptions {
   emptyAssignments?: boolean;
   chat?: boolean;
+  /** The class's topics on, and the demo class filled with fictional classmates and their marks (topic-demo.ts) */
+  alerts?: boolean;
   /** The rehearsal: the version 5 server on this database, and one more student, with this player ID and login ID,
       whose saved boards the caller put there: in a class of their own, with every unit assigned, whatever
       `emptyAssignments` says, so the other accounts stay as the tests expect them */
@@ -129,9 +136,9 @@ export interface LocalLoginOptions {
 
 export async function startLocalLogin(
   env: NodeJS.ProcessEnv,
-  { emptyAssignments = false, rehearsal, chat = false }: LocalLoginOptions = {},
+  { emptyAssignments = false, rehearsal, chat = false, alerts = false }: LocalLoginOptions = {},
 ) {
-  const config = rehearsal ? rehearsalConfig(env) : localLoginConfig(env, { chat });
+  const config = rehearsal ? rehearsalConfig(env) : localLoginConfig(env, { chat, alerts });
   const logger = createLogger(config);
   const accounts = new Map<string, { id: string; password: string }>();
   const options = {
@@ -200,6 +207,7 @@ export async function startLocalLogin(
     }
   }
   if (!emptyAssignments) await assignReadyUnits(classroom.id);
+  if (alerts && !rehearsal) await seedTopicDemo(container, classroom.id);
   if (rehearsal) {
     const { playerId, idNumber } = rehearsal.boardStudent;
     const owner = await provision(REHEARSAL_TEACHER_ID, 'beesafe-local', 'teacher');

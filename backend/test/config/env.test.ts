@@ -18,9 +18,22 @@ test('every setting has a default, safe for running on this computer', () => {
     GENERATION_PROVIDER: 'mock',
 
     QUEENB_CHAT_ENABLED: false,
+    CLASS_TOPIC_ALERTS: false,
+    CLASS_TOPIC_EXACT_COUNTS: false,
     QUEENB_CHAT_PROVIDER: 'fake',
     QUEENB_CHAT_CONTEXT: 'whole',
   });
+});
+
+test('CLASS_TOPIC_ALERTS is off unless set to true, and takes only a yes or a no', () => {
+  expect(loadConfig({ CLASS_TOPIC_ALERTS: 'true' }).CLASS_TOPIC_ALERTS).toBe(true);
+  expect(loadConfig({ CLASS_TOPIC_ALERTS: '' }).CLASS_TOPIC_ALERTS).toBe(false);
+  expect(() => loadConfig({ CLASS_TOPIC_ALERTS: 'maybe' })).toThrow(/CLASS_TOPIC_ALERTS/);
+});
+
+test('CLASS_TOPIC_EXACT_COUNTS is off unless set to true: counts are rounded down outside the demo', () => {
+  expect(loadConfig({ CLASS_TOPIC_EXACT_COUNTS: 'true' }).CLASS_TOPIC_EXACT_COUNTS).toBe(true);
+  expect(loadConfig({}).CLASS_TOPIC_EXACT_COUNTS).toBe(false);
 });
 
 test('QUEENB_CHAT_PROVIDER is fake unless it says openai or gemini, which need their key; the key is never in the error', () => {

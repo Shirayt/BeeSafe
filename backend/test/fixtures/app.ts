@@ -31,7 +31,7 @@ export function memoryLogger(): { logger: Logger; lines: Record<string, unknown>
 }
 
 /** Settings a test may turn on. Everything else is as on this computer, on a memory store */
-export type TestSettings = Partial<Pick<Config, 'QUEENB_CHAT_ENABLED'>>;
+export type TestSettings = Partial<Pick<Config, 'QUEENB_CHAT_ENABLED' | 'CLASS_TOPIC_ALERTS'>>;
 
 export async function testContainer(
   logger: Logger,

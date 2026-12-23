@@ -185,6 +185,21 @@ export type {
   AssignClassUnitRequest,
   AssignClassUnitResponse,
 } from './api/class-assignments.ts';
+export {
+  CLASS_TOPICS,
+  CLASS_TOPIC_RULES,
+  TOPIC_UNITS,
+  isClassTopic,
+  minStudentsFor,
+  type ClassTopic,
+  type ClassTopicView,
+  type ClassTopicsResponse,
+  type RecordTopicsRequest,
+  type TopicCounts,
+  type TopicLevel,
+} from './api/class-topics.ts';
+/* The class topics of a message, found on the student's device: names only, never the words */
+export { classTopicsOf } from './queenb/class-topics.ts';
 export { completedStageCount } from './progress/completion.ts';
 export type { StudentUnitCompletion, ClassProgressResponse } from './api/class-assignments.ts';
 

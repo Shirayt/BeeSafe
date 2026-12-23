@@ -9,5 +9,9 @@ const file = new URL('../.env', import.meta.url);
 const generation = existsSync(file) ? generationSettingsOf(readFileSync(file, 'utf8')) : {};
 await startLocalLogin(
   { ...generation, ...(chat ? readChatEnv() : {}), ...process.env },
-  { emptyAssignments: process.argv.includes('--empty-assignments'), chat },
+  {
+    emptyAssignments: process.argv.includes('--empty-assignments'),
+    chat,
+    alerts: process.argv.includes('--alerts'),
+  },
 );

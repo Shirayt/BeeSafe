@@ -6,6 +6,7 @@ import { LocalFeedRepository } from './local-feed.repository.ts';
 import { LocalPlayersRepository } from './local-players.repository.ts';
 import { LocalScoresRepository } from './local-scores.repository.ts';
 import { LocalStageStateRepository } from './local-stage-state.repository.ts';
+import { MemoryTopicSignalsRepository } from './memory-topic-signals.repository.ts';
 import { defaultOptions, type LocalOptions } from './options.ts';
 import type { Store } from './store.ts';
 
@@ -27,5 +28,7 @@ export function createLocalSharedRepositories(
     scores: new LocalScoresRepository(store, all),
     stageState: new LocalStageStateRepository(store, all),
     feed: new LocalFeedRepository(store, feedPosts, all),
+    /* In memory on either store: never written to the JSON file */
+    topicSignals: new MemoryTopicSignalsRepository(),
   };
 }

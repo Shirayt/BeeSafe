@@ -14,6 +14,7 @@ import { ClassNotFound, LoadError, Loading, NoClasses } from '../classes/states.
 import { TeacherPage } from '../classes/TeacherPage.tsx';
 import { useTeacherClasses } from '../classes/use-teacher-classes.ts';
 import { summarize, todayInJerusalem } from './class-summary.ts';
+import { ClassTopicsPanel } from './ClassTopicsPanel.tsx';
 import { GameCompletion } from './GameCompletion.tsx';
 import { RecentVisits } from './RecentVisits.tsx';
 import { SummaryPanel } from './SummaryPanel.tsx';
@@ -42,6 +43,8 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
     undefined,
   );
   const selected = assignments.find(({ unit }) => unit.id === pickedUnit) ?? latest;
+  /* What the class talks about with QueenB: under the class's numbers, whatever else the page shows */
+  const topics = <ClassTopicsPanel classroom={classroom} />;
 
   if (!selected)
     return (
@@ -55,6 +58,7 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
             {t('teacherHome.assign')}
           </Button>
         </div>
+        {topics}
       </>
     );
 
@@ -80,6 +84,7 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
           dueAt={selected.dueAt}
           summary={summary}
         />
+        {topics}
         {summary && (
           <div className="tw:mt-11 tw:flex tw:flex-wrap tw:gap-x-14 tw:gap-y-10">
             <div className="tw:flex-[1_1_360px]">
@@ -108,6 +113,7 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
       ) : (
         <Loading message={t('classProgress.loading')} />
       )}
+      {topics}
     </>
   );
 }

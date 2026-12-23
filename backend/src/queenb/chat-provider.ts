@@ -18,6 +18,11 @@ export interface ChatInput {
   prompt: OptimizedPrompt;
   /** The most tokens the reply may take */
   maxOutputTokens: number;
+  /**
+   * Whether the instructions ask for the class's topics on a last line (topic-line.ts). Only for a student's message,
+   * while the class topics are on. A provider sends `system` as it is either way; the fake one answers the line
+   */
+  classifyTopics?: boolean;
 }
 
 /** The tokens a call used, as the AI service counted them (not an estimate). Not logged and not saved */

@@ -20,6 +20,7 @@ BeeSafe is a Duolingo-style learning app about online safety for children, built
 - **Students** follow a map of units, play four games in each, collect XP and a daily streak, dress their bee in the closet, and get a certificate with their name when a unit is done
 - **Teachers** get a class page, a units page where they assign a unit and follow their students' progress, and a flow to create a unit
 - **QueenB** is a chat bee on the map, in the closet and in every game. She gives ready-made hints and answers questions, and has **no AI today**. Every message goes through a safety check first, nothing is sent to the API or saved, and the chat of a visit is in memory only
+- **The class's topics** (off by default): when many students tell QueenB about the same trouble (bullying, strangers, sharing, self-image), the teacher sees a red or amber light, with a ready-made unit to assign, a new unit to generate, or talking points. Only topic names and counts, never words or names, and nothing below 5 students. See [docs/class-topic-alerts.md](docs/class-topic-alerts.md)
 - **Units** are v5 JSON documents checked by the [shared TypeScript validator](shared/src/unit/validate-v5.ts). Each document supplies the content for all four generic games.
 
 > **⚠️ Not for children yet:** QueenB's chat must not go to children before its safety words are approved, and nothing in the code hides it. See [docs/todo.md](docs/todo.md).
@@ -170,19 +171,21 @@ Every unit supplies all four generic games in one version 5 document. See the [u
 
 At the repository root:
 
-| Command                | What it does                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------- |
-| `npm run dev`          | Starts the server and the client (`dev:backend` and `dev:frontend` start one of them)             |
-| `npm run dev:login`    | Starts the client and isolated local login without Supabase keys                                  |
-| `npm run build`        | Builds the client for production, in `frontend/dist/`                                             |
-| `npm run check`        | Formatting, lint, types and every test, in every package                                          |
-| `npm test`             | Every package's unit and component tests                                                          |
-| `npm run test:e2e`     | The whole app in a browser (Playwright). Once before: `npx playwright install chromium` in `e2e/` |
-| `npm run test:screens` | Compares every page with a screenshot made earlier on this computer                               |
-| `npm run typecheck`    | Checks the TypeScript in `shared/`, `backend/`, `frontend/` and `e2e/`                            |
-| `npm run lint:fix`     | Fixes the ESLint problems that can be fixed automatically                                         |
-| `npm run format`       | Formats every file with Prettier                                                                  |
-| `npm run data:reset`   | Deletes the server's development data                                                             |
+| Command                   | What it does                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run dev`             | Starts the server and the client (`dev:backend` and `dev:frontend` start one of them)             |
+| `npm run dev:login`       | Starts the client and isolated local login without Supabase keys                                  |
+| `npm run dev:alerts`      | Local login with the class's topics on, and a fictional class of 30 to show them                  |
+| `npm run dev:alerts:chat` | The same, with the AI chat on: the model classifies a student's message in the chat call          |
+| `npm run build`           | Builds the client for production, in `frontend/dist/`                                             |
+| `npm run check`           | Formatting, lint, types and every test, in every package                                          |
+| `npm test`                | Every package's unit and component tests                                                          |
+| `npm run test:e2e`        | The whole app in a browser (Playwright). Once before: `npx playwright install chromium` in `e2e/` |
+| `npm run test:screens`    | Compares every page with a screenshot made earlier on this computer                               |
+| `npm run typecheck`       | Checks the TypeScript in `shared/`, `backend/`, `frontend/` and `e2e/`                            |
+| `npm run lint:fix`        | Fixes the ESLint problems that can be fixed automatically                                         |
+| `npm run format`          | Formats every file with Prettier                                                                  |
+| `npm run data:reset`      | Deletes the server's development data                                                             |
 
 To run one package's script, name the package: `npm test -w @beesafe/backend`.
 

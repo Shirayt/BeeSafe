@@ -63,6 +63,13 @@ const envSchema = z
     /* The chat with QueenB (POST /api/queenb/chat). Off until it is ready: while off it answers 503 and the client
        keeps to her ready-made answers. true or false */
     QUEENB_CHAT_ENABLED: z.stringbool().default(false),
+    /* The class's topics (docs/class-topic-alerts.md): a student's device sends the topic of a message to QueenB,
+       never its words, and the teacher sees how many students raised each topic. Off until its words and thresholds
+       are approved: while off, nothing is kept and the teacher sees nothing. true or false */
+    CLASS_TOPIC_ALERTS: z.stringbool().default(false),
+    /* Exact counts of the class's topics, for the local demo only (npm run dev:alerts). Off, the default, counts
+       are rounded down to fives ("at least 15"), so one more student does not show. true or false */
+    CLASS_TOPIC_EXACT_COUNTS: z.stringbool().default(false),
     /* Who writes her replies: `fake` (no AI service, the default), `openai` (OpenAI's Responses API, the team's
        paid key) or `gemini` (Google's Gemini API, for local tests with synthetic messages on the free tier: Google
        may use what it is sent) */

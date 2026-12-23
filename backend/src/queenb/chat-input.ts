@@ -16,6 +16,7 @@ import { optimizePrompt, TOKEN_BUDGET, type TokenBudget } from './optimizer/prom
 import { wholeContextPrompt, WHOLE_BUDGET } from './optimizer/whole-context.ts';
 import { systemInstructions } from './safety/instructions.ts';
 import { guardPrompt } from './safety/safety.ts';
+import { TOPIC_INSTRUCTIONS, TOPIC_LINE_TOKENS } from './topic-line.ts';
 
 export const CONTEXT_STRATEGIES = ['whole', 'classified'] as const;
 export type ContextStrategy = (typeof CONTEXT_STRATEGIES)[number];
@@ -25,15 +26,26 @@ export function buildChatInput(
   context: GameContext,
   budget: TokenBudget = TOKEN_BUDGET,
   strategy: ContextStrategy = 'whole',
+  /* Ask for the class's topics on a last line (topic-line.ts): a student's message, while the class topics are on */
+  classifyTopics = false,
 ): ChatInput {
+  const topics = classifyTopics
+    ? {
+        system: `\n${TOPIC_INSTRUCTIONS}`,
+        tokens: TOPIC_LINE_TOKENS,
+        input: { classifyTopics: true },
+      }
+    : { system: '', tokens: 0, input: {} };
+  const maxOutputTokens = budget.output + topics.tokens;
   if (strategy === 'whole') {
     const prompt = guardPrompt(wholeContextPrompt({ message, history, context }, WHOLE_BUDGET));
     /* No mode: the instructions ask the model to decide what the message needs */
-    const system = systemInstructions(lang, { addressForm: context.addressForm });
-    return { lang, system, prompt, maxOutputTokens: budget.output };
+    const system = systemInstructions(lang, { addressForm: context.addressForm }) + topics.system;
+    return { lang, system, prompt, maxOutputTokens, ...topics.input };
   }
   const prompt = guardPrompt(optimizePrompt({ message, history, context }, budget));
   /* Her instructions follow what the message needs (its mode) and how the student chose to be addressed */
-  const system = systemInstructions(lang, { mode: prompt.mode, addressForm: context.addressForm });
-  return { lang, system, prompt, maxOutputTokens: budget.output };
+  const system =
+    systemInstructions(lang, { mode: prompt.mode, addressForm: context.addressForm }) + topics.system;
+  return { lang, system, prompt, maxOutputTokens, ...topics.input };
 }

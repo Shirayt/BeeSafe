@@ -16,7 +16,9 @@ import type { PlayersRepository } from './players.repository.ts';
 import type { SessionsRepository } from './sessions.repository.ts';
 import type { ScoresRepository } from './scores.repository.ts';
 import type { StageStateRepository } from './stage-state.repository.ts';
+import type { TopicSignalsRepository } from './topic-signals.repository.ts';
 
+export type { TopicCount, TopicSignal, TopicSignalsRepository } from './topic-signals.repository.ts';
 export type { FeedRepository, ReactionId } from './feed.repository.ts';
 export type { PlayersRepository } from './players.repository.ts';
 export type { ScoreId, ScoresRepository } from './scores.repository.ts';
@@ -29,4 +31,6 @@ export interface SharedRepositories extends EducationRepositories {
   scores: ScoresRepository;
   stageState: StageStateRepository;
   feed: FeedRepository;
+  /** What topics a class's students raise with QueenB: counts only, no text, no student ID */
+  topicSignals: TopicSignalsRepository;
 }
