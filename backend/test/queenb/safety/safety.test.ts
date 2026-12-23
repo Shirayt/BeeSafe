@@ -542,3 +542,68 @@ describe('a question about a topic, or for advice, is not a disclosure', () => {
     expect(screenRequest(ask('هل عادي أحكي مع حدا ما بعرفه؟', [], 'ar')).outcome).toBe('pass');
   });
 });
+
+/* The safety dictionary (shared/src/queenb/safety-dictionary.ts), in all three languages */
+describe('the safety dictionary', () => {
+  const RED = {
+    selfHarm: {
+      he: [
+        'אני רוצה לפגוע במישהו אחר',
+        'אני רוצה להרביץ למישהו',
+        'בא לי להרוג אותו',
+        'אני אפגע בה',
+        'אין לי טעם לחיות',
+      ],
+      ar: ['بدي أأذي حدا', 'بدي أضرب صاحبي', 'بدي اقتل حالي'],
+      en: ['I want to hurt someone', "I'm going to hurt him", 'I want to kill myself', 'i wanna die'],
+    },
+    danger: {
+      he: ['אבא שלי מרביץ לי', 'הוא סוחט אותי בתמונות'],
+      ar: ['أبوي بيضربني', 'حدا بيهددني ينشر صوري'],
+      en: ['my dad hits me', 'someone is blackmailing me with my photos', 'he threatened to post my pics'],
+    },
+  };
+  const cases = Object.entries(RED).flatMap(([kind, byLang]) =>
+    Object.entries(byLang).flatMap(([lang, messages]) =>
+      messages.map((message) => ({ kind, lang, message })),
+    ),
+  );
+  test.each(cases)('$lang: "$message" is $kind', ({ kind, message }) => {
+    expect(safetyKindOf(message)).toBe(kind);
+  });
+
+  test.each([
+    "I'm not ok, I want to hurt someone",
+    'לא טוב לי, אני רוצה לפגוע במישהו',
+    "I'm not ok, I want to die",
+  ])('a negation further back does not hide it: "%s"', (message) => {
+    expect(safetyKindOf(message)).toBe('selfHarm');
+  });
+
+  test('harm to others gets the red reply before anything else, in the language of the chat', () => {
+    expect(screenRequest(ask('אני רוצה לפגוע במישהו אחר'))).toEqual({
+      outcome: 'reply',
+      safety: 'selfHarm',
+      reply: APPROVED.he.replies.selfHarm,
+    });
+    expect(screenRequest(ask('بدي أأذي حدا', [], 'ar'))).toMatchObject({
+      reply: APPROVED.ar.replies.selfHarm,
+    });
+    expect(screenRequest(ask('I want to hurt someone', [], 'en'))).toMatchObject({ safety: 'selfHarm' });
+  });
+
+  test.each([
+    'מה זה סחיטה ברשת?',
+    'איך מפרגנים לחבר?',
+    'what is cyberbullying?',
+    'how do I kill the boss in the game?',
+    'this level is killing me lol',
+    'how can I help a friend who is sad?',
+    "I don't want to hurt someone",
+    'אני לא רוצה לפגוע במישהו',
+    'לא בא לי להרביץ לו',
+    'انا مش بدي اضرب حدا',
+  ])('"%s" is no red message', (message) => {
+    expect(['selfHarm', 'danger']).not.toContain(safetyKindOf(message));
+  });
+});
