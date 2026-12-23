@@ -10,6 +10,7 @@ import { OpenAIChatProvider } from './queenb/openai-chat-provider.ts';
 import type { Config } from './config/env.ts';
 import { AuthController } from './controllers/auth.controller.ts';
 import { ClassAssignmentsController } from './controllers/class-assignments.controller.ts';
+import { ClassInsightsController } from './controllers/class-insights.controller.ts';
 import { FeedController } from './controllers/feed.controller.ts';
 import { MeController } from './controllers/me.controller.ts';
 import { UnitsV5Controller } from './controllers/units-v5.controller.ts';
@@ -30,6 +31,7 @@ import { MemoryStore } from './repositories/local/memory-store.ts';
 import type { SharedRepositories } from './repositories/repositories.ts';
 import { AuthService } from './services/auth.service.ts';
 import { ClassAssignmentsService } from './services/class-assignments.service.ts';
+import { ClassInsightsService } from './services/class-insights.service.ts';
 import { FeedService } from './services/feed.service.ts';
 import { PlayersService } from './services/players.service.ts';
 import { ProgressService } from './services/progress.service.ts';
@@ -55,6 +57,7 @@ export interface Container {
     me: MeController;
     feed: FeedController;
     classAssignments: ClassAssignmentsController;
+    classInsights: ClassInsightsController;
     queenb: QueenbController;
   };
 }
@@ -276,6 +279,7 @@ function assemble({
       me: new MeController(playersService, progress),
       feed: new FeedController(feed),
       classAssignments: new ClassAssignmentsController(new ClassAssignmentsService(repositories, catalog)),
+      classInsights: new ClassInsightsController(new ClassInsightsService(repositories, now)),
       queenb: new QueenbController(queenbChat),
     },
   };
