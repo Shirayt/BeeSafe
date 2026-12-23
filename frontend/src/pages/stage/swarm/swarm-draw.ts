@@ -1,5 +1,6 @@
 /* Stage 4's drawing: the arena on every frame, and the small scene at the end. Nothing here
    changes the game */
+import { drawHoneyShot, drawSlideOff, drawSplash, statementAlpha, type HoneyColours } from './honey-draw.ts';
 import {
   clamp,
   FLOATER_SECONDS,
@@ -16,6 +17,7 @@ export interface Palette {
   line: string;
   soft: string;
   honey: string;
+  honeyFluid: HoneyColours;
   dark: boolean;
 }
 
@@ -38,6 +40,9 @@ function roundRect(ctx: Context, x: number, y: number, w: number, h: number, r: 
   ctx.roundRect(x, y, w, h, r);
 }
 
+/** How much wider and lower a bubble is `t` seconds after something soft hit it: it wobbles as jelly, and settles */
+const jelly = (t: number) => 0.09 * Math.sin(t * 24) * Math.exp(-6 * t);
+
 function drawBubble(
   ctx: Context,
   game: SwarmGame,
@@ -54,21 +59,23 @@ function drawBubble(
   if (b.st !== 'pop') alpha = Math.min(1, b.age / Math.max(0.15, grace));
   if (b.st === 'pop') {
     const k = b.pt / POP_SECONDS;
-    alpha = 1 - k;
-    scale = b.fade ? 1 : 1 + k * 0.25;
+    alpha = b.honey ? statementAlpha(b.pt) : 1 - k;
+    scale = b.fade || b.honey ? 1 : 1 + k * 0.25;
   }
   /* And out at the end of its life */
   if (b.st !== 'pop' && b.age > life - 0.8) alpha = Math.min(alpha, (life - b.age) / 0.8);
-  const wob = game.reducedMotion() ? 0 : Math.sin(now * 1.7 + b.ph);
+  const still = game.reducedMotion();
+  const wob = still ? 0 : Math.sin(now * 1.7 + b.ph);
+  const squash = still || b.slide === undefined ? 0 : jelly(b.slide);
   ctx.save();
   ctx.globalAlpha = clamp(alpha, 0, 1);
   ctx.translate(b.x, b.y + wob * 3);
   ctx.rotate(wob * 0.025);
-  ctx.scale(scale, scale);
-  /* Helpful and harmful look the same until touched; the colour comes after */
-  const popped = b.st === 'pop' && !b.fade;
-  const fill = popped ? (b.honey ? '#FFF3B0' : b.good ? '#CFF5EE' : '#FFE1D6') : palette.card;
-  const edge = popped ? (b.honey ? '#8A5700' : b.good ? '#1C8379' : '#C2410C') : palette.line;
+  ctx.scale(scale + squash, scale - squash);
+  /* Helpful and harmful look the same until touched; the colour comes after. Under honey it stays as it was */
+  const popped = b.st === 'pop' && !b.fade && !b.honey;
+  const fill = popped ? (b.good ? '#CFF5EE' : '#FFE1D6') : palette.card;
+  const edge = popped ? (b.good ? '#1C8379' : '#C2410C') : palette.line;
   const ink = popped ? '#2D2545' : palette.ink;
   ctx.shadowColor = palette.dark ? 'rgba(0,0,0,.45)' : 'rgba(80,60,160,.18)';
   ctx.shadowBlur = 10;
@@ -100,6 +107,11 @@ function drawBubble(
   b.lines.forEach((line, i) => {
     ctx.fillText(line, 0, y0 + i * lh);
   });
+  if (b.honey) {
+    ctx.globalAlpha = 1;
+    drawSplash(ctx, b, palette.honeyFluid, still);
+  }
+  if (b.slide !== undefined && b.st === 'live') drawSlideOff(ctx, b, b.slide, palette.honeyFluid, still);
   ctx.restore();
 }
 
@@ -266,7 +278,9 @@ export function drawArena(
     ctx.translate((game.random() - 0.5) * m, (game.random() - 0.5) * m);
   }
   const selected = game.honeyTarget();
-  for (const b of game.bubbles) drawBubble(ctx, game, b, palette, now, b === selected, dir);
+  for (const b of game.bubbles) if (!b.honey) drawBubble(ctx, game, b, palette, now, b === selected, dir);
+  /* The splashes last, over the bubbles next to them */
+  for (const b of game.bubbles) if (b.honey) drawBubble(ctx, game, b, palette, now, false, dir);
   drawFriend(ctx, game, palette, sprites, now, dir);
   /* A small bee is 26 px next to a 56 px QueenB */
   const bs = (game.qSize * 26) / 56 / 2.5;
@@ -286,18 +300,7 @@ export function drawArena(
     ctx.arc(q.x, q.y, game.qSize * 0.4, 0, 7);
     ctx.fill();
   }
-  for (const shot of game.shots) {
-    const k = Math.min(1, shot.t / shot.dur);
-    const x = shot.fromX + (shot.toX - shot.fromX) * k;
-    const y = shot.fromY + (shot.toY - shot.fromY) * k;
-    ctx.fillStyle = '#FFD95A';
-    ctx.strokeStyle = '#8A5700';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, y, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
+  for (const shot of game.shots) drawHoneyShot(ctx, shot, game.qSize, palette.honeyFluid);
   /* "+2" and "−2" */
   for (const f of game.fx) {
     ctx.save();

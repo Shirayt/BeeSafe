@@ -5,9 +5,8 @@
    A game loop changes its state in place on every frame, so this is a class with methods, not a reducer. */
 import type { Squad, SquadAction } from '../../../content/types.ts';
 import { shuffle } from '../../../lib/shuffle.ts';
-import type { Level } from '../kit/LevelButtons.tsx';
 
-export interface LevelRules {
+export interface GameRules {
   /** QueenB's top speed, in arena widths per second */
   speed: number;
   /** The seconds a new bubble cannot be touched */
@@ -24,9 +23,15 @@ export interface LevelRules {
   gap: number;
 }
 
-export const LEVELS: Readonly<Record<Level, LevelRules>> = {
-  easy: { speed: 0.6, grace: 1.1, drift: 14, seconds: 80, harmfulShare: 0.25, life: 22, gap: 2.2 },
-  hard: { speed: 0.7, grace: 0.8, drift: 28, seconds: 60, harmfulShare: 0.4, life: 10, gap: 1.5 },
+/** The game's rules: slow bubbles that can be read, most of them helpful. There are no levels to choose from */
+export const RULES: GameRules = {
+  speed: 0.6,
+  grace: 1.1,
+  drift: 14,
+  seconds: 80,
+  harmfulShare: 0.25,
+  life: 22,
+  gap: 2.2,
 };
 
 /** Bubbles stay below the HUD */
@@ -41,6 +46,10 @@ const HONEY_FLIGHT = { min: 0.28, max: 0.42, perPx: 0.0011 };
 const SHOT_GAP = 0.4;
 /** How long a popped bubble takes to go, and a floating "+2" */
 export const POP_SECONDS = 0.45;
+/** How long a statement hit by honey takes to go, with its splash. It is out of play from the hit */
+export const HONEY_POP_SECONDS = 0.8;
+/** How long honey takes to slide off a helpful bubble, which stays in play */
+export const HONEY_SLIDE_SECONDS = 0.6;
 export const FLOATER_SECONDS = 0.9;
 export const GONE_SECONDS = 1.2;
 /** The longest frame counted: a slow frame is not a jump */
@@ -92,6 +101,8 @@ export interface Bubble extends BubbleLayout {
   honey?: boolean;
   /** Honey is flying to it */
   incoming?: boolean;
+  /** Time since honey landed on it, while the honey slides off: it helps, so it stays */
+  slide?: number | undefined;
 }
 
 export interface Bee extends Point {
@@ -207,7 +218,7 @@ export const bubbleFont = (fs: number) => `700 ${String(fs)}px Rubik, Nunito, sa
 
 export class SwarmGame {
   readonly squad: Squad;
-  readonly rules: LevelRules;
+  readonly rules: GameRules;
   readonly random: () => number;
   readonly reducedMotion: () => boolean;
   private readonly measure: (text: string, font: string) => number;
@@ -241,6 +252,10 @@ export class SwarmGame {
   ct = 0;
   /** The helpful actions still to come */
   deck: DealtAction[];
+  /** The harmful actions still to come in this round of them: each comes once before any comes again */
+  harmfulDeck: DealtAction[] = [];
+  /** The harmful action that appeared last: its place in its list */
+  private lastHarmful = -1;
   /** Helpful actions collected, harmful ones touched */
   got: DealtAction[] = [];
   avoid: DealtAction[] = [];
@@ -250,7 +265,7 @@ export class SwarmGame {
   private lastShot = -1;
   private spawnT = 0.4;
 
-  constructor(squad: Squad, rules: LevelRules, options: SwarmOptions) {
+  constructor(squad: Squad, rules: GameRules, options: SwarmOptions) {
     this.squad = squad;
     this.rules = rules;
     this.random = options.random ?? Math.random;
@@ -402,6 +417,7 @@ export class SwarmGame {
         continue;
       }
       b.age += dt;
+      if (b.slide !== undefined) b.slide = b.slide + dt < HONEY_SLIDE_SECONDS ? b.slide + dt : undefined;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       this.keepIn(b);
@@ -414,7 +430,9 @@ export class SwarmGame {
       if (b.age >= this.rules.grace && this.touching(b)) this.hit(b);
     }
     this.separate();
-    this.bubbles = this.bubbles.filter((b) => b.st !== 'pop' || b.pt < POP_SECONDS);
+    this.bubbles = this.bubbles.filter(
+      (b) => b.st !== 'pop' || b.pt < (b.honey ? HONEY_POP_SECONDS : POP_SECONDS),
+    );
     this.fx = this.fx.filter((f) => (f.t += dt) < FLOATER_SECONDS);
     /* Honey in flight follows its bubble, and counts when it lands */
     this.shots = this.shots.filter((shot) => {
@@ -570,18 +588,9 @@ export class SwarmGame {
   private spawn() {
     const live = this.bubbles.filter((b) => b.st !== 'pop');
     if (live.length >= this.maxOnScreen()) return;
-    const onScreenBad = new Set(live.filter((b) => !b.good).map((b) => b.item.i));
     let good = this.random() >= this.rules.harmfulShare;
     if (good && !this.deck.length) good = false;
-    let item: DealtAction | undefined;
-    if (good) item = this.deck.shift();
-    else {
-      const free = this.squad.harmful
-        .map((action, i) => ({ ...action, i }))
-        .filter((action) => !onScreenBad.has(action.i));
-      if (!free.length) return;
-      item = free[Math.floor(this.random() * free.length)];
-    }
+    const item = good ? this.deck.shift() : this.dealHarmful();
     if (!item) return;
     const lay = this.layout(item.text);
     const far = Math.max(170, this.u * 0.35);
@@ -611,10 +620,28 @@ export class SwarmGame {
         st: 'live',
         pt: 0,
       });
+      if (!good) this.lastHarmful = item.i;
       return;
     }
-    /* No free spot this time: it goes back */
-    if (good) this.deck.push(item);
+    /* No free spot this time: it goes to the back of its deck */
+    (good ? this.deck : this.harmfulDeck).push(item);
+  }
+
+  /**
+   * Takes the next harmful action out of its deck: one that is not on the screen, even fading, and not the one that
+   * came last. With none left in the deck, a new round is shuffled in behind it. Undefined when there is none to show now
+   */
+  private dealHarmful(): DealtAction | undefined {
+    const shown = new Set(this.bubbles.filter((b) => !b.good).map((b) => b.item.i));
+    const fresh = (action: DealtAction) => !shown.has(action.i) && action.i !== this.lastHarmful;
+    if (!this.harmfulDeck.some(fresh)) {
+      const all = this.squad.harmful.map((action, i) => ({ ...action, i }));
+      /* A round that has none to show now would only make the deck longer */
+      if (!all.some(fresh)) return undefined;
+      this.harmfulDeck.push(...shuffle(all, this.random));
+    }
+    const next = this.harmfulDeck.findIndex(fresh);
+    return this.harmfulDeck.splice(next, 1)[0];
   }
 
   private keepIn(b: Bubble) {
@@ -712,7 +739,8 @@ export class SwarmGame {
     b.incoming = false;
     /* QueenB touched it while the honey was flying: that touch already counted */
     if (b.st !== 'live') return;
-    if (!b.good) {
+    if (b.good) b.slide = 0;
+    else {
       b.st = 'pop';
       b.pt = 0;
       b.honey = true;

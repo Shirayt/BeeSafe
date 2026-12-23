@@ -203,9 +203,6 @@ test('stage 4 in Arabic: the server’s unit names Maya, and the end says so wit
   const start = page.getByRole('button', { name: 'الطيران مع QueenB' });
   await untilShown(page, start);
   await start.click();
-  const ready = page.getByRole('dialog', { name: 'جاهزة؟' });
-  await untilShown(page, ready);
-  await ready.getByRole('button', { name: 'لنطِر!' }).click();
   await page.clock.runFor(81_000);
   await expect(page.locator('#hTime')).toHaveText('إلى مايا');
   const friend = await friendSpot(page);

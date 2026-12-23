@@ -116,7 +116,6 @@ test.each([
   ['kingdom', 'names the signs it found', 'bee-kingdom/MessageBubble.tsx', 'scan.signs.map'],
   ['kingdom', 'who is really behind the account', 'bee-kingdom/MessageBubble.tsx', 'realSender'],
   ['swarm', '80 seconds', 'swarm/swarm-game.ts', 'seconds: 80'],
-  ['swarm', '60 seconds', 'swarm/swarm-game.ts', 'seconds: 60'],
   ['swarm', 'P to pause', 'swarm/SwarmArena.tsx', "event.code === 'KeyP'"],
   ['time-machine', 'shown again, slower', 'time-machine/time-machine.ts', 'MISSED_DWELL_MS'],
   [

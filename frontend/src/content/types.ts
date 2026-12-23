@@ -472,31 +472,25 @@ export interface Squad {
   harmful: readonly SquadAction[];
 }
 
-/** One of the brief's two parts. {friend} stands for the friend's name */
-export interface HowToPlayPart {
-  title: string;
-  text: string;
-}
-
 /** The line shown when the friend appears. {friend} stands for her name */
 export interface ReachFriendText {
   title: string;
   text: string;
 }
 
-/** What tells the student how to play for a friend, written for the friend's grammatical gender */
+/** What the game says about the friend, written for the friend's grammatical gender */
 export interface SwarmFriendTexts {
-  /** The brief's two parts, and the line when the friend appears; {friend} is still in them */
-  howToPlay: readonly [HowToPlayPart, HowToPlayPart];
+  /** The line when the friend appears; {friend} is still in it */
   reachFriend: ReachFriendText;
 }
 
 export interface SwarmText {
-  brief: { tag: string; title: string; text: string };
+  /** The game's name, at the top of the brief */
+  title: string;
   /** The sentence to remember, at the end, when the unit's s4 has no lesson of its own */
   lesson: string;
   /**
-   * The instructions by the friend's grammatical gender (s4.friendGender): Hebrew and Arabic address a girl and a boy
+   * The texts about the friend, by the friend's grammatical gender (s4.friendGender): Hebrew and Arabic address a girl and a boy
    * differently. `neutral` is for a unit that does not say, and does not address the friend as either
    */
   friendTexts: Readonly<Record<FriendGender | 'neutral', SwarmFriendTexts>>;

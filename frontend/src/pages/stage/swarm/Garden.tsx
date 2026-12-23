@@ -1,5 +1,49 @@
 import { BLOOMS } from './swarm-game.ts';
 
+interface SkyPart {
+  id: string;
+  kind: 'cloud' | 'sparkle';
+  /** Its middle, in percent of the arena */
+  left: number;
+  top: number;
+  viewBox: string;
+  path: string;
+}
+
+const DOT = 'M0-4a4 4 0 1 0 0 8a4 4 0 1 0 0-8Z';
+
+/** The clouds and the sparkles. Each is a drawing of its own: the hills stretch with the arena, and these must not */
+const SKY: readonly SkyPart[] = [
+  {
+    id: 'cloud-near',
+    kind: 'cloud',
+    left: 11,
+    top: 24,
+    viewBox: '61 146 100 44',
+    path: 'M66 184Q61 169 79 168Q86 146 110 155Q126 145 138 165Q160 164 160 180Q160 189 146 189H79Q67 189 66 184Z',
+  },
+  {
+    id: 'cloud-far',
+    kind: 'cloud',
+    left: 82.5,
+    top: 17,
+    viewBox: '776 96 100 44',
+    path: 'M790 130Q787 119 803 118Q808 103 825 109Q838 102 846 117Q862 117 863 128Q863 135 852 135H802Q791 135 790 130Z',
+  },
+  { id: 'dot-1', kind: 'sparkle', left: 26.7, top: 22.4, viewBox: '-12 -12 24 24', path: DOT },
+  { id: 'dot-2', kind: 'sparkle', left: 72.3, top: 30.3, viewBox: '-12 -12 24 24', path: DOT },
+  { id: 'dot-3', kind: 'sparkle', left: 91.5, top: 40.7, viewBox: '-10 -10 20 20', path: DOT },
+  { id: 'dot-4', kind: 'sparkle', left: 7.8, top: 50, viewBox: '-12 -12 24 24', path: DOT },
+  {
+    id: 'star',
+    kind: 'sparkle',
+    left: 82,
+    top: 48.9,
+    viewBox: '-12 -12 24 24',
+    path: 'M0-11L3-3L11 0L3 3L0 11L-3 3L-11 0L-3-3Z',
+  },
+];
+
 /**
  * The garden behind the arena: the sun, the clouds, the hills and the flowers, drawn in HTML and
  * SVG under the canvas
@@ -8,18 +52,18 @@ export function Garden({ open }: { open: number }) {
   return (
     <>
       <div className="garden-sun" aria-hidden="true" />
+      {SKY.map(({ id, kind, left, top, viewBox, path }) => (
+        <svg
+          key={id}
+          className={`sky ${kind}`}
+          style={{ left: `${String(left)}%`, top: `${String(top)}%` }}
+          viewBox={viewBox}
+          aria-hidden="true"
+        >
+          <path d={path} />
+        </svg>
+      ))}
       <svg className="garden" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
-        <path
-          className="cloud"
-          d="M66 184 Q61 169 79 168 Q86 146 110 155 Q126 145 138 165 Q160 164 160 180 Q160 189 146 189 H79 Q67 189 66 184ZM790 130 Q787 119 803 118 Q808 103 825 109 Q838 102 846 117 Q862 117 863 128 Q863 135 852 135 H802 Q791 135 790 130Z"
-        />
-        <g className="sparkle">
-          <circle cx="267" cy="157" r="3" />
-          <circle cx="723" cy="212" r="3" />
-          <circle cx="915" cy="285" r="4" />
-          <circle cx="78" cy="350" r="3" />
-          <path d="M820 331l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" />
-        </g>
         <path
           className="far"
           d="M0 575 Q130 505 260 568 Q400 630 520 554 Q675 479 810 552 Q910 601 1000 542 V700 H0Z"
