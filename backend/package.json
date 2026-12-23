@@ -16,7 +16,8 @@
     "dev:login": "node scripts/dev-login.ts",
     "eval:generation": "node scripts/eval-generation.ts",
     "dev:login:rehearsal": "node scripts/rehearsal-login.ts",
-    "queenb:benchmark": "node scripts/queenb-benchmark.ts"
+    "queenb:benchmark": "node scripts/queenb-benchmark.ts",
+    "lesson:preview": "node --env-file-if-exists=.env scripts/lesson-preview.ts"
   },
   "dependencies": {
     "@beesafe/shared": "^0.1.0",

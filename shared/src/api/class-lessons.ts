@@ -62,7 +62,7 @@ export interface ClassLessonView extends LessonChoices {
 
 export type ClassLessonSummary = Pick<
   ClassLessonView,
-  'id' | 'duration' | 'ageGroup' | 'focusStage' | 'createdAt' | 'updatedAt'
+  'id' | 'lang' | 'duration' | 'ageGroup' | 'focusStage' | 'createdAt' | 'updatedAt'
 >;
 
 /** GET ?unitId=&lang= */

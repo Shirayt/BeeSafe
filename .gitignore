@@ -40,6 +40,7 @@ e2e/.screens/
 # Generation evaluation runs (backend/scripts/eval-generation.ts)
 eval-runs/
 backend/eval-runs/
+backend/lesson-preview/
 
 # The Supabase CLI's local state, made when it runs in this folder (as in the template of `supabase init`)
 supabase/.temp/

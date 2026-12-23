@@ -9,7 +9,7 @@ import type { ModelTransport } from '../generation/model-provider.ts';
 import type { Moderator } from '../generation/policy.ts';
 import type { Logger } from '../logger.ts';
 import { jsonObjectIn } from '../services/unit-generation.service.ts';
-import { checkAdaptation } from './adaptation-check.ts';
+import { checkAdaptation, type AdaptationProblem } from './adaptation-check.ts';
 import { ADAPTATION_LIMITS, LESSON_PROMPT_VERSION, type AdaptationLimits } from './adaptation-config.ts';
 import { buildAdaptationMessages } from './adaptation-prompt.ts';
 import type { BaseLesson, LessonLang } from './base-lesson.ts';
@@ -71,6 +71,8 @@ interface Run {
   unlocked: LessonSection[];
   deadline: number;
   usage: Usage;
+  /** For the log: every failed check of every attempt, as `section:rule` */
+  problems: string[];
   signal: AbortSignal | undefined;
 }
 
@@ -78,6 +80,10 @@ const correction = (problems: readonly string[]): string =>
   `The answer has these problems. Fix all of them and return the complete JSON only.\n${problems
     .map((problem) => `- ${problem}`)
     .join('\n')}`;
+
+/** A failed check, for the log. The ID of an unknown section is the model's own text, so it is left out */
+const codeOf = ({ sectionId, rule }: AdaptationProblem): string =>
+  `${sectionId === null || rule === 'unknown' ? 'answer' : sectionId}:${rule}`;
 
 const SOFTEN =
   'A safety check flagged the wording. Soften it: describe harmful behavior in neutral, age-appropriate words, and keep the meaning and every rule. Return the complete JSON only.';
@@ -192,6 +198,7 @@ export class LessonAdapter {
       unlocked: selected.filter(({ locked }) => !locked),
       deadline: started + this.#limits.totalTimeoutMs,
       usage: { inputTokens: 0, outputTokens: 0 },
+      problems: [],
       signal,
     };
     const messages: Messages = buildAdaptationMessages({
@@ -222,7 +229,14 @@ export class LessonAdapter {
       }
     } finally {
       this.#logger?.info(
-        { model: ai.model, outcome, attempts, ms: this.#now() - started, ...run.usage },
+        {
+          model: ai.model,
+          outcome,
+          attempts,
+          ms: this.#now() - started,
+          ...run.usage,
+          problems: run.problems,
+        },
         'lesson adaptation',
       );
     }
@@ -249,7 +263,8 @@ export class LessonAdapter {
       };
 
     const checked = checkAdaptation(unlocked, jsonObjectIn(text ?? ''), lang, this.#limits);
-    if (checked.problems)
+    if (checked.problems) {
+      run.problems.push(...checked.problems.map(codeOf));
       return {
         outcome: 'problems',
         retry: {
@@ -261,6 +276,7 @@ export class LessonAdapter {
           ),
         },
       };
+    }
 
     const { texts } = checked;
     const moderated = await within(

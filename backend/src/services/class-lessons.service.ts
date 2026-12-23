@@ -92,8 +92,9 @@ export class ClassLessonsService {
     ]);
     return {
       available: base !== null,
-      lessons: lessons.map(({ id, duration, ageGroup, focusStage, createdAt, updatedAt }) => ({
+      lessons: lessons.map(({ id, lang, duration, ageGroup, focusStage, createdAt, updatedAt }) => ({
         id,
+        lang,
         duration,
         ageGroup,
         focusStage,

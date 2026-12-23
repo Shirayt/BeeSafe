@@ -187,10 +187,12 @@ test('the list has the newest 20, and only a summary of each', async () => {
     later(1000);
     ids.unshift((await service().create(VIEWER, classId, SAME_AGE)).id);
   }
-  const { lessons } = await service().list(ME, classId, { unitId: UNIT, lang: 'he' });
+  /* Asked in Arabic: `lang` is the saved lesson's, not the request's */
+  const { lessons } = await service().list(ME, classId, { unitId: UNIT, lang: 'ar' });
+  expect(new Set(lessons.map(({ lang }) => lang))).toEqual(new Set(['he']));
   expect(lessons.map(({ id }) => id)).toEqual(ids.slice(0, 20));
   expect(Object.keys(lessons[0] ?? {}).sort()).toEqual(
-    ['id', 'duration', 'ageGroup', 'focusStage', 'createdAt', 'updatedAt'].sort(),
+    ['id', 'lang', 'duration', 'ageGroup', 'focusStage', 'createdAt', 'updatedAt'].sort(),
   );
 });
 

@@ -277,11 +277,39 @@ test('the log has one line, with numbers and codes and no text', async () => {
         ms: expect.any(Number) as unknown,
         inputTokens: 200,
         outputTokens: 100,
+        problems: selected()
+          .filter(({ locked }) => !locked)
+          .map(({ id }) => `${id}:missing`),
       },
       'lesson adaptation',
     ],
   ]);
   expect(JSON.stringify(info.mock.calls)).not.toMatch(/\p{Script=Hebrew}/u);
+});
+
+test('the log has the code of every failed check in every attempt, and no text of the lesson or the model', async () => {
+  const first = async (call: Call): Promise<Reply> => {
+    const { text = '' } = await good(call);
+    const { sections } = JSON.parse(text) as { sections: { id: string; text: string }[] };
+    return complete(
+      JSON.stringify({
+        sections: [
+          ...sections.map((section) =>
+            section.id === 'opening-1' ? { ...section, text: `${section.text} secret.com` } : section,
+          ),
+          { id: 'model words', text: 'more model words' },
+        ],
+      }),
+    );
+  };
+  const { adapt, info } = setUp([first, complete('sorry, model words')]);
+  expect(await adapt()).toEqual(base);
+  expect(info.mock.calls[0]?.[0]).toMatchObject({
+    outcome: 'problems',
+    attempts: 2,
+    problems: ['answer:unknown', 'opening-1:link', 'answer:shape'],
+  });
+  expect(JSON.stringify(info.mock.calls)).not.toMatch(/\p{Script=Hebrew}|model words|secret/u);
 });
 
 test('a model without a moderator is refused at construction', () => {
