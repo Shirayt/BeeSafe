@@ -1,0 +1,34 @@
+/* The printed lesson: black text on white, with nothing that is only for the screen. Loaded on the lesson page only */
+.lesson-print-only {
+  display: none;
+}
+
+@media print {
+  html,
+  body,
+  .teacher-app {
+    background: #fff !important;
+    color-scheme: light;
+  }
+  .teacher-app * {
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    color: #000 !important;
+  }
+  .site-header,
+  .sky,
+  button,
+  form,
+  textarea,
+  .btn,
+  .lesson-screen-only {
+    display: none !important;
+  }
+  .lesson-print-only {
+    display: block;
+  }
+  .lesson-section {
+    break-inside: avoid;
+  }
+}

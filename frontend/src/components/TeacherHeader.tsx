@@ -29,10 +29,13 @@ export function TeacherHeader() {
   const homeMatch = useMatch('/teacher/classes/:classId');
   const studentsMatch = useMatch('/teacher/classes/:classId/students');
   const unitsMatch = useMatch('/teacher/classes/:classId/units');
+  /* A lesson's pages, the new one too */
+  const lessonMatch = useMatch('/teacher/classes/:classId/lessons/:lessonId');
   const dashboardMatch = useMatch('/teacher/dashboard');
-  const shownId = (homeMatch ?? studentsMatch ?? unitsMatch)?.params.classId;
+  const shownId = (homeMatch ?? studentsMatch ?? unitsMatch ?? lessonMatch)?.params.classId;
   /* The part of the address after the class, so a change of class stays on the same kind of page */
-  const page = studentsMatch ? '/students' : unitsMatch ? '/units' : '';
+  /* A lesson belongs to its class, so from one the other class's units are shown */
+  const page = studentsMatch ? '/students' : unitsMatch || lessonMatch ? '/units' : '';
   const shown = classes?.find(({ id }) => id === shownId);
   /* Where the class links lead: the class shown, else the one she opened last */
   const target = shown ?? (classes && pickClass(classes, readLastClass(session?.playerId ?? '')));

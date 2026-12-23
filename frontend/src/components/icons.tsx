@@ -165,3 +165,7 @@ export const AwardIcon = () =>
   );
 
 export const DownloadIcon = () => line(<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />);
+
+/** A text that stays as it is */
+export const LockIcon = () =>
+  line(<path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3" />, 'tw:size-5 tw:flex-none');

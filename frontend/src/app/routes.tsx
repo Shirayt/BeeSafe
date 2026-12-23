@@ -179,6 +179,21 @@ export function createRoutes(queryClient: QueryClient, i18n: I18n): RouteObject[
               },
             },
             {
+              path: 'teacher/classes/:classId/lessons/new',
+              loader: loadClasses,
+              lazy: {
+                Component: async () =>
+                  (await import('../pages/teacher/lessons/NewLessonPage.tsx')).NewLessonPage,
+              },
+            },
+            {
+              path: 'teacher/classes/:classId/lessons/:lessonId',
+              loader: loadClasses,
+              lazy: {
+                Component: async () => (await import('../pages/teacher/lessons/LessonPage.tsx')).LessonPage,
+              },
+            },
+            {
               path: 'teacher/classes/:classId/students',
               loader: loadClasses,
               lazy: {
