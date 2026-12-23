@@ -75,8 +75,8 @@ const answersOf = (text: string): string[] => [...text.matchAll(ANSWER)].map((ma
 const isSame = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((value, i) => value === b[i]);
 
-/** Digits with only spaces, hyphens, dots or parentheses between them, as a phone number is written */
-const SEPARATED_DIGITS = /\d(?:[\s\p{Pd}.()]*\d)*/gu;
+/** Digits with only spaces, hyphens, dots, parentheses or + between them, as a phone number is written */
+const SEPARATED_DIGITS = /\d(?:[\s\p{Pd}.()+]*\d)*/gu;
 
 /** A number that could name a person: 5 digits in a row, or 7 with separators between them */
 function holdsLongNumber(text: string): boolean {

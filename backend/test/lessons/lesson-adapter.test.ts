@@ -98,7 +98,7 @@ describe('a good answer', () => {
   test('replaces only the text of the unlocked sections', async () => {
     const { adapt, calls, moderated } = setUp([good]);
     const result = await adapt({ duration: 20 });
-    expect(result).toMatchObject({ source: 'adapted', model: 'test-model', promptVersion: 2 });
+    expect(result).toMatchObject({ source: 'adapted', model: 'test-model', promptVersion: 3 });
     expect(result.sections).toEqual(
       selected(20).map((section) => (section.locked ? section : { ...section, text: section.text + MARK })),
     );
@@ -228,7 +228,7 @@ describe('a request of the teacher', () => {
         return good(call);
       },
     ]);
-    expect(await adapt(ask)).toMatchObject({ source: 'adapted', promptVersion: 2 });
+    expect(await adapt(ask)).toMatchObject({ source: 'adapted', promptVersion: 3 });
     expect(moderated.mock.calls[0]?.slice(0, 2)).toEqual([[{ path: 'request', text: REQUEST }], 'he']);
     expect(calls).toHaveLength(1);
     expect(JSON.parse(calls[0]?.messages[1]?.content ?? '')).toMatchObject({

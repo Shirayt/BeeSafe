@@ -1,5 +1,5 @@
 /** The version of the adaptation prompt. Raise it with every change to the prompt: it is saved with each lesson */
-export const LESSON_PROMPT_VERSION = 2;
+export const LESSON_PROMPT_VERSION = 3;
 
 export interface AdaptationLimits {
   /** How many times the model may be asked for one lesson, the first answer included */

@@ -34,6 +34,12 @@ Rules:
 - Keep every learning point and every protective message in a section. You
   may change examples, setting and activity format, never what students
   should learn from them.
+- In role play, students may play a friend, a helper or someone who asks
+  for help. Never let a student play or voice the person who pressures,
+  tricks or threatens. The teacher reads those lines.
+- An activity must fit the given minutes. Prefer one short round.
+- When the request names a game or interest, use it in concrete details of
+  the practice. Never suggest that the risk exists only there.
 - "lockedContext" is shown next to your text. Do not contradict it. Never
   remove a point from a section because it also appears there.
 - Where a line states an answer, keep the line's number and the answer

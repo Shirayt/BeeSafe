@@ -120,7 +120,7 @@ describe('create', () => {
     expect(acquire).toHaveBeenCalledTimes(1);
     expect(lesson).not.toHaveProperty('model');
     expect(lesson).not.toHaveProperty('promptVersion');
-    expect(await saved()).toMatchObject([{ model: 'test-model', promptVersion: 2 }]);
+    expect(await saved()).toMatchObject([{ model: 'test-model', promptVersion: 3 }]);
     expect(JSON.stringify(await saved())).not.toContain(REQUEST);
     expect((await service().get(ME, classId, lesson.id)).requestApplied).toBeNull();
   });

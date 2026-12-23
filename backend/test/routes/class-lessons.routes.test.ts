@@ -199,6 +199,7 @@ describe('requests that are not valid', () => {
     ['request with a phone number with a space', { request: '050 1234567' }],
     ['request with an international phone number', { request: '+972-50-123-4567' }],
     ['request with a phone number with parentheses', { request: '(03) 123-4567' }],
+    ['request with a phone number with plus signs', { request: '050+123+4567' }],
   ])('create: %s', async (_name, over) => {
     const { call, model } = await classroom();
     const answer = await call('post', '', { ...NEW, ...over }).expect(400);
