@@ -1444,7 +1444,7 @@ svg {
   line-height: 1.25;
   color: var(--soft);
 }
-.slide:is(.s-teacher, .s-product, .s-phone) .punch {
+.slide:is(.s-teacher, .s-product) .punch {
   bottom: 112px;
   left: 50%;
   translate: -50% 0;
@@ -1662,128 +1662,6 @@ button.game {
 :is(.game, .topics button, .helper-name):focus-visible {
   outline: 5px solid var(--sky-strong);
   outline-offset: 4px;
-}
-
-/* ---- תיק החקירה מבפנים ---- */
-.case {
-  inset-inline: 90px;
-  top: 305px;
-  display: grid;
-  grid-template-columns: 1fr 190px 1fr;
-  gap: 18px 24px;
-  align-items: center;
-}
-.clue {
-  block-size: 170px;
-  padding: 22px 36px;
-  border-radius: 34px;
-  background: #fff;
-  border: 4px solid var(--sky-line);
-  box-shadow: var(--shadow);
-}
-.clue small {
-  font:
-    600 30px Fredoka,
-    sans-serif;
-  color: var(--sky-strong);
-}
-.clue p {
-  font-size: 38px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-.case-link {
-  position: relative;
-  display: grid;
-  place-items: center;
-  justify-self: center;
-  inline-size: 170px;
-  block-size: 170px;
-}
-.case-link b {
-  position: relative;
-  font-size: 40px;
-}
-.case-hint {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  font-size: 32px;
-  color: var(--soft);
-}
-.case-hint b {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink);
-  font:
-    600 34px Fredoka,
-    sans-serif;
-}
-.case-hint .icon {
-  inline-size: 46px;
-}
-.case-answer {
-  grid-column: 2 / 4;
-  justify-self: end;
-  padding: 12px 40px 18px;
-  border-radius: 99px;
-  background: #c9efdb;
-  font:
-    600 40px Fredoka,
-    sans-serif;
-}
-.active .play > * {
-  animation: pop 0.5s var(--spring) both;
-}
-.active .play .clue-a {
-  animation-delay: 0.3s;
-}
-.active .play .case-hint {
-  animation-delay: 1s;
-}
-.active .play .clue-b {
-  animation-delay: 1.7s;
-}
-.active .play .case-link {
-  animation-delay: 2.4s;
-}
-.active .play .case-answer {
-  animation-delay: 3s;
-}
-.views {
-  inset-inline: 90px;
-  top: 595px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px;
-}
-.view {
-  block-size: 262px;
-  padding: 20px 44px;
-  border-radius: 38px;
-  background: var(--honey-soft);
-  border: 3px solid var(--honey-line);
-}
-.view-1 {
-  background: #f3efff;
-  border-color: #c9b8ff;
-}
-.view h3 {
-  font-size: 40px;
-}
-.view ol {
-  margin: 6px 0 0;
-  padding-inline-start: 40px;
-  list-style: decimal;
-  font-size: 34px;
-  font-weight: 500;
-  line-height: 1.32;
-}
-.s-phone .punch {
-  bottom: 96px !important;
-  padding: 12px 44px 18px;
-  font-size: 42px;
 }
 
 /* ---- האלגוריתמים ---- */
@@ -2117,14 +1995,6 @@ html[dir='ltr'] .bye .tagline {
 .s-generic .fixed {
   padding-block: 10px 24px;
 }
-.s-phone .view h3 {
-  font-size: 46px;
-}
-.s-phone .view ol {
-  margin-block-start: 14px;
-  font-size: 39px;
-  line-height: 1.35;
-}
 html[dir='ltr'] .game em {
   font-size: 34px;
 }
@@ -2158,38 +2028,6 @@ html[dir='ltr'] .flow li {
 }
 .s-generic .story p {
   font-size: 42px;
-}
-.s-phone .view ol {
-  display: flex;
-  gap: 48px;
-  margin-block-start: 26px;
-  padding: 0;
-  list-style: none;
-}
-.s-phone .view li {
-  position: relative;
-  flex: 1;
-  padding: 16px 10px 22px;
-  border-radius: 26px;
-  background: #fff;
-  font:
-    600 44px Fredoka,
-    sans-serif;
-  text-align: center;
-}
-.s-phone .view li + li::before {
-  content: '';
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: -34px;
-  inline-size: 20px;
-  block-size: 26px;
-  margin-block-start: -13px;
-  background: var(--honey-deep);
-  clip-path: polygon(100% 0, 100% 100%, 0 50%);
-}
-html[dir='ltr'] .s-phone .view li + li::before {
-  transform: scaleX(-1);
 }
 .s-stack .flows {
   top: 215px;
@@ -2270,16 +2108,6 @@ html[dir='ltr'] .s-phone .view li + li::before {
 }
 .s-buddy .class-view {
   top: 820px;
-}
-.s-phone .case {
-  top: 270px;
-}
-.s-phone .views {
-  top: 670px;
-}
-.s-phone .view {
-  block-size: 270px;
-  padding: 34px 48px;
 }
 .s-stack .tools {
   grid-template-columns: repeat(5, 1fr);

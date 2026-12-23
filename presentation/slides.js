@@ -203,19 +203,6 @@ window.DECK_SLIDES = (() => {
     },
   };
 
-  const phone = {
-    id: 'phone',
-    html: (t) => `
-      <h2>${t.title}</h2>
-      <div class="case play">
-        <div class="clue clue-a"><small>${t.match.a.app}</small><p>${t.match.a.text}</p></div>
-        <div class="case-link">${art.hex()}<b>${t.linkLabel}</b></div>
-        <div class="clue clue-b"><small>${t.match.b.app}</small><p>${t.match.b.text}</p></div>
-        <p class="case-hint"><b>${art.icons.bulb}${t.hintLabel}</b><span>${t.match.hint}</span></p>
-        <p class="case-answer">${t.match.answer}</p>
-      </div>
-      <div class="views">${each([t.player, t.system], (view, v) => `<section class="view view-${v} rise" ${rise(4 + v * 4)}><h3>${view.name}</h3><ol>${each(view.steps, (step) => `<li>${step}</li>`)}</ol></section>`)}</div>`,
-  };
   const stack = {
     id: 'stack',
     html: (t) => `
@@ -316,19 +303,5 @@ window.DECK_SLIDES = (() => {
     },
   };
 
-  return [
-    opening,
-    problem,
-    teacher,
-    product,
-    games,
-    buddy,
-    generic,
-    phone,
-    stack,
-    features,
-    next,
-    video,
-    closing,
-  ];
+  return [opening, problem, teacher, product, games, buddy, generic, stack, features, next, video, closing];
 })();

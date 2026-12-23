@@ -79,7 +79,7 @@ window.DECK_TEXTS.en = {
         "BeeSafe solves both problems. Students come because their school asks them to, but they stay because it's fun. They learn by playing, earn points, and practice instead of just listening. Teachers choose a topic, AI writes the lesson, and all they have to do is review it and share it with their class.",
     },
     games: {
-      seconds: 21,
+      seconds: 27,
       audience: 'students',
       title: 'Four games, four skills',
       games: [
@@ -104,7 +104,7 @@ window.DECK_TEXTS.en = {
         'How does it work? Every unit has four games, and each builds a different skill. In The Missing Link, they understand the topic. In Bee Kingdom, they spot the warning signs. In the Time Machine, they react in real time. And in Helping Swarm, they support a friend.',
     },
     buddy: {
-      seconds: 27,
+      seconds: 30,
       audience: 'students',
       title: 'Meet QueenB, your personal guide',
       names: ['QueenB', 'Honey', 'Zuzu'],
@@ -152,7 +152,7 @@ window.DECK_TEXTS.en = {
         "QueenB is with students all the way. She knows where they are in the game and gives them a hint, never the answer. Chats aren't saved, and if something serious comes up, she sends them to a trusted adult. Students can name her and unlock new looks. The AI chat will open once its safety is approved. And soon, teachers will get class insights, without any names.",
     },
     generic: {
-      seconds: 24,
+      seconds: 38,
       audience: 'teachers',
       title: 'Same games. Any topic.',
       engines: [
@@ -208,39 +208,10 @@ window.DECK_TEXTS.en = {
         },
       ],
       speech:
-        "Now, the teacher's side. A teacher picks a topic and an age group, and AI writes the whole lesson. This works because each game teaches an action, not a topic. Look what happens when I switch lessons: the same four games, with completely different content. And nothing reaches students until the teacher has reviewed it.",
-    },
-    phone: {
-      seconds: 28,
-      audience: 'students',
-      title: 'A closer look: The Missing Link',
-      hintLabel: 'Hint',
-      linkLabel: 'Match!',
-      player: {
-        name: 'The student',
-        steps: ['Collect', 'Connect', 'Explain'],
-      },
-      system: {
-        name: 'The system',
-        steps: ['Load', 'Build', 'Hint'],
-      },
-      speech:
-        "Let's take a closer look at The Missing Link. Students explore a phone, collect clues, connect two of them and explain the connection. If they get stuck, a hint tells them where to look. Behind the scenes, the game knows nothing about the story. It loads a list of clues and connections, builds the phone from it, and creates the hints. That's why any new lesson fits right in.",
-      match: {
-        a: {
-          app: 'Pixo',
-          text: 'Danny sent you a gift!',
-        },
-        b: {
-          app: 'Messages',
-          text: 'After I gave you a gift, I thought you trusted me.',
-        },
-        hint: 'Look for a match in Messages',
-        answer: 'The gift was a way to pressure her',
-      },
+        "Now, the teacher's side. A teacher picks a topic and an age group, and AI writes the whole lesson. This works because each game teaches an action, not a topic. The game itself doesn't know the story. It loads the content of each lesson and builds everything from it. Look what happens when I switch lessons: the same four games, with completely different content. And nothing reaches students until the teacher has reviewed it.",
     },
     stack: {
-      seconds: 27,
+      seconds: 32,
       title: 'AI writes. Our algorithms decide.',
       flows: [
         {
@@ -272,7 +243,7 @@ window.DECK_TEXTS.en = {
         },
         {
           icon: 'speech',
-          name: 'Wording for boys and girls',
+          name: 'Gender-\u2060aware language',
         },
         {
           icon: 'moon',
@@ -314,7 +285,7 @@ window.DECK_TEXTS.en = {
         },
       ],
       speech:
-        'And some small features make a big difference: multiple languages, voice recognition, wording that fits boys and girls, light and dark mode, and accessibility.',
+        'And some small features make a big difference: multiple languages, voice recognition, gender-aware language, light and dark mode, and accessibility.',
     },
     next: {
       seconds: 9,
