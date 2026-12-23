@@ -1,6 +1,6 @@
 import type { JsonValue, StageState } from '@beesafe/shared';
 import type { StageStateId, StageStateRepository } from '../stage-state.repository.ts';
-import { iso, json, type Db } from './db.ts';
+import { iso, isUuid, json, type Db } from './db.ts';
 
 const STATE = `
   player_id::text  as "playerId",
@@ -14,6 +14,15 @@ export class PostgresStageStateRepository implements StageStateRepository {
 
   constructor(db: Db) {
     this.#db = db;
+  }
+
+  listByPlayers(playerIds: readonly string[]): Promise<StageState[]> {
+    /* One parameter, the IDs as JSON, so any number of players is one query. An ID that is not a UUID is no player */
+    return this.#db.query<StageState>(
+      `select ${STATE} from stage_state
+       where player_id in (select value::uuid from jsonb_array_elements_text($1::text::jsonb))`,
+      [json(playerIds.filter(isUuid))],
+    );
   }
 
   async find({ playerId, unitId, key }: StageStateId): Promise<StageState | null> {

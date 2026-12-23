@@ -2,6 +2,8 @@ import type { FeedPost } from '@beesafe/shared';
 import type { SharedRepositories } from '../repositories.ts';
 import { localEducation } from './local-education.ts';
 import { MemorySessionsRepository } from './memory-sessions.repository.ts';
+import { LocalClassLessonsRepository } from './local-class-lessons.repository.ts';
+import { LocalClassSnapshotsRepository } from './local-class-snapshots.repository.ts';
 import { LocalFeedRepository } from './local-feed.repository.ts';
 import { LocalPlayersRepository } from './local-players.repository.ts';
 import { LocalScoresRepository } from './local-scores.repository.ts';
@@ -27,5 +29,7 @@ export function createLocalSharedRepositories(
     scores: new LocalScoresRepository(store, all),
     stageState: new LocalStageStateRepository(store, all),
     feed: new LocalFeedRepository(store, feedPosts, all),
+    classSnapshots: new LocalClassSnapshotsRepository(store),
+    classLessons: new LocalClassLessonsRepository(store, all),
   };
 }

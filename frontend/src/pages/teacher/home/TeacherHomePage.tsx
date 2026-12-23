@@ -15,6 +15,7 @@ import { TeacherPage } from '../classes/TeacherPage.tsx';
 import { useTeacherClasses } from '../classes/use-teacher-classes.ts';
 import { summarize, todayInJerusalem } from './class-summary.ts';
 import { GameCompletion } from './GameCompletion.tsx';
+import { InsightsCard } from './InsightsCard.tsx';
 import { RecentVisits } from './RecentVisits.tsx';
 import { SummaryPanel } from './SummaryPanel.tsx';
 import { UnitPicker } from './UnitPicker.tsx';
@@ -58,6 +59,7 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
       </>
     );
 
+  const insights = <InsightsCard key={classroom.id} classroom={classroom} />;
   const picker = assignments.length > 1 && (
     <UnitPicker assignments={assignments} value={selected.unit.id} onChange={setPickedUnit} />
   );
@@ -72,6 +74,7 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
     const summary = students.length > 0 ? summarize(students, today) : null;
     return (
       <>
+        {insights}
         {picker}
         <SummaryPanel
           className={classroom.name}
@@ -97,6 +100,7 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
   if (isMissingClass(progress.error)) return <ClassNotFound />;
   return (
     <>
+      {insights}
       {picker}
       {heading}
       {progress.isError ? (

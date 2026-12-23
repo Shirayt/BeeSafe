@@ -14,6 +14,8 @@ import { checkOrigin, requireTeacher } from './middleware/session.ts';
 import { REQUEST_ID_HEADER, requestLogger } from './middleware/request-logger.ts';
 import { authRouter } from './routes/auth.routes.ts';
 import { classAssignmentsRouter } from './routes/class-assignments.routes.ts';
+import { classInsightsRouter } from './routes/class-insights.routes.ts';
+import { classLessonsRouter } from './routes/class-lessons.routes.ts';
 import { feedRouter } from './routes/feed.routes.ts';
 import { healthRouter } from './routes/health.routes.ts';
 import { meRouter } from './routes/me.routes.ts';
@@ -95,6 +97,8 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
     requireTeacher,
     classAssignmentsRouter(container.controllers.classAssignments),
   );
+  app.use('/api/teacher/classes', requireTeacher, classInsightsRouter(container.controllers.classInsights));
+  app.use('/api/teacher/classes', requireTeacher, classLessonsRouter(container.controllers.classLessons));
   if (config.CLIENT_DIR) app.use(serveClient(config.CLIENT_DIR));
 
   app.use(notFound);

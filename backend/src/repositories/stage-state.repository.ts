@@ -8,6 +8,8 @@ export interface StageStateId {
 }
 
 export interface StageStateRepository {
+  /** Everything the stages saved for all these players, read in one go however many there are, in no particular order */
+  listByPlayers(playerIds: readonly string[]): Promise<StageState[]>;
   find(key: StageStateId): Promise<StageState | null>;
   /** Saves the value under this player, unit and key, in place of the one before */
   save(state: StageStateId & { value: JsonValue }): Promise<StageState>;

@@ -41,7 +41,15 @@ export type ErrorCode =
   | 'invalid_date'
   | 'chat_disabled'
   | 'chat_rate_limited'
-  | 'chat_unavailable';
+  | 'chat_unavailable'
+  | 'lesson_not_found'
+  | 'lesson_not_available'
+  | 'lesson_conflict'
+  | 'lesson_base_changed'
+  | 'lesson_rate_limited'
+  | 'lesson_busy'
+  | 'lesson_rewrite_unavailable'
+  | 'lesson_request_rejected';
 
 /** One problem with a request, at its place: `body.title`, `params.stage`. The details of `invalid_request` */
 export interface RequestIssue {
