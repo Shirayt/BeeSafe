@@ -2121,14 +2121,6 @@ html[dir='ltr'] .ahead-bee {
 html[dir='rtl'] .event {
   text-align: right;
 }
-.s-how .map-shot {
-  top: 96px;
-  inline-size: 500px;
-}
-.s-how .trail .cell b {
-  inline-size: 200px;
-  font-size: 36px;
-}
 .view ol {
   font-size: 33px;
   line-height: 1.27;
@@ -2188,4 +2180,77 @@ html[dir='ltr'] .honeycomb .big b {
 }
 html[dir='ltr'] .bye .tagline {
   font-size: 38px;
+}
+
+/* פחות מלל: מקום גדול יותר למה שנשאר */
+.s-problem .turns {
+  margin-block: 210px 0;
+}
+.s-problem .turns li {
+  display: grid;
+  place-items: center;
+  block-size: 330px;
+  padding: 20px;
+}
+.s-teacher .hurdles {
+  top: 420px;
+}
+.s-teacher .hurdles article {
+  block-size: 370px;
+}
+.s-teacher .hurdles h3 {
+  margin-block-start: 34px;
+  font-size: 56px;
+  line-height: 1.2;
+}
+.s-product .sides {
+  top: 330px;
+}
+.s-product .side {
+  padding-block: 84px 60px;
+}
+.s-product .side dl {
+  gap: 40px;
+}
+.s-product .side-bee {
+  top: 210px;
+}
+.slide.s-games .punch {
+  bottom: 112px;
+  left: 50%;
+  translate: -50% 0;
+}
+.s-generic .fixed {
+  padding-block: 10px 24px;
+}
+.s-phone .views {
+  top: 625px;
+}
+.s-phone .view {
+  block-size: 340px;
+  padding: 30px 48px;
+}
+.s-phone .view h3 {
+  font-size: 46px;
+}
+.s-phone .view ol {
+  margin-block-start: 14px;
+  font-size: 39px;
+  line-height: 1.35;
+}
+html[dir='ltr'] .s-why h2 {
+  font-size: 62px;
+}
+html[dir='ltr'] .ribbon {
+  font-size: 34px;
+}
+html[dir='ltr'] .game em {
+  font-size: 34px;
+}
+html[dir='ltr'] .flow li {
+  font-size: 31px;
+}
+
+.hurdles h3 {
+  text-wrap: balance;
 }

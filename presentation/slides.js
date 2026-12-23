@@ -80,7 +80,6 @@ window.DECK_SLIDES = (() => {
       <div class="col-main">
         <h2>${t.title}</h2>
         <ol class="turns">${each(t.points, (p, i) => `<li class="rise turn-${i}" ${rise(5 + i * 6)}>${p}</li>`)}</ol>
-        <p class="punch rise" ${rise(24)}>${t.punch}</p>
       </div>
       <div class="class">
         <div class="board rise" ${rise(1)}><b>${t.board[0]}</b><span>${t.board[1]}</span><i></i><i></i><i></i><i></i></div>
@@ -92,8 +91,7 @@ window.DECK_SLIDES = (() => {
     id: 'teacher',
     html: (t) => `
       <h2>${t.title}</h2>
-      <div class="hurdles">${each(t.cards, (c, i) => `<article class="rise" ${rise(2 + i * 6)}><div class="hurdle-icon">${art.hex()}${art.icons[c.icon]}</div><h3>${c.name}</h3><p>${c.text}</p></article>`)}</div>
-      <p class="punch rise" ${rise(21)}>${t.punch}</p>`,
+      <div class="hurdles">${each(t.cards, (c, i) => `<article class="rise" ${rise(2 + i * 6)}><div class="hurdle-icon">${art.hex()}${art.icons[c.icon]}</div><h3>${c.name}</h3></article>`)}</div>`,
   };
 
   const product = {
@@ -108,8 +106,7 @@ window.DECK_SLIDES = (() => {
           <dl>${each(side.rows, ([ask, answer], n) => `<div class="rise" ${rise(4 + i * 7 + n * 2)}><dt>${ask}</dt><dd>${answer}</dd></div>`)}</dl>
         </section>`,
       )}</div>
-      <div class="side-bee">${art.queenb('live')}</div>
-      <p class="punch rise" ${rise(18)}>${t.punch}</p>`,
+      <div class="side-bee">${art.queenb('live')}</div>`,
   };
 
   const why = {
@@ -141,33 +138,6 @@ window.DECK_SLIDES = (() => {
     },
   };
 
-  const how = {
-    id: 'how',
-    html: (t) => `
-      <div class="col-main">
-        <h2>${t.title}</h2>
-        <div class="trail">
-          ${each(t.path, (word, i) => `<div class="cell pop" ${rise(2 + i * 2)}>${art.hex()}${art.games[i]}<b>${word}</b></div>`)}
-          <div class="trail-bee">${art.queenb('live')}</div>
-        </div>
-        <ul class="ticks">${each(t.points, (p, i) => `<li class="rise" ${rise(11 + i * 2)}>${p}</li>`)}</ul>
-      </div>
-      <div class="shot map-shot rise" ${rise(1)}><img src="assets/map.webp" alt="${t.shotAlt}" /></div>`,
-    async enter(root, ctx) {
-      const bee = root.querySelector('.trail-bee');
-      const cells = [...root.querySelectorAll('.trail .cell')];
-      await ctx.wait(1500);
-      for (;;)
-        for (const cell of cells) {
-          bee.style.left = `${cell.offsetLeft + cell.offsetWidth / 2}px`;
-          bee.style.top = `${cell.offsetTop}px`;
-          await ctx.wait(700);
-          flash(cell, 'hop');
-          await ctx.wait(900);
-        }
-    },
-  };
-
   /** לחיצה על אחד מהרכיבים מסמנת אותו (on) ומכבה את האחרים. pick מקבל את המספר שלו */
   const choose = (buttons, pick) => {
     for (const [i, button] of buttons.entries())
@@ -189,7 +159,8 @@ window.DECK_SLIDES = (() => {
           <span class="game-icon">${art.hex()}${art.games[i]}</span>
           <strong>${g.name}</strong><em>${g.skill}</em>
         </button>`,
-      )}</div>`,
+      )}</div>
+      <p class="punch rise" ${rise(11)}>${t.punch}</p>`,
     /* הכרטיסים נדלקים רק בלחיצה, בקצב של מי שמציגה */
     ready(root) {
       const cards = [...root.querySelectorAll('.game')];
@@ -245,8 +216,8 @@ window.DECK_SLIDES = (() => {
         <article class="engine rise" ${rise(5 + i * 2)}>
           <div class="engine-icon">${art.hex()}${art.games[i]}</div>
           <h3>${engine.game}</h3>
-          <div class="fixed"><small>${t.fixedLabel}</small><b>${engine.rule}</b></div>
-          <div class="story"><small>${t.storyLabel}</small><p>${t.units[0].stories[i]}</p></div>
+          <div class="fixed"><b>${engine.rule}</b></div>
+          <div class="story"><p>${t.units[0].stories[i]}</p></div>
         </article>`,
       )}</div>`,
     /* הלומדה מתחלפת רק בלחיצה על השם שלה */
@@ -280,8 +251,7 @@ window.DECK_SLIDES = (() => {
         <p class="case-hint"><b>${art.icons.bulb}${t.hintLabel}</b><span></span></p>
         <p class="case-answer"></p>
       </div>
-      <div class="views">${each([t.player, t.system], (view, v) => `<section class="view view-${v} rise" ${rise(4 + v * 4)}><h3>${view.name}</h3><ol>${each(view.steps, (step) => `<li>${step}</li>`)}</ol></section>`)}</div>
-      <p class="punch rise" ${rise(14)}>${t.punch}</p>`,
+      <div class="views">${each([t.player, t.system], (view, v) => `<section class="view view-${v} rise" ${rise(4 + v * 4)}><h3>${view.name}</h3><ol>${each(view.steps, (step) => `<li>${step}</li>`)}</ol></section>`)}</div>`,
     ready(root, t) {
       const box = root.querySelector('.case');
       const set = (selector, text) => {
@@ -337,7 +307,7 @@ window.DECK_SLIDES = (() => {
     id: 'unique',
     html: (t) => `
       <h2>${t.title}</h2>
-      <div class="trio">${each(t.cells, (c, i) => `<div class="cell pop" ${rise(2 + i * 4)}>${art.hex()}${art.icons[c.icon]}<b>${c.name}</b><span>${c.text}</span></div>`)}</div>
+      <div class="trio">${each(t.cells, (c, i) => `<div class="cell pop" ${rise(2 + i * 4)}>${art.hex()}${art.icons[c.icon]}<b>${c.name}</b></div>`)}</div>
       <p class="gap rise" ${rise(15)}>${t.gap}</p>
       <p class="punch rise" ${rise(18)}>${t.punch}</p>`,
   };
@@ -421,7 +391,6 @@ window.DECK_SLIDES = (() => {
     teacher,
     product,
     why,
-    how,
     games,
     buddy,
     generic,
