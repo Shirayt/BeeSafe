@@ -136,7 +136,8 @@ export function UnitPicker({
   const barRef = useRef<HTMLDivElement>(null);
   const edges = useScrollEdges(listRef, barRef, units.length);
 
-  /* The chosen unit is brought to the middle of the row. Only the row moves: scrollIntoView could move the page too */
+  /* The chosen unit is brought to the middle of the row, or of the list on a wide screen (map.css). Only the row
+     moves: scrollIntoView could move the page too */
   useLayoutEffect(() => {
     const list = listRef.current;
     const button = list?.querySelector('[aria-current]');
@@ -144,9 +145,10 @@ export function UnitPicker({
     const row = list.getBoundingClientRect();
     const cell = button.getBoundingClientRect();
     const left = cell.left + cell.width / 2 - (row.left + row.width / 2);
+    const top = cell.top + cell.height / 2 - (row.top + row.height / 2);
     const smooth = openedRef.current && !prefersReducedMotion();
     openedRef.current = true;
-    if (left !== 0) list.scrollBy({ left, behavior: smooth ? 'smooth' : 'instant' });
+    if (left !== 0 || top !== 0) list.scrollBy({ left, top, behavior: smooth ? 'smooth' : 'instant' });
   }, [currentId]);
 
   /** Most of a row's width on, towards the end of the row (1) or its start (-1), in the page's direction */

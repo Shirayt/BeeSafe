@@ -341,12 +341,15 @@
   --tool-on-line: var(--honey-deep);
   --tool-on-ink: var(--honey-ink-deep);
   --tool-focus: var(--blue);
+  /* The height of every control in it, the numbers and the tools alike, and the width of a tool with an icon only */
+  --header-control: 40px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-  min-block-size: 84px;
-  padding: 12px max(4vw, 14px);
+  gap: 8px 12px;
+  min-block-size: 64px;
+  padding-block: 10px;
+  padding-inline: max(4vw, 14px);
   border-bottom: 1.5px solid var(--header-line);
   background: var(--header-bg);
   color: var(--ink);
@@ -369,29 +372,29 @@
   gap: 8px;
   font-family: Fredoka, Rubik, Nunito, sans-serif;
   font-weight: 600;
-  font-size: 26px;
+  font-size: 24px;
 }
 .site-header .logo svg {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
 }
 /* The student's numbers: the streak, the XP and the certificates */
 .site-header .stat {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-block-size: 36px;
+  block-size: var(--header-control);
   font-weight: 800;
   border: 1.5px solid var(--stat-line, var(--tool-line));
   border-radius: 99px;
-  padding-block: 3px;
+  padding-block: 0;
   padding-inline: 12px 10px;
   box-shadow: 0 3px 0 var(--tool-pop);
   color: var(--stat-ink, var(--ink));
 }
 .site-header .stat svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   stroke: var(--honey-ink-deep);
 }
 .site-header .stat.fire {
@@ -512,11 +515,24 @@
   outline: 3px solid var(--tool-focus, var(--blue));
   outline-offset: 3px;
 }
-/* On a tablet the page's own and its numbers have the first row, and the tools a row of their own, at its end */
+/* In a student page's header every tool is as tall as the numbers beside it, and one with an icon only is square:
+   the language, with its name, is as wide as it needs. Not in the teacher pages' header (TeacherHeader.tsx), whose
+   tools are links and lists with words */
+.site-header:not(.teacher-app *) .header-tool {
+  min-inline-size: var(--header-control);
+  min-block-size: var(--header-control);
+  block-size: var(--header-control);
+  padding-inline: 10px;
+}
+.site-header:not(.teacher-app *) .header-tool:not(.header-lang) {
+  inline-size: var(--header-control);
+  padding-inline: 0;
+}
+/* On a tablet the tools stay in the first row when there is room for them, and go to the next one, at its end, when
+   there is not */
 @media (min-width: 601px) and (max-width: 1000px) {
   .site-header .header-tools {
-    flex-basis: 100%;
-    justify-content: flex-end;
+    margin-inline-start: auto;
   }
 }
 /* On a phone: the way to the map and the page's own in the first row, and the tools always at the end of the last */
@@ -535,9 +551,15 @@
     gap: 5px;
   }
   .site-header {
+    --header-control: 38px;
     gap: 8px;
     min-block-size: 0;
     padding-block: 8px;
+  }
+  /* The language's name is hidden: it is square as the others */
+  .site-header:not(.teacher-app *) .header-tool {
+    inline-size: var(--header-control);
+    padding-inline: 0;
   }
   .site-header .header-tools {
     margin-inline-start: auto;
@@ -550,13 +572,13 @@
     height: 34px;
   }
   .site-header .stat {
-    min-block-size: 32px;
     padding-inline: 10px 8px;
   }
 }
 /* On the smallest phones the numbers and the tools still share the second row */
 @media (max-width: 360px) {
   .site-header {
+    --header-control: 34px;
     gap: 8px 4px;
     padding-inline: 10px;
   }
@@ -607,6 +629,15 @@ body {
   --ok-line: light-dark(#bfe6d0, #2f6a4f);
   --warn-bg: light-dark(#fff3e6, #3b2a1e);
   --warn-ink: light-dark(#94470f, #f5bd8c);
+  --warn-line: light-dark(#f3cfa6, #6b4a2c);
+  /* Soft red for what is wrong: a wrong answer, a harmful action (the teacher's unit review) */
+  --bad-bg: light-dark(#fdecec, #3b1f24);
+  --bad-ink: light-dark(#a3262e, #f5a9ae);
+  --bad-line: light-dark(#f2c4c6, #6e3138);
+  --scrim: light-dark(
+    rgba(29, 111, 158, 0.28),
+    rgba(10, 8, 20, 0.6)
+  ); /* behind a side drawer: a shade of the sky */
   --hairline: light-dark(rgba(45, 37, 69, 0.09), rgba(255, 255, 255, 0.09));
   --shadow-1:
     0 1px 2px light-dark(rgba(70, 50, 10, 0.06), rgba(0, 0, 0, 0.35)),

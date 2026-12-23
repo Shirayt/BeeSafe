@@ -44,6 +44,7 @@ export function DraftFlowV5({ onNew }: { onNew: () => void }) {
   const [conflict, setConflict] = useState(false);
   const [approved, setApproved] = useState<StageKey[]>([]);
   const [mock, setMock] = useState(false);
+  const [problem, setProblem] = useState<{ path: string }>();
   const pendingRef = useRef<AbortController | null>(null);
   useEffect(() => () => pendingRef.current?.abort(), []);
   const stage = preview ? 3 : unit ? 2 : 1;
@@ -96,14 +97,8 @@ export function DraftFlowV5({ onNew }: { onNew: () => void }) {
       const check = await validateUnitV5(unit);
       if (!check.ok) {
         const first = check.problems[0];
-        if (first) {
-          const field = document.querySelector<HTMLTextAreaElement>(
-            '[data-p="' + CSS.escape(first.path) + '"]',
-          );
-          const details = field?.closest('details');
-          if (details) details.open = true;
-          field?.focus();
-        }
+        /* The review opens the place in its stage, with the focus on the field */
+        if (first) setProblem({ path: first.path });
         setError(t('createUnit.v5.problem', { path: first?.path, code: first?.code }));
         return;
       }
@@ -142,7 +137,6 @@ export function DraftFlowV5({ onNew }: { onNew: () => void }) {
           <DetailsStep
             topicError={error}
             busy={busy}
-            templates={busy ? STAGES.map(() => 'work') : []}
             message={busy ? t('createUnit.v5.making') : ''}
             onTopicChange={() => {
               setError('');
@@ -207,41 +201,41 @@ export function DraftFlowV5({ onNew }: { onNew: () => void }) {
             onApprove={setApproved}
             busy={busy}
             onChange={setUnit}
+            problem={problem}
+            actions={
+              <>
+                <span>{t('createUnit.review.approved', { n: approved.length, total: STAGES.length })}</span>
+                {conflict ? (
+                  <button
+                    className="btn"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      void reload();
+                    }}
+                  >
+                    {t('createUnit.v5.reload')}
+                  </button>
+                ) : (
+                  <button
+                    className="btn"
+                    type="button"
+                    disabled={busy || approved.length !== STAGES.length}
+                    onClick={() => {
+                      void save();
+                    }}
+                  >
+                    {t('createUnit.v5.save')}
+                  </button>
+                )}
+              </>
+            }
           />
           {error && (
             <p role="alert" className="note">
               {error}
             </p>
           )}
-          <div className="bar2">
-            <button className="btn alt" type="button" disabled={busy} onClick={onNew}>
-              {t('createUnit.review.back')}
-            </button>
-            <span>{t('createUnit.review.approved', { n: approved.length, total: STAGES.length })}</span>
-            {conflict ? (
-              <button
-                className="btn"
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  void reload();
-                }}
-              >
-                {t('createUnit.v5.reload')}
-              </button>
-            ) : (
-              <button
-                className="btn"
-                type="button"
-                disabled={busy || approved.length !== STAGES.length}
-                onClick={() => {
-                  void save();
-                }}
-              >
-                {t('createUnit.v5.save')}
-              </button>
-            )}
-          </div>
         </section>
       )}
     </main>
