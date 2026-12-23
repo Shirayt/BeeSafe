@@ -14,6 +14,7 @@ import { Card } from '../../../components/Card.tsx';
 import { SectionTitle } from '../../../components/Heading.tsx';
 import { useContent } from '../../../content/content.ts';
 import { Loading } from '../classes/states.tsx';
+import { useNewLessonLink } from '../lessons/use-lesson-availability.ts';
 
 /** What a state says to the teacher */
 interface InsightText {
@@ -34,8 +35,11 @@ const SMALL = 'tw:text-[15px] tw:text-soft';
 export function InsightsCard({ classroom }: { classroom: TeacherClassView }) {
   const { t } = useTranslation();
   const insights = useQuery(classInsightsQuery(classroom.id));
+  /* Asked for with the insights, so the button is right as soon as they show */
+  const newLessonLink = useNewLessonLink(classroom.id);
 
-  if (insights.data) return <Insights classroom={classroom} insights={insights.data} />;
+  if (insights.data)
+    return <Insights classroom={classroom} insights={insights.data} newLessonLink={newLessonLink} />;
   if (insights.isError)
     return (
       <Card className={`${CARD} tw:flex tw:flex-col tw:items-start tw:gap-3`}>
@@ -61,7 +65,15 @@ export function InsightsCard({ classroom }: { classroom: TeacherClassView }) {
   );
 }
 
-function Insights({ classroom, insights }: { classroom: TeacherClassView; insights: ClassInsightsResponse }) {
+function Insights({
+  classroom,
+  insights,
+  newLessonLink,
+}: {
+  classroom: TeacherClassView;
+  insights: ClassInsightsResponse;
+  newLessonLink: ReturnType<typeof useNewLessonLink>;
+}) {
   const { t } = useTranslation();
   const headingId = useId();
   const textOf = useInsightText(classroom, insights);
@@ -74,6 +86,10 @@ function Insights({ classroom, insights }: { classroom: TeacherClassView; insigh
     undefined,
   );
   const mostTitle = most && unitTitle(classroom, most.unitId);
+  const lesson =
+    insights.primary.action === 'PREPARE_LESSON'
+      ? newLessonLink(insights.primary.unitId, insights.primary.stage)
+      : null;
 
   async function copyReminder() {
     try {
@@ -97,7 +113,9 @@ function Insights({ classroom, insights }: { classroom: TeacherClassView; insigh
           {body && <p className="tw:m-0 tw:mt-2">{body}</p>}
         </div>
         {action &&
-          (action.to === 'units' ? (
+          (lesson ? (
+            <Button to={lesson}>{t('classLessons.new.title')}</Button>
+          ) : action.to === 'units' ? (
             <Button to={`/teacher/classes/${encodeURIComponent(classroom.id)}/units`}>{action.label}</Button>
           ) : (
             <Button onClick={() => void copyReminder()}>{action.label}</Button>

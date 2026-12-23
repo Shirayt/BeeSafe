@@ -8,7 +8,7 @@ import type {
 } from '@beesafe/shared';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { stages } from '../../../content/he/stages.ts';
 import he from '../../../i18n/locales/he.json';
@@ -250,4 +250,53 @@ test('a class with no units has no card, and its insights are not asked for', as
   expect(await screen.findByText(he.classAssignments.empty)).toBeVisible();
   expect(screen.queryByText(he.classProgress.loading)).not.toBeInTheDocument();
   expect(asked).not.toHaveBeenCalled();
+});
+
+const availabilityPath = '/api/teacher/classes/one/lessons/availability';
+const lessonButton = he.classLessons.new.title;
+
+/** Availability answered by `respond`, and how often it was asked for */
+const withAvailability = (respond: () => Response | Promise<Response>) => {
+  const asked = vi.fn();
+  server.use(
+    http.get(availabilityPath, () => {
+      asked();
+      return respond();
+    }),
+  );
+  return asked;
+};
+const available = (unitId: string) => (): Response =>
+  HttpResponse.json({ aiAvailable: true, units: [{ unitId, ageGroups: ['13-15'] }] });
+
+test('a unit with a lesson: the button prepares it, for the unit and the game, asked for once', async () => {
+  const asked = withAvailability(available('u2'));
+  withInsights(stalledInUnit());
+  renderApp('/teacher/classes/one');
+  const shown = await card(STALLED_TITLE);
+  expect(await shown.findByRole('link', { name: lessonButton })).toHaveAttribute(
+    'href',
+    '/teacher/classes/one/lessons/new?unitId=u2&stage=3',
+  );
+  expect(shown.getAllByRole('link')).toHaveLength(1);
+  expect(asked).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  ['is not available', available('u1')],
+  ['is loading', () => delay('infinite').then(available('u2'))],
+  ['failed', () => new HttpResponse(null, { status: 503 })],
+])('when the lesson %s the button leads to the units', async (_name, respond) => {
+  const asked = withAvailability(respond);
+  withInsights(stalledInUnit());
+  renderApp('/teacher/classes/one');
+  const shown = await card(STALLED_TITLE);
+  await vi.waitFor(() => {
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+  expect(shown.getByRole('link', { name: texts.stalledInUnit.button })).toHaveAttribute(
+    'href',
+    '/teacher/classes/one/units',
+  );
+  expect(shown.queryByRole('link', { name: lessonButton })).not.toBeInTheDocument();
 });

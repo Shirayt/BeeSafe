@@ -1,11 +1,13 @@
 import type { ClassUnit, TeacherClassView } from '@beesafe/shared';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useAssignClassUnit } from '../../../api/class-assignments.ts';
 import { Button } from '../../../components/Button.tsx';
 import { Card } from '../../../components/Card.tsx';
 import { FIELD } from '../../../components/field.ts';
 import { SectionTitle } from '../../../components/Heading.tsx';
+import { useNewLessonLink } from '../lessons/use-lesson-availability.ts';
 
 /** Assigning a ready-made unit to one class, and what it was assigned. Its students' progress is beside it
     (ClassProgress, in TeacherUnitsPage) */
@@ -14,6 +16,7 @@ export function AssignUnitCard({ classroom, units }: { classroom: TeacherClassVi
   const pickerId = useId();
   const [unitId, setUnitId] = useState('');
   const assign = useAssignClassUnit(classroom.id);
+  const newLessonLink = useNewLessonLink(classroom.id);
   const selected = units.some((unit) => unit.id === unitId) ? unitId : '';
   const assignedTitle = units.find((unit) => unit.id === assign.variables?.unitId)?.title;
   const confirmation = assign.data?.outcome;
@@ -91,11 +94,19 @@ export function AssignUnitCard({ classroom, units }: { classroom: TeacherClassVi
           <p>{t('classAssignments.empty')}</p>
         ) : (
           <ul>
-            {classroom.assignments.map((item) => (
-              <li key={item.id}>
-                <bdi>{item.unit.title}</bdi>
-              </li>
-            ))}
+            {classroom.assignments.map((item) => {
+              const lesson = newLessonLink(item.unit.id);
+              return (
+                <li key={item.id}>
+                  <bdi>{item.unit.title}</bdi>
+                  {lesson && (
+                    <Link className="tw:ms-3 tw:font-semibold" to={lesson}>
+                      {t('classLessons.new.title')}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

@@ -11,6 +11,7 @@ export const queryKeys = {
   },
   classProgress: (classId: string) => ['classProgress', classId] as const,
   lessons: {
+    availabilityOf: (classId: string) => ['lessons', classId, 'availability'] as const,
     availability: (classId: string, lang: string) => ['lessons', classId, 'availability', lang] as const,
     list: (classId: string, unitId: string, lang: string) =>
       ['lessons', classId, 'list', unitId, lang] as const,
