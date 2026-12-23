@@ -65,7 +65,7 @@ export interface SwarmEndProps {
   onPlayAgain: () => void;
 }
 
-/** The end of stage 4: the friend and her bees, the jars, the numbers, what helped and what to avoid */
+/** The end of stage 4: the friend and her bees, the jars, the numbers, more ways to help and what to avoid */
 export function SwarmEnd({
   unitId,
   stage,
@@ -116,16 +116,6 @@ export function SwarmEnd({
           <b dir="ltr">{avoid.length}</b>
           {t('swarm.end.avoided')}
         </div>
-      </div>
-      <div className="learn" id="lGood">
-        <h3>{t('swarm.end.helped')}</h3>
-        <ul>
-          {got.length ? (
-            <Actions actions={got} lang={actionsLang} />
-          ) : (
-            <li className="none">{t('swarm.end.noneCollected')}</li>
-          )}
-        </ul>
       </div>
       <div className="learn more" id="lMore" hidden={!more.length}>
         <h3>{t('swarm.end.moreWays')}</h3>
