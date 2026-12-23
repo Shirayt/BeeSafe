@@ -5,7 +5,8 @@
  * being pointed at are all here:
  *
  * - no text is received, so none can be kept; the student is kept as a keyed hash (HMAC-SHA256), never her ID;
- * - a topic fewer than CLASS_TOPIC_RULES.minStudents students raised is not shown at all;
+ * - a topic raised by fewer than CLASS_TOPIC_RULES.minPercent of the class (minStudentsFor, at least one student) is
+ *   not shown at all;
  * - counts count only the class's current students, and are rounded down to roundTo ("at least 15"), so one more
  *   student does not show; a count below roundTo shows as "at least minStudents". Only the local demo shows them
  *   exact (exactCounts);
@@ -18,6 +19,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import {
   CLASS_TOPIC_RULES,
   CLASS_TOPICS,
+  minStudentsFor,
   type ClassTopic,
   type ClassTopicView,
   type ClassTopicsResponse,
@@ -102,11 +104,12 @@ export class ClassTopicsService {
   async forClass(teacherId: string, classId: string): Promise<ClassTopicsResponse> {
     await requireOwnedClass(this.#repos, teacherId, classId);
     if (!this.#enabled) return { status: 'off' };
-    const { minStudents, windowDays, alertShare, roundTo } = CLASS_TOPIC_RULES;
+    const { minPercent, windowDays, alertShare, roundTo } = CLASS_TOPIC_RULES;
     const students = (await this.#repos.memberships.listRoster(classId)).filter(
       ({ isActive, role }) => isActive && role === 'student',
     );
     const classSize = students.length;
+    const minStudents = minStudentsFor(classSize);
     const marks = await this.#repos.topicSignals.listSince(classId, dayOf(this.#now(), windowDays - 1));
     /* Only the class's current students: a mark of a student who has left the class, or whose account is off, is not
        counted, so a count is never more than the class */
@@ -130,7 +133,7 @@ export class ClassTopicsService {
           : Math.max(minStudents, Math.floor(students / roundTo) * roundTo),
       }));
     const counts = this.#exactCounts ? 'exact' : 'atLeast';
-    return { status: 'on', classSize, windowDays, minStudents, counts, topics };
+    return { status: 'on', classSize, windowDays, minStudents, minPercent, counts, topics };
   }
 
   #digest(classId: string, topic: ClassTopic, playerId: string): string {

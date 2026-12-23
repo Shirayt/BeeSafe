@@ -190,6 +190,7 @@ export {
   CLASS_TOPIC_RULES,
   TOPIC_UNITS,
   isClassTopic,
+  minStudentsFor,
   type ClassTopic,
   type ClassTopicView,
   type ClassTopicsResponse,

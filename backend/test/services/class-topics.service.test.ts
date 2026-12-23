@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CLASS_TOPIC_RULES, type ClassTopic } from '@beesafe/shared';
+import { CLASS_TOPIC_RULES, minStudentsFor, type ClassTopic } from '@beesafe/shared';
 import { describe, expect, test } from 'vitest';
 import { NotFoundError } from '../../src/errors/app-error.ts';
 import { ClassTopicsService, dayOf } from '../../src/services/class-topics.service.ts';
@@ -53,7 +53,8 @@ describe('what the teacher sees', () => {
       status: 'on',
       classSize: 30,
       windowDays: CLASS_TOPIC_RULES.windowDays,
-      minStudents: CLASS_TOPIC_RULES.minStudents,
+      minStudents: 6,
+      minPercent: CLASS_TOPIC_RULES.minPercent,
       counts: 'exact',
       topics: [
         { topic: 'bullying', level: 'alert', students: 19 },
@@ -71,8 +72,8 @@ describe('what the teacher sees', () => {
       counts: 'atLeast',
       topics: [
         { topic: 'bullying', level: 'alert', students: 15 },
-        { topic: 'sharing', level: 'watch', students: 5 },
-        { topic: 'strangers', level: 'watch', students: 5 },
+        /* 6 rounds down to 5, below this class's minimum of 6, so it shows as "at least 6" */
+        { topic: 'sharing', level: 'watch', students: 6 },
       ],
     });
   });
@@ -120,21 +121,48 @@ describe('what the teacher sees', () => {
     });
   });
 
-  test('a topic fewer than 3 students raised is not shown at all', async () => {
+  test('in a class of 30, a topic needs 20% of it, 6 students: 5 is not shown at all', async () => {
     const { service, classroom, raise } = await classOf(30);
-    await raise('strangers', 2);
-    expect(await service.forClass(ME, classroom.id)).toMatchObject({ status: 'on', topics: [] });
-    await raise('strangers', 1, 2);
+    await raise('strangers', 5);
     expect(await service.forClass(ME, classroom.id)).toMatchObject({
-      topics: [{ topic: 'strangers', level: 'watch', students: 3 }],
+      status: 'on',
+      minStudents: 6,
+      topics: [],
+    });
+    await raise('strangers', 1, 5);
+    expect(await service.forClass(ME, classroom.id)).toMatchObject({
+      topics: [{ topic: 'strangers', level: 'watch', students: 6 }],
     });
   });
 
-  test('in a real class, 3 or 4 students show as "at least 3", not 0', async () => {
-    const { service, classroom, raise } = await classOf(30, { exactCounts: false });
+  test.each([
+    [30, 6],
+    [35, 7],
+    [15, 3],
+    [11, 3],
+    [10, 2],
+    [5, 1],
+    [3, 1],
+    [0, 1],
+  ])('a class of %i needs %i students on a topic', (size, needed) => {
+    expect(minStudentsFor(size)).toBe(needed);
+  });
+
+  test('a class of 5 shows a topic one student raised', async () => {
+    const { service, classroom, raise } = await classOf(5);
+    await raise('selfImage', 1);
+    expect(await service.forClass(ME, classroom.id)).toMatchObject({
+      minStudents: 1,
+      topics: [{ topic: 'selfImage', level: 'watch', students: 1 }],
+    });
+  });
+
+  test('in a real class, a count under five shows as "at least" the class’s minimum, not 0', async () => {
+    const { service, classroom, raise } = await classOf(15, { exactCounts: false });
     await raise('strangers', 4);
     expect(await service.forClass(ME, classroom.id)).toMatchObject({
       counts: 'atLeast',
+      minStudents: 3,
       topics: [{ topic: 'strangers', students: 3 }],
     });
   });
@@ -148,11 +176,12 @@ describe('what the teacher sees', () => {
 
   test('a small class shows its topics too', async () => {
     const { service, classroom, raise } = await classOf(6);
-    await raise('bullying', 3);
+    await raise('bullying', 2);
     expect(await service.forClass(ME, classroom.id)).toMatchObject({
       status: 'on',
       classSize: 6,
-      topics: [{ topic: 'bullying', level: 'alert', students: 3 }],
+      minStudents: 2,
+      topics: [{ topic: 'bullying', level: 'alert', students: 2 }],
     });
   });
 

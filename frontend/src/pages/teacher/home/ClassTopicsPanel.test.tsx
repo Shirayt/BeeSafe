@@ -47,7 +47,8 @@ test('in the demo, 19 of 30 on bullying lights the red bulb, with what the teach
     status: 'on',
     classSize: 30,
     windowDays: 14,
-    minStudents: 5,
+    minStudents: 6,
+    minPercent: 20,
     counts: 'exact',
     topics: [
       { topic: 'bullying', level: 'alert', students: 19 },
@@ -57,7 +58,9 @@ test('in the demo, 19 of 30 on bullying lights the red bulb, with what the teach
   renderApp('/teacher/classes/one');
 
   const panel = await screen.findByRole('region', { name: topics.title });
-  expect(within(panel).getByText(fill(topics.privacy, { days: 14, min: 5 }))).toBeVisible();
+  expect(
+    within(panel).getByText(fill(topics.privacy, { days: 14, percent: 20, min: 6, total: 30 })),
+  ).toBeVisible();
   const [alert, watch] = within(panel)
     .getAllByRole('listitem')
     .filter((item) => item.dataset.level);
@@ -100,7 +103,8 @@ test('a real class sees a rounded-down count, said as "at least"', async () => {
     status: 'on',
     classSize: 30,
     windowDays: 14,
-    minStudents: 5,
+    minStudents: 6,
+    minPercent: 20,
     counts: 'atLeast',
     topics: [{ topic: 'bullying', level: 'alert', students: 15 }],
   });
@@ -119,7 +123,8 @@ test('a unit the class already has is not offered again', async () => {
     status: 'on',
     classSize: 30,
     windowDays: 14,
-    minStudents: 5,
+    minStudents: 6,
+    minPercent: 20,
     counts: 'exact',
     topics: [{ topic: 'bullying', level: 'alert', students: 19 }],
   });
@@ -130,7 +135,15 @@ test('a unit the class already has is not offered again', async () => {
 
 test('no topic yet', async () => {
   withClass();
-  withTopics({ status: 'on', classSize: 30, windowDays: 14, minStudents: 3, counts: 'atLeast', topics: [] });
+  withTopics({
+    status: 'on',
+    classSize: 30,
+    windowDays: 14,
+    minStudents: 6,
+    minPercent: 20,
+    counts: 'atLeast',
+    topics: [],
+  });
   renderApp('/teacher/classes/one');
   expect(await screen.findByText(topics.none)).toBeVisible();
 });

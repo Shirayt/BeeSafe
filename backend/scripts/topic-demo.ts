@@ -4,8 +4,8 @@
  *
  * - bullying: 19 students, so the red bulb is lit (19 of 30 is over a quarter); "19 of 30" is shown
  * - sharing: 6 students, a watch (amber): 6 of 30 is under a quarter
- * - strangers: 2 students, not shown: under 3. When the demo student tells QueenB about a stranger, it is 3 and
- *   shows, the moment to show in a demo
+ * - strangers: 5 students, not shown: a class of 30 needs 20% of it, 6. When the demo student tells QueenB about a
+ *   stranger, it is 6 and shows, the moment to show in a demo
  *
  * Only for the in-memory local login: nothing here is written anywhere else.
  */
@@ -16,7 +16,7 @@ import type { Container } from '../src/container.ts';
 export const TOPIC_DEMO: readonly { topic: ClassTopic; students: number }[] = [
   { topic: 'bullying', students: 19 },
   { topic: 'sharing', students: 6 },
-  { topic: 'strangers', students: 2 },
+  { topic: 'strangers', students: 5 },
 ];
 export const TOPIC_DEMO_CLASSMATES = 29;
 

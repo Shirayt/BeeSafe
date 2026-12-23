@@ -28,8 +28,11 @@ export const CLASS_TOPIC_RULES = {
   windowDays: 14,
   /** A student's mark on a topic is deleted after this many days without a new one */
   retentionDays: 30,
-  /** Fewer students than this on a topic, and it is not shown at all: too few to hide who they are */
-  minStudents: 3,
+  /**
+   * The share of the class, in percent, a topic needs before it is shown at all: fewer students than that, and it is
+   * hidden. Rounded up, and never below one student (minStudentsFor)
+   */
+  minPercent: 20,
   /** The share of the class from which a topic lights the red bulb (`alert`); below it, `watch` */
   alertShare: 0.25,
   /**
@@ -39,6 +42,13 @@ export const CLASS_TOPIC_RULES = {
    */
   roundTo: 5,
 } as const;
+
+/**
+ * How many students a topic needs in a class of `classSize`: minPercent of it, rounded up, at least 1. Whole-number
+ * math, so 20% of 35 is 7 and not 8 (35 * 0.2 is 7.000000000000001)
+ */
+export const minStudentsFor = (classSize: number): number =>
+  Math.max(1, Math.ceil((classSize * CLASS_TOPIC_RULES.minPercent) / 100));
 
 /** How the counts are given: `exact` only in the local demo; `atLeast` (rounded down to roundTo) everywhere else */
 export type TopicCounts = 'exact' | 'atLeast';
@@ -69,7 +79,10 @@ export type ClassTopicsResponse =
       /** The active students of the class */
       classSize: number;
       windowDays: number;
+      /** How many students a topic needs in this class to be shown (minStudentsFor classSize) */
       minStudents: number;
+      /** That threshold as a share of the class, in percent (CLASS_TOPIC_RULES.minPercent) */
+      minPercent: number;
       /** Whether each topic's `students` is exact or a rounded-down "at least" */
       counts: TopicCounts;
       /** The topics shown, the most raised first. Empty when none reached minStudents */

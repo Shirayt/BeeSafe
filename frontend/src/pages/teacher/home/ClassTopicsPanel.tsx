@@ -41,7 +41,12 @@ export function ClassTopicsPanel({ classroom }: { classroom: TeacherClassView })
         {t('teacherHome.topics.title')}
       </h2>
       <p className="tw:m-0 tw:text-soft">
-        {t('teacherHome.topics.privacy', { days: data.windowDays, min: data.minStudents })}
+        {t('teacherHome.topics.privacy', {
+          days: data.windowDays,
+          percent: data.minPercent,
+          min: data.minStudents,
+          total: data.classSize,
+        })}
       </p>
       {data.topics.length === 0 ? (
         <p className="tw:m-0 tw:flex tw:items-center tw:gap-3">
