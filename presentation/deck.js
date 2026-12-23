@@ -6,6 +6,7 @@
     [params.get('lang'), document.documentElement.lang].find((key) => key in window.DECK_TEXTS) ?? 'he';
   const texts = window.DECK_TEXTS[lang];
   const art = window.DECK_ART;
+  window.DECK_AUDIENCE = texts.audience;
   const WIDTH = 1920;
   const HEIGHT = 1080;
 
@@ -19,25 +20,23 @@
   const sky = document.querySelector('.sky');
   sky.innerHTML = [1, 2, 3, 4, 5, 6].map((n) => art.cloud(`c${n}`)).join('');
 
-  const slides = [
-    ...window.DECK_SLIDES.main.map((slide) => {
-      const t = texts.slides[slide.id];
-      return { ...slide, t, name: t.title ?? t.name, speech: t.speech, seconds: t.seconds };
-    }),
-    ...window.DECK_SLIDES.appendix(texts.appendix),
-  ];
-  const mainCount = window.DECK_SLIDES.main.length;
+  const slides = window.DECK_SLIDES.map((slide) => {
+    const t = texts.slides[slide.id];
+    return { ...slide, t, name: t.title ?? t.name, speech: t.speech, seconds: t.seconds };
+  });
 
   for (const slide of slides) {
     slide.root = document.createElement('section');
-    slide.root.className = `slide s-${slide.id} ${slide.className ?? ''}`;
+    slide.root.className = `slide s-${slide.id}`;
     slide.root.inert = true;
-    slide.root.innerHTML = slide.html(slide.t);
+    const audience = slide.t.audience;
+    slide.root.innerHTML =
+      slide.html(slide.t) +
+      (audience ? `<span class="aud aud-${audience} aud-slide">${texts.audience[audience]}</span>` : '');
     stage.append(slide.root);
-    slide.ready?.(slide.root);
+    slide.ready?.(slide.root, slide.t);
   }
   progress.innerHTML = `${slides
-    .slice(0, mainCount)
     .map(() => art.hex())
     .join('')}<div class="progress-bee">${art.queenb()}</div>`;
 
@@ -119,11 +118,10 @@
 
     const cells = [...progress.querySelectorAll('.hex')];
     cells.forEach((cell, i) => cell.classList.toggle('full', i <= current));
-    const here = cells[Math.min(current, mainCount - 1)];
+    const here = cells[current];
     progress.querySelector('.progress-bee').style.left =
       `${here.parentNode === progress ? cellLeft(here) : 0}px`;
-    progress.classList.toggle('hidden', Boolean(slide.extra));
-    sky.style.setProperty('--at', Math.min(current, mainCount));
+    sky.style.setProperty('--at', current);
     history.replaceState(null, '', `#${current + 1}`);
     slideStarted = elapsed();
     drawSpeaker();
@@ -224,7 +222,7 @@
       speakerRoot.querySelector(`[data-el="${name}"]`).textContent = value;
     };
     const slide = slides[current];
-    set('count', slide.extra ? texts.appendix.label : `${current + 1} / ${mainCount}`);
+    set('count', `${current + 1} / ${slides.length}`);
     set('name', slide.name);
     set('speech', slide.speech);
     set('next', slides[current + 1]?.name ?? words.last);
@@ -247,8 +245,6 @@
   function onKey(event) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const { code } = event;
-    const onList = slides[current].id === 'questions';
-    const digit = /^(?:Digit|Numpad)(\d)$/.exec(code);
     const actions = {
       ArrowLeft: () => move(texts.dir === 'rtl' ? 1 : -1),
       ArrowRight: () => move(texts.dir === 'rtl' ? -1 : 1),
@@ -256,14 +252,13 @@
       PageDown: () => move(1),
       PageUp: () => move(-1),
       Home: () => go(0),
-      End: () => go(mainCount - 1),
+      End: () => go(slides.length - 1),
       KeyF: toggleFullscreen,
       KeyS: toggleSpeaker,
       KeyT: toggleTimer,
       KeyR: resetTimer,
-      KeyQ: () => go(mainCount),
     };
-    const action = digit && onList ? () => go(mainCount + (Number(digit[1]) || 10)) : actions[code];
+    const action = actions[code];
     if (!action) return;
     event.preventDefault();
     event.stopPropagation();
@@ -277,9 +272,6 @@
   addEventListener('keydown', onKey, true);
 
   stage.addEventListener('click', (event) => {
-    const ask = event.target.closest('[data-ask]');
-    if (ask) go(mainCount + 1 + Number(ask.dataset.ask));
-    else if (event.target.closest('[data-back]')) go(mainCount);
     const bee = event.target.closest('.qb');
     if (bee) {
       bee.classList.remove('hop');

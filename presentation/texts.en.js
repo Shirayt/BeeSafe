@@ -18,37 +18,70 @@ window.DECK_TEXTS.en = {
     popupBlocked: 'The browser blocked the separate window, so the speaker view is shown here. S closes it.',
   },
 
+  audience: { students: 'For students', teachers: 'For teachers' },
   slides: {
     opening: {
-      seconds: 9,
+      seconds: 10,
       name: 'BeeSafe',
       tagline: 'Practice staying safe online',
-      event: 'QueenB BeSafe Hackathon · 23.12.2026',
-      team: ['Shira', 'Adi', 'Malka', 'Dima', 'Doaa'],
+      event: 'BeSafe Hackathon by QueenB · 23.12.2026',
+      team: ['Adi', 'Dima', 'Doaa', 'Malka', 'Shira'],
+      mentorLabel: 'Our mentor',
+      mentor: 'Sapir',
       speech:
-        "Hi, we're Shira, Adi, Malka, Dima and Doaa, and we built BeeSafe: an adventure that teaches children to stay safe online.",
+        "Hi, we're Adi, Dima, Doaa, Malka and Shira. With our mentor, Sapir, we built BeeSafe: online safety lessons that feel like an adventure.",
     },
-
     problem: {
-      seconds: 13,
-      title: 'Danger has no warning sign',
-      chatName: 'Star_Gamer12',
-      chat: [
-        { text: 'Hi! I saw you on the server' },
-        { text: "You're a really good player" },
-        { text: 'Which school do you go to?', flag: true },
-        { text: 'Just keep this between us, OK?', flag: true },
-      ],
-      chatNote: 'From “The Too-Nice Stranger”',
-      points: ['Starts nice', 'Gets personal', 'Becomes a secret'],
-      punch: "Hearing about it isn't enough. You practice.",
+      seconds: 14,
+      audience: 'students',
+      title: '“Another safety class?”',
+      board: ['Online safety', 'Lesson 14, page 32'],
+      points: ['Boring', 'No effort', 'No insight'],
+      punch: "What's boring doesn't stick",
       speech:
-        "Online danger starts with a nice message. Only later comes a small question that's too personal. To spot that moment in real time, hearing about it isn't enough. You have to practice.",
+        "Let's start with the students. Online safety reaches them as one more lecture. It feels boring, so they make no effort, and learn without really understanding.",
     },
-
+    teacher: {
+      seconds: 15,
+      audience: 'teachers',
+      title: "It isn't easy for teachers either",
+      cards: [
+        { icon: 'wrench', name: 'Creating a fun lesson', text: 'hard, and takes tech skills' },
+        { icon: 'lock', name: 'Existing courseware', text: 'fixed content, not always a fit' },
+        { icon: 'clock', name: 'Fixing and adapting', text: 'takes a long time' },
+      ],
+      punch: 'Topics change fast. Courseware does not.',
+      speech:
+        "It isn't easy for teachers either. Creating new, engaging courseware is hard. What already exists comes with fixed content that doesn't necessarily fit the class, and fixing and adapting it takes a long time.",
+    },
+    product: {
+      seconds: 15,
+      title: 'BeeSafe: an answer for both sides',
+      sides: [
+        {
+          audience: 'students',
+          rows: [
+            ['Boring?', 'Learn by playing'],
+            ['No effort?', 'Earn, unlock, move on'],
+            ['No insight?', 'Practice, not just listen'],
+          ],
+        },
+        {
+          audience: 'teachers',
+          rows: [
+            ['Hard to create?', 'Write a topic, AI builds'],
+            ['Fixed content?', 'A lesson for any topic'],
+            ['No time?', 'Review, publish, assign'],
+          ],
+        },
+      ],
+      punch: 'One platform for game-based lessons',
+      speech:
+        'BeeSafe is a platform for game-based lessons, and it answers both sides. Students learn by playing: they practice, earn and move forward. Teachers write a topic, get a new lesson, review it and assign it.',
+    },
     why: {
-      seconds: 17,
-      title: 'Duty brings them in. Fun keeps them.',
+      seconds: 13,
+      title: 'They arrive by duty. They stay for fun.',
       sides: [
         {
           name: 'They arrive by duty',
@@ -56,67 +89,75 @@ window.DECK_TEXTS.en = {
         },
         {
           name: 'They stay for fun',
-          points: ['Games, not a quiz', 'Points, streaks and outfits', 'Get it wrong, try again'],
+          points: ['An experience, not a lecture', 'In the language of today', 'Get it wrong, try again'],
         },
       ],
-      punch: 'So we reach children who would never search for it',
+      punch: "Engaging lessons, made for today's children",
       speech:
-        "Why this product? No child downloads an app about online danger. So we reach them through duty: their school or organization, the whole class. But duty alone doesn't teach. What keeps them is fun: a real game they want to keep playing.",
+        "Children arrive by duty, through their school, so we reach the whole class. But they stay for fun: an engaging experience, in the language of the digital age they're growing up in.",
     },
-
-    solution: {
-      seconds: 10,
-      title: 'A safe place to practice',
+    how: {
+      seconds: 17,
+      audience: 'students',
+      title: 'How do we do it?',
       shotAlt: 'The BeeSafe unit map',
-      path: ['Investigate', 'Spot', 'Stop', 'Help'],
-      points: [
-        'Every unit is a path of four games',
-        'A personal certificate at the end',
-        'In the browser, on computer and phone',
-      ],
+      path: ['Know the topic', 'Ways to spot', 'Act in real time', 'Role of others'],
+      points: ['Every unit: four games', 'Every game builds another skill', 'The tools stay after the game'],
       speech:
-        'Every unit is a path through the hive: investigate, spot, stop, and help a friend. At the end waits a personal certificate.',
+        'How? Every unit has four games, each on another part of the lesson: knowing the topic, ways to spot danger, acting in real time, and the role of others. Each builds a different skill, and those tools stay with them for the future.',
     },
-
     games: {
-      seconds: 13,
+      seconds: 10,
+      audience: 'students',
       title: 'Four games, four skills',
       games: [
-        { name: 'The Case File', skill: 'Connect the clues', tech: 'React' },
-        { name: 'Bee Kingdom', skill: 'Spot the red flag', tech: 'three.js' },
-        { name: 'Time Machine', skill: 'Stop in time', tech: 'PixiJS' },
-        { name: 'Helping Swarm', skill: 'Stand by a friend', tech: 'Canvas 2D' },
+        { name: 'The Case File', skill: 'Know the topic' },
+        { name: 'Bee Kingdom', skill: 'Ways to spot' },
+        { name: 'Time Machine', skill: 'Act in real time' },
+        { name: 'Helping Swarm', skill: 'Role of others' },
       ],
       speech:
-        'In the Case File you connect clues. In the Bee Kingdom you spot red flags. In the Time Machine you stop a chat in time. In the Helping Swarm you stand by a friend.',
+        'In the Case File you understand. In the Bee Kingdom you spot. In the Time Machine you act. In the Helping Swarm you help a friend.',
     },
-
-    template: {
-      seconds: 14,
-      title: 'One document. Four games.',
-      file: 'unit.json',
-      titleKey: 'title',
-      units: ['The Too-Nice Stranger', 'Words That Hurt', 'What I Share', 'The Feed and Me'],
-      parts: [
-        { key: 's1', game: 'The Case File' },
-        { key: 's2', game: 'Bee Kingdom' },
-        { key: 's3', game: 'Time Machine' },
-        { key: 's4', game: 'Helping Swarm' },
+    buddy: {
+      seconds: 22,
+      audience: 'students',
+      title: 'QueenB, a personal helper',
+      names: ['QueenB', 'Honey', 'Zuzu'],
+      nameHint: 'You choose the name',
+      skins: [
+        { color: '#FFD23F' },
+        { color: '#FF7F6E', xp: 40 },
+        { color: '#C6EB5A', xp: 80 },
+        { color: '#D96BC6', xp: 120 },
       ],
-      punch: 'New topic = new document. Zero code changes.',
+      skinHint: 'Colors and outfits unlock with points',
+      cards: [
+        { icon: 'pin', name: 'Knows where you are', text: 'so the hint fits the stage' },
+        { icon: 'bulb', name: 'A hint, not a solution', text: 'the student does the thinking' },
+        { icon: 'shield', name: 'Keeps your privacy', text: 'chats are not saved or shown to teachers' },
+        { icon: 'people', name: 'Knows her limits', text: 'serious? she refers to a professional' },
+      ],
+      teacher: {
+        badge: 'Coming next',
+        name: 'A class picture for the teacher',
+        text: 'what to go over, based on most of the class, with no names',
+      },
+      status: 'The AI chat opens to children once its safety is approved',
       speech:
-        'Our main technical idea: no game knows its topic. A whole unit is one JSON document, with a part for each game. A new topic is a new document, with no code changes.',
+        "QueenB is with them all the way. She knows where the student is, and gives a fitting hint, not a solution. Chats aren't saved, and when something gets serious, she refers to a professional. You name her, and unlock outfits. The AI chat opens once its safety is approved. Next, teachers will get a class picture, with no names.",
     },
-
     generic: {
-      seconds: 14,
-      title: 'The engine stays. The story changes.',
-      fixedLabel: 'stays',
-      storyLabel: 'changes',
+      seconds: 22,
+      audience: 'teachers',
+      title: 'Write a topic. Get a lesson.',
+      steps: ['Teacher: topic and age', 'AI: writes the lesson', 'Teacher: reviews, publishes'],
+      fixedLabel: 'the game stays',
+      storyLabel: 'the content changes',
       engines: [
         { game: 'The Case File', rule: 'Connect two clues' },
         { game: 'Bee Kingdom', rule: 'Red flag, or safe?' },
-        { game: 'Time Machine', rule: 'Stop at the right moment' },
+        { game: 'Time Machine', rule: 'Stop in time' },
         { game: 'Helping Swarm', rule: 'Collect what helps' },
       ],
       units: [
@@ -158,137 +199,137 @@ window.DECK_TEXTS.en = {
         },
       ],
       speech:
-        "It works because each game trains an action, not a topic. Stopping in time fits a stranger's question, and also a threat in the class group. The action stays, the story changes.",
+        'And the teacher? We generate lessons. Write a topic and an age, no technical skills needed, and AI writes the content. It works because our games are generic: each trains an action, not a topic. Look: the same four games, completely different content. And the teacher always reviews it first.',
     },
-
-    generator: {
-      seconds: 28,
-      title: "The AI writes. We don't trust it.",
-      teacherIn: { title: 'Teacher', text: 'topic and age' },
-      model: { title: 'AI model', text: 'writes a draft' },
-      gates: [
-        { title: 'Shape', text: 'fits the template?' },
-        { title: 'Policy', text: 'no links or numbers' },
-        { title: 'Safety', text: 'suitable content?' },
+    phone: {
+      seconds: 23,
+      audience: 'students',
+      title: 'Inside the Case File',
+      hintLabel: 'Hint',
+      linkLabel: 'Linked!',
+      cases: [
+        {
+          unit: 'The Too-Nice Stranger',
+          a: { app: 'Pixo', text: 'Danny sent you a gift!' },
+          b: { app: 'Messages', text: 'After I gave you a gift, I thought you trusted me.' },
+          hint: 'This clue links to something in Messages',
+          answer: 'The gift was meant to create pressure',
+        },
+        {
+          unit: 'Words That Hurt',
+          a: { app: 'Messages', text: 'If you tell the teacher it will only get worse' },
+          b: { app: 'Notes', text: 'I left two groups.' },
+          hint: 'This clue links to something in Notes',
+          answer: 'The threat was meant to silence Omer',
+        },
+        {
+          unit: 'What I Share',
+          a: { app: 'Instagram', text: 'A story with the street name' },
+          b: { app: 'Gallery', text: 'The building entrance, with its number' },
+          hint: 'This clue links to something in Gallery',
+          answer: 'Two small details make a full address',
+        },
+        {
+          unit: 'The Feed and Me',
+          a: { app: 'Notes', text: 'I checked how many likes my post got 14 times today' },
+          b: { app: 'Gallery', text: 'A screenshot of a deleted post' },
+          hint: 'This clue links to something in Gallery',
+          answer: "Likes don't decide what you're worth",
+        },
       ],
-      retry: 'Failed? Back for repair. Up to 3 tries.',
-      teacherOut: ['Teacher reviews', 'Publishes', 'Assigns'],
+      player: {
+        name: 'What the student does',
+        steps: [
+          'Opens apps and collects clues',
+          'Links two clues on the board',
+          'Picks the right explanation',
+          'Three links solve the case',
+        ],
+      },
+      system: {
+        name: 'What the system does',
+        steps: [
+          'Gets items and links from the lesson',
+          'Builds a whole phone from them',
+          'Works out hints from the links',
+        ],
+      },
+      punch: 'New lesson = new items and links. Same game.',
       speech:
-        "And if a unit is a document, AI can write it. The teacher picks a topic and an age, and an OpenAI model writes a draft. But we don't trust it. The draft passes three gates on our server: structure, policy and moderation. If one fails, the model gets the list of problems, up to three attempts. Then the teacher reviews, publishes and assigns. Without their approval, nothing reaches the children.",
+        "Inside the Case File, the student opens apps, collects clues, links two and picks the explanation. Stuck? The hint says where to look, not the answer. And the system? The game doesn't know the story. It gets a list of items and links, and builds the phone, the checks and the hints. So any new lesson fits.",
     },
-
-    architecture: {
-      seconds: 18,
-      title: 'Every layer has one job',
-      client: { name: 'Browser', tech: ['React', 'TypeScript', 'PixiJS', 'three.js'] },
-      serverLabel: 'Node.js + Express server',
-      layers: [
-        { name: 'routes', role: 'finds the way' },
-        { name: 'controllers', role: 'is it valid?' },
-        { name: 'services', role: 'the rules' },
-        { name: 'repositories', role: 'read and save only' },
-      ],
-      database: { name: 'Supabase', tech: 'Postgres' },
-      shared: { name: 'shared', role: 'the same types and validation on both sides' },
-      speech:
-        'On the server, every layer has one job: routing, checking, rules, and storage. So we can replace the storage or the AI provider without touching the rules. Browser and server share the same types and validation.',
-    },
-
     stack: {
-      seconds: 21,
-      title: 'Why these technologies?',
+      seconds: 22,
+      title: 'The AI works. The algorithm decides.',
+      flows: [
+        {
+          name: 'Lesson generator',
+          steps: ['Topic, age', 'AI draft', 'Structure', 'Policy', 'Moderation', 'Teacher OK'],
+          ai: 1,
+          note: 'Failed? Back to the AI with a list of problems, up to 3 attempts',
+        },
+        {
+          name: "QueenB's chat",
+          steps: ['Message', 'Safety filter', 'Ready answer?', 'Game context', 'AI reply', 'Reply check'],
+          ai: 4,
+          note: 'Sensitive? A fixed reply that refers to an adult, with no AI',
+        },
+      ],
       items: [
-        { tech: 'React', why: 'Reusable parts, and each game loads only when needed' },
-        { tech: 'TypeScript', why: 'One language on both sides, and mistakes caught early' },
-        { tech: 'three.js', why: 'A 3D world, in one game only, to stay light' },
-        { tech: 'PixiJS', why: 'Smooth 2D animation, using the graphics card' },
-        { tech: 'Canvas 2D', why: 'A whole swarm in motion, with no extra library' },
-        { tech: 'Supabase', why: 'Tables for classes, JSON for units, and ready sign-in' },
+        { tech: 'three.js', why: 'a 3D world' },
+        { tech: 'PixiJS', why: 'smooth animation' },
+        { tech: 'Canvas 2D', why: 'a moving swarm' },
+        { tech: 'Supabase', why: 'data and sign-in' },
       ],
       speech:
-        'We picked a tool for each job. React for reusable parts, with each game loaded only when needed. TypeScript, one language for both sides. three.js in one game only, to stay light. PixiJS for smooth animation, a plain canvas for the swarm. And Supabase for tables, JSON documents and sign-in.',
+        'The real technology is the algorithms around the AI. Every draft passes structure, policy and moderation. If it fails, it goes back with a list of problems, up to three attempts. In the chat, the safety filter comes before the AI, and a ready answer means no AI call at all.',
     },
-
-    security: {
-      seconds: 13,
-      title: 'These are children. Security comes first.',
-      core: 'Only the server reads data',
-      items: [
-        { title: 'RLS on every table', text: 'closed to the browser' },
-        { title: 'ID number not stored', text: 'only its fingerprint' },
-        { title: 'Progress, not answers', text: 'is what the teacher sees' },
-        { title: 'No student data', text: 'is sent to the generator' },
-      ],
-      chat: "QueenB's AI chat is off until its safety is approved",
-      speech:
-        "These are children. Only the server reaches the database, ID numbers aren't stored, and teachers see progress, not answers. QueenB's AI chat stays off until professionals approve its safety.",
-    },
-
-    added: {
+    unique: {
       seconds: 14,
-      title: "What's new here?",
-      beforeLabel: 'Usually',
-      afterLabel: 'In BeeSafe',
-      rows: [
-        { before: 'A one-time lecture', after: 'Practice they return to' },
-        { before: 'Content fixed in advance', after: 'A unit on what just happened' },
-        { before: "Knowing what's right", after: 'Spotting, stopping, helping' },
-        { before: 'Unsupervised AI', after: 'AI writes, teacher approves' },
+      title: 'What makes us unique?',
+      cells: [
+        { icon: 'spark', name: 'Lessons on demand', text: 'new topic, new lesson' },
+        { icon: 'target', name: 'Training action', text: 'spot, stop, help' },
+        { icon: 'people', name: 'Teacher decides', text: 'AI suggests, they approve' },
       ],
-      punch: "It's the combination that's new",
+      gap: "Parents and teachers didn't grow up in this age",
+      punch: 'We help them know what to focus on and how to spot it',
       speech:
-        "What's the added value? Something happened in class? The teacher creates a unit about it, and it reaches the children as four games, not a worksheet. The combination is new: play, a fit to the class, and a teacher who approves.",
+        "Parents and teachers didn't grow up in this age. They don't always know what to focus on, or how to teach children to spot danger. BeeSafe gives them that, for any topic that comes up.",
     },
-
-    value: {
-      seconds: 7,
-      title: 'Who gains from it?',
-      shotAlt: "The teacher's class page, with demo data",
-      shotNote: 'The demo class (the interface is in Hebrew)',
-      cards: [
-        { who: 'Children', text: 'Practice without fear of mistakes' },
-        { who: 'Teachers', text: 'A ready unit and a clear picture' },
-        { who: 'Schools', text: 'One site that grows by topic' },
-      ],
-      speech:
-        "Children practice without fear, teachers see the whole picture, and the school's site grows with it.",
-    },
-
     features: {
-      seconds: 8,
-      title: 'The little details',
-      items: [
-        { icon: 'globe', name: 'Hebrew and Arabic' },
-        { icon: 'speech', name: 'Your wording' },
-        { icon: 'tag', name: 'Name your bee' },
-        { icon: 'hanger', name: 'Outfit closet' },
+      seconds: 6,
+      title: 'And all the details around it',
+      big: [
+        { icon: 'globe', name: 'Multilingual support' },
+        { icon: 'mic', name: 'Voice recognition' },
+        { icon: 'speech', name: 'Personal wording' },
+        { icon: 'moon', name: 'Display modes' },
+        { icon: 'feather', name: 'Accessibility' },
+      ],
+      small: [
         { icon: 'flame', name: 'Daily streak' },
-        { icon: 'cup', name: 'Certificate to keep' },
-        { icon: 'mic', name: 'Say “Stop!” aloud' },
-        { icon: 'bulb', name: 'Hints from QueenB' },
-        { icon: 'moon', name: 'Dark mode' },
-        { icon: 'sound', name: 'Optional sounds' },
-        { icon: 'feather', name: 'Reduced motion' },
+        { icon: 'cup', name: 'Personal certificate' },
+        { icon: 'bulb', name: 'Hints' },
+        { icon: 'hanger', name: 'Outfits' },
+        { icon: 'tag', name: 'Name your bee' },
+        { icon: 'sound', name: 'Sounds' },
         { icon: 'devices', name: 'Computer and phone' },
       ],
       speech:
-        'And the little details: Hebrew and Arabic, your own wording, a named bee, dark mode, even stopping time by voice.',
+        'Around it: multilingual support, voice recognition, personal wording, display modes, accessibility and more.',
     },
-
     next: {
-      seconds: 11,
+      seconds: 7,
       title: 'Where we fly next',
       steps: [
-        { name: 'Full English', text: 'site and units' },
-        { name: 'Game library', text: 'teachers choose' },
-        { name: 'Measured impact', text: 'in real classes' },
-        { name: 'QueenB app', text: 'chat, once approved' },
-        { name: 'Ministry of Education', text: 'direct link' },
+        { name: 'Ministry of Education', text: 'a direct interface' },
+        { name: 'QueenB app', text: 'ongoing support' },
+        { name: 'Game library', text: 'generic, to choose from' },
       ],
       speech:
-        "Next: a game library, an app to chat with QueenB, once approved, and a direct link to the Ministry of Education. Now, let's see it work.",
+        "Next: a direct interface to the Ministry of Education, a QueenB app, and a library of games. Let's watch.",
     },
-
     video: {
       seconds: 90,
       title: 'BeeSafe in action',
@@ -296,104 +337,21 @@ window.DECK_TEXTS.en = {
       placeholderNote: 'presentation/demo.mp4',
       speech: "The video plays by itself. Don't speak. When it ends: right arrow to the thank-you slide.",
     },
-
     closing: {
       seconds: 0,
       title: 'Thank you!',
       line: 'Practice today, for the real moment',
       questions: "We'd love your questions",
-      speech: "Thank you! We'd love your questions. (Right arrow opens the questions appendix.)",
+      scan: 'Scan and try it yourself',
+      qrAlt: 'QR code to the BeeSafe site',
+      login: {
+        teacher: 'Teacher sign-in',
+        student: 'Student sign-in',
+        id: 'ID number',
+        password: 'Password',
+      },
+      speech:
+        "Thank you! Scan the code and try it yourself, as a teacher or a student. We'd love your questions.",
     },
-  },
-
-  appendix: {
-    title: 'Questions and answers',
-    hint: 'Click a question, or press its number',
-    label: 'Appendix',
-    back: 'All questions',
-    speech:
-      'Appendix. Press the number of a question (0 for question 10), or click it. Inside an answer, Q goes back to the list.',
-    items: [
-      {
-        q: 'What if the AI writes something wrong?',
-        a: [
-          'Three gates on the server: structure, policy and moderation',
-          'After 3 failed attempts, no draft is shown',
-          'The teacher approves every game before publishing',
-        ],
-      },
-      {
-        q: 'Do you depend on one AI provider?',
-        a: [
-          "No. It's OpenAI today, through an adapter we can replace",
-          'The key stays on the server',
-          'No key or no moderator? The generator turns off',
-        ],
-      },
-      {
-        q: "Safety games exist. What's different?",
-        a: [
-          "True, and some are good, like Google's Interland",
-          'Here, teachers create a new unit on what came up in class',
-          "They assign it and see their class's progress",
-        ],
-      },
-      {
-        q: 'How do you protect privacy?',
-        a: [
-          'ID numbers are not stored or logged',
-          'Teachers see progress, not answers',
-          "Only the class's own teacher sees the class",
-        ],
-      },
-      {
-        q: "Why is QueenB's chat off?",
-        a: [
-          'It was built and tested locally',
-          'Its safety lists are waiting for professional approval',
-          'Until then QueenB gives hints written in advance',
-        ],
-      },
-      {
-        q: 'How did you test that it works?',
-        a: [
-          'Unit, API and browser tests (Playwright)',
-          'The same tests for local storage and Postgres',
-          'They all run automatically on every pull request',
-        ],
-      },
-      {
-        q: 'Can it handle a whole class?',
-        a: [
-          'Games run in the browser, and scores are saved at the end',
-          "A class's progress takes a fixed number of queries",
-          'Before wide use, the sign-in limit has to be raised',
-        ],
-      },
-      {
-        q: 'What about the microphone?',
-        a: [
-          "It's optional: the “Stop!” button does the same",
-          "Speech recognition is the browser's, and Chrome sends the voice to Google",
-          'So permissions must be checked before use in schools',
-        ],
-      },
-      {
-        q: 'Have you proven it affects children?',
-        a: [
-          "Not yet. It's a prototype, and we haven't measured impact",
-          'The system already saves what each student completed',
-          'Measuring in real classes must come before any claim',
-        ],
-      },
-      {
-        q: 'How much work is another language?',
-        a: [
-          'Interface and unit texts live in files, not in code',
-          'Hebrew and Arabic already work',
-          'Progress is shared by all languages of a unit',
-        ],
-      },
-    ],
   },
 };

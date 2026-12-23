@@ -18,7 +18,7 @@ window.DECK_ART = (() => {
         <g class="qb-wr"><ellipse cx="146" cy="84" rx="26" ry="18" transform="rotate(28 146 84)" fill="#EAF4FF" stroke="#C9DEF5" stroke-width="2.5"/></g>
         <path d="M86 50Q80 30 70 24M114 50Q120 30 130 24" stroke-width="4" stroke="#2D2545" fill="none" stroke-linecap="round"/>
         <circle cx="69" cy="23" r="7" fill="#c7a431"/><circle cx="131" cy="23" r="7" fill="#c7a431"/>
-        <path d="${BODY}" fill="#FFD23F"/>
+        <path d="${BODY}" fill="var(--bee, #FFD23F)"/>
         <g clip-path="url(#${id})">
           <rect x="30" y="152" width="140" height="13" fill="#2B2D6E"/><rect x="30" y="174" width="140" height="30" fill="#2B2D6E"/>
           <ellipse cx="78" cy="78" rx="30" ry="20" fill="#ffe695" opacity=".55"/>
@@ -73,6 +73,22 @@ window.DECK_ART = (() => {
     ),
   ];
   const icons = {
+    wrench: line(
+      '<path d="M27 8.500a7 7 0 0 1-9.500 8L9 25a3 3 0 0 1-4.300-4.200l8.700-8.500a7 7 0 0 1 8.500-9.200L18 7l1 5 5 1z"/>',
+    ),
+    clock: line('<circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/>'),
+    pin: line(
+      '<path d="M16 29C10 22 6 18 6 13a10 10 0 0 1 20 0c0 5-4 9-10 16z"/><circle cx="16" cy="13" r="3.500"/>',
+    ),
+    people: line(
+      '<circle cx="11" cy="10" r="5"/><path d="M2.500 27c0-6 3-9 8.500-9s8.500 3 8.500 9z"/><circle cx="23" cy="12" r="3.800"/><path d="M23 19c4 0 6.500 2.500 6.500 7h-6"/>',
+    ),
+    spark: line(
+      '<path d="M15 4l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M26 4v5M23.500 6.500h5M26 23v5M23.500 25.500h5"/>',
+    ),
+    target: line(
+      '<circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2"/>',
+    ),
     arrow: line('<path fill="none" d="M27 16H6M14 7l-9 9 9 9"/>'),
     table: line('<rect x="4" y="6" width="24" height="20" rx="3"/><path d="M4 13h24M12 13v13"/>'),
     print: line(
