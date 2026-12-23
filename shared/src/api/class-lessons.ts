@@ -11,6 +11,9 @@ export type LessonAgeGroup = GenerationAgeGroup;
 export type LessonSectionType =
   'goal' | 'opening' | 'scenario' | 'practice' | 'discussion' | 'safety' | 'closing' | 'teacher_note';
 
+/** Whether a lesson has the reviewed text as it is, or one adapted by AI to the class's age */
+export type LessonTextSource = 'base' | 'adapted';
+
 export interface LessonSection {
   id: string;
   type: LessonSectionType;

@@ -61,6 +61,6 @@ export const pgliteDb = (pg: PGlite): Db => ({
 /** Empties every table, so a test starts from nothing, without making the database again */
 export async function emptyTables(pg: PGlite): Promise<void> {
   await pg.exec(
-    'truncate organizations, players, units, unit_translations, stage_scores, stage_state, feed_posts, feed_reactions, class_weekly_snapshots cascade',
+    'truncate organizations, players, units, unit_translations, stage_scores, stage_state, feed_posts, feed_reactions, class_weekly_snapshots, class_lessons cascade',
   );
 }

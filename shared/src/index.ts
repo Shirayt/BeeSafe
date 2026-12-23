@@ -202,6 +202,7 @@ export {
   type LessonDuration,
   type LessonSection,
   type LessonSectionType,
+  type LessonTextSource,
 } from './api/class-lessons.ts';
 
 /* QueenB's chat: the text as it is compared, and the safety check of the client and the server */
