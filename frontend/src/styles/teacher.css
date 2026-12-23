@@ -40,6 +40,10 @@
 .teacher-app .site-header > .logo {
   margin-inline-end: 14px;
 }
+/* Every link and list of the header says its name in one line */
+.teacher-app .site-header .header-tool {
+  white-space: nowrap;
+}
 .demo {
   display: inline-block;
   font-size: 12px;

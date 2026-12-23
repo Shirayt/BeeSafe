@@ -102,7 +102,7 @@
   bottom: 16px;
   inset-inline-end: 16px;
   width: min(380px, calc(100vw - 24px));
-  height: min(580px, calc(100vh - 110px));
+  height: min(580px, calc(var(--screen-h, 100vh) - 110px));
   background: var(--chat-panel);
   color: var(--chat-ink);
   border: 1px solid var(--chat-line);
@@ -424,7 +424,33 @@
     inset-inline: 8px;
     width: auto;
     bottom: 8px;
-    height: min(78vh, 600px);
+    height: min(calc(var(--screen-h, 100vh) * 0.78), 600px);
+  }
+}
+/* A short screen (a phone on its side, a laptop zoomed in): the chat takes the height there is, from top to bottom,
+   with its header, the questions and the line under the field a little smaller, so her answers have room */
+@media (max-height: 520px) {
+  .bdp {
+    top: 8px;
+    bottom: 8px;
+    height: auto;
+  }
+  .bdp-h {
+    padding-block: 4px;
+  }
+  .bdp-h .av {
+    width: 34px;
+    height: 34px;
+  }
+  .bdp-h .av svg {
+    width: 26px;
+  }
+  .bdp-m {
+    padding-block: 8px;
+  }
+  .bdp-n {
+    line-height: 1.3;
+    padding-bottom: 6px;
   }
 }
 @media (max-width: 900px) {

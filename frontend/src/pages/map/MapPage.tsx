@@ -1,6 +1,6 @@
 import type { UnitViewV5 } from '@beesafe/shared';
 import { domAnimation, LazyMotion, m, MotionConfig } from 'motion/react';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
@@ -19,7 +19,7 @@ import map from './map.css?inline';
 import { MapTools } from './MapTools.tsx';
 import { QueenHouse } from './QueenHouse.tsx';
 import { StagePath } from './StagePath.tsx';
-import { UnitCard } from './UnitCard.tsx';
+import { UnitCard, UnitsCard } from './UnitCard.tsx';
 import { stageScores, stageStates, unitsOnMap } from './units-on-map.ts';
 import { useNewlyDone } from './use-newly-done.ts';
 
@@ -81,12 +81,40 @@ function TeacherMap({ bee }: { bee: MapBee }) {
   return <UnitMap bee={bee} listed={listed} current={current} teacher />;
 }
 
+/* How far under the top of the screen the side column is held while the page scrolls */
+const SIDE_MARGIN = 16;
+
+/**
+ * The side column on a wide screen is held in sight as the page scrolls (map.css). A column taller than the screen,
+ * with many units, would hide its end: it goes up with the page until its end is in sight, 16px over the bottom of the
+ * screen, and is held there. Measured again as the column or the window changes size; on a phone nothing uses it
+ */
+function useSideTop(side: RefObject<HTMLDivElement | null>): void {
+  useLayoutEffect(() => {
+    const element = side.current;
+    if (!element) return undefined;
+    const measure = () => {
+      const top = Math.min(SIDE_MARGIN, window.innerHeight - element.offsetHeight - SIDE_MARGIN);
+      element.style.setProperty('--side-top', `${String(top)}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [side]);
+}
+
 /* Only the opacity: a map that also moved would be measured in the wrong place (useTrail, use-show-current) */
 const FADE = { duration: 0.28, ease: 'easeOut' } as const;
 
 /**
- * The unit's card, QueenB's house, and the map under them, in one page that scrolls. The card stays as it is when another unit is chosen,
- * with the focus in its row; the map is keyed by the unit, so it starts fresh and fades in
+ * The units, QueenB's house, the unit's card and the map under it, in one page that scrolls. The units stay as they
+ * are when another one is chosen, with the focus among them; the map is keyed by the unit, so it starts fresh and
+ * fades in
  */
 function UnitMap({
   bee,
@@ -105,14 +133,21 @@ function UnitMap({
   const { fresh, before } = useNewlyDone(current.unit.id, done);
   const [openedWith] = useState(current.unit.id);
   const [switched, setSwitched] = useState(false);
+  const sideRef = useRef<HTMLDivElement>(null);
+  useSideTop(sideRef);
   if (!switched && current.unit.id !== openedWith) setSwitched(true);
   return (
     <>
-      <UnitCard units={units} current={current} scores={scores} canSwitch={!teacher} doneBefore={before} />
-      {/* On a wide screen, the room beside the units down the whole page, where the house stays in sight (map.css) */}
-      <div className="house-rail">
+      {/* On a wide screen, the column beside the map: QueenB's house over the units, in sight as the page scrolls. On a
+          phone its two parts take their places in the page's one column, the units at the top of the unit's card and
+          the house under it (map.css) */}
+      <div className="side" ref={sideRef}>
+        {!teacher && (
+          <UnitsCard units={units} currentId={current.unit.id} scores={scores} doneBefore={before} />
+        )}
         <QueenHouse bee={bee} />
       </div>
+      <UnitCard current={current} scores={scores} drip={teacher} />
       <m.div
         className="unit-map"
         key={current.unit.id}

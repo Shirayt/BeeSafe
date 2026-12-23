@@ -200,19 +200,20 @@
 }
 
 /* ---- The welcome (pages/welcome) ---- */
-/* The card is as tall on every step, with back and on at its bottom, so they stay in their places */
+/* The card is as tall on every step, with back and on at its bottom, so they stay in their places. As tall as the
+   screen leaves under the page's margins and over the line under the card, so a short screen does not scroll for it */
 .welcome-card {
   display: flex;
   flex-direction: column;
   width: min(100%, 620px);
-  min-height: min(calc(100dvh - 80px), 740px);
+  min-height: min(calc(var(--screen-h) - 150px), 740px);
 }
 .welcome-nav {
   margin-top: auto;
 }
 @media (min-width: 600px) {
   .welcome-card {
-    min-height: min(calc(100dvh - 80px), 680px);
+    min-height: min(calc(var(--screen-h) - 150px), 680px);
   }
 }
 .welcome-top {
@@ -363,6 +364,13 @@
   gap: 4px 14px;
   margin-top: 12px;
   font-size: 15px;
+}
+/* Its link as easy to press as the button beside it */
+.welcome-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: 6px;
 }
 
 /* Dressing QueenB: three tabs, a tool row, and the choices of the tab shown */

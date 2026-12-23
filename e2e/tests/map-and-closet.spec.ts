@@ -213,7 +213,7 @@ for (const [width, height, query] of [
   [320, 640, ''],
   [390, 844, '?lang=en-XA'],
 ] as const) {
-  test(`each unit is a card with its honey cell and its name under it, and opens its own map (${String(width)}px${query})`, async ({
+  test(`each unit is a card with its honey cell and its name under it (beside it in the list on a computer), and opens its own map (${String(width)}px${query})`, async ({
     page,
     request,
   }) => {
@@ -240,8 +240,29 @@ for (const [width, height, query] of [
       ]);
       if (!box || !cell || !name) throw new Error('Each unit has a card, a cell and a name');
       sizes.add(`${String(Math.round(box.width))}x${String(Math.round(box.height))}`);
-      expect(name.y).toBeGreaterThanOrEqual(cell.y + cell.height - 1);
-      expect(Math.abs(name.x + name.width / 2 - (cell.x + cell.width / 2))).toBeLessThanOrEqual(1);
+      if (width >= 960) {
+        /* A computer: a list beside the map, each name after its cell in the reading direction, level with it */
+        if (query) expect(name.x).toBeGreaterThanOrEqual(cell.x + cell.width - 1);
+        else expect(name.x + name.width).toBeLessThanOrEqual(cell.x + 1);
+        expect(Math.abs(name.y + name.height / 2 - (cell.y + cell.height / 2))).toBeLessThanOrEqual(1);
+      } else {
+        expect(name.y).toBeGreaterThanOrEqual(cell.y + cell.height - 1);
+        expect(Math.abs(name.x + name.width / 2 - (cell.x + cell.width / 2))).toBeLessThanOrEqual(1);
+      }
+    }
+    /* On a computer the units are one under the other, beside the unit's card and its map */
+    if (width >= 960) {
+      const [firstPick, secondPick] = await Promise.all([
+        picks.nth(0).boundingBox(),
+        picks.nth(1).boundingBox(),
+      ]);
+      if (!firstPick || !secondPick) throw new Error('Two units are listed');
+      expect(secondPick.y).toBeGreaterThanOrEqual(firstPick.y + firstPick.height);
+      const unitsCard = await boxOf(page, '.units-card');
+      expect(apart(unitsCard, await boxOf(page, '.unit'))).toBe(true);
+      /* Each one as wide as the card, 8px inside its 1px edge on both sides */
+      expect(firstPick.x - unitsCard.x).toBeCloseTo(9, 0);
+      expect(unitsCard.x + unitsCard.width - (firstPick.x + firstPick.width)).toBeCloseTo(9, 0);
     }
     /* Every card the same size */
     expect(sizes.size).toBe(1);
@@ -256,8 +277,10 @@ for (const [width, height, query] of [
     const expectShown = async (index: number, done: number) => {
       await expect(picks.nth(index)).toHaveAttribute('aria-current', 'true');
       await expect(picks.nth(index).locator('.unit-hex-text').first()).toContainText(`${String(done * 25)}%`);
-      await expect(page.locator('.unit-count')).toHaveText(`${String(done)}/4`);
-      await expect(page.locator('.unit-cells .is-full')).toHaveCount(done);
+      /* The unit's card says how far she got to a screen reader only: no count and no cells are seen in it */
+      await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', String(done));
+      await expect(page.locator('#ucard').getByText(`${String(done)}/4`)).toHaveCount(0);
+      await expect(page.locator('.unit .hex')).toHaveCount(0);
       await expect(page.locator('.node.done')).toHaveCount(done);
       await expectOnePageScroll(page);
     };
