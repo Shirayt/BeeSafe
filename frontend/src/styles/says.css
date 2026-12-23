@@ -3,7 +3,8 @@
 /* ---- QueenB and her bubble (components/QueenSays.tsx). She is at the start of the line, the bubble after her; its
    tail is as high as her mouth, 65% of her width from her top (her drawing is 200 × 215, the mouth at y 130) ---- */
 .says {
-  --bee: 104px;
+  /* Her size: the design's, or smaller on a short screen (base.css --figure) */
+  --bee: min(104px, var(--figure));
   --mouth: calc(var(--bee) * 0.65);
   display: grid;
   grid-template-columns: var(--bee) minmax(0, 1fr);
@@ -68,7 +69,7 @@
 }
 @media (min-width: 600px) {
   .says {
-    --bee: 140px;
+    --bee: var(--figure);
   }
   .says-bubble {
     font-size: 18px;

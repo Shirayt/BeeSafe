@@ -303,11 +303,12 @@ button:focus-visible {
   font-size: 21px;
   line-height: 1.2;
 }
-/* A scene is a drawing of 240 by 170, the same way round in every language */
+/* A scene is a drawing of 240 by 170, the same way round in every language. Narrower on a short screen, so the button
+   that goes on stays in sight under the two scenes */
 .isle {
   position: relative;
   direction: ltr;
-  width: min(100%, 290px);
+  width: min(100%, 290px, max(170px, (var(--screen-h) - 660px) * 1.41));
   aspect-ratio: 240 / 170;
 }
 .isle > svg {

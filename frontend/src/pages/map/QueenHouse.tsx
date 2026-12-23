@@ -66,15 +66,15 @@ function Hive({ name }: { name: string }) {
 }
 
 /**
- * QueenB's house on its own small cloud, the way to the closet: how many special items are open, which comes next, and
- * "new!" when more opened since the last look. Its door opens for a pointer or the keyboard's focus. On a phone it is
+ * QueenB's house on its own small cloud, the way to the closet: "my closet", the XP, and "new!" when more special items
+ * opened since the last look. Its door opens for a pointer or the keyboard's focus. On a phone it is
  * between the units and the path; on a wide screen it floats beside the units (map.css). The header has a way to the
  * closet too, on every page
  */
 export function QueenHouse({ bee }: { bee: Bee }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const { open, total, next } = closetProgress(bee.stats, bee.allOpen);
+  const { open } = closetProgress(bee.stats, bee.allOpen);
   return (
     <HouseLink
       className="house"
@@ -96,13 +96,8 @@ export function QueenHouse({ bee }: { bee: Bee }) {
         </span>
       </span>
       <span className="house-text">
-        <b>{t('common.closet')}</b>
+        <b>{t('map.closet.title')}</b>
         {open > bee.player.closetSeen && <span className="newb">{t('common.closetNew')}</span>}
-        <small>
-          {next
-            ? t('map.closet.openedNext', { open, total, xp: next.xp })
-            : t('map.closet.opened', { open, total })}
-        </small>
         <span className="house-row">
           <span className="xpb" dir="ltr">
             {format.number(bee.stats.xp)} XP

@@ -58,13 +58,17 @@ stage-header {
   background: var(--honey);
 }
 .stage-top .xp {
+  display: inline-flex;
+  align-items: center;
+  block-size: var(--header-control);
   font-size: 16px;
   font-weight: 800;
   background: var(--honey-soft);
   color: var(--honey-ink);
   border: 1.5px solid var(--honey-line);
   border-radius: 99px;
-  padding: 4px 14px;
+  padding-block: 0;
+  padding-inline: 14px;
   box-shadow: 0 3px 0 var(--stage-tool-pop);
   transition: transform 0.2s;
 }

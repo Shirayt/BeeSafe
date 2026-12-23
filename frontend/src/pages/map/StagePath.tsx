@@ -30,12 +30,14 @@ export interface StagePathProps {
   allOpen: boolean;
 }
 
-/* How far the flight swings out, as a part of the step to the side */
+/* How far the flight swings out, as a part of the step to the side, unless the page's style says (--swing, map.css) */
 const SWING = 0.6;
 
 /**
  * The bee's flight behind the cells: out of the bottom of each one, around through the open sky at its side, and into
- * the side of the next one under it. The cells are close together, so it swings out by part of the way to the next one to be seen. Measured after layout, and again whenever the path or a row changes size
+ * the side of the next one under it. Where the cells are close together it swings out by part of the way to the next
+ * one to be seen; where they are far apart (a wide screen) it needs less. Measured after layout, and again whenever
+ * the path or a row changes size
  */
 function useTrail(path: RefObject<HTMLDivElement | null>): string | null {
   const [trail, setTrail] = useState<string | null>(null);
@@ -53,10 +55,12 @@ function useTrail(path: RefObject<HTMLDivElement | null>): string | null {
         setTrail(null);
         return;
       }
+      const styled = parseFloat(getComputedStyle(element).getPropertyValue('--swing'));
+      const swing = Number.isFinite(styled) ? styled : SWING;
       let d = `M${String(first[0])},${String(first[1])}`;
       let [x0, y0] = first;
       for (const [x1, y1] of rest) {
-        const out = x0 - (x1 - x0) * SWING;
+        const out = x0 - (x1 - x0) * swing;
         d += ` C${String(x0)},${String((y0 + y1) / 2)} ${String(out)},${String(y1)} ${String(x1)},${String(y1)}`;
         [x0, y0] = [x1, y1];
       }
