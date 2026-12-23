@@ -1,5 +1,6 @@
 import { STAGES, GENERATION_AGE_GROUPS, GENERATION_LIMITS, type GenerationAgeGroup } from '@beesafe/shared';
 import { useState, type SubmitEvent } from 'react';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useContent } from '../../../content/content.ts';
 import { GAME_COLORS } from './game-texts.ts';
@@ -61,7 +62,11 @@ export function DetailsStep({
   const { t } = useTranslation();
   const { data: content } = useContent('createUnit');
   const { data: stageTexts } = useContent('stages');
-  const [topic, setTopic] = useState('');
+  /* A topic the class's topics panel sent the teacher here with (ClassTopicsPanel), for her to change or keep */
+  const [searchParams] = useSearchParams();
+  const [topic, setTopic] = useState(() =>
+    (searchParams.get('topic') ?? '').slice(0, GENERATION_LIMITS.topic.max),
+  );
   const [keys, setKeys] = useState('');
   const [age, setAge] = useState<GenerationAgeGroup>('13-15');
   const [emptyTopic, setEmptyTopic] = useState(false);

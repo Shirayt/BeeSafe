@@ -15,6 +15,7 @@ import { scoresRepositoryContract } from './contracts/scores.contract.ts';
 import { sessionsContract } from './contracts/sessions.contract.ts';
 import { PLAYER_1, PLAYER_2, type SetUp } from './contracts/setup.ts';
 import { stageStateRepositoryContract } from './contracts/stage-state.contract.ts';
+import { topicSignalsContract } from './contracts/topic-signals.contract.ts';
 
 const pg = await migratedDatabase();
 const db = pgliteDb(pg);
@@ -55,6 +56,7 @@ describe('the Postgres repositories', () => {
   scoresRepositoryContract(setUp);
   stageStateRepositoryContract(setUp);
   feedRepositoryContract(setUp);
+  topicSignalsContract(setUp);
 });
 
 test('class progress takes the same number of queries for one student and for a full class', async () => {
@@ -121,6 +123,7 @@ test('the browser’s keys can read nothing: every table has Row Level Security 
     ),
   ).toEqual([
     { relname: 'app_sessions', relrowsecurity: true },
+    { relname: 'class_topic_signals', relrowsecurity: true },
     { relname: 'login_identities', relrowsecurity: true },
   ]);
   const rows = await db.query<{ relname: string; relrowsecurity: boolean }>(

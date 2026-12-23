@@ -8,6 +8,7 @@
  */
 import {
   QUEENB_CHAT_LIMITS,
+  type ClassTopic,
   type QueenbChatDebug,
   type QueenbChatRequest,
   type QueenbChatResponse,
@@ -22,6 +23,7 @@ import type { GameContext } from '../queenb/context/game-context.ts';
 import { estimateTokens, historyTokens, TOKEN_BUDGET, type TokenBudget } from '../queenb/optimizer/prompt.ts';
 import { ChatUnavailableError } from '../queenb/chat-unavailable-error.ts';
 import { screenRequest, validateReply } from '../queenb/safety/safety.ts';
+import { splitTopicLine } from '../queenb/topic-line.ts';
 import type { UnitViewer } from './unit-access.ts';
 
 /** How long a reply is waited for before the client gets 503 and her ready-made line */
@@ -47,6 +49,17 @@ export interface QueenbChatDependencies {
    * (scripts/local-login.ts); the container never does
    */
   debug?: boolean;
+  /**
+   * The class's topics (services/class-topics.service.ts). While it is on, a student's message asks the model for its
+   * topics in the same call (queenb/topic-line.ts), and only their names are passed on. Unset or off: nothing is asked
+   */
+  topics?: TopicSink;
+}
+
+/** Where the topics the model found go: the class-topics service. Names only, never the message */
+export interface TopicSink {
+  readonly enabled: boolean;
+  record(viewer: UnitViewer, topics: readonly ClassTopic[]): Promise<void>;
 }
 
 export class QueenbChatService {
@@ -60,6 +73,7 @@ export class QueenbChatService {
   readonly #budget: TokenBudget;
   readonly #strategy: ContextStrategy;
   readonly #debug: boolean;
+  readonly #topics: TopicSink | undefined;
 
   constructor({
     provider,
@@ -72,7 +86,9 @@ export class QueenbChatService {
     budget = TOKEN_BUDGET,
     strategy = 'whole',
     debug = false,
+    topics,
   }: QueenbChatDependencies) {
+    this.#topics = topics;
     this.#provider = provider;
     this.#limits = limits;
     this.#requestLimits = requestLimits;
@@ -126,7 +142,9 @@ export class QueenbChatService {
         }),
       };
     this.#limits.take(viewer.playerId, this.#now());
-    const input = buildChatInput(screened.request, context, this.#budget, this.#strategy);
+    /* The class's topics are asked for in the same call: a student's message, while they are on */
+    const classify = viewer.role === 'student' && this.#topics?.enabled === true;
+    const input = buildChatInput(screened.request, context, this.#budget, this.#strategy, classify);
     let reply: ChatReply;
     try {
       const signal = AbortSignal.timeout(this.#timeoutMs);
@@ -134,13 +152,32 @@ export class QueenbChatService {
     } catch (error) {
       throw ChatUnavailableError.from(error, { expose: this.#debug });
     }
-    const text = typeof reply.text === 'string' ? reply.text.trim() : '';
+    /* The topics line is taken out of every reply, asked for or not, before anything reads it: never shown */
+    const { text, topics } = splitTopicLine(typeof reply.text === 'string' ? reply.text : '');
+    if (classify && topics.length > 0) await this.#record(viewer, topics);
     if (!text) throw this.#unavailable('empty_reply');
     /* By code points, so that an emoji is not cut in half */
     const shown = Array.from(text).slice(0, QUEENB_CHAT_LIMITS.reply).join('').trimEnd();
     /* Checked as it would be shown. Why it was refused is not kept: the code alone would not tell what it said */
     if (validateReply(shown, request.lang)) throw this.#unavailable('unsafe_reply');
-    return { reply: shown, ...(this.#debug && { debug: this.#trace(request, context, input, reply) }) };
+    return {
+      reply: shown,
+      ...(this.#debug && {
+        debug: { ...this.#trace(request, context, input, reply), ...(classify && { topics }) },
+      }),
+    };
+  }
+
+  /**
+   * Passes the topics on. A failure to keep them never costs the child her reply: it is dropped, as a mark the device
+   * fails to send is (docs/class-topic-alerts.md)
+   */
+  async #record(viewer: UnitViewer, topics: ClassTopic[]): Promise<void> {
+    try {
+      await this.#topics?.record(viewer, topics);
+    } catch {
+      /* Nothing to log: the service logs nothing of a message */
+    }
   }
 
   /** 503 with a fixed reason, which the local development server also sends back for its trace */

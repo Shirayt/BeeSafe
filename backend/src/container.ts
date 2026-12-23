@@ -10,6 +10,8 @@ import { OpenAIChatProvider } from './queenb/openai-chat-provider.ts';
 import type { Config } from './config/env.ts';
 import { AuthController } from './controllers/auth.controller.ts';
 import { ClassAssignmentsController } from './controllers/class-assignments.controller.ts';
+import { ClassTopicsController } from './controllers/class-topics.controller.ts';
+import { ClassTopicsService } from './services/class-topics.service.ts';
 import { FeedController } from './controllers/feed.controller.ts';
 import { MeController } from './controllers/me.controller.ts';
 import { UnitsV5Controller } from './controllers/units-v5.controller.ts';
@@ -56,7 +58,10 @@ export interface Container {
     feed: FeedController;
     classAssignments: ClassAssignmentsController;
     queenb: QueenbController;
+    classTopics: ClassTopicsController;
   };
+  /** The class's topics, for the local demo's fictional marks (scripts/local-login.ts) */
+  classTopics: ClassTopicsService;
 }
 
 export interface ContainerOptions {
@@ -91,6 +96,8 @@ type ChatConfig = Partial<
     | 'OPENAI_MODEL'
     | 'OPENAI_REASONING_EFFORT'
     | 'QUEENB_CHAT_CONTEXT'
+    | 'CLASS_TOPIC_ALERTS'
+    | 'CLASS_TOPIC_EXACT_COUNTS'
   >
 >;
 
@@ -240,6 +247,13 @@ function assemble({
     chatRequestLimits = new ChatLimits(CHAT_REQUEST_LIMITS),
     chatDebug = false,
   } = options;
+  const classTopics = new ClassTopicsService(repositories, {
+    enabled: config.CLASS_TOPIC_ALERTS ?? false,
+    exactCounts: config.CLASS_TOPIC_EXACT_COUNTS ?? false,
+    ...(hmacKey && { secret: hmacKey }),
+    now,
+  });
+  if (classTopics.enabled) logger.info('The class topics are on: teachers see counts of topics, never text');
   const queenbChat = new QueenbChatService({
     provider: chat,
     limits: chatLimits,
@@ -255,6 +269,8 @@ function assemble({
     strategy: config.QUEENB_CHAT_CONTEXT ?? 'whole',
     /* Never in production, whatever a script asks */
     debug: chatDebug && !production,
+    /* The model finds a student's topics in the same call, while the class topics are on */
+    topics: classTopics,
   });
   if (config.QUEENB_CHAT_ENABLED)
     logger.info(
@@ -270,7 +286,9 @@ function assemble({
   return {
     repositories,
     readyUnitIds: ready.units.map(({ id }) => id),
+    classTopics,
     controllers: {
+      classTopics: new ClassTopicsController(classTopics),
       auth: new AuthController(new AuthService(repositories, provider, hmacKey, now), production),
       units: new UnitsV5Controller(catalog, drafts),
       me: new MeController(playersService, progress),

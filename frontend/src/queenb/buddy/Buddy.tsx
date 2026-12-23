@@ -46,6 +46,7 @@ import {
   type ConversationAction,
 } from './conversation.ts';
 import { askServer, localTrace, serverChatOn, type ChatTrace } from './server-chat.ts';
+import { noteTopicsOf } from '../../api/class-topics.ts';
 import { useBuddyListener } from './use-buddy.ts';
 import { usePhone } from './use-phone.ts';
 
@@ -318,6 +319,8 @@ function BuddyBee({ place, placeKey, conversation, dispatch }: BuddyBeeProps) {
    */
   const send = (text: string): boolean => {
     if (pendingRef.current) return false;
+    /* The class's topics: the names of the message's topics, found here, never its words */
+    noteTopicsOf(text);
     const answer = () => replyTo(text, { lines, words, nextHint });
     if (serverChatOn() && serverFirst(text, { lines, words })) {
       askTheServer(text, answer);

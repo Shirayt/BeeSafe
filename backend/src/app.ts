@@ -14,6 +14,7 @@ import { checkOrigin, requireTeacher } from './middleware/session.ts';
 import { REQUEST_ID_HEADER, requestLogger } from './middleware/request-logger.ts';
 import { authRouter } from './routes/auth.routes.ts';
 import { classAssignmentsRouter } from './routes/class-assignments.routes.ts';
+import { studentTopicsRouter, teacherTopicsRouter } from './routes/class-topics.routes.ts';
 import { feedRouter } from './routes/feed.routes.ts';
 import { healthRouter } from './routes/health.routes.ts';
 import { meRouter } from './routes/me.routes.ts';
@@ -87,6 +88,7 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
   app.use('/api', authRouter(container.controllers.auth, config.CLIENT_ORIGIN));
   app.use('/api', container.controllers.auth.authenticate, checkOrigin(config.CLIENT_ORIGIN));
   app.use('/api/units', unitsRouter(container.controllers.units));
+  app.use('/api/me/topics', studentTopicsRouter(container.controllers.classTopics));
   app.use('/api/me', meRouter(container.controllers.me));
   app.use('/api/queenb', queenbRouter(container.controllers.queenb));
   app.use('/api/feed', requireTeacher, feedRouter(container.controllers.feed));
@@ -94,6 +96,7 @@ export function createApp({ config, container, logger }: AppDependencies): Expre
     '/api/teacher/classes',
     requireTeacher,
     classAssignmentsRouter(container.controllers.classAssignments),
+    teacherTopicsRouter(container.controllers.classTopics),
   );
   if (config.CLIENT_DIR) app.use(serveClient(config.CLIENT_DIR));
 

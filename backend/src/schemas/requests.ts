@@ -6,6 +6,7 @@
 import {
   BEE_NAME_MAX,
   BEE_SLOTS,
+  CLASS_TOPICS,
   WELCOME_STEPS,
   GENERATION_AGE_GROUPS,
   GENERATION_LANGS,
@@ -19,6 +20,7 @@ import {
   type PublishPostRequest,
   type PublishUnitRequest,
   type QueenbChatRequest,
+  type RecordTopicsRequest,
   type RecordVisitRequest,
   type SaveScoreRequest,
   type SaveStageStateRequest,
@@ -37,6 +39,11 @@ const shortText = z.string().trim().min(1).max(100);
 /* ===== Path parameters ===== */
 
 export const classParams = z.object({ classId: z.uuid() });
+
+/* The topics of one message: names only. Nothing else is taken, so no text can come with them */
+export const recordTopicsBody = z.strictObject({
+  topics: z.array(z.enum(CLASS_TOPICS)).min(1).max(CLASS_TOPICS.length),
+}) satisfies z.ZodType<RecordTopicsRequest>;
 export const assignClassUnitBody = z.strictObject({ unitId: id }) satisfies z.ZodType<AssignClassUnitRequest>;
 
 export const unitParams = z.object({ unitId: id });

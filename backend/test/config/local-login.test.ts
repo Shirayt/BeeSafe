@@ -59,6 +59,15 @@ test('the chat is off unless asked for with --chat, and then on with the fake pr
   expect(localLoginConfig({}, { chat: true }).QUEENB_CHAT_ENABLED).toBe(true);
 });
 
+test('only --alerts turns on the class topics, and with them exact counts for the demo', () => {
+  expect(localLoginConfig({})).toMatchObject({ CLASS_TOPIC_ALERTS: false, CLASS_TOPIC_EXACT_COUNTS: false });
+  expect(localLoginConfig({ CLASS_TOPIC_EXACT_COUNTS: 'true' }).CLASS_TOPIC_EXACT_COUNTS).toBe(false);
+  expect(localLoginConfig({}, { alerts: true })).toMatchObject({
+    CLASS_TOPIC_ALERTS: true,
+    CLASS_TOPIC_EXACT_COUNTS: true,
+  });
+});
+
 const KEY = 'test-key-not-real-0123456789';
 
 test('--chat takes the provider from the environment; without it the provider is the fake one', () => {

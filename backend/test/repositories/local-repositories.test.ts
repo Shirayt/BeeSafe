@@ -13,6 +13,7 @@ import { scoresRepositoryContract } from './contracts/scores.contract.ts';
 import { sessionsContract } from './contracts/sessions.contract.ts';
 import type { SetUp } from './contracts/setup.ts';
 import { stageStateRepositoryContract } from './contracts/stage-state.contract.ts';
+import { topicSignalsContract } from './contracts/topic-signals.contract.ts';
 
 const localRepositories = (store: MemoryStore | FileStore, ready: typeof content) =>
   createLocalSharedRepositories(store, new Set(ready.units.map(({ id }) => id)), ready.feedPosts);
@@ -24,6 +25,7 @@ const contracts = [
   scoresRepositoryContract,
   stageStateRepositoryContract,
   feedRepositoryContract,
+  topicSignalsContract,
 ];
 
 const stores: [string, SetUp][] = [

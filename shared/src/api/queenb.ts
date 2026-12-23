@@ -1,5 +1,6 @@
 /** /api/queenb: the chat with QueenB, when her ready-made answers have none for a message */
 import type { StageNumber } from '../model/progress.ts';
+import type { ClassTopic } from './class-topics.ts';
 
 /** How long what the chat sends may be. The client's field takes `message` characters too */
 export const QUEENB_CHAT_LIMITS = {
@@ -90,6 +91,11 @@ export interface QueenbChatDebug {
   dropped?: number;
   /** The model that wrote the reply, when the provider says, such as gemini-3.5-flash-lite */
   model?: string;
+  /**
+   * The class's topics the model found in the message (docs/class-topic-alerts.md), when it was asked: a student's
+   * message, while the class topics are on. Names only. Only in the local trace, like all of `debug`
+   */
+  topics?: ClassTopic[];
   /**
    * The tokens the call used, as the AI service counted them: actual, not estimated like `tokens`. Only when the
    * provider says (the fake one does not)
