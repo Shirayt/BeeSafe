@@ -1,19 +1,12 @@
-import { STAGE_COUNT, STAGES, type ScoreView, type UnitViewV5 } from '@beesafe/shared';
-import { m } from 'motion/react';
+import { STAGE_COUNT, type ScoreView, type UnitViewV5 } from '@beesafe/shared';
 import { useTranslation } from 'react-i18next';
 import { useFormat } from '../../i18n/format.ts';
 import { useUnitContent } from '../../content/unit-content.ts';
 import { useLangAttributes } from '../../i18n/lang-attributes.ts';
-import { HexShape } from './HexShape.tsx';
 import { CalendarIcon } from './map-icons.tsx';
-import { Cloud, HoneyDrip } from './SkyDecor.tsx';
+import { Cloud, HoneyDrip } from '../../components/SkyDecor.tsx';
 import { UnitPicker } from './UnitPicker.tsx';
 import { isDemo, stageScores } from './units-on-map.ts';
-
-/* The bar grows as the stage just finished fills with honey (StageCell) */
-const GROW = { duration: 0.9, delay: 0.35, ease: [0.3, 0.7, 0.2, 1] } as const;
-
-const share = (count: number) => `${String((count / STAGE_COUNT) * 100)}%`;
 
 /** The class it was assigned to, or where it is from when it was not assigned */
 function UnitNote({ view: { unit, mine, assignment } }: { view: UnitViewV5 }) {
@@ -38,73 +31,79 @@ function UnitNote({ view: { unit, mine, assignment } }: { view: UnitViewV5 }) {
   );
 }
 
-/** The unit on the map: its title and summary, how far the player got in it, and its class */
-function UnitInfo({ view, done, doneBefore }: { view: UnitViewV5; done: number; doneBefore: number | null }) {
+/** The unit on the map: its title and its class, and its summary */
+function UnitInfo({ view, done }: { view: UnitViewV5; done: number }) {
   const { t } = useTranslation();
   const unit = useUnitContent(view);
   const unitLang = useLangAttributes(unit.lang);
   return (
     <div className="unit-now">
-      <h1 id="ut" {...unitLang}>
-        {unit.title}
-      </h1>
+      {/* The class it was assigned to, beside its title when there is room for both, and under it when not */}
+      <div className="unit-title">
+        <h1 id="ut" {...unitLang}>
+          {unit.title}
+        </h1>
+        <UnitNote view={view} />
+      </div>
       <p id="us" title={unit.summary} {...unitLang}>
         {unit.summary}
       </p>
-      <div className="uprog">
-        <span className="unit-cells" aria-hidden="true">
-          {STAGES.map(({ n }) => (
-            <HexShape key={n} className={n <= done ? 'cell is-full' : 'cell'} />
-          ))}
-        </span>
-        <div
-          className="ubar"
-          id="ubar"
-          role="progressbar"
-          aria-label={t('map.progressLabel')}
-          aria-valuemin={0}
-          aria-valuemax={STAGE_COUNT}
-          aria-valuenow={done}
-          aria-valuetext={t('map.progress', { done, total: STAGE_COUNT })}
-        >
-          <m.i
-            initial={doneBefore === null ? false : { width: share(doneBefore) }}
-            animate={{ width: share(done) }}
-            transition={GROW}
-          />
-        </div>
-        <span className="unit-count" dir="ltr" aria-hidden="true">
-          {done}/{STAGE_COUNT}
-        </span>
-      </div>
-      <UnitNote view={view} />
+      {/* How far she got is seen in the unit's cell among the units and on the path; the card says it to a screen
+          reader only */}
+      <div
+        className="visually-hidden"
+        id="ubar"
+        role="progressbar"
+        aria-label={t('map.progressLabel')}
+        aria-valuemin={0}
+        aria-valuemax={STAGE_COUNT}
+        aria-valuenow={done}
+        aria-valuetext={t('map.progress', { done, total: STAGE_COUNT })}
+      />
     </div>
   );
 }
 
-export interface UnitCardProps {
+export interface UnitsCardProps {
   units: readonly UnitViewV5[];
   /** The unit on the map */
-  current: UnitViewV5;
+  currentId: string;
   scores: readonly ScoreView[];
-  /** Whether another unit can be chosen here */
-  canSwitch: boolean;
-  /** How many stages of the current unit were done when it was last seen: the bar grows from there. Null when it was
-      not seen yet */
+  /** How many stages of the current unit were done when it was last seen: its honey rises from there. Null when it
+      was not seen yet */
   doneBefore: number | null;
 }
 
-/** The top of the page, which stays while the map under it scrolls: the units to choose from, and the chosen one */
-export function UnitCard({ units, current, scores, canSwitch, doneBefore }: UnitCardProps) {
+/**
+ * The units to choose from, in a card of their own. On a phone it is the top of one card with the unit on the map
+ * under it; on a wide screen it is a list beside the map, under QueenB's house (map.css)
+ */
+export function UnitsCard({ units, currentId, scores, doneBefore }: UnitsCardProps) {
+  return (
+    <div className="units-card">
+      <Cloud className="u1" />
+      <HoneyDrip />
+      <UnitPicker units={units} currentId={currentId} scores={scores} doneBefore={doneBefore} />
+    </div>
+  );
+}
+
+/** The unit on the map, over its stages. Without the units' card (a teacher), the honey runs down its own corner */
+export function UnitCard({
+  current,
+  scores,
+  drip,
+}: {
+  current: UnitViewV5;
+  scores: readonly ScoreView[];
+  drip: boolean;
+}) {
   const { id } = current.unit;
   return (
     <section className="unit" id="ucard">
-      <Cloud className="u1" />
       <Cloud className="u2" />
-      <HoneyDrip />
-      {canSwitch && <UnitPicker units={units} currentId={id} scores={scores} />}
-      {/* Keyed, so another unit's bar does not grow as if its progress was just made */}
-      <UnitInfo key={id} view={current} done={stageScores(scores, id).size} doneBefore={doneBefore} />
+      {drip && <HoneyDrip />}
+      <UnitInfo key={id} view={current} done={stageScores(scores, id).size} />
     </section>
   );
 }

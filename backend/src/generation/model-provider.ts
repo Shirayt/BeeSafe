@@ -1,7 +1,13 @@
-import type { GenerationProvider, GenerationInput, GenerationCallOptions } from './provider.ts';
+import {
+  ProviderTruncated,
+  type GenerationProvider,
+  type GenerationInput,
+  type GenerationCallOptions,
+} from './provider.ts';
+import type { Moderator } from './policy.ts';
 
-/** Bind a vendor SDK on the server. Credentials belong to the SDK client alone. */
-export type ModelTransport = (call: {
+/** Bind a vendor on the server. The transport keeps its own credentials. */
+export type ModelTransport = ((call: {
   model: string;
   messages: { role: 'system' | 'user' | 'assistant'; content: string }[];
   format: 'json';
@@ -11,14 +17,15 @@ export type ModelTransport = (call: {
   finish: 'complete' | 'truncated' | 'refused';
   text?: string;
   usage?: { inputTokens: number; outputTokens: number };
-}>;
+}>) & { moderator?: Moderator };
 
 export class ModelProvider implements GenerationProvider {
-  readonly name = 'model';
+  readonly name: string;
   readonly #model: string;
   readonly #send: ModelTransport;
-  constructor(model: string, send: ModelTransport) {
+  constructor(model: string, send: ModelTransport, name = 'model') {
     if (!model.trim()) throw new Error('Missing generation model');
+    this.name = name;
     this.#model = model;
     this.#send = send;
   }
@@ -44,6 +51,7 @@ export class ModelProvider implements GenerationProvider {
         throw new Error('Invalid token counts');
       onUsage?.({ inputTokens, outputTokens });
     }
+    if (result.finish === 'truncated') throw new ProviderTruncated();
     if (result.finish !== 'complete' || !result.text?.trim()) throw new Error('No complete draft');
     return result.text;
   }

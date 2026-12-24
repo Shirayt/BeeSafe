@@ -10,6 +10,8 @@ import { OpenAIChatProvider } from './queenb/openai-chat-provider.ts';
 import type { Config } from './config/env.ts';
 import { AuthController } from './controllers/auth.controller.ts';
 import { ClassAssignmentsController } from './controllers/class-assignments.controller.ts';
+import { ClassInsightsController } from './controllers/class-insights.controller.ts';
+import { ClassLessonsController } from './controllers/class-lessons.controller.ts';
 import { FeedController } from './controllers/feed.controller.ts';
 import { MeController } from './controllers/me.controller.ts';
 import { UnitsV5Controller } from './controllers/units-v5.controller.ts';
@@ -30,9 +32,13 @@ import { MemoryStore } from './repositories/local/memory-store.ts';
 import type { SharedRepositories } from './repositories/repositories.ts';
 import { AuthService } from './services/auth.service.ts';
 import { ClassAssignmentsService } from './services/class-assignments.service.ts';
+import { ClassInsightsService } from './services/class-insights.service.ts';
+import { ClassLessonsService, type LessonModel } from './services/class-lessons.service.ts';
 import { FeedService } from './services/feed.service.ts';
+import { LessonLimits } from './services/lesson-limits.ts';
 import { PlayersService } from './services/players.service.ts';
 import { ProgressService } from './services/progress.service.ts';
+import { BaseLessonCatalog, loadBaseLessons } from './lessons/base-lesson-catalog.ts';
 import { GENERATION_PLUGINS } from './generation/plugins.ts';
 import {
   describeGeneration,
@@ -41,6 +47,7 @@ import {
   type DraftWriter,
   type GenerationPlugins,
   type GenerationSettings,
+  type GenerationSetup,
 } from './generation/setup.ts';
 import { UnitGenerationService, type UnitGenerationOptions } from './services/unit-generation.service.ts';
 import { UnitsV5Catalog } from './services/units-v5-catalog.service.ts';
@@ -55,6 +62,8 @@ export interface Container {
     me: MeController;
     feed: FeedController;
     classAssignments: ClassAssignmentsController;
+    classInsights: ClassInsightsController;
+    classLessons: ClassLessonsController;
     queenb: QueenbController;
   };
 }
@@ -127,6 +136,7 @@ async function createLocalContainer(
     config.DATA_STORE === 'file' && config.DATA_FILE
       ? await FileStore.open(config.DATA_FILE)
       : new MemoryStore();
+  const setup = generationSetup(config, plugins);
   const repositories = createLocalSharedRepositories(store, unitIds, ready.feedPosts, {
     now,
     warn,
@@ -139,7 +149,9 @@ async function createLocalContainer(
     hmacKey: config.LOGIN_ID_HMAC_KEY,
     production: false,
     now,
-    drafts: draftWriter(config, plugins, generation, ready, logger),
+    drafts: draftWriter(setup, generation, logger),
+    baseLessons: await baseLessonCatalog(logger),
+    lessonModel: lessonModelOf(setup, logger),
     chat,
   });
 }
@@ -188,6 +200,7 @@ export async function createContainer(
   logger.info(
     `${String(ready.units.length)} ready-made version 5 units (${String(ready.translations.length)} translations), from the database`,
   );
+  const setup = generationSetup(config, plugins);
   const repositories = createPostgresSharedRepositories(db);
   return assemble({
     ready,
@@ -197,7 +210,9 @@ export async function createContainer(
     hmacKey: config.LOGIN_ID_HMAC_KEY,
     production: config.NODE_ENV === 'production',
     now,
-    drafts: draftWriter(config, plugins, generation, ready, logger),
+    drafts: draftWriter(setup, generation, logger),
+    baseLessons: await baseLessonCatalog(logger),
+    lessonModel: lessonModelOf(setup, logger),
     chat,
   });
 }
@@ -212,6 +227,8 @@ function assemble({
   production,
   now,
   drafts,
+  baseLessons,
+  lessonModel,
   chat: { config, options, logger, provider: chat },
 }: {
   ready: ReadyContentV5;
@@ -222,6 +239,8 @@ function assemble({
   production: boolean;
   now: () => Date;
   drafts: DraftWriter;
+  baseLessons: BaseLessonCatalog;
+  lessonModel: LessonModel | null;
   chat: ChatSetup;
 }): Container {
   const catalog = new UnitsV5Catalog({
@@ -276,9 +295,47 @@ function assemble({
       me: new MeController(playersService, progress),
       feed: new FeedController(feed),
       classAssignments: new ClassAssignmentsController(new ClassAssignmentsService(repositories, catalog)),
+      classInsights: new ClassInsightsController(new ClassInsightsService(repositories, now, logger)),
+      classLessons: new ClassLessonsController(
+        new ClassLessonsService({
+          repos: repositories,
+          units: catalog,
+          baseLessons,
+          allowDrafts: !production,
+          ai: lessonModel,
+          limits: new LessonLimits(now),
+          logger,
+        }),
+      ),
       queenb: new QueenbController(queenbChat),
     },
   };
+}
+
+/** The model connection of the settings, resolved once: unit generation and the class lessons share it */
+const generationSetup = (config: GenerationConfig, plugins: GenerationPlugins | undefined): GenerationSetup =>
+  resolveGeneration(
+    { ...config, GENERATION_PROVIDER: config.GENERATION_PROVIDER ?? 'mock' },
+    plugins ?? GENERATION_PLUGINS,
+  );
+
+/** What adapts the class lessons: unit generation's model, or `null`, and then every lesson is the base text */
+function lessonModelOf(setup: GenerationSetup, logger: Logger): LessonModel | null {
+  if (setup.kind !== 'model') return null;
+  const { transport, model } = setup;
+  if (transport.moderator) return { transport, model };
+  logger.warn('Class lessons are not adapted by AI: the model connection has no moderator');
+  return null;
+}
+
+/** The base lessons of the content files. A broken file turns the lessons off, and never stops the server */
+async function baseLessonCatalog(logger: Logger): Promise<BaseLessonCatalog> {
+  try {
+    return new BaseLessonCatalog(await loadBaseLessons());
+  } catch (error) {
+    logger.error({ err: error }, 'The base lessons could not be loaded: no class lesson can be created');
+    return new BaseLessonCatalog([]);
+  }
 }
 
 /**
@@ -287,16 +344,10 @@ function assemble({
  * provider in `generation`, which takes the place of the settings
  */
 function draftWriter(
-  config: GenerationConfig,
-  plugins: GenerationPlugins | undefined,
+  setup: GenerationSetup,
   generation: Partial<UnitGenerationOptions> | undefined,
-  ready: ReadyContentV5,
   logger: Logger,
 ): DraftWriter {
-  const setup = resolveGeneration(
-    { ...config, GENERATION_PROVIDER: config.GENERATION_PROVIDER ?? 'mock' },
-    plugins ?? GENERATION_PLUGINS,
-  );
   const provider = generation?.provider ?? (setup.kind === 'off' ? undefined : setup.provider);
   if (!provider) {
     logger.warn(describeGeneration(setup));
@@ -305,7 +356,6 @@ function draftWriter(
   logger.info(describeGeneration(setup));
   return new UnitGenerationService({
     ...(setup.kind === 'model' && { moderator: setup.moderator }),
-    reference: (lang) => ready.units.find((unit) => unit.lang === lang),
     logger,
     ...generation,
     provider,

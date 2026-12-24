@@ -1,6 +1,0 @@
-/* Rules of the page added to map.css when it was moved to React */
-
-/* The onboarding's back button keeps its place on the first step, where there is nothing to go back to */
-.ob-row .btn.is-hidden {
-  visibility: hidden;
-}

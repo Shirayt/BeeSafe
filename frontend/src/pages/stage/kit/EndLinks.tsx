@@ -1,6 +1,7 @@
 import { STAGE_COUNT, type StageNumber } from '@beesafe/shared';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { MapCombsIcon } from '../../../components/icons.tsx';
 import { useContent } from '../../../content/content.ts';
 import { isUnitFinished } from '../../../lib/finished-units.ts';
 import { useBee } from '../../../queenb/use-bee.ts';
@@ -34,11 +35,12 @@ export function NextStageLink({ unitId, stage }: { unitId: string; stage: StageN
   );
 }
 
-/** At the end of a stage: back to the map */
-export function MapLink() {
+/** At the end of a stage: back to the map. With the map's icon where the page asks for it (the certificate) */
+export function MapLink({ withIcon = false }: { withIcon?: boolean }) {
   const { t } = useTranslation();
   return (
     <Link className="btn alt tomap" to="/">
+      {withIcon && <MapCombsIcon />}
       {t('common.backToMap')}
     </Link>
   );

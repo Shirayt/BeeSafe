@@ -28,7 +28,6 @@ describe('squadFor', () => {
 
   test('without a gender, the texts that address the friend as neither, and the content’s lesson', () => {
     const plan = squadFor(swarmWith(), hebrew);
-    expect(plan.howToPlay).toBe(hebrew.friendTexts.neutral.howToPlay);
     expect(plan.reachFriend).toBe(hebrew.friendTexts.neutral.reachFriend);
     expect(plan).toMatchObject({ lesson: hebrew.lesson, ownLesson: false });
   });
@@ -38,7 +37,6 @@ describe('squadFor', () => {
     (gender) => {
       for (const content of [hebrew, arabic]) {
         const plan = squadFor(swarmWith({ friendGender: gender }), content);
-        expect(plan.howToPlay).toBe(content.friendTexts[gender].howToPlay);
         expect(plan.reachFriend).toBe(content.friendTexts[gender].reachFriend);
       }
       expect(hebrew.friendTexts.female.reachFriend).not.toEqual(hebrew.friendTexts.male.reachFriend);
@@ -65,13 +63,10 @@ describe('squadFor', () => {
     expect(plan.squad.harmful).toHaveLength(1);
   });
 
-  test('has the same two parts and line for each gender and language, with the friend’s name where it was', () => {
+  test('has a line for each gender and language, with the friend’s name in it', () => {
     for (const content of [hebrew, arabic])
-      for (const texts of Object.values(content.friendTexts)) {
-        expect(texts.howToPlay).toHaveLength(2);
-        expect(texts.howToPlay[0].text).toContain('{friend}');
-        expect(texts.howToPlay[1].title).toContain('{friend}');
-      }
+      for (const texts of Object.values(content.friendTexts))
+        expect(texts.reachFriend.title).toContain('{friend}');
   });
 });
 
@@ -86,7 +81,6 @@ describe('the Swarm of a ready-made unit', () => {
     ] as const) {
       const plan = squadFor(swarmOfReady(unitId, lang), content);
       expect(swarmOfReady(unitId, lang).friendGender).toBe(gender);
-      expect(plan.howToPlay).toBe(content.friendTexts[gender].howToPlay);
       expect(plan.ownLesson).toBe(true);
       expect(plan.squad.helpful.length).toBeGreaterThanOrEqual(LIMITS_V5.helpful.min);
       expect(plan.squad.harmful.length).toBeGreaterThanOrEqual(LIMITS_V5.harmful.min);

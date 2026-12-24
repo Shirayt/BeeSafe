@@ -122,8 +122,15 @@ function aboutOf(lines: QueenBLines) {
   return find;
 }
 
+/* The shared check (safety-dictionary.ts), for what her own lists miss: its red replies only, so a disclosure
+   still gets one when the server is off or does not answer */
+function redKindOf(message: string): SafetyKind | null {
+  const kind = safetyKindOf(message);
+  return kind === 'selfHarm' || kind === 'danger' ? kind : null;
+}
+
 export function replyTo(message: string, { lines, words, nextHint }: ReplyContext): Reply {
-  const kind = safetyKind(message, words);
+  const kind = safetyKind(message, words) ?? redKindOf(message);
   if (kind === 'selfHarm')
     return {
       text: lines.safety.selfHarm.reply,

@@ -1,16 +1,10 @@
 import type { StageNumber } from '@beesafe/shared';
-import { useEffect, useState } from 'react';
 import { useContent } from '../../../content/content.ts';
-import type { QueenBLines } from '../../../content/types.ts';
 import { useLangAttributes } from '../../../i18n/lang-attributes.ts';
-import type { Expression } from '../../../queenb/drawing.ts';
 import { QueenB } from '../../../queenb/QueenB.tsx';
-import { useBuddyReport } from '../../../queenb/buddy/use-buddy.ts';
 import { useBee } from '../../../queenb/use-bee.ts';
+import { useEndingLine } from './ending-line.ts';
 import { useStageLines } from './stage-lines.ts';
-
-/* She speaks at the end a moment after it appears */
-const ENDING_DELAY_MS = 350;
 
 /** QueenB at the top of a stage's brief: the stage's own `opening`, or her general line for the stage */
 export function QueenBOpening({ stage }: { stage: StageNumber }) {
@@ -30,45 +24,21 @@ export function QueenBOpening({ stage }: { stage: StageNumber }) {
   );
 }
 
-type Tier = keyof QueenBLines['stageEndings'];
-
-/* 3 stars and more, 1 star, and the rest (a stage without stars too) */
-const tierOf = (stars: number): Tier => (stars >= 3 ? 'threeStars' : stars === 1 ? 'oneStar' : 'twoStars');
-const EXPRESSIONS: Record<Tier, Expression> = { threeStars: 'joy', twoStars: 'wink', oneStar: 'happy' };
-
 /**
  * QueenB at the top of a stage's end, with a line for how it went. The line is chosen once, when the end appears;
  * she wears what the player has just put on her from the unlock dialog
  */
 export function QueenBEnding({ stars = 0 }: { stars?: number }) {
-  const { data: lines, lang } = useContent('queenb');
-  const langAttributes = useLangAttributes(lang);
   const { look } = useBee();
-  const tier = tierOf(stars);
-  const report = useBuddyReport();
-  /* Tells the bee that the stage is finished */
-  useEffect(() => {
-    report({ type: 'finished' });
-  }, [report]);
-  const [pick] = useState(() => Math.random());
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShown(true);
-    }, ENDING_DELAY_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
-  if (!shown) return null;
-  const options = lines.stageEndings[tier];
+  const { line, langAttributes, expression } = useEndingLine(stars);
+  if (line === null) return null;
   return (
     <div className="qbb qbe">
       <span className="qbb-bee">
-        <QueenB look={look} expression={EXPRESSIONS[tier]} />
+        <QueenB look={look} expression={expression} />
       </span>
       <span className="qbb-say" {...langAttributes}>
-        {options[Math.floor(pick * options.length)]}
+        {line}
       </span>
     </div>
   );

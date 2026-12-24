@@ -10,12 +10,14 @@ import { StageHeader } from './StageHeader.tsx';
 test('shows the unit, the stage of four and its goal, the XP in the format of the language, and a link to the map', () => {
   renderWithProviders(
     <StageHeader unit={unit({ id: 'bully', title: 'בריונות ברשת' })} stage={2} xp={1250} />,
+    { path: '/units/bully/stages/2' },
   );
   expect(screen.getByRole('heading', { level: 1, name: 'יחידה: בריונות ברשת' })).toBeInTheDocument();
   expect(screen.getByText('שלב 2 מתוך 4')).toBeInTheDocument();
   expect(screen.getByText('דרכי זיהוי')).toBeInTheDocument();
   expect(screen.getByText('1,250 XP')).toHaveAttribute('data-xp', '1250');
   expect(screen.getByRole('link', { name: 'חזרה למפה' })).toHaveAttribute('href', '/');
+  expect(screen.getByRole('link', { name: 'חזרה למפה' })).not.toHaveAttribute('aria-current');
 });
 
 test('the progress dots: the stages before are done, this one is on, with a label for screen readers', () => {
@@ -44,7 +46,10 @@ test('the markup is the one its CSS styles', () => {
     [...(header?.children ?? [])].map(
       (child) => child.tagName.toLowerCase() + (child.id ? `#${child.id}` : ''),
     ),
-  ).toEqual(['a', 'div', 'div', 'div', 'div#xp', 'button#extra', 'button#help', 'button#snd']);
+  ).toEqual(['a', 'div', 'div', 'div', 'div#xp', 'button#extra', 'div']);
+  /* How to play and the mute button are the last of the tools every student page has */
+  expect(header?.querySelector('.header-tools > :nth-last-child(2)')).toHaveAttribute('id', 'help');
+  expect(header?.querySelector('.header-tools > :last-child')).toHaveAttribute('id', 'snd');
   expect(within(header as HTMLElement).getByText('נחיל העזרה')).toBeInTheDocument();
 });
 
@@ -80,4 +85,12 @@ test('the XP grows for a moment when it changes, and not when the page opens', a
   await waitFor(() => {
     expect(badge).not.toHaveClass('bump');
   });
+});
+
+test('a stage’s header has the tools of every student page: the closet, the language and the look', () => {
+  renderWithProviders(<StageHeader unit={unit({ id: 'bully' })} stage={2} xp={0} />);
+  const header = screen.getByRole('banner');
+  expect(within(header).getByRole('link', { name: 'הארון של QueenB' })).toHaveAttribute('href', '/closet');
+  expect(within(header).getByRole('combobox', { name: 'שפה' })).toBeInTheDocument();
+  expect(within(header).getByRole('button', { name: 'מעבר לתצוגה כהה' })).toBeInTheDocument();
 });

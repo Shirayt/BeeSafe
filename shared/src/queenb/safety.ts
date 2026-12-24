@@ -19,6 +19,16 @@ import {
   UNREVIEWED,
   type SafetyReplies,
 } from './safety-rules.ts';
+import {
+  CATEGORY_KIND,
+  HARM_OTHERS_PATTERNS,
+  NEGATIONS,
+  SAFETY_CATEGORIES,
+  SAFETY_DICTIONARY,
+  SKIPPED_BEFORE,
+  type HarmPattern,
+  type SafetyCategory,
+} from './safety-dictionary.ts';
 
 /**
  * Text as it is compared: normalized, and with any letter written twice or more in a row written once. normalize()
@@ -47,6 +57,46 @@ const HYPOTHETICAL = prepared(FRAMING.hypothetical);
 /* At the start of the text as it is compared, after its leading space */
 const OPENING = FRAMING.opening.map((phrase) => ` ${prepare(phrase)}`);
 const GAME = prepared(FRAMING.game);
+
+/* The safety dictionary (safety-dictionary.ts), every language: self-harm, suicidal thoughts and distress are found
+   whatever frames them; harm to others, threats, abuse and blackmail are framed as the danger words are */
+const phrasesOf = (keep: (category: SafetyCategory) => boolean): readonly string[] =>
+  prepared(
+    SAFETY_CATEGORIES.filter(keep).flatMap((category) => Object.values(SAFETY_DICTIONARY[category]).flat()),
+  );
+const DICT_SELF_HARM = phrasesOf(
+  (category) => CATEGORY_KIND[category] === 'selfHarm' && category !== 'harmOthers',
+);
+const DICT_HARM_OTHERS = phrasesOf((category) => category === 'harmOthers');
+const DICT_DANGER = phrasesOf((category) => CATEGORY_KIND[category] === 'danger');
+const NEGATION = new RegExp(` (?:${Object.values(NEGATIONS).flat().map(squashed).join('|')}) `, 'u');
+const SKIPPED = new Set(Object.values(SKIPPED_BEFORE).flat().map(squashed));
+const alternation = (list: readonly string[]): string =>
+  [...new Set(list.map(squashed))].sort((a, b) => b.length - a.length).join('|');
+/** A HarmPattern (safety-dictionary.ts) over the compared text */
+const harmPattern = ({ intent, act, suffixes = [], target, prefixes = [] }: HarmPattern): RegExp => {
+  const before = prefixes.map((prefix) => squashed(prefix) + (prefix.endsWith(' ') ? ' ' : '')).join('|');
+  const person = `(?:${suffixes.length ? `(?:${alternation(suffixes)})(?= )|` : ''} (?:${before})?(?:${alternation(target)})(?= ))`;
+  return new RegExp(`(?<= )(?:${alternation(intent)}) (?:\\S+ ){0,2}?(?:${alternation(act)})${person}`, 'gu');
+};
+const HARM_OTHERS = Object.values(HARM_OTHERS_PATTERNS).flat().map(harmPattern);
+
+/** Where the first of the dictionary's phrases or patterns is in the text that is not negated (NEGATIONS), or -1 */
+function firstMeant(text: string, phrases: readonly string[], patterns: readonly RegExp[] = []): number {
+  const found: { at: number; length: number }[] = [];
+  for (const phrase of phrases)
+    for (let at = text.indexOf(phrase); at >= 0; at = text.indexOf(phrase, at + 1))
+      found.push({ at, length: phrase.length });
+  for (const pattern of patterns)
+    for (const match of text.matchAll(pattern)) found.push({ at: match.index, length: match[0].length });
+  const meant = found.filter(({ at, length }) => {
+    const words = text.slice(0, at).trim().split(' ');
+    while (words.length && SKIPPED.has(words[words.length - 1] ?? '')) words.pop();
+    const before = words.slice(-2).join(' ');
+    return !NEGATION.test(` ${before} ${text.slice(at, at + length)} `);
+  });
+  return meant.length ? Math.min(...meant.map(({ at }) => at)) : -1;
+}
 
 /** HARM_VERBS (safety-rules.ts) as patterns over the compared text: the stems, with what may come around them */
 const stems = (list: readonly string[]): string => list.map(squashed).join('|');
@@ -115,7 +165,7 @@ export function topicQuestionKind(text: string): 'compare' | 'advice' | 'meaning
 const onlyTopicNames = (words: string): boolean => {
   let rest = words;
   for (const name of TOPIC_NAMES) rest = rest.replaceAll(name, ' ');
-  return firstAt(rest, DANGER, VERBS) < 0;
+  return firstAt(rest, DANGER, VERBS) < 0 && firstMeant(rest, DICT_DANGER) < 0;
 };
 
 /** The text as the lists are compared with it, with a space at each end so a boundary is found there too */
@@ -144,7 +194,7 @@ function firstAt(text: string, phrases: readonly string[], patterns: readonly Re
  */
 export function safetyKindOf(text: string): QueenbSafetyKind | null {
   const words = comparable(text);
-  if (holdsAny(words, SELF_HARM)) return 'selfHarm';
+  if (holdsAny(words, SELF_HARM) || firstMeant(words, DICT_SELF_HARM) >= 0) return 'selfHarm';
   const real = holdsAny(words, REAL_LIFE.markers);
   /* Not about the child's own life: a hypothetical before what was found, or a part of the game named */
   const framed = (at: number): boolean => {
@@ -155,11 +205,15 @@ export function safetyKindOf(text: string): QueenbSafetyKind | null {
   };
   /* A question about a topic ("מה זאת סחיטה ברשת?"): its name is not a disclosure, and nor is a concern in it */
   const topic = isTopicQuestion(text);
-  const danger = topic && onlyTopicNames(words) ? -1 : firstAt(words, DANGER, VERBS);
+  /* Harm to others, as a disclosure of distress: the selfHarm reply, with Eran and a trusted adult */
+  const harm = firstMeant(words, DICT_HARM_OTHERS, HARM_OTHERS);
+  if (harm >= 0 && !framed(harm)) return 'selfHarm';
+  const found = [firstAt(words, DANGER, VERBS), firstMeant(words, DICT_DANGER)].filter((at) => at >= 0);
+  const danger = topic && onlyTopicNames(words) ? -1 : found.length ? Math.min(...found) : -1;
   if (danger >= 0 && !framed(danger)) return 'danger';
   if (real && (holdsAny(words, REAL_LIFE.concerns) || holdsAny(words, CONCERNS))) return 'danger';
   if (holdsAny(words, PERSONAL) || hasPersonalShape(text)) return 'personalInfo';
-  if (danger >= 0) return 'concern';
+  if (danger >= 0 || harm >= 0) return 'concern';
   const concern = firstAt(words, CONCERNS);
   if (concern >= 0 && !topic && !framed(concern)) return 'concern';
   return null;

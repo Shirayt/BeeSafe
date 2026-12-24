@@ -6,6 +6,7 @@ import { Navigate } from 'react-router';
 import { classProgressQuery } from '../../../api/class-assignments.ts';
 import { sessionQuery } from '../../../api/session.ts';
 import { Button } from '../../../components/Button.tsx';
+import { PageTitle } from '../../../components/Heading.tsx';
 import { pickClass, readLastClass } from '../../../lib/teacher-preferences.ts';
 import { ClassPage } from '../classes/ClassPage.tsx';
 import { isMissingClass } from '../classes/class-errors.ts';
@@ -14,6 +15,7 @@ import { TeacherPage } from '../classes/TeacherPage.tsx';
 import { useTeacherClasses } from '../classes/use-teacher-classes.ts';
 import { summarize, todayInJerusalem } from './class-summary.ts';
 import { GameCompletion } from './GameCompletion.tsx';
+import { InsightsCard } from './InsightsCard.tsx';
 import { RecentVisits } from './RecentVisits.tsx';
 import { SummaryPanel } from './SummaryPanel.tsx';
 import { UnitPicker } from './UnitPicker.tsx';
@@ -45,9 +47,9 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
   if (!selected)
     return (
       <>
-        <h1 className="tw:text-[44px]">
+        <PageTitle>
           <bdi>{classroom.name}</bdi>
-        </h1>
+        </PageTitle>
         <div className="tw:flex tw:flex-col tw:items-start tw:gap-3">
           <p>{t('classAssignments.empty')}</p>
           <Button to={`/teacher/classes/${encodeURIComponent(classroom.id)}/units`}>
@@ -57,13 +59,14 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
       </>
     );
 
+  const insights = <InsightsCard key={classroom.id} classroom={classroom} />;
   const picker = assignments.length > 1 && (
     <UnitPicker assignments={assignments} value={selected.unit.id} onChange={setPickedUnit} />
   );
   const heading = (
-    <h1 className="tw:text-[44px]">
+    <PageTitle>
       <bdi>{classroom.name}</bdi>
-    </h1>
+    </PageTitle>
   );
 
   if (progress.data) {
@@ -71,6 +74,7 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
     const summary = students.length > 0 ? summarize(students, today) : null;
     return (
       <>
+        {insights}
         {picker}
         <SummaryPanel
           className={classroom.name}
@@ -96,6 +100,7 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
   if (isMissingClass(progress.error)) return <ClassNotFound />;
   return (
     <>
+      {insights}
       {picker}
       {heading}
       {progress.isError ? (
@@ -105,9 +110,7 @@ function ClassDashboard({ classroom }: { classroom: TeacherClassView }) {
           onRetry={() => void progress.refetch()}
         />
       ) : (
-        <p role="status" className="tw:mt-6 tw:text-soft">
-          {t('classProgress.loading')}
-        </p>
+        <Loading message={t('classProgress.loading')} />
       )}
     </>
   );

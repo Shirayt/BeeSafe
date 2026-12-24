@@ -1,6 +1,6 @@
 // POST /api/units/generate with the mock provider. A teacher asks, a draft comes back, and
 // nothing is saved until the teacher saves it with POST /api/units like any draft.
-import { checkDraftV5, type GenerateUnitResponse, type UnitViewV5 } from '@beesafe/shared';
+import { GENERATION_LIMITS, checkDraftV5, type GenerateUnitResponse, type UnitViewV5 } from '@beesafe/shared';
 import request from 'supertest';
 import { describe, expect, test } from 'vitest';
 import { GenerationLimits } from '../../src/generation/limits.ts';
@@ -97,14 +97,17 @@ describe('what the teacher may ask', () => {
   test.each([
     ['no topic', { ...BODY, topic: undefined }],
     ['a topic that is too short', { ...BODY, topic: 'ab' }],
-    ['a topic that is too long', { ...BODY, topic: 'x'.repeat(201) }],
+    ['a topic that is too long', { ...BODY, topic: 'x'.repeat(GENERATION_LIMITS.topic.max + 1) }],
     ['an age group that does not exist', { ...BODY, ageGroup: '5-7' }],
-    ['English, which is a translation', { ...BODY, lang: 'en' }],
+    ['a language that cannot be generated', { ...BODY, lang: 'fr' }],
     ['a field of the unit smuggled in', { ...BODY, unit: { id: 'stranger' } }],
     ['too many objectives', { ...BODY, objectives: ['a', 'b', 'c', 'd', 'e', 'f'] }],
     ['an address in the topic', { ...BODY, topic: 'ראו https://example.com לפרטים' }],
     ['a phone number in the instructions', { ...BODY, instructions: 'התקשרו 050-123-4567 מחר' }],
-    ['instructions that are too long', { ...BODY, instructions: 'x'.repeat(1001) }],
+    [
+      'instructions that are too long',
+      { ...BODY, instructions: 'x'.repeat(GENERATION_LIMITS.instructions + 1) },
+    ],
   ])('%s is 400 invalid_request', async (_name, body) => {
     const { generate } = await setUp();
     expect(errorOf(await generate(body).expect(400)).code).toBe('invalid_request');

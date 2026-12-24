@@ -36,7 +36,7 @@ textarea {
 }
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: var(--screen-h);
   background-color: var(--game-bg);
   background-image: radial-gradient(circle at 88% 0%, var(--game-glow) 0, transparent 42%);
   background-attachment: fixed;
@@ -137,13 +137,15 @@ a.btn {
   opacity: 0.45;
   cursor: default;
 }
+/* "Stage 1 done" at the end: a small honey tag, as the case file's in the brief */
 .demo {
   display: inline-block;
   font-size: 13px;
   font-weight: 700;
-  background: var(--deep);
-  color: var(--yel);
-  padding: 2px 10px;
+  background: var(--honey-soft);
+  color: light-dark(var(--deep), var(--honey));
+  border: 1px solid var(--honey-line);
+  padding: 2px 12px;
   border-radius: 99px;
 }
 /* מספר קטן ליד כותרת */
@@ -181,10 +183,24 @@ a.btn {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: var(--comb-empty);
-  border: 1px solid var(--honey-line);
-  border-radius: 24px;
+  /* The same card as the game's board (.box), so the brief, the game and the end are one place */
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
   box-shadow: var(--shadow-1);
+}
+/* QueenB's line in the brief and at the end, in the game's colours (stage-queenb.css comes after this file) */
+.stage .qbb-say {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--honey-line);
+  box-shadow: var(--shadow-1);
+}
+.stage .qbb-say::before {
+  background: var(--surface);
+  border-color: var(--honey-line);
+  border-bottom-width: 1px;
+  border-inline-start-width: 1px;
 }
 .brief .tag {
   align-self: flex-start;
@@ -222,7 +238,7 @@ a.btn {
 .opening-message {
   background: var(--opening-bg);
   color: var(--ink);
-  border: 1px solid var(--line);
+  border: 1px solid var(--opening-line);
   border-radius: 18px;
   padding: 12px 16px;
   font-size: 16px;
@@ -231,7 +247,7 @@ a.btn {
 .opening-message strong {
   display: block;
   font-size: 14px;
-  color: var(--pink-strong);
+  color: var(--opening-heading);
   margin-bottom: 2px;
 }
 .opening-message p {
@@ -499,7 +515,7 @@ a.btn {
   background: var(--phone-tint);
   color: var(--phone-ink);
   border-radius: 38px;
-  height: min(760px, calc(100vh - 120px));
+  height: min(760px, calc(var(--screen-h) - 120px));
   min-height: 540px;
   overflow: hidden;
   position: relative;
@@ -538,8 +554,9 @@ a.btn {
     opacity: 0;
   }
 }
+/* As tall as a real phone's place for the thumb at its bottom, so a finger finds it */
 .home-btn {
-  height: 22px;
+  height: 32px;
   width: 100%;
   padding: 0;
   border: 0;
@@ -737,6 +754,21 @@ a.btn {
   font-size: 19px;
   border: 1px solid var(--phone-edge-avatar);
   flex: none;
+}
+.ava[data-tone='1'] {
+  background: var(--phone-chat-1);
+}
+.ava[data-tone='2'] {
+  background: var(--phone-chat-2);
+}
+.ava[data-tone='3'] {
+  background: var(--phone-chat-3);
+}
+.ava[data-tone='4'] {
+  background: var(--phone-chat-4);
+}
+.ava[data-tone='5'] {
+  background: var(--phone-chat-5);
 }
 .list {
   background: var(--phone-screen);
@@ -2124,6 +2156,7 @@ span.thumb {
   flex-wrap: wrap;
 }
 .ev-hint-btn {
+  position: relative;
   display: grid;
   place-items: center;
   width: 30px;
@@ -2138,6 +2171,12 @@ span.thumb {
   transition:
     background-color 0.15s,
     transform 0.15s;
+}
+/* Drawn small beside the evidence, pressed in a larger place around it */
+.ev-hint-btn::after {
+  content: '';
+  position: absolute;
+  inset: calc((30px - var(--tap)) / 2);
 }
 .ev-hint-btn:hover,
 .ev-hint-btn[aria-expanded='true'] {
@@ -2525,8 +2564,7 @@ span.thumb {
   margin: 28px auto 0;
   padding: clamp(22px, 4vw, 42px);
   text-align: center;
-  border-color: var(--honey-line);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--shadow-1);
 }
 .reveal.on {
   display: block;
@@ -3020,6 +3058,24 @@ ul.list {
   height: 5px;
   border-radius: 50%;
   flex: none;
+}
+.cal-dot[data-tone='1'] {
+  background: var(--phone-event-1);
+}
+.cal-dot[data-tone='2'] {
+  background: var(--phone-event-2);
+}
+.cal-dot[data-tone='3'] {
+  background: var(--phone-event-3);
+}
+.cal-dot[data-tone='4'] {
+  background: var(--phone-event-4);
+}
+.cal-dot[data-tone='5'] {
+  background: var(--phone-event-5);
+}
+.cal-dot[data-tone='6'] {
+  background: var(--phone-event-6);
 }
 .cal-day.today .cal-dot {
   outline: 1px solid var(--phone-on-color);

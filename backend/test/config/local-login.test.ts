@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
-import { chatEnvOf, localLoginConfig, readChatEnv } from '../../scripts/local-login.ts';
+import { chatEnvOf, generationSettingsOf, localLoginConfig, readChatEnv } from '../../scripts/local-login.ts';
 import { temporaryFolder } from '../fixtures/temporary-folder.ts';
 
 test.each([{ NODE_ENV: 'production' }, { DATA_STORE: 'supabase' }])('refuses a nonlocal runtime', (env) => {
@@ -12,6 +12,47 @@ test.each([{ NODE_ENV: 'production' }, { DATA_STORE: 'supabase' }])('refuses a n
 test('uses loopback and memory storage', () => {
   expect(localLoginConfig({ HOST: '0.0.0.0' })).toMatchObject({ HOST: '127.0.0.1', DATA_STORE: 'memory' });
 });
+
+test('defaults to mock generation and forwards explicit local generation settings', () => {
+  expect(localLoginConfig({}).GENERATION_PROVIDER).toBe('mock');
+  const settings = {
+    GENERATION_PROVIDER: 'example-provider',
+    GENERATION_MODEL: 'example-model',
+    GENERATION_API_KEY: 'test-key',
+    GENERATION_MODERATOR: 'example-moderator',
+    GENERATION_REASONING_EFFORT: 'low',
+  };
+
+  expect(localLoginConfig(settings)).toMatchObject(settings);
+});
+
+test('takes only the generation settings from a .env file, never the database or Supabase ones', () => {
+  const settings = generationSettingsOf(
+    [
+      'NODE_ENV=production',
+      'DATA_STORE=supabase',
+      'DATABASE_URL=postgres://example.invalid/db',
+      'GENERATION_PROVIDER=openai',
+      'GENERATION_MODEL="example-model"',
+      '# GENERATION_API_KEY=commented-out',
+      'OPENAI_API_KEY=shared-key',
+      'OPENAI_MODEL=chat-model',
+    ].join('\n'),
+  );
+  /* The OpenAI key is shared with generation; the chat's own settings stay out */
+  expect(settings).toEqual({
+    GENERATION_PROVIDER: 'openai',
+    GENERATION_MODEL: 'example-model',
+    OPENAI_API_KEY: 'shared-key',
+  });
+  expect(localLoginConfig(settings)).toMatchObject({
+    DATA_STORE: 'memory',
+    GENERATION_PROVIDER: 'openai',
+    OPENAI_API_KEY: 'shared-key',
+    QUEENB_CHAT_ENABLED: false,
+  });
+});
+
 test('the chat is off unless asked for with --chat, and then on with the fake provider', () => {
   expect(localLoginConfig({}).QUEENB_CHAT_ENABLED).toBe(false);
   expect(localLoginConfig({ QUEENB_CHAT_ENABLED: 'true' }).QUEENB_CHAT_ENABLED).toBe(false);
@@ -50,6 +91,11 @@ test('--chat takes the OpenAI settings too, and an env file gives only them of i
   };
   expect(localLoginConfig(env, { chat: true })).toMatchObject({ ...env, QUEENB_CHAT_ENABLED: true });
   expect(localLoginConfig(env)).not.toHaveProperty('OPENAI_API_KEY');
+  /* OpenAI generation shares the key, so it takes it without --chat; the chat stays off */
+  expect(localLoginConfig({ ...env, GENERATION_PROVIDER: 'openai' })).toMatchObject({
+    OPENAI_API_KEY: KEY,
+    QUEENB_CHAT_ENABLED: false,
+  });
   const text = [
     'DATABASE_URL=postgres://user:secret@example.invalid/db',
     'QUEENB_CHAT_PROVIDER=openai',

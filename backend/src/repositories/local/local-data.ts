@@ -15,6 +15,8 @@ import {
   type StageState,
 } from '@beesafe/shared';
 import { z } from 'zod';
+import { classLessonSchema } from '../../schemas/class-lessons.ts';
+import { classSnapshotSchema } from '../../schemas/class-snapshots.ts';
 import { educationFields } from '../../schemas/education.ts';
 import {
   dateTime,
@@ -24,6 +26,8 @@ import {
   stageScoreSchema,
   stageStateSchema,
 } from '../../schemas/records.ts';
+import type { ClassLesson } from '../class-lessons.repository.ts';
+import type { ClassWeeklySnapshot } from '../class-snapshots.repository.ts';
 import type { Account } from '../education.ts';
 import { validEducation } from './education-integrity.ts';
 
@@ -53,6 +57,8 @@ export interface LocalData extends z.infer<z.ZodObject<typeof educationFields>> 
   /** The posts players published; the sample posts are in the content files */
   feedPosts: FeedPost[];
   feedReactions: FeedReaction[];
+  classSnapshots: ClassWeeklySnapshot[];
+  classLessons: ClassLesson[];
 }
 
 export const emptyData = (): LocalData => ({
@@ -69,6 +75,8 @@ export const emptyData = (): LocalData => ({
   stageState: [],
   feedPosts: [],
   feedReactions: [],
+  classSnapshots: [],
+  classLessons: [],
 });
 
 const unitRowSchema = z.strictObject({
@@ -96,9 +104,33 @@ const format2Schema = z.strictObject({
   feedReactions: z.array(feedReactionSchema),
 });
 
+/** As the table's keys: a snapshot's class exists, and has one snapshot a week */
+const validSnapshots = ({ classes, classSnapshots }: LocalData): boolean => {
+  const ids = new Set(classes.map(({ id }) => id));
+  const weeks = new Set(classSnapshots.map(({ classId, weekStart }) => `${classId}:${weekStart}`));
+  return weeks.size === classSnapshots.length && classSnapshots.every(({ classId }) => ids.has(classId));
+};
+
+/** As the table's keys: a lesson's class exists, and its ID is its own. Its unit is not checked: ready units are not here */
+const validLessons = ({ classes, classLessons }: LocalData): boolean => {
+  const classIds = new Set(classes.map(({ id }) => id));
+  const ids = new Set(classLessons.map(({ id }) => id));
+  return ids.size === classLessons.length && classLessons.every(({ classId }) => classIds.has(classId));
+};
+
 export const localDataSchema = format2Schema
-  .extend({ format: z.literal(4), ...educationFields })
-  .refine(validEducation, 'Invalid education references or duplicate records') satisfies z.ZodType<LocalData>;
+  .extend({
+    format: z.literal(4),
+    ...educationFields,
+    classSnapshots: z.array(classSnapshotSchema),
+    classLessons: z.array(classLessonSchema),
+  })
+  .refine(validEducation, 'Invalid education references or duplicate records')
+  .refine(validSnapshots, 'Invalid class snapshot references or duplicate records')
+  .refine(
+    validLessons,
+    'Invalid class lesson references or duplicate records',
+  ) satisfies z.ZodType<LocalData>;
 
 export function inactiveAccount(player: Player): Account {
   return {
@@ -170,9 +202,34 @@ function addEducation(json: unknown): unknown {
   return { ...emptyData(), ...parsed.data, format: 3, accounts: parsed.data.players.map(inactiveAccount) };
 }
 
+/** A format 4 file saved before the class snapshots (2026-12-23) has none. Its format stays 4: nothing else changed */
+function addClassSnapshots(json: unknown): unknown {
+  if (!isRecord(json) || json.format !== 4 || 'classSnapshots' in json) return json;
+  return { ...json, classSnapshots: [] };
+}
+
+/** A format 4 file saved before the class lessons (2026-12-23) has none, in the same way */
+function addClassLessons(json: unknown): unknown {
+  if (!isRecord(json) || json.format !== 4 || 'classLessons' in json) return json;
+  return { ...json, classLessons: [] };
+}
+
+/** The sections of a lesson saved before the fixed texts (2026-12-23) have none, in the same way */
+function addFixedTexts(json: unknown): unknown {
+  if (!isRecord(json) || !Array.isArray(json.classLessons)) return json;
+  const withFixedText = (section: unknown): unknown =>
+    isRecord(section) && !('fixedText' in section) ? { ...section, fixedText: null } : section;
+  const classLessons = json.classLessons.map((lesson: unknown) =>
+    isRecord(lesson) && Array.isArray(lesson.generated)
+      ? { ...lesson, generated: lesson.generated.map(withFixedText) }
+      : lesson,
+  );
+  return { ...json, classLessons };
+}
+
 /** An older file as the current format, one version at a time */
 export function upgradeData(json: unknown): unknown {
-  return addClassOwners(addEducation(json));
+  return addFixedTexts(addClassLessons(addClassSnapshots(addClassOwners(addEducation(json)))));
 }
 
 /** Data that is not in the shape of LocalData, so it is never saved, and never read as if it were */

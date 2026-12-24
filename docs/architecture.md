@@ -49,6 +49,24 @@ Assignment access never filters `GET /api/me/scores`: the player still receives 
 
 `GET /api/teacher/classes/:classId/progress` is available to the class's owner. It returns the assigned unit IDs and, for each active student, the display name, the completed stages and their count, the completion status and the day of the last visit (`lastVisit`, written when the student's map opens, with the browser's date). All four distinct saved stages count, including zero scores. Raw scores, answers, game state and player identifiers stay server-side. The roster and the scores are one query each, so the cost does not grow with the class. `GET /api/teacher/classes` gives each assignment its `assignedAt` and `dueAt`. Three pages read this route (the class's home, the students page and the units page), each with the same client query, which asks again every time a page opens. Hebrew progress copy is a draft for team approval.
 
+### Class lessons
+
+A teacher makes a lesson for her class about an assigned, ready-made unit that has a base lesson. All these routes are under `/api/teacher/classes/:classId/lessons`, require a teacher session and check the class as above.
+
+| Route                     | What it does                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `GET /availability?lang=` | `aiAvailable`, and for each unit a lesson can be made about, the ages it has one for                                         |
+| `GET /?unitId=&lang=`     | the class's 20 newest lessons about the unit in that language                                                                |
+| `POST /`                  | `{ unitId, lang, duration, ageGroup, focusStage, request }` → 201. No base lesson for that age is 404 `lesson_not_available` |
+| `GET /:lessonId`          | one lesson, with the teacher's edits                                                                                         |
+| `PATCH /:lessonId`        | `{ revision, texts }`: replaces all the edits. Locked sections cannot be edited                                              |
+| `POST /:lessonId/rewrite` | `{ revision, request }`: a new text for the same age, duration and game, which replaces the edits                            |
+
+- A base lesson is one file per unit, age and language: `backend/content/<lang>/lessons/<unitId>.<ageGroup>.json`. A draft is used only when unit drafts are allowed.
+- `request` is what the teacher asks the AI for: at most 300 characters, `null` when blank, and 400 with an email, a link or a run of 5 or more digits. The moderator checks it before the model sees it (400 `lesson_request_rejected`). It is never saved or logged, and nothing about a class or a person is added to it.
+- The model is called only for a request or a rewrite, and only then does the teacher's limit count (20 a day, one at a time). If its answer cannot be used, a new lesson is saved from the base text with `requestApplied: false`, and a rewrite is 503 and changes nothing.
+- Locked sections and each section's `fixedText` are never rewritten.
+
 ## Data model
 
 What the repositories store. The Supabase tables are made by [supabase/migrations/](../supabase/migrations/), in snake_case (`best_xp`); the Postgres repositories turn them into the camelCase of the types (`bestXp`). The file store keeps the same shape, except that a unit is saved whole, in one `unit` field (`UnitRow` in `local-data.ts`).
@@ -74,6 +92,9 @@ feed_posts         id, kind ('unit' | 'lesson'), unit_id → units, title, summa
                    color, grade, tags, classes, demo_thanks, say, peek, gain, parts,
                    position (samples only), created_by → players, created_at
 feed_reactions     player_id, post_id → feed_posts, kind ('thanks' | 'save'), created_at
+class_lessons      id, class_id → classes, unit_id → units, lang, base_lesson_id, base_lesson_version,
+                   duration, age_group, focus_stage, source ('base' | 'adapted'), model, prompt_version,
+                   generated (the sections, jsonb), edited_texts (jsonb), revision, created_at, updated_at
 ```
 
 - Shared game and educational records live in `shared/src/model/`. Account and identity records stay in `backend/src/repositories/education.ts`.

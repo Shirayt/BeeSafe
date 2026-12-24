@@ -42,6 +42,8 @@ export function useAssignClassUnit(classId: string) {
       await Promise.all([
         client.invalidateQueries({ queryKey: queryKeys.teacherClasses.all }),
         client.invalidateQueries({ queryKey: queryKeys.classProgress(classId) }),
+        /* A lesson can be made only about an assigned unit */
+        client.invalidateQueries({ queryKey: queryKeys.lessons.availabilityOf(classId) }),
       ]);
     },
   });

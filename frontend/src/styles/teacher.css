@@ -1,18 +1,4 @@
-/* Shared by the teacher pages. Loaded after base.css. */
-:root {
-  color-scheme: light dark;
-  --card: light-dark(#fff, #231f36);
-  --ink: light-dark(#2d2545, #f6f3ff);
-  --soft: light-dark(#5f5a78, #bfadfb);
-  --pink: #8a6ee8;
-  --blue: #26a396;
-  --mint: #3fc0b2;
-  --yel: #ffd95a;
-  --pinkL: #ece6ff;
-  --mintL: #cff5ee;
-  --blueL: #cff5ee;
-  --yelL: #fff3c4;
-}
+/* Shared by the teacher pages. Loaded after base.css; the colours are in theme.css. */
 /* The element rules are in a layer, under Tailwind's utilities: else they would beat a tw: color, size or margin
    on a heading, a button or a link (styles/tailwind.css) */
 @layer base {
@@ -40,30 +26,23 @@
   }
 }
 :focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
+  outline: 3px solid var(--sky-strong);
+  outline-offset: 3px;
 }
 .card {
   background: var(--card);
   border: 1.5px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 3px 0 var(--pop);
+  border-radius: 18px;
+  box-shadow: var(--lift);
 }
-.btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--pop);
+/* The buttons (.btn) are styles/honey-button.css. The header is the student pages' (theme.css, .site-header): here
+   the pages sit right after the logo, and the rest of the row goes to the end (TeacherHeader.tsx) */
+.teacher-app .site-header > .logo {
+  margin-inline-end: 14px;
 }
-.btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--pop);
-}
-.btn.alt {
-  background: var(--card);
-  color: var(--ink);
-}
-.btn[disabled] {
-  opacity: 0.4;
-  pointer-events: none;
+/* Every link and list of the header says its name in one line */
+.teacher-app .site-header .header-tool {
+  white-space: nowrap;
 }
 .demo {
   display: inline-block;

@@ -1,6 +1,8 @@
 import { STAGES } from '@beesafe/shared';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Card } from '../../../components/Card.tsx';
+import { SectionTitle } from '../../../components/Heading.tsx';
 import { useContent } from '../../../content/content.ts';
 import type { ClassSummary } from './class-summary.ts';
 
@@ -10,10 +12,10 @@ export function GameCompletion({ summary }: { summary: ClassSummary }) {
   const headingId = useId();
   const { data: stages } = useContent('stages');
   return (
-    <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="tw:m-0 tw:mb-[18px] tw:font-heading tw:text-[28px] tw:font-semibold">
+    <Card as="section" aria-labelledby={headingId}>
+      <SectionTitle id={headingId} className="tw:mb-[18px]">
         {t('teacherHome.games.title')}
-      </h2>
+      </SectionTitle>
       <ol className="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-[18px] tw:p-0">
         {STAGES.map(({ n }) => {
           const done = summary.perGame[n];
@@ -29,10 +31,10 @@ export function GameCompletion({ summary }: { summary: ClassSummary }) {
               </div>
               <div
                 aria-hidden="true"
-                className="tw:mt-2 tw:h-[18px] tw:overflow-hidden tw:rounded-[9px] tw:border-[1.5px] tw:border-line tw:bg-card"
+                className="tw:mt-2 tw:h-4 tw:overflow-hidden tw:rounded-full tw:border-[1.5px] tw:border-honey-line tw:bg-comb"
               >
                 <div
-                  className={`tw:h-full tw:bg-yel ${done > 0 ? 'tw:border-e-[1.5px] tw:border-ink' : ''}`}
+                  className="tw:h-full tw:rounded-full tw:bg-honey-rich"
                   style={{ inlineSize: `${String((done / summary.total) * 100)}%` }}
                 />
               </div>
@@ -40,9 +42,9 @@ export function GameCompletion({ summary }: { summary: ClassSummary }) {
           );
         })}
       </ol>
-      <p className="tw:m-0 tw:mt-[18px] tw:rounded-[14px] tw:bg-mint-light tw:px-[18px] tw:py-[14px]">
+      <p className="tw:m-0 tw:mt-[18px] tw:rounded-[14px] tw:bg-sky-soft tw:px-[18px] tw:py-[14px]">
         {t('teacherHome.games.finishedNote', { n: summary.finished })}
       </p>
-    </section>
+    </Card>
   );
 }

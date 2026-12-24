@@ -1,18 +1,7 @@
 import type { AppId, BeeSlot, FriendGender, StageGuide, StageNumber } from '@beesafe/shared';
-import type { Expression } from '../queenb/drawing.ts';
 
 /** What people see about a stage (@beesafe/shared GAME_GUIDES). Its number is its place in the list */
 export type StageText = StageGuide;
-
-/** One step of QueenB's first-visit onboarding on the map */
-export interface OnboardingStep {
-  say: string;
-  /** The slot chosen in this step; none = she only talks */
-  kind?: 'color' | 'head' | 'neck';
-  expression?: Expression;
-  /** The text of the button that goes on; without it, "continue" */
-  next?: string;
-}
 
 /** What QueenB says */
 export interface QueenBLines {
@@ -20,7 +9,6 @@ export interface QueenBLines {
   mapLines: readonly string[];
   /** On the map, when every stage is done */
   unitFinished: string;
-  onboarding: readonly OnboardingStep[];
   /** When she is dressed in an item: one of these, at random, by slot */
   closet: Record<BeeSlot, readonly string[]>;
   /** At the top of each stage's brief, when the stage has no `opening` of its own */
@@ -102,8 +90,8 @@ export interface CaseThread {
   id: string;
   name: string;
   initial: string;
-  color: string;
-  /** The profile picture: a photo; without one, `initial` on `color` */
+  tone: number;
+  /** The profile picture: a photo; without one, `initial` on its tone */
   photo?: CaseImagePath;
   status?: string;
   preview: string;
@@ -156,12 +144,12 @@ export interface CaseProfile extends Identified {
   posts: string;
 }
 
-/** An event in the calendar: its day (YYYY-MM-DD), what it is, its hour when it has one, and the colour of its dot */
+/** An event in the calendar: its day (YYYY-MM-DD), what it is, its hour and the tone of its dot */
 export interface CaseCalendarEvent {
   date: string;
   title: string;
   time?: string;
-  color: string;
+  tone: number;
 }
 
 /** A story in a highlight: its picture, its day and the caption over it */
@@ -484,31 +472,25 @@ export interface Squad {
   harmful: readonly SquadAction[];
 }
 
-/** One of the brief's two parts. {friend} stands for the friend's name */
-export interface HowToPlayPart {
-  title: string;
-  text: string;
-}
-
 /** The line shown when the friend appears. {friend} stands for her name */
 export interface ReachFriendText {
   title: string;
   text: string;
 }
 
-/** What tells the student how to play for a friend, written for the friend's grammatical gender */
+/** What the game says about the friend, written for the friend's grammatical gender */
 export interface SwarmFriendTexts {
-  /** The brief's two parts, and the line when the friend appears; {friend} is still in them */
-  howToPlay: readonly [HowToPlayPart, HowToPlayPart];
+  /** The line when the friend appears; {friend} is still in it */
   reachFriend: ReachFriendText;
 }
 
 export interface SwarmText {
-  brief: { tag: string; title: string; text: string };
+  /** The game's name, at the top of the brief */
+  title: string;
   /** The sentence to remember, at the end, when the unit's s4 has no lesson of its own */
   lesson: string;
   /**
-   * The instructions by the friend's grammatical gender (s4.friendGender): Hebrew and Arabic address a girl and a boy
+   * The texts about the friend, by the friend's grammatical gender (s4.friendGender): Hebrew and Arabic address a girl and a boy
    * differently. `neutral` is for a unit that does not say, and does not address the friend as either
    */
   friendTexts: Readonly<Record<FriendGender | 'neutral', SwarmFriendTexts>>;

@@ -30,12 +30,14 @@ export interface StagePathProps {
   allOpen: boolean;
 }
 
-/* How far the flight swings out, as a part of the step to the side */
+/* How far the flight swings out, as a part of the step to the side, unless the page's style says (--swing, map.css) */
 const SWING = 0.6;
 
 /**
- * The bee's flight behind the cells: out of the top of each one, around through the open sky at its side, and into the
- * side of the next. The cells are close together, so it swings out by part of the way to the next one to be seen. Measured after layout, and again whenever the path or a row changes size
+ * The bee's flight behind the cells: out of the bottom of each one, around through the open sky at its side, and into
+ * the side of the next one under it. Where the cells are close together it swings out by part of the way to the next
+ * one to be seen; where they are far apart (a wide screen) it needs less. Measured after layout, and again whenever
+ * the path or a row changes size
  */
 function useTrail(path: RefObject<HTMLDivElement | null>): string | null {
   const [trail, setTrail] = useState<string | null>(null);
@@ -53,10 +55,12 @@ function useTrail(path: RefObject<HTMLDivElement | null>): string | null {
         setTrail(null);
         return;
       }
+      const styled = parseFloat(getComputedStyle(element).getPropertyValue('--swing'));
+      const swing = Number.isFinite(styled) ? styled : SWING;
       let d = `M${String(first[0])},${String(first[1])}`;
       let [x0, y0] = first;
       for (const [x1, y1] of rest) {
-        const out = x0 - (x1 - x0) * SWING;
+        const out = x0 - (x1 - x0) * swing;
         d += ` C${String(x0)},${String((y0 + y1) / 2)} ${String(out)},${String(y1)} ${String(x1)},${String(y1)}`;
         [x0, y0] = [x1, y1];
       }
@@ -76,7 +80,7 @@ function useTrail(path: RefObject<HTMLDivElement | null>): string | null {
 /* The shake of the certificate, which is not a stage: it has no number of its own */
 const CERTIFICATE_STOP = STAGE_COUNT + 1;
 
-/* The bee waits for the next stage to open, then flies up to it from the one just finished */
+/* The bee waits for the next stage to open, then flies down to it from the one just finished, above it */
 const FLIGHT = { duration: 1, delay: 1.1, ease: [0.4, 0, 0.2, 1] } as const;
 
 /** QueenB beside the stop that is next, with her line */
@@ -95,7 +99,7 @@ function Companion({
   return (
     <m.span
       className="buddy"
-      initial={arrives ? { opacity: 0, y: 110 } : false}
+      initial={arrives ? { opacity: 0, y: -110 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={FLIGHT}
     >
@@ -110,9 +114,8 @@ function Companion({
 }
 
 /**
- * The unit's stages as cells of honeycomb, from the first one at the bottom up to the certificate: each one opens its
- * stage, or shakes when it is still locked. In the document they are in the order they are played; the sheet turns
- * the column over
+ * The unit's stages as cells of honeycomb, from the first one at the top down to the certificate, in the order they
+ * are played: each one opens its stage, or shakes when it is still locked
  */
 export function StagePath({ unitId, states, done, fresh, look, finished, allOpen }: StagePathProps) {
   const { t } = useTranslation();

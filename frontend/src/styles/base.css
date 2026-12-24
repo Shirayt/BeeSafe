@@ -9,6 +9,19 @@
    להזזות ולצללים שהולכים לפי כיוון הקריאה, שאין להם מאפיין לוגי (inline-start / inline-end) */
 :root {
   --to-end: 1;
+  /* ---- Sizes that follow the screen (shared by every page) ----
+     The visible height: dvh leaves out a phone browser's bars, vh where dvh is not known */
+  --screen-h: 100vh;
+  /* The smallest a thing pressed by a finger should be */
+  --tap: 44px;
+  /* A character drawn in a page's text (QueenB beside what she says): smaller on a short screen, never tiny */
+  --figure: clamp(72px, 16vh, 140px);
+}
+@supports (height: 100dvh) {
+  :root {
+    --screen-h: 100dvh;
+    --figure: clamp(72px, 16dvh, 140px);
+  }
 }
 :root[dir='rtl'] {
   --to-end: -1;
@@ -31,7 +44,7 @@ textarea {
 }
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: var(--screen-h);
   background: var(--bg);
   color: var(--ink);
   font:

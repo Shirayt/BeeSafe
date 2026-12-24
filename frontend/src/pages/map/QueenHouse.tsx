@@ -2,6 +2,7 @@ import { m, type Variants } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useFormat } from '../../i18n/format.ts';
+import { beeNameOf } from '../../queenb/bee-name.ts';
 import { QueenB } from '../../queenb/QueenB.tsx';
 import { closetProgress } from '../../queenb/unlock.ts';
 import type { Bee } from '../../queenb/use-bee.ts';
@@ -15,8 +16,12 @@ const DOOR: Variants = {
 };
 const SWING = { type: 'spring', stiffness: 170, damping: 19 } as const;
 
-/** The hive: rings of straw and honey, with a round wooden door and QueenB's sign over it. Its link says what it is */
-function Hive() {
+/* The sign's room for a name; a longer one is pressed into it */
+const SIGN_TEXT = 54;
+const SIGN_FITS = 7;
+
+/** The hive: rings of straw and honey, with a round wooden door and the bee's name on a sign over it. Its link says what it is */
+function Hive({ name }: { name: string }) {
   return (
     <svg className="hive" viewBox="0 0 160 152" aria-hidden="true">
       <ellipse className="hive-ground" cx="80" cy="145" rx="74" ry="6" />
@@ -46,21 +51,30 @@ function Hive() {
       </m.g>
       <path className="hive-string" d="M58 74 80 64 102 74" />
       <rect className="hive-sign" x="50" y="72" width="60" height="17" rx="8.5" />
-      <text className="hive-name" x="80" y="84.8" textAnchor="middle">
-        QueenB
+      <text
+        className="hive-name"
+        x="80"
+        y="84.8"
+        textAnchor="middle"
+        direction={/\p{Script=Hebrew}|\p{Script=Arabic}/u.test(name) ? 'rtl' : 'ltr'}
+        {...(name.length > SIGN_FITS && { textLength: SIGN_TEXT, lengthAdjust: 'spacingAndGlyphs' })}
+      >
+        {name}
       </text>
     </svg>
   );
 }
 
 /**
- * QueenB's house, the way to the closet: how many special items are open, which comes next, and "new!" when more
- * opened since the last look. Its door opens for a pointer or the keyboard's focus
+ * QueenB's house on its own small cloud, the way to the closet: "my closet", the XP, and "new!" when more special items
+ * opened since the last look. Its door opens for a pointer or the keyboard's focus. On a phone it is
+ * between the units and the path; on a wide screen it floats beside the units (map.css). The header has a way to the
+ * closet too, on every page
  */
 export function QueenHouse({ bee }: { bee: Bee }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const { open, total, next } = closetProgress(bee.stats, bee.allOpen);
+  const { open } = closetProgress(bee.stats, bee.allOpen);
   return (
     <HouseLink
       className="house"
@@ -73,22 +87,17 @@ export function QueenHouse({ bee }: { bee: Bee }) {
       whileTap="open"
     >
       <svg className="house-cloud" viewBox="0 0 380 150" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M32 148C8 148 2 128 4 98 4 58 16 34 46 36 54 14 84 8 104 22 124 2 168 0 188 18 212 0 256 2 274 20 298 8 330 14 336 38 366 36 378 62 376 100 378 130 368 148 348 148Z" />
+        <path d="M58 146C26 146 8 128 14 104 0 90 4 62 30 56 28 30 60 14 90 26 106 6 150 0 176 18 198 2 244 2 262 22 290 8 330 16 338 44 366 46 382 72 370 98 380 124 354 146 322 146Z" />
       </svg>
       <span className="house-home">
-        <Hive />
+        <Hive name={beeNameOf(bee.player)} />
         <span className="house-bee">
           <QueenB look={bee.look} expression="wink" decorative />
         </span>
       </span>
       <span className="house-text">
-        <b>{t('common.closet')}</b>
-        {open > bee.player.closetSeen && <span className="newb">{t('map.closet.new')}</span>}
-        <small>
-          {next
-            ? t('map.closet.openedNext', { open, total, xp: next.xp })
-            : t('map.closet.opened', { open, total })}
-        </small>
+        <b>{t('map.closet.title')}</b>
+        {open > bee.player.closetSeen && <span className="newb">{t('common.closetNew')}</span>}
         <span className="house-row">
           <span className="xpb" dir="ltr">
             {format.number(bee.stats.xp)} XP

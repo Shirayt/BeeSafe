@@ -21,7 +21,7 @@ const firstWeekday = (year: number, month: number) => new Date(Date.UTC(year, mo
 function EventRow({ event, withDay = false }: { event: CaseCalendarEvent; withDay?: boolean }) {
   return (
     <li className="cal-event">
-      <i className="cal-dot" style={{ background: event.color }} aria-hidden="true" />
+      <i className="cal-dot" data-tone={event.tone} aria-hidden="true" />
       <span className="main">
         <b>{event.title}</b>
         {event.time && <small>{event.time}</small>}
@@ -125,7 +125,7 @@ function Month({
                 {day}
                 <span className="cal-dots" aria-hidden="true">
                   {dayEvents.slice(0, 3).map((event) => (
-                    <i key={event.title} className="cal-dot" style={{ background: event.color }} />
+                    <i key={event.title} className="cal-dot" data-tone={event.tone} />
                   ))}
                 </span>
               </button>

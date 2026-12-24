@@ -49,18 +49,18 @@ Every text is at most **1000 characters**. An ID is a short English name (letter
 
 A story told by a phone. The student opens apps, collects **clues**, and joins two clues into a **connection** by choosing the right explanation.
 
-| Field              | Required | Notes                                                                                                                                                                                                       |
-| ------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `brief`            | yes      | `{ title, from, text }` required; `tag` and `steps` (1–6 texts) optional.                                                                                                                                   |
-| `items`            | yes      | Everything on the phone (up to 300). See below.                                                                                                                                                             |
-| `connections`      | yes      | 4 to 6. Each: `id`, `a`, `b` (two clue IDs), `answer`, `wrong` (**exactly 3**), optional `question`.                                                                                                        |
-| `lesson`           | yes      | The line at the end.                                                                                                                                                                                        |
-| `threads`          |          | The chats (up to 20): `id`, `name`, `kind` (`private` or `group`), optional `initial`, `color`, `picture`, `status`, `unread`, `lastText`, `lastTime`. Needed only if there are `message` or `draft` items. |
-| `notebooks`        |          | Up to 20: `id`, `name`, `preview`.                                                                                                                                                                          |
-| `phone`            |          | The phone around the case (clock, today, home, app names and badges, weekdays and months). Without it the catalog's defaults.                                                                               |
-| `endTitle`         |          | The headline when the case is solved.                                                                                                                                                                       |
-| `fallbackHints`    |          | `{ otherPair, noPair }`, the guidance when two clues do not go together.                                                                                                                                    |
-| `opening`, `hints` |          | QueenB's lines.                                                                                                                                                                                             |
+| Field              | Required | Notes                                                                                                                                                                                              |
+| ------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brief`            | yes      | `{ title, from, text }` required; `tag` and `steps` (1–6 texts) optional.                                                                                                                          |
+| `items`            | yes      | Everything on the phone (up to 300). See below.                                                                                                                                                    |
+| `connections`      | yes      | 4 to 6. Each: `id`, `a`, `b` (two clue IDs), `answer`, `wrong` (**exactly 3**), optional `question`.                                                                                               |
+| `lesson`           | yes      | The line at the end.                                                                                                                                                                               |
+| `threads`          |          | The chats (up to 20): `id`, `name`, `kind` (`private` or `group`), optional `initial`, `picture`, `status`, `unread`, `lastText`, `lastTime`. Needed only if there are `message` or `draft` items. |
+| `notebooks`        |          | Up to 20: `id`, `name`, `preview`.                                                                                                                                                                 |
+| `phone`            |          | The phone around the case (clock, today, home, app names and badges, weekdays and months). Without it the catalog's defaults.                                                                      |
+| `endTitle`         |          | The headline when the case is solved.                                                                                                                                                              |
+| `fallbackHints`    |          | `{ otherPair, noPair }`, the guidance when two clues do not go together.                                                                                                                           |
+| `opening`, `hints` |          | QueenB's lines.                                                                                                                                                                                    |
 
 Rules that are checked:
 
@@ -94,10 +94,10 @@ The page should build its forms from `ITEM_TYPES`, `APPS` and `fieldsOfType(type
 | `browser`      | `result`              | `text`                                             | `from`, `picture`, `date`, `time`                                                                                                 |
 | `image-search` | `match`               | `text`, `of`, `site`                               | `picture`, `source`, `headline`                                                                                                   |
 | `screen-time`  | `usage`               | `dailyAverage`, `hours` (exactly 24 numbers, 0–60) | `text`, `change`, `nightHours`, `mostUsed`                                                                                        |
-| `calendar`     | `event`               | `text`, `isoDate`                                  | `time`, `color`                                                                                                                   |
+| `calendar`     | `event`               | `text`, `isoDate`                                  | `time`                                                                                                                            |
 | `settings`     | `setting`             | `text`, `section`                                  | `detail`, `isOn`                                                                                                                  |
 
-`direction` is `incoming`, `outgoing` or `missed`. A date is written `14.03`, a time `18:05`, an `isoDate` `2026-03-14`, a colour `#3FC0B2`. A field a type does not have is `not-for-type`.
+`direction` is `incoming`, `outgoing` or `missed`. A date is written `14.03`, a time `18:05`, and an `isoDate` `2026-03-14`. A field a type does not have is `not-for-type`.
 
 A phone with nothing in an app shows ordinary background there, so a case needs to fill only the apps its story uses.
 
@@ -198,31 +198,33 @@ Inaccessible units return `404 unit_not_found`. Editing a published unit returns
 
 ### 9a. `POST /units/generate`
 
-A teacher gives a topic, an age group and a language and receives a complete draft. The draft is **not saved**: the page shows it for review and editing, then saves it with `POST /units` (and edits with `PUT /units/:unitId`) exactly like a draft the teacher wrote. In this step the writer is a deterministic mock provider, so the draft is valid but a plain template with the topic put in. A real provider (step 10b) changes no part of this contract.
+A teacher gives a topic, an age group and a language and receives a complete draft. The page shows it for review and editing, then saves it with `POST /units` (and edits with `PUT /units/:unitId`) exactly like a draft the teacher wrote. The default mock returns a template filled with the topic. When configured, OpenAI writes the draft under the same contract.
 
 Request (`GenerateUnitRequest`, all in `@beesafe/shared`; other fields are `400 invalid_request`):
 
-| Field          | Required | Rule                                                                             |
-| -------------- | -------- | -------------------------------------------------------------------------------- |
-| `topic`        | yes      | 3 to 200 characters. Any topic about being safe and kind online.                 |
-| `ageGroup`     | yes      | `10-12`, `13-15` or `16-18` (`GENERATION_AGE_GROUPS`).                           |
-| `lang`         | yes      | `he` or `ar` (`GENERATION_LANGS`). Another language is a translation (step 10c). |
-| `instructions` |          | Up to 1000 characters: wishes for the story. They never change the format.       |
-| `objectives`   |          | Up to 5 texts of up to 200 characters: what students should be able to do.       |
+| Field          | Required | Rule                                                                                   |
+| -------------- | -------- | -------------------------------------------------------------------------------------- |
+| `topic`        | yes      | 3 to 100 characters, one phrase. Any topic about being safe and kind online.           |
+| `ageGroup`     | yes      | `10-12`, `13-15` or `16-18` (`GENERATION_AGE_GROUPS`).                                 |
+| `lang`         | yes      | `he`, `ar` or `en` (`GENERATION_LANGS`).                                               |
+| `instructions` |          | Up to 600 characters, a paragraph: wishes for the story. They never change the format. |
+| `objectives`   |          | Up to 5 texts of up to 200 characters: what students should be able to do.             |
 
 No text may hold a web address, an e-mail address, a `@name`, or a run of more than 8 digits (a phone or an ID, also in Arabic-Indic digits): it reaches the provider, and comes back in the story. Do not send student names or any record. The check cannot know a real person's name: the teacher reviews every draft.
 
 Response `200` (`GenerateUnitResponse`): `{ draft, advice, attempts, provider }`. `draft` is a whole version 5 unit that `checkDraftV5` accepts, without `id`, `n`, `demo` or `mine`, in the language asked for, with QueenB's openings and hints. `advice` is `adviceV5(draft)`. `attempts` is how many times the provider was asked (1 to 3), `provider` is its name (`mock`), and `usage` is what all the attempts used: `{ inputTokens, outputTokens, estimated }` (`estimated` is true until a real provider reports its own count).
 
+A generated draft must pass more than `checkDraftV5`. The server's generation rules (`backend/src/generation/policy.ts`) also refuse the wrong language, a web or e-mail address and a long number, and they need what the template leaves optional for the ready units: `s3.chatName`, `s3.groupName`, `from`, `app` and `screen` on every stage 3 warning and tricky message, an `opening` in stages 1, 2 and 4, and at least one hint in every stage. Without them the game falls back to defaults that do not fit the story. The prompt asks for 3 to 5 hints, but one is enough to pass: a short list is not worth a paid retry. Each opening is also checked for the language on its own, and each stage's hints together as one text, so a hint that is only an app name such as Instagram passes. A missing one is the policy code `missing-field` with its path, and it goes back to the model for another attempt.
+
 Errors (`ErrorBody`):
 
-| Status  | `code`                                 | When                                                                                                                                                                                                                   |
-| ------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 400     | `invalid_request`                      | The request breaks a rule above. `details` lists the fields.                                                                                                                                                           |
-| 401/403 | `session_required`, `teacher_required` | Not signed in, or a student.                                                                                                                                                                                           |
-| 429     | `generation_rate_limited`              | Ten drafts an hour per teacher, one at a time per teacher, four at once on the server. `details`: `{ reason: 'hourly_limit' \| 'one_at_a_time' \| 'busy', retryAfterSeconds }`.                                        |
-| 502     | `generation_failed`                    | After three attempts there is still no valid draft. `details`: `{ attempts, reason: 'malformed' \| 'invalid' \| 'policy' \| 'provider', problems, policy }` (codes and places, never texts). **No draft is returned.** |
-| 504     | `generation_timeout`                   | The generation deadline expired (45 seconds per attempt, 90 seconds total). Try again.                                                                                                                                 |
+| Status  | `code`                                 | When                                                                                                                                                                            |
+| ------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400     | `invalid_request`                      | The request breaks a rule above. `details` lists the fields.                                                                                                                    |
+| 401/403 | `session_required`, `teacher_required` | Not signed in, or a student.                                                                                                                                                    |
+| 429     | `generation_rate_limited`              | Ten drafts an hour per teacher, one at a time per teacher, four at once on the server. `details`: `{ reason: 'hourly_limit' \| 'one_at_a_time' \| 'busy', retryAfterSeconds }`. |
+| 502     | `generation_failed`                    | Generation ended without a valid, moderated draft. `details` includes the reason, attempts, token usage and any validation or policy codes. **No draft is returned.**           |
+| 504     | `generation_timeout`                   | The generation deadline expired (150 seconds per attempt, 240 seconds total). An attempt that times out is not retried. Try again.                                              |
 
 Page behaviour: disable the button while a request is pending (generation takes seconds with a real provider). On 502 and 504 keep the teacher's input and offer to try again. Never save the draft without the teacher pressing Save. Show `advice` as hints, as the editor does for a draft the teacher wrote.
 
@@ -243,6 +245,31 @@ Use `checkDraftV5` or the validation endpoint in the editor. Keep the revision o
 
 ### Connecting a generation model
 
-Generation defaults to the deterministic mock. Register a server-side SDK transport and moderator in `backend/src/generation/plugins.ts`. The server owns the SDK credentials and model choice. The browser sends neither. Implement `ModelTransport` in `backend/src/generation/model-provider.ts` with the SDK's JSON output mode, abort signal, maximum output tokens, completion status and actual token counts. A failed or truncated response cannot become a draft. The generation service requires a moderator for this adapter and still validates the resulting JSON.
+Generation defaults to the deterministic mock. The OpenAI transport uses the Responses API in JSON mode and defaults to low reasoning effort for `gpt-6.1-terra`. Set `GENERATION_REASONING_EFFORT` to override that default or to choose an effort for another model. If the setting is omitted for another model, OpenAI uses that model's default. Choose a model and effort that OpenAI lists as compatible.
 
-No vendor, credential or billing integration ships with this skeleton. Before enabling a paid provider, set a spending limit, evaluate both languages and review moderation. Keep the teacher's explicit save step.
+An unrecognized reasoning effort such as `Low` makes the generation endpoint return `503 generation_unavailable` with reason `invalid_reasoning_effort`. The rest of the server stays available.
+
+The server checks the JSON against the shared v5 contract and sends the draft to `omni-moderation-latest` before returning it for teacher review. If moderation fails to return a usable result, the request ends without exposing the draft or generating a replacement. A moderation flag can still trigger a rewrite and a fresh review.
+
+OpenAI client errors such as a rejected key, an unavailable model or a rate or spend limit end the request without another immediate call. The server returns `502 generation_failed` with the upstream HTTP status in `details.providerStatus`. Use the OpenAI project's settings to check the model, key and limits before trying again. The response excludes the vendor's error body.
+
+To try OpenAI locally, run these commands in PowerShell from the repository root. Replace the model name if your API project uses another OpenAI model that supports Responses API JSON mode.
+
+```powershell
+$env:GENERATION_PROVIDER = 'openai'
+$env:GENERATION_MODEL = 'gpt-6.1-terra'
+$env:GENERATION_MODERATOR = 'openai-omni'
+$env:GENERATION_REASONING_EFFORT = 'low'
+$env:GENERATION_API_KEY = Read-Host 'OpenAI API key' -MaskInput
+npm run dev:login:backend:empty
+```
+
+In a separate terminal run `npm run dev:frontend`. Sign in as the fictional teacher `000000001` with password `beesafe-local` at <http://localhost:5173/teacher/create-unit>. Generate a draft using a fictional topic, review all four stages, save and preview. Repeat in Hebrew and Arabic. English drafts can be generated through the API and the evaluation, but the teacher pages and the games do not have an English interface yet.
+
+After the first live drafts, run the 18-case evaluation (6 topics in Hebrew, Arabic and English) in the PowerShell session with the generation settings. It makes paid generation calls and writes the report, drafts and human rating sheet under `backend/eval-runs/openai`.
+
+```powershell
+npm run eval:generation -w @beesafe/backend -- --provider openai --input-price 1 --output-price 5
+```
+
+Use your model's prices per million tokens. The evaluation counts attempts that hit the output cap and estimates cost from the reported or estimated usage of successful and failed requests. Check actual spending in the OpenAI project. Review both languages and moderation results before enabling the provider in Render. Set the same generation settings on the Render backend and enter the key as a secret.

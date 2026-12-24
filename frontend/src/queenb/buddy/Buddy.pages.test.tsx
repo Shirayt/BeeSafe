@@ -96,7 +96,7 @@ test('on a phone, in stage 2, 3 or 4, her bee sits in the header, and the page m
   expect(screen.getByRole('dialog', { name: "צ'אט עם QueenB" })).toBeInTheDocument();
 });
 
-test('on a phone, on the map, her bee sits in the header, but not under the dialog of the first visit', async () => {
+test('on a phone, on the map, her bee sits in the header, and she is not on her own welcome', async () => {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: true,
     media: query,
@@ -109,10 +109,11 @@ test('on a phone, on the map, her bee sits in the header, but not under the dial
   expect(bee.closest('.top .bd-slot')).not.toBeNull();
   unmount();
 
+  /* Before she is met, the map sends the student to her welcome, where she speaks herself: no second QueenB */
   mockStudentApi({ player: { beeChosen: false } });
   renderApp('/', { role: 'student' });
-  const floating = await screen.findByRole('button', { name: 'לדבר עם QueenB' });
-  expect(floating.closest('.bd-slot')).toBeNull();
+  expect(await screen.findByRole('tab', { name: 'צבע' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'לדבר עם QueenB' })).not.toBeInTheDocument();
 });
 
 test('on a wide screen her bee floats, and is not in the header', async () => {

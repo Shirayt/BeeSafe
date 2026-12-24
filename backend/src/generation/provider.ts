@@ -1,9 +1,25 @@
 /**
  * What the generation service needs of whatever writes the draft. A provider takes a prompt and answers with text, which the
- * service then parses and checks, so a provider is never trusted: its answer is data. The mock provider (mock-provider.ts)
- * is the only one for now; a real one (step 10b) is one more class with this shape and changes nothing else.
+ * service then parses and checks, so its answer is treated as data.
  */
 import type { GenerateUnitRequest } from '@beesafe/shared';
+
+/** A vendor rejection for which another immediate call cannot help. Carries no vendor response text. */
+export class ProviderRejected extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super('The generation provider rejected the request');
+    this.status = status;
+  }
+}
+
+/** The provider hit its output cap before completing its answer. */
+export class ProviderTruncated extends Error {
+  constructor() {
+    super('No complete draft');
+  }
+}
 
 export interface ProviderMessage {
   role: 'user' | 'assistant';

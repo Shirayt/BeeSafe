@@ -1,0 +1,853 @@
+/* The pages a student comes in through: the login, QueenB's welcome and the account settings. The sky and the honey
+   of the home page, one card in the middle, QueenB speaking from it. Every colour is a variable of theme.css
+   (Home Page / Unit Map, Entry pages) or student.css. Loaded after sky.css, only on those pages */
+/* The buttons, with their honey look (shared with the teacher pages); it imports button.css first */
+@import './honey-button.css';
+
+.entry {
+  /* The lavender of the shared sheets gives way to the sky, as on the map */
+  --line: var(--sky-line);
+  --bg: var(--sky-top);
+  --rule: var(--sky-fill-soft);
+  --pop: var(--sky-line);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-block: 12px max(24px, env(safe-area-inset-bottom));
+  padding-inline: clamp(14px, 3vw, 32px);
+}
+/* The page's font in its controls; :where keeps this below every class, so a button's own weight stays */
+.entry :where(button, input, select) {
+  font: inherit;
+  color: inherit;
+}
+.entry button,
+.entry summary,
+.entry label:has(input[type='radio']) {
+  cursor: pointer;
+}
+.entry a {
+  color: inherit;
+}
+.entry :focus-visible {
+  outline: 3px solid var(--sky-strong);
+  outline-offset: 3px;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The top: the language and the look, as in the student header ---- */
+.entry-top {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.entry-main {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-block: clamp(8px, 4vh, 40px) 8px;
+}
+.entry-card {
+  display: grid;
+  gap: 18px;
+  width: min(100%, 460px);
+  padding: clamp(18px, 4vw, 30px);
+  background: var(--entry-card);
+  border: 1.5px solid var(--sky-line);
+  border-radius: 28px;
+  box-shadow: var(--lift);
+  animation: entry-in 0.35s ease-out;
+}
+@keyframes entry-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.entry-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: Fredoka, Rubik, Nunito, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.entry-logo svg {
+  width: 46px;
+}
+
+/* QueenB and her bubble are in styles/says.css, which the certificate page has too */
+
+/* The buttons (.btn) are in styles/honey-button.css, imported at the top */
+/* A quiet action, as a link: help, skipping, the way out */
+.entry .text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 10px;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.entry .text-btn:hover {
+  background: var(--sky-fill-soft);
+}
+.entry .text-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Messages: an error, and a note (the session that ended) */
+.entry [role='alert'] {
+  margin: 0;
+  padding: 10px 14px;
+  border-inline-start: 4px solid var(--entry-danger);
+  border-radius: 10px;
+  background: var(--entry-danger-soft);
+}
+.entry .note {
+  margin: 0;
+  padding: 10px 14px;
+  border-inline-start: 4px solid var(--honey-deep);
+  border-radius: 10px;
+  background: var(--honey-soft);
+}
+
+/* ---- A choice among cards (the language, the way to be spoken to): a radio button in each, unseen ---- */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 10px;
+}
+.choice {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 12px 16px;
+  padding-inline-end: 44px;
+  border: 2px solid var(--sky-line);
+  border-radius: 18px;
+  background: var(--card);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    transform 0.12s;
+}
+.choice:hover {
+  transform: translateY(-1px);
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice:has(input:focus-visible) {
+  outline: 3px solid var(--sky-strong);
+  outline-offset: 3px;
+}
+.choice:has(input:checked) {
+  border-color: var(--honey-deep);
+  background: var(--honey-soft);
+  box-shadow: 0 0 0 3px var(--selected-ring);
+}
+.choice-main {
+  font-size: 19px;
+  font-weight: 800;
+}
+.choice-sub {
+  color: var(--soft);
+  font-size: 15px;
+}
+/* The tick of the chosen one */
+.tick {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--deep);
+  color: var(--honey);
+  visibility: hidden;
+}
+.tick svg {
+  width: 16px;
+  height: 16px;
+}
+:checked ~ .tick,
+[aria-pressed='true'] > .tick {
+  visibility: visible;
+}
+
+/* ---- The welcome (pages/welcome) ---- */
+/* The card is as tall on every step, with back and on at its bottom, so they stay in their places. As tall as the
+   screen leaves under the page's margins and over the line under the card, so a short screen does not scroll for it */
+.welcome-card {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 620px);
+  min-height: min(calc(var(--screen-h) - 150px), 740px);
+}
+.welcome-nav {
+  margin-top: auto;
+}
+@media (min-width: 600px) {
+  .welcome-card {
+    min-height: min(calc(var(--screen-h) - 150px), 680px);
+  }
+}
+.welcome-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.welcome-count {
+  color: var(--soft);
+  font-weight: 700;
+}
+/* The steps, as cells of honeycomb: full with a tick when done, honey-edged for the one shown */
+.combs {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.combs li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 34px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--sky-line);
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 800;
+}
+.combs li::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  clip-path: inherit;
+  background: var(--card);
+}
+.combs li > * {
+  position: relative;
+}
+.combs li.is-done {
+  background: var(--honey-deep);
+  color: var(--deep);
+}
+.combs li.is-done::before {
+  background: var(--honey);
+}
+.combs li[aria-current='step'] {
+  background: var(--honey-deep);
+  color: var(--ink);
+  transform: scale(1.12);
+}
+.combs li[aria-current='step']::before {
+  inset: 3px;
+  background: var(--honey-soft);
+}
+.combs svg {
+  width: 16px;
+  height: 16px;
+}
+.combs li {
+  isolation: isolate;
+}
+.welcome-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Room for her longest line, so what follows does not move as she speaks or from one line to the next */
+.welcome .says-bubble {
+  min-block-size: max(calc(var(--mouth) + 24px), 5.8lh);
+}
+@media (min-width: 600px) {
+  .welcome .says-bubble {
+    min-block-size: max(calc(var(--mouth) + 24px), 4.6lh);
+  }
+}
+.welcome-said {
+  margin: 0;
+}
+/* At the end she is bigger, for the joy */
+.welcome .says.is-celebrating {
+  --bee: 128px;
+}
+@media (min-width: 600px) {
+  .welcome .says.is-celebrating {
+    --bee: 168px;
+  }
+}
+.welcome-body {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 236px;
+}
+.welcome-body.is-short {
+  min-height: 0;
+}
+/* What was chosen, under her at the end */
+.ready {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ready li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--honey-line);
+  border-radius: 99px;
+  background: var(--honey-soft);
+  font-weight: 700;
+}
+.ready svg {
+  width: 18px;
+  height: 18px;
+}
+.welcome-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* Both fit side by side on the smallest phone too, each on one line */
+.welcome-nav .btn {
+  flex: 0 1 auto;
+  min-width: min(132px, calc(50% - 6px));
+  padding-inline: 16px;
+  white-space: nowrap;
+}
+.welcome-nav .is-hidden {
+  visibility: hidden;
+}
+.welcome-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 12px;
+  font-size: 15px;
+}
+/* Its link as easy to press as the button beside it */
+.welcome-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: 6px;
+}
+
+/* Dressing QueenB: three tabs, a tool row, and the choices of the tab shown */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--sky-fill-soft);
+}
+.tab {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  font-weight: 700;
+}
+.tab[aria-selected='true'] {
+  background: var(--card);
+  box-shadow: 0 2px 0 var(--sky-line);
+}
+.dress-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.dress-hint {
+  margin: 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+.swatches,
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 10px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.items {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+}
+.swatch,
+.item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 2px;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+/* A cell of honeycomb in the colour: its edge, and the colour inside it */
+.swatch-hex {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 58px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--sky-line);
+  transition: transform 0.12s;
+}
+.swatch-hex::before {
+  content: '';
+  grid-area: 1 / 1;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  clip-path: inherit;
+  background: var(--swatch);
+}
+.swatch:hover .swatch-hex {
+  transform: translateY(-2px);
+}
+.swatch[aria-pressed='true'] .swatch-hex {
+  background: var(--deep);
+}
+.swatch .tick,
+.item .tick {
+  top: 16px;
+  inset-inline-end: auto;
+  inset-inline-start: calc(50% - 13px);
+}
+.item .tick {
+  top: 4px;
+  inset-inline-start: auto;
+  inset-inline-end: 4px;
+}
+.item {
+  padding: 8px 4px;
+  border: 2px solid var(--sky-line);
+  background: var(--card);
+}
+.item[aria-pressed='true'] {
+  border-color: var(--honey-deep);
+  background: var(--honey-soft);
+}
+.item-bee {
+  width: 58px;
+}
+
+/* What BeeSafe is: four cells to press, each of them something QueenB tells */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 2px;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tile-hex {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 74px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--sky-fill-soft);
+  color: var(--ink);
+  transition:
+    transform 0.12s,
+    background-color 0.15s;
+}
+.tile-hex svg {
+  width: 30px;
+  height: 30px;
+}
+.tile:hover .tile-hex {
+  transform: translateY(-2px);
+}
+.tile.is-heard .tile-hex {
+  background: var(--honey-soft);
+}
+.tile[aria-pressed='true'] .tile-hex {
+  background: var(--honey);
+  color: var(--deep);
+}
+.tile .tick {
+  top: 2px;
+  inset-inline-end: calc(50% - 40px);
+}
+.tile.is-heard .tick {
+  visibility: visible;
+}
+/* The smallest phones: a smaller QueenB leaves her bubble room, and the step cells shrink */
+@media (max-width: 380px) {
+  .says {
+    --bee: 84px;
+  }
+  .welcome .says.is-celebrating {
+    --bee: 104px;
+  }
+  .entry-card {
+    padding: 16px;
+  }
+  .combs li {
+    width: 24px;
+    height: 28px;
+    font-size: 12px;
+  }
+  .welcome-nav .btn {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---- The account settings (pages/account) ---- */
+.account-card {
+  width: min(100%, 540px);
+}
+.account-head {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.account-head h1 {
+  font-size: clamp(24px, 5vw, 30px);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 78px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--honey);
+  color: var(--deep);
+}
+.avatar svg {
+  width: 34px;
+  height: 34px;
+}
+/* A student's own QueenB, larger, on soft honey inside a thin golden border */
+.avatar.bee {
+  position: relative;
+  width: 96px;
+  height: 108px;
+  background: var(--avatar-line);
+}
+.avatar.bee::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  clip-path: inherit;
+  background: var(--avatar-bg);
+}
+.avatar.bee svg {
+  position: relative;
+  width: 64px;
+  height: auto;
+  margin-top: 6px;
+}
+.account-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.settings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1.5px solid var(--sky-line);
+  border-radius: 20px;
+  background: var(--card);
+  overflow: clip;
+}
+.settings > li + li {
+  border-top: 1px solid var(--rule);
+}
+.setting {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  text-decoration: none;
+}
+a.setting:hover,
+.help > summary:hover {
+  background: var(--sky-fill-soft);
+}
+.setting-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--sky-fill-soft);
+}
+.setting-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.setting-label {
+  font-weight: 700;
+}
+.setting-go {
+  width: 20px;
+  height: 20px;
+  color: var(--soft);
+}
+.setting-go svg {
+  width: 100%;
+  height: 100%;
+}
+/* A control under its label when it needs the whole width */
+.setting .seg.is-wide {
+  grid-column: 1 / -1;
+}
+.seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--sky-fill-soft);
+}
+.seg label {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: 11px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+}
+.seg input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+}
+.seg label:has(input:checked) {
+  background: var(--honey);
+  color: var(--deep);
+  box-shadow: 0 2px 0 var(--honey-deep);
+}
+.seg label:has(input:focus-visible) {
+  outline: 3px solid var(--sky-strong);
+  outline-offset: 2px;
+}
+.seg label:has(input:disabled) {
+  cursor: progress;
+}
+/* On and off: a track with its knob, 48px to press */
+.switch {
+  position: relative;
+  width: 64px;
+  min-height: 48px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.switch::before {
+  content: '';
+  position: absolute;
+  inset: 8px 2px;
+  border: 1.5px solid var(--sky-line);
+  border-radius: 99px;
+  background: var(--entry-muted);
+  transition: background-color 0.15s;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  inset-inline-start: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 1px 3px var(--pop);
+  transition: inset-inline-start 0.15s;
+}
+.switch[aria-checked='true']::before {
+  border-color: var(--honey-deep);
+  background: var(--honey);
+}
+.switch[aria-checked='true']::after {
+  inset-inline-start: 35px;
+}
+.help > summary {
+  list-style: none;
+}
+.help > summary::-webkit-details-marker {
+  display: none;
+}
+.help[open] .setting-go {
+  rotate: 90deg;
+}
+.help p {
+  margin: 0;
+  padding: 0 14px 14px;
+  padding-inline-start: 66px;
+  color: var(--soft);
+  line-height: 1.5;
+}
+.account-out {
+  display: grid;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--sky-line);
+}
+@media (max-width: 400px) {
+  .setting .seg {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Signing out asks first */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--entry-scrim);
+}
+.confirm {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 380px);
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  text-align: center;
+  animation: entry-in 0.2s ease-out;
+}
+.confirm h2 {
+  font-size: 24px;
+}
+.confirm p {
+  margin: 0;
+  color: var(--soft);
+}
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.confirm-actions .btn {
+  flex: 1 1 130px;
+}
+
+/* ---- The bee's name (components/BeeNameInput.tsx): in the welcome's last step, and in the settings ---- */
+.bee-name {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid var(--honey-line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  text-align: start;
+}
+.bee-name:hover {
+  border-color: var(--honey);
+}
+.bee-name::placeholder {
+  color: var(--soft);
+  font-weight: 600;
+}
+.bee-name-hint {
+  color: var(--soft);
+  font-size: 14px;
+}
+.ready-name {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 360px);
+  margin-inline: auto;
+}
+.ready-name > label {
+  font-weight: 700;
+}
+.ready-name .ready {
+  margin-block-start: 6px;
+}
+/* In the settings, the field takes the row's whole width, under its label */
+.bee-name-field {
+  display: grid;
+  gap: 6px;
+  grid-column: 1 / -1;
+}

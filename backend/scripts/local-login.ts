@@ -12,6 +12,20 @@ import type { Db } from '../src/repositories/postgres/db.ts';
 import { startServer } from '../src/server.ts';
 import { DEMO_LOGIN_IDS } from './demo-data.ts';
 
+/**
+ * The generation settings of a .env file, and the OpenAI key generation shares with the chat, and nothing else:
+ * local login never takes the database or Supabase settings from it (it refuses them), but a teacher trying a real
+ * model keeps the key in backend/.env like the server does
+ */
+export function generationSettingsOf(envText: string): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(parseEnv(envText)).filter(
+      (entry): entry is [string, string] =>
+        (entry[0].startsWith('GENERATION_') || entry[0] === 'OPENAI_API_KEY') && entry[1] !== undefined,
+    ),
+  );
+}
+
 /** The settings of the chat's provider, the only ones the local server takes from backend/.env */
 export const CHAT_ENV_KEYS = [
   'QUEENB_CHAT_PROVIDER',
@@ -55,6 +69,13 @@ export function localLoginConfig(env: NodeJS.ProcessEnv, { chat = false } = {}) 
     CLIENT_ORIGIN: env.CLIENT_ORIGIN,
     CLIENT_DIR: env.CLIENT_DIR,
     LOG_LEVEL: env.LOG_LEVEL,
+    GENERATION_PROVIDER: env.GENERATION_PROVIDER,
+    GENERATION_MODEL: env.GENERATION_MODEL,
+    GENERATION_API_KEY: env.GENERATION_API_KEY,
+    GENERATION_MODERATOR: env.GENERATION_MODERATOR,
+    GENERATION_REASONING_EFFORT: env.GENERATION_REASONING_EFFORT,
+    /* The key generation shares with the chat: taken only by what uses it, OpenAI generation or --chat */
+    ...((chat || env.GENERATION_PROVIDER === 'openai') && { OPENAI_API_KEY: env.OPENAI_API_KEY }),
     DATA_STORE: 'memory',
     LOGIN_ID_HMAC_KEY: randomBytes(32).toString('hex'),
     /* --chat: the chat with QueenB on, for testing it locally: with the fake provider (no AI service) unless
@@ -65,7 +86,6 @@ export function localLoginConfig(env: NodeJS.ProcessEnv, { chat = false } = {}) 
       GEMINI_API_KEY: env.GEMINI_API_KEY,
       GEMINI_MODEL: env.GEMINI_MODEL,
       GEMINI_THINKING_LEVEL: env.GEMINI_THINKING_LEVEL,
-      OPENAI_API_KEY: env.OPENAI_API_KEY,
       OPENAI_MODEL: env.OPENAI_MODEL,
       OPENAI_REASONING_EFFORT: env.OPENAI_REASONING_EFFORT,
       QUEENB_CHAT_CONTEXT: env.QUEENB_CHAT_CONTEXT,
@@ -156,7 +176,8 @@ export async function startLocalLogin(
     accounts.set(authAlias, { id, password });
     return { id, idNumber, password };
   }
-  const student = await provision(DEMO_LOGIN_IDS.student, 'beesafe-local', 'student');
+  /* The demo student has not met QueenB yet: the welcome starts at its first step, the language */
+  const student = await provision(DEMO_LOGIN_IDS.student, 'beesafe-local', 'student', true);
   const teacher = await provision(DEMO_LOGIN_IDS.teacher, 'beesafe-local', 'teacher');
   const { organizations, classes, memberships, assignments } = container.repositories;
   const org = await organizations.create({ name: 'BeeSafe', type: 'program' });

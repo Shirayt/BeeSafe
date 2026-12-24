@@ -31,6 +31,7 @@ export {
   CALL_DIRECTIONS,
   CATEGORY_IDS,
   CONNECTION_RULES,
+  HOURS_IN_DAY,
   ITEM_TYPES,
   ITEM_TYPE_IDS,
   OWN_FIELDS,
@@ -46,6 +47,7 @@ export {
   isPictureId,
   type AppId,
   type CategoryId,
+  type FieldKind,
   type ItemTypeId,
   type PictureId,
   type ThreadKind,
@@ -95,7 +97,10 @@ export {
 } from './unit/translation.ts';
 
 export {
+  BEE_NAME_MAX,
   BEE_SLOTS,
+  WELCOME_STEPS,
+  type WelcomeStep,
   type BeeLook,
   type BeeLookPatch,
   type BeeSlot,
@@ -182,6 +187,35 @@ export type {
 } from './api/class-assignments.ts';
 export { completedStageCount } from './progress/completion.ts';
 export type { StudentUnitCompletion, ClassProgressResponse } from './api/class-assignments.ts';
+export type {
+  InsightStage,
+  ClassInsightsTotals,
+  StageInsight,
+  UnitInsight,
+  StalledComparison,
+  ClassInsightState,
+  ClassInsightsResponse,
+} from './api/class-insights.ts';
+export {
+  LESSON_DURATIONS,
+  LESSON_REQUEST_MAX,
+  LESSON_TEXT_MAX,
+  type ClassLessonLang,
+  type ClassLessonsQuery,
+  type ClassLessonsResponse,
+  type ClassLessonSummary,
+  type ClassLessonView,
+  type CreateClassLessonRequest,
+  type EditClassLessonRequest,
+  type LessonAvailabilityQuery,
+  type LessonAvailabilityResponse,
+  type LessonAgeGroup,
+  type LessonDuration,
+  type LessonSection,
+  type LessonSectionType,
+  type LessonTextSource,
+  type RewriteClassLessonRequest,
+} from './api/class-lessons.ts';
 
 /* QueenB's chat: the text as it is compared, and the safety check of the client and the server */
 export { asciiDigits, normalize } from './queenb/normalize.ts';

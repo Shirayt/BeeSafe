@@ -24,6 +24,18 @@ export function stageStateRepositoryContract(setUp: SetUp): void {
       expect(await stageState.find({ ...key, key: 'worlds' })).toBeNull();
     });
 
+    test('lists what several players saved in one call, and of no one else', async () => {
+      const { stageState } = await setUp();
+      const first = await stageState.save({ ...key, value: board });
+      const otherKey = await stageState.save({ ...key, key: 'worlds', value: 3 });
+      const second = await stageState.save({ ...key, playerId: PLAYER_2, unitId: 'share', value: 4 });
+      const both = await stageState.listByPlayers([PLAYER_1, PLAYER_2]);
+      expect(both).toEqual(expect.arrayContaining([first, otherKey, second]));
+      expect(both).toHaveLength(3);
+      expect(await stageState.listByPlayers([PLAYER_2])).toEqual([second]);
+      expect(await stageState.listByPlayers([])).toEqual([]);
+    });
+
     test('deleteByUnit deletes every key of the player in that unit only, and says how many', async () => {
       const { stageState } = await setUp();
       await stageState.save({ ...key, value: board });

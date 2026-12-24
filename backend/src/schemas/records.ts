@@ -3,7 +3,9 @@
  * file, the content files, and later the database's rows. `satisfies` checks that each schema gives its type.
  */
 import {
+  BEE_NAME_MAX,
   BEE_SLOTS,
+  WELCOME_STEPS,
   POST_KINDS,
   REACTION_KINDS,
   STAGES,
@@ -39,6 +41,9 @@ export const playerSchema = z.strictObject({
   lastVisit: day.nullable(),
   beeLook: z.partialRecord(z.enum(BEE_SLOTS), z.string()),
   beeChosen: z.boolean(),
+  /* Players saved before these fields (a development data file) have neither */
+  beeName: z.string().max(BEE_NAME_MAX).nullable().default(null),
+  welcomeStep: z.enum(WELCOME_STEPS).nullable().default(null),
   allBeeItemsOpen: z.boolean(),
   allStagesOpen: z.boolean(),
   closetSeen: count,

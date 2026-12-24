@@ -37,15 +37,16 @@ test('Arabic chosen on the login page stays after signing in, in Tajawal from th
   await page.getByLabel('كلمة المرور', { exact: true }).fill(credentials.password);
   await page.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
 
-  await expect(page).toHaveURL('/');
-  await expect(page).toHaveTitle('BeeSafe · مساري');
+  /* A student who has not met QueenB yet meets her first, in the language chosen */
+  await expect(page).toHaveURL('/welcome');
+  await expect(page).toHaveTitle('BeeSafe · تشرّفنا');
   await expect(html(page)).toHaveAttribute('lang', 'ar');
   await expect(html(page)).toHaveAttribute('dir', 'rtl');
   expect(await arabicFonts(page)).toEqual(
     expect.arrayContaining([expect.stringMatching(/^(Rubik|Fredoka|Nunito) /)]),
   );
   await page.reload();
-  await expect(page).toHaveTitle('BeeSafe · مساري');
+  await expect(page).toHaveTitle('BeeSafe · تشرّفنا');
   expect(outside).toEqual([]);
 });
 
@@ -69,7 +70,7 @@ test('switching Hebrew → Arabic → Hebrew on the account page keeps the sessi
   await expect(page.getByRole('button', { name: /^שלב 1: .+ · הושלם$/ })).toBeVisible();
 
   await page.goto('/account');
-  await page.getByRole('combobox', { name: 'שפה' }).selectOption('ar');
+  await page.getByRole('radio', { name: 'العربية' }).check();
   await expect(page.getByRole('button', { name: 'تسجيل الخروج' })).toBeVisible();
   await page.goto('/');
   await expect(page).toHaveTitle('BeeSafe · مساري');
@@ -77,7 +78,7 @@ test('switching Hebrew → Arabic → Hebrew on the account page keeps the sessi
   expect(await scores()).toEqual(before);
 
   await page.goto('/account');
-  await page.getByRole('combobox', { name: 'اللغة' }).selectOption('he');
+  await page.getByRole('radio', { name: 'עברית' }).check();
   await expect(page.getByRole('button', { name: 'יציאה מהחשבון' })).toBeVisible();
   await page.goto('/');
   await expect(page).toHaveTitle('BeeSafe · המסלול שלי');
@@ -202,9 +203,6 @@ test('stage 4 in Arabic: the server’s unit names Maya, and the end says so wit
   const start = page.getByRole('button', { name: 'الطيران مع QueenB' });
   await untilShown(page, start);
   await start.click();
-  const ready = page.getByRole('dialog', { name: 'جاهزة؟' });
-  await untilShown(page, ready);
-  await ready.getByRole('button', { name: 'لنطِر!' }).click();
   await page.clock.runFor(81_000);
   await expect(page.locator('#hTime')).toHaveText('إلى مايا');
   const friend = await friendSpot(page);
@@ -221,7 +219,8 @@ test('in Arabic the teacher sees the server’s units translated, with the same 
   page,
   request,
 }) => {
-  await newPlayer(page, request, 'teacher');
+  const teacher = await newPlayer(page, request, 'teacher');
+  await teacher.update({ beeChosen: true });
   const { units } = (await (await page.request.get('/api/units?lang=ar')).json()) as {
     units: { unit: { id: string; lang: string; title: string } }[];
   };

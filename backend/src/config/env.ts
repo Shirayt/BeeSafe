@@ -59,6 +59,7 @@ const envSchema = z
     GENERATION_MODEL: z.string().min(1).optional(),
     GENERATION_API_KEY: z.string().min(1).optional(),
     GENERATION_MODERATOR: z.string().trim().min(1).optional(),
+    GENERATION_REASONING_EFFORT: z.string().optional(),
     /* The chat with QueenB (POST /api/queenb/chat). Off until it is ready: while off it answers 503 and the client
        keeps to her ready-made answers. true or false */
     QUEENB_CHAT_ENABLED: z.stringbool().default(false),
@@ -108,6 +109,8 @@ const envSchema = z
   });
 
 export type Config = z.infer<typeof envSchema>;
+/** The name of every setting the server reads: backend/.env.example lists them all (a test checks it) */
+export const SETTING_NAMES: readonly string[] = Object.keys(envSchema.shape);
 export type LogLevel = Config['LOG_LEVEL'];
 
 export class ConfigError extends Error {

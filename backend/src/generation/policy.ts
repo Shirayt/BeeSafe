@@ -28,7 +28,11 @@ const holdsLongNumber = (text: string): boolean =>
 const realEmails = (text: string): string[] =>
   [...text.matchAll(EMAIL)].flatMap((match) => (RESERVED_DOMAIN.test(match[1] ?? '') ? [] : [match[0]]));
 
-const SCRIPTS: Record<GenerationLang, RegExp> = { he: /\p{Script=Hebrew}/gu, ar: /\p{Script=Arabic}/gu };
+const SCRIPTS: Record<GenerationLang, RegExp> = {
+  he: /\p{Script=Hebrew}/gu,
+  ar: /\p{Script=Arabic}/gu,
+  en: /\p{Script=Latin}/gu,
+};
 const LETTERS = /\p{L}/gu;
 /** The texts that must be in the language asked for: where a unit says what it is about */
 const LANGUAGE_PATHS = ['title', 'summary', 's1.brief.text', 's1.lesson', 's4.scenario'] as const;
@@ -84,11 +88,65 @@ export interface Moderator {
 export const textsOf = (unit: UnitV5): { path: string; text: string }[] =>
   [...strings(unit, '')].filter(([path]) => path !== 'lang').map(([path, text]) => ({ path, text }));
 
-export function policyProblems(unit: UnitV5, lang: GenerationLang): GenerationPolicyProblem[] {
+/** Stage 3 fields the template leaves optional for the ready units, but a generated draft must write: without them the
+    game picks a screen by position and a default sender, app or chat name that do not fit the story */
+const STAGE3_NAMES = ['chatName', 'groupName'] as const;
+const STAGE3_MESSAGE_FIELDS = ['from', 'app', 'screen'] as const;
+
+function missingStage3Fields({ s3 }: UnitV5): GenerationPolicyProblem[] {
+  const blank = (value: unknown): boolean => typeof value !== 'string' || !value.trim();
+  const found: GenerationPolicyProblem[] = STAGE3_NAMES.filter((name) => blank(s3[name])).map((name) => ({
+    path: `s3.${name}`,
+    code: 'missing-field',
+  }));
+  for (const [list, messages] of [
+    ['warnings', s3.warnings],
+    ['tricky', s3.tricky ?? []],
+  ] as const)
+    messages.forEach((message, index) => {
+      for (const field of STAGE3_MESSAGE_FIELDS)
+        if (blank(message[field]))
+          found.push({ path: `s3.${list}.${String(index)}.${field}`, code: 'missing-field' });
+    });
+  return found;
+}
+
+/** Stage 3 opens with the story's plea, so only stages 1, 2 and 4 take an opening */
+const OPENING_STAGES = ['s1', 's2', 's4'] as const;
+const GUIDED_STAGES = ['s1', 's2', 's3', 's4'] as const;
+
+/** QueenB's own lines in each stage of a generated unit: an opening (not in stage 3) and at least one hint */
+function missingQueenBLines(unit: UnitV5): GenerationPolicyProblem[] {
   const found: GenerationPolicyProblem[] = [];
+  for (const stage of OPENING_STAGES)
+    if (!unit[stage].opening?.trim()) found.push({ path: `${stage}.opening`, code: 'missing-field' });
+  for (const stage of GUIDED_STAGES)
+    if (!unit[stage].hints?.some((hint) => hint.trim()))
+      found.push({ path: `${stage}.hints`, code: 'missing-field' });
+  return found;
+}
+
+/**
+ * Where QueenB's lines of a stage must be in the language asked for: the opening on its own, since it is a whole sentence,
+ * and the hints as one text, since one short hint may rightly be most of a name such as Instagram
+ */
+function queenBLanguage(unit: UnitV5, lang: GenerationLang): GenerationPolicyProblem[] {
+  const found: GenerationPolicyProblem[] = [];
+  for (const stage of OPENING_STAGES)
+    if (scriptShare(unit[stage].opening ?? '', lang) < MIN_SHARE)
+      found.push({ path: `${stage}.opening`, code: 'wrong-language' });
+  for (const stage of GUIDED_STAGES)
+    if (scriptShare((unit[stage].hints ?? []).join(' '), lang) < MIN_SHARE)
+      found.push({ path: `${stage}.hints`, code: 'wrong-language' });
+  return found;
+}
+
+export function policyProblems(unit: UnitV5, lang: GenerationLang): GenerationPolicyProblem[] {
+  const found: GenerationPolicyProblem[] = [...missingStage3Fields(unit), ...missingQueenBLines(unit)];
   if (unit.lang !== lang) found.push({ path: 'lang', code: 'wrong-language' });
   for (const path of LANGUAGE_PATHS)
     if (scriptShare(textAt(unit, path), lang) < MIN_SHARE) found.push({ path, code: 'wrong-language' });
+  found.push(...queenBLanguage(unit, lang));
   for (const [path, text] of strings(unit, '')) {
     if (path !== 'lang' && LINK.test(text)) found.push({ path, code: 'link' });
     if (holdsLongNumber(text)) found.push({ path, code: 'long-number' });

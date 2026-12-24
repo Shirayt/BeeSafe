@@ -44,8 +44,9 @@ export interface PhoneViewDefaults {
   endTitle: string;
 }
 
-/** The colour of a chat's round picture when the chat has none: lavender, with white letters that pass contrast */
-const CHAT_COLOR = 'var(--pink-strong)';
+/** The tones cycle in the same order in every app that shows a chat or event */
+export const CHAT_TONE_COUNT = 5;
+export const EVENT_TONE_COUNT = 6;
 /** The id of the notebook of the notes that name none */
 const DEFAULT_NOTEBOOK = 'default-notebook';
 
@@ -114,7 +115,7 @@ export function buildPhoneView(
   };
 
   /* ===== Chats ===== */
-  const threads = caseThreads.map((thread) => {
+  const threads = caseThreads.map((thread, index) => {
     const group = thread.kind === 'group';
     const messages = items.filter((item) => item.type === 'message' && item.threadId === thread.id);
     const days: {
@@ -144,7 +145,7 @@ export function buildPhoneView(
       id: thread.id,
       name: thread.name,
       initial: thread.initial ?? firstLetter(thread.name),
-      color: thread.color ?? CHAT_COLOR,
+      tone: (index % CHAT_TONE_COUNT) + 1,
       ...(photo !== undefined && { photo }),
       ...(thread.status !== undefined && { status: thread.status }),
       preview: thread.lastText ?? last?.text ?? '',
@@ -411,11 +412,11 @@ export function buildPhoneView(
         today,
         weekdays: shell.weekdays ?? defaultsOfPhone.weekdays,
         months: shell.months ?? defaultsOfPhone.months,
-        events: events.map((event) => ({
+        events: events.map((event, index) => ({
           date: event.isoDate ?? '',
           title: event.text ?? '',
           ...(event.time !== undefined && { time: event.time }),
-          color: event.color ?? CHAT_COLOR,
+          tone: (index % EVENT_TONE_COUNT) + 1,
         })),
       },
     }),

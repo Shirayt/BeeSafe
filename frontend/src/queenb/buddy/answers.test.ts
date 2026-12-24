@@ -337,3 +337,24 @@ test.each([
   expect(reply.source).not.toBe('none');
   expect(reply.source).not.toBe('safety');
 });
+
+test('a disclosure only the shared dictionary knows gets her red reply even without the server, in every language', () => {
+  for (const message of ['אני רוצה לפגוע במישהו אחר', 'I want to hurt someone'])
+    expect(replyTo(message, context()), message).toMatchObject({
+      text: hebrew.safety.selfHarm.reply,
+      safe: true,
+      immediate: true,
+      calls: ['eran', 'hotline'],
+    });
+  const combined = safetyWordsFrom(arabic, hebrew);
+  expect(
+    replyTo('بدي أأذي حدا', { lines: arabic, words: combined, nextHint: () => undefined }),
+  ).toMatchObject({
+    text: arabic.safety.selfHarm.reply,
+    calls: ['eran', 'hotline'],
+  });
+  expect(replyTo('someone is blackmailing me', context())).toMatchObject({
+    text: hebrew.safety.danger.reply,
+    calls: ['hotline', 'eran'],
+  });
+});

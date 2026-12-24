@@ -3,6 +3,7 @@ import type { i18n as I18n } from 'i18next';
 import { createBrowserRouter, data, redirect, type RouteObject } from 'react-router';
 import { teacherClassesQuery } from '../api/class-assignments.ts';
 import { meQuery } from '../api/me.ts';
+import { sessionQuery } from '../api/session.ts';
 import { scoresQuery, stageStateQuery } from '../api/progress.ts';
 import { unitQuery } from '../api/units.ts';
 import { contentLangOf } from '../i18n/content-lang.ts';
@@ -47,12 +48,32 @@ export function createRoutes(queryClient: QueryClient, i18n: I18n): RouteObject[
     return loadPlayer();
   };
   return [
-    ...['/login', '/account'].map((path) => ({
-      path,
+    {
+      path: '/login',
       ErrorBoundary: RouteErrorPage,
       HydrateFallback: LoadingPage,
       lazy: { Component: async () => (await import('../pages/login/LoginPage.tsx')).LoginPage },
-    })),
+    },
+    {
+      path: '/account',
+      ErrorBoundary: RouteErrorPage,
+      HydrateFallback: LoadingPage,
+      lazy: { Component: async () => (await import('../pages/account/AccountPage.tsx')).AccountPage },
+    },
+    {
+      /* QueenB's welcome, before the first map. Outside RootLayout: it comes before the way to be spoken to is
+         chosen, and her chat bee is not on it */
+      path: '/welcome',
+      ErrorBoundary: RouteErrorPage,
+      HydrateFallback: LoadingPage,
+      loader: async () => {
+        const session = await queryClient.query({ ...sessionQuery(), staleTime: 10_000 }).catch(ignore);
+        // eslint-disable-next-line @typescript-eslint/only-throw-error
+        if (session === null) throw redirect('/login');
+        return loadPlayer();
+      },
+      lazy: { Component: async () => (await import('../pages/welcome/WelcomePage.tsx')).WelcomePage },
+    },
     {
       path: '/',
       Component: RootLayout,
@@ -155,6 +176,21 @@ export function createRoutes(queryClient: QueryClient, i18n: I18n): RouteObject[
               lazy: {
                 Component: async () =>
                   (await import('../pages/teacher/units/TeacherUnitsPage.tsx')).TeacherUnitsPage,
+              },
+            },
+            {
+              path: 'teacher/classes/:classId/lessons/new',
+              loader: loadClasses,
+              lazy: {
+                Component: async () =>
+                  (await import('../pages/teacher/lessons/NewLessonPage.tsx')).NewLessonPage,
+              },
+            },
+            {
+              path: 'teacher/classes/:classId/lessons/:lessonId',
+              loader: loadClasses,
+              lazy: {
+                Component: async () => (await import('../pages/teacher/lessons/LessonPage.tsx')).LessonPage,
               },
             },
             {

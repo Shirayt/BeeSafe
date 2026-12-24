@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useUpdateMe } from '../../api/me.ts';
+import { MapCombsIcon } from '../../components/icons.tsx';
 import { StudentHeader } from '../../components/StudentHeader.tsx';
 import { useToast } from '../../components/toast-context.ts';
 import { useContent } from '../../content/content.ts';
@@ -23,7 +24,7 @@ import { PANEL_ID, tabId } from './tab-ids.ts';
 const SHEETS = [...STUDENT_PAGE, closet, closetExtra];
 
 const LockIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="#FFD95A" strokeWidth="2.6">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
     <rect x="5" y="11" width="14" height="10" rx="2" />
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </svg>
@@ -49,7 +50,7 @@ interface Mirror {
   pops: number;
 }
 
-/** /closet: dressing QueenB. Items open with XP, certificates and the streak; a locked one says what opens it */
+/** /closet: dressing QueenB, inside her house: a dressing corner with a mirror and a rug, and a wooden wardrobe. Items open with XP, certificates and the streak; a locked one says what opens it */
 export function ClosetPage() {
   const { t } = useTranslation();
   usePageStyles(SHEETS);
@@ -113,15 +114,20 @@ export function ClosetPage() {
     <>
       <title>{t('closet.pageTitle')}</title>
       <StudentHeader />
-      <main className="wrap">
+      <main className="wrap wardrobe-room">
         <div className="ch">
           <section className="box stagec" aria-label="QueenB">
             <h1>{t('common.closet')}</h1>
             <div className="say" id="say" aria-live="polite">
               {mirror.say}
             </div>
-            <div className="mir" id="mir">
-              <QueenB key={mirror.pops} look={look} expression={mirror.expression} pop={mirror.pops > 0} />
+            {/* The dressing corner: she stands on her rug before a mirror framed in wood */}
+            <div className="corner">
+              <span className="mirror" aria-hidden="true" />
+              <span className="rug" aria-hidden="true" />
+              <div className="mir" id="mir">
+                <QueenB key={mirror.pops} look={look} expression={mirror.expression} pop={mirror.pops > 0} />
+              </div>
             </div>
             <div className="xpline" id="xpl">
               <span dir="ltr">{t('common.xp', { xp: stats.xp })}</span>
@@ -152,6 +158,7 @@ export function ClosetPage() {
             </div>
             <div className="acts">
               <Link className="btn" to="/">
+                <MapCombsIcon />
                 {t('closet.backToPath')}
               </Link>
               <button type="button" className="btn alt" id="rnd" onClick={surprise}>
@@ -173,37 +180,39 @@ export function ClosetPage() {
           </section>
           <section>
             <ClosetTabs selected={slot} onSelect={setSlot} stats={stats} allOpen={allOpen} />
-            <div className="box panel" role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(slot)}>
+            <div className="box panel wardrobe" role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(slot)}>
               <div className="grid">
                 {CLOSET_ITEMS[slot].map((item: ClosetItem) => {
                   const open = unlocked(item);
                   return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={open ? 'cell' : 'cell lock'}
-                      aria-pressed={look[slot] === item.id}
-                      onClick={(event) => {
-                        wear(item, event);
-                      }}
-                    >
-                      {open && item.unlock && <span className="nw">{t('closet.item.special')}</span>}
-                      <span className={crop ? 'pv crop' : 'pv'}>
-                        <QueenB look={{ ...look, [slot]: item.id }} still crop={crop} decorative />
-                      </span>
-                      {!open && (
-                        <span className="lk">
-                          <LockIcon />
+                    /* Its place on the shelf: the shelf is drawn here, so it stays still when a locked item shakes */
+                    <div key={item.id} className="spot">
+                      <button
+                        type="button"
+                        className={open ? 'cell' : 'cell lock'}
+                        aria-pressed={look[slot] === item.id}
+                        onClick={(event) => {
+                          wear(item, event);
+                        }}
+                      >
+                        {open && item.unlock && <span className="nw">{t('closet.item.special')}</span>}
+                        <span className={crop ? 'pv crop' : 'pv'}>
+                          <QueenB look={{ ...look, [slot]: item.id }} still crop={crop} decorative />
                         </span>
-                      )}
-                      {t(itemNameKey(slot, item.id))}
-                      {!open && (
-                        <>
-                          <small>{unlockText(item)}</small>
-                          <span className="visually-hidden">{t('closet.item.locked')}</span>
-                        </>
-                      )}
-                    </button>
+                        {!open && (
+                          <span className="lk">
+                            <LockIcon />
+                          </span>
+                        )}
+                        {t(itemNameKey(slot, item.id))}
+                        {!open && (
+                          <>
+                            <small>{unlockText(item)}</small>
+                            <span className="visually-hidden">{t('closet.item.locked')}</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   );
                 })}
               </div>

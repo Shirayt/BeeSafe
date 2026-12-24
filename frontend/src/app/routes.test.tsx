@@ -17,11 +17,12 @@ test('/ is the map, with its title and its styles', async () => {
   mockStudentApi({ player: { beeChosen: true } });
   renderApp('/');
   await titleIs('BeeSafe · המסלול שלי');
-  /* base, student and theme, then the map's own two (QueenB's bee brings hers when she has loaded) */
+  /* base, student and theme, then the sky, its colours and the map's own (QueenB's bee brings hers when she has
+     loaded) */
   const sheets = [...document.head.querySelectorAll('style[data-page-style]')].filter(
     (style) => !style.textContent.includes('.bdp-h'),
   );
-  expect(sheets).toHaveLength(5);
+  expect(sheets).toHaveLength(6);
 });
 
 test('the closet and each teacher page have their route', async () => {

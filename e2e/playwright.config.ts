@@ -42,6 +42,7 @@ export default defineConfig({
       CLIENT_ORIGIN: CLIENT_URL,
       CLIENT_DIR: '../frontend/dist',
       LOG_LEVEL: 'warn',
+      GENERATION_PROVIDER: 'mock',
       BEESAFE_E2E: '1',
     },
     timeout: 180_000,

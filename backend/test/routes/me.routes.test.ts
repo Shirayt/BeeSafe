@@ -15,6 +15,8 @@ test('all serialized profile responses omit server-only fields even if a service
     lastVisit: null,
     beeLook: {},
     beeChosen: false,
+    beeName: null,
+    welcomeStep: null,
     allBeeItemsOpen: false,
     allStagesOpen: false,
     closetSeen: 0,
@@ -199,6 +201,23 @@ test('PATCH /api/me takes the merge patch media type as well as plain JSON', asy
     .send(JSON.stringify({ beeChosen: true }))
     .expect(200);
   expect(response.body).toMatchObject({ player: { beeChosen: true } });
+});
+
+test('PATCH /api/me saves the bee’s name trimmed, and refuses a name that is empty, too long or a way to reach someone', async () => {
+  const { app, meCookie } = await testApp({ now });
+  const patch = (body: unknown) =>
+    request(app)
+      .patch('/api/me')
+      .set('Cookie', meCookie)
+      .set('Origin', CLIENT_ORIGIN)
+      .send(body as object);
+  const response = await patch({ beeName: '  זוזו  ', welcomeStep: 'start' }).expect(200);
+  expect(response.body).toMatchObject({ player: { beeName: 'זוזו', welcomeStep: 'start' } });
+  for (const beeName of ['   ', 'א'.repeat(21), 'www.example.com', '0501234567', 'a\u0007b'])
+    await patch({ beeName }).expect(400);
+  await patch({ welcomeStep: 'address' }).expect(400);
+  const back = await patch({ beeName: null }).expect(200);
+  expect(back.body).toMatchObject({ player: { beeName: null } });
 });
 
 test('an ID in a path is taken as it is, not trimmed', async () => {

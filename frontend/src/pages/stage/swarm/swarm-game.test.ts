@@ -3,14 +3,17 @@ import type { Squad } from '../../../content/types.ts';
 import {
   bloomsOpen,
   collectXp,
+  HONEY_POP_SECONDS,
   HONEY_RANGE,
+  HONEY_SLIDE_SECONDS,
   jarsFor,
-  LEVELS,
   resultOf,
+  RULES,
   SwarmGame,
   TOP,
   type Bubble,
   type DealtAction,
+  type GameRules,
   type SwarmEvent,
 } from './swarm-game.ts';
 
@@ -25,19 +28,24 @@ const SQUAD: Squad = {
 
 interface GameOptions {
   random?: () => number;
-  level?: keyof typeof LEVELS;
   reducedMotion?: boolean;
+  /** Changes to the game's rules */
+  rules?: Partial<GameRules>;
 }
 
 /** A game on a 1000 × 700 arena; each letter 8 px wide; chance from `random` */
-function newGame({ random = () => 0.42, level = 'easy', reducedMotion = false }: GameOptions = {}) {
+function newGame({ random = () => 0.42, reducedMotion = false, rules }: GameOptions = {}) {
   const events: SwarmEvent[] = [];
-  const game = new SwarmGame(SQUAD, LEVELS[level], {
-    random,
-    measure: (text) => text.length * 8,
-    reducedMotion: () => reducedMotion,
-    onEvent: (event) => events.push(event),
-  });
+  const game = new SwarmGame(
+    SQUAD,
+    { ...RULES, ...rules },
+    {
+      random,
+      measure: (text) => text.length * 8,
+      reducedMotion: () => reducedMotion,
+      onEvent: (event) => events.push(event),
+    },
+  );
   game.resize(1000, 700);
   return { game, events, types: () => events.map((event) => event.type) };
 }
@@ -69,9 +77,8 @@ const helpful = (i: number): DealtAction => ({ ...action(SQUAD.helpful[i]?.text 
 const harmful = (i: number): DealtAction => ({ ...action(SQUAD.harmful[i]?.text ?? ''), i });
 
 describe('the start', () => {
-  test('the levels: the challenging one is shorter and faster, with more harmful bubbles that go sooner', () => {
-    expect(LEVELS.easy).toMatchObject({ seconds: 80, harmfulShare: 0.25, life: 22, drift: 14 });
-    expect(LEVELS.hard).toMatchObject({ seconds: 60, harmfulShare: 0.4, life: 10, drift: 28 });
+  test('the rules: 80 seconds of slow bubbles, one in four harmful', () => {
+    expect(RULES).toMatchObject({ seconds: 80, harmfulShare: 0.25, life: 22, drift: 14 });
   });
 
   test('QueenB starts on the right of the arena, and nothing moves before "fly!"', () => {
@@ -130,10 +137,84 @@ describe('the bubbles', () => {
     game.go();
     game.deck = [];
     const bubble = bubbleAt(game, 100, 100, true, helpful(0));
-    bubble.age = LEVELS.easy.life - 0.01;
+    bubble.age = RULES.life - 0.01;
     play(game, 0.1);
     expect(bubble).toMatchObject({ st: 'pop', fade: true });
     expect(game.deck).toEqual([helpful(0)]);
+  });
+});
+
+describe('the harmful actions', () => {
+  /** Only harmful bubbles, which come and go quickly */
+  const ONLY_HARMFUL: Partial<GameRules> = { harmfulShare: 1, gap: 0.2, life: 1.5 };
+  const COUNT = SQUAD.harmful.length;
+  const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1);
+
+  /** Chance that is the same on every run (a linear congruential generator) */
+  function seeded(seed: number) {
+    let state = seed;
+    return () => {
+      state = (state * 1664525 + 1013904223) % 2 ** 32;
+      return state / 2 ** 32;
+    };
+  }
+  /** The harmful actions in the order they appear in a game of `seconds` */
+  function dealt(seed: number, seconds = 20) {
+    const { game } = newGame({ random: seeded(seed), rules: ONLY_HARMFUL });
+    game.go();
+    const seen = new Set<Bubble>();
+    let twice = false;
+    for (let t = 0; t < seconds; t += FRAME) {
+      game.step(FRAME);
+      for (const bubble of game.bubbles) seen.add(bubble);
+      const shown = game.bubbles.map((bubble) => bubble.item.i);
+      twice ||= new Set(shown).size < shown.length;
+    }
+    return { order: [...seen].map((bubble) => bubble.item.i), twice };
+  }
+
+  test.each(SEEDS)('all appear once before any comes again (chance %i)', (seed) => {
+    const { order } = dealt(seed);
+    expect(order.length).toBeGreaterThan(COUNT);
+    expect(new Set(order.slice(0, COUNT)).size).toBe(COUNT);
+  });
+
+  test.each(SEEDS)('none comes twice in a row, or twice on the screen (chance %i)', (seed) => {
+    const { order, twice } = dealt(seed);
+    expect(order.filter((i, at) => i === order[at - 1])).toEqual([]);
+    expect(twice).toBe(false);
+  });
+
+  test('one with no free spot goes to the back of its deck, and does not hold up the others', () => {
+    const { game } = newGame({ rules: ONLY_HARMFUL });
+    game.go();
+    const wall = bubbleAt(game, 500, 350, true, helpful(0));
+    Object.assign(wall, { w: 5000, h: 5000, age: 0 });
+    game.harmfulDeck = [0, 1, 2, 3].map(harmful);
+    play(game, 0.45);
+    expect(game.bubbles).toEqual([wall]);
+    expect(game.harmfulDeck).toEqual([1, 2, 3, 0].map(harmful));
+  });
+
+  test('one still fading is not dealt again yet', () => {
+    const { game } = newGame({ rules: ONLY_HARMFUL });
+    game.go();
+    Object.assign(bubbleAt(game, 100, 100, false, harmful(0)), { st: 'pop', honey: true });
+    game.harmfulDeck = [harmful(0), harmful(1)];
+    play(game, 0.45);
+    expect(game.bubbles.map((bubble) => bubble.item.i)).toEqual([0, 1]);
+    expect(game.harmfulDeck).toEqual([harmful(0)]);
+  });
+
+  test('when only those on the screen are left in the deck, the next round joins it', () => {
+    const { game } = newGame({ rules: { ...ONLY_HARMFUL, life: 20 } });
+    game.go();
+    bubbleAt(game, 100, 100, false, harmful(0));
+    game.harmfulDeck = [harmful(0)];
+    play(game, 0.45);
+    expect(game.bubbles).toHaveLength(2);
+    expect(game.bubbles[1]?.item.i).not.toBe(0);
+    expect(game.harmfulDeck[0]).toEqual(harmful(0));
   });
 });
 
@@ -195,6 +276,20 @@ describe('the honey', () => {
     expect(events).toContainEqual({ type: 'honeyLanded', action: harmful(0), right: true });
   });
 
+  test('its splash is only for show: from the hit, QueenB passes through the statement, and it goes at the end', () => {
+    const { game, events } = newGame({ reducedMotion: true });
+    game.go();
+    const bubble = bubbleAt(game, game.q.x - 120, game.q.y, false, harmful(0));
+    game.shootHoney();
+    bubble.x = game.q.x;
+    play(game, HONEY_POP_SECONDS - 0.1);
+    expect(game.bubbles).toContain(bubble);
+    expect(events.filter((event) => event.type === 'touchedHarmful')).toEqual([]);
+    expect(game.avoid).toEqual([]);
+    play(game, 0.2);
+    expect(game.bubbles).not.toContain(bubble);
+  });
+
   test('on a helpful bubble it says that it helps, and the bubble stays', () => {
     const { game, events } = newGame({ reducedMotion: true });
     game.go();
@@ -203,6 +298,22 @@ describe('the honey', () => {
     /* With less motion it does not fly: it counts at once */
     expect(events).toEqual([{ type: 'honeyLanded', action: helpful(0), right: false }]);
     expect(bubble.st).toBe('live');
+  });
+
+  test('it slides off a helpful bubble, which can be collected all along', () => {
+    const { game, types } = newGame({ reducedMotion: true });
+    game.go();
+    const bubble = bubbleAt(game, game.q.x - 120, game.q.y, true, helpful(0));
+    game.shootHoney();
+    expect(bubble.slide).toBe(0);
+    play(game, HONEY_SLIDE_SECONDS / 2);
+    expect(bubble.slide).toBeGreaterThan(0);
+    play(game, HONEY_SLIDE_SECONDS);
+    expect(bubble.slide).toBeUndefined();
+    game.shootHoney();
+    bubble.x = game.q.x;
+    play(game, FRAME);
+    expect(types()).toContain('collected');
   });
 
   test('one shot at a time: the next waits .4 seconds', () => {
@@ -244,9 +355,9 @@ describe('pause', () => {
 
 describe('the friend', () => {
   test('appears when the time is over: the bubbles fade and the HUD changes', () => {
-    const { game, types } = newGame({ level: 'hard', random: () => 0.99 });
+    const { game, types } = newGame({ random: () => 0.99 });
     game.go();
-    play(game, LEVELS.hard.seconds + 0.1);
+    play(game, RULES.seconds + 0.1);
     expect(game.phase).toBe('friend');
     expect(types()).toContain('friendAppears');
     expect(game.bubbles.every((b) => b.st === 'pop')).toBe(true);
