@@ -1,0 +1,2121 @@
+/* העיצוב של המצגת. הצבעים והפונטים הם של האפליקציה (frontend/src/styles/theme.css), במצב בהיר. */
+@font-face {
+  font-family: Fredoka;
+  font-weight: 500;
+  src: url(assets/fonts/fredoka-hebrew-500.woff2) format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: Fredoka;
+  font-weight: 500;
+  src: url(assets/fonts/fredoka-latin-500.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Fredoka;
+  font-weight: 600;
+  src: url(assets/fonts/fredoka-hebrew-600.woff2) format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: Fredoka;
+  font-weight: 600;
+  src: url(assets/fonts/fredoka-latin-600.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Fredoka;
+  font-weight: 700;
+  src: url(assets/fonts/fredoka-hebrew-700.woff2) format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: Fredoka;
+  font-weight: 700;
+  src: url(assets/fonts/fredoka-latin-700.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Rubik;
+  font-weight: 400;
+  src: url(assets/fonts/rubik-hebrew-400.woff2) format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: Rubik;
+  font-weight: 500;
+  src: url(assets/fonts/rubik-hebrew-500.woff2) format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: Rubik;
+  font-weight: 700;
+  src: url(assets/fonts/rubik-hebrew-700.woff2) format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: Rubik;
+  font-weight: 300 900;
+  src: url(assets/fonts/rubik-latin-variable.woff2) format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --ink: #2d2545;
+  --soft: #5f5a78;
+  --card: #fff;
+  --cream: #fffdf6;
+  --warm: #fff7e3;
+  --honey: #ffd95a;
+  --honey-deep: #e2a224;
+  --honey-ink: #6b4a0c;
+  --honey-soft: #fff1c4;
+  --honey-line: #f0d48a;
+  --rich: #f5b83d;
+  --straw: #ffe08a;
+  --wood: #c08039;
+  --wood-dark: #8a5526;
+  --sky-top: #ddf1fc;
+  --sky-bottom: #f4fbff;
+  --sky-fill: #b8e0fa;
+  --sky-line: #a9d4ef;
+  --sky-strong: #1d6f9e;
+  --teal: #1c8379;
+  --mint: #3fc0b2;
+  --lavender: #7354d1;
+  --ok: #1b6a44;
+  --ok-bg: #e6f6ee;
+  --no: #c93a2e;
+  --no-bg: #ffe9e4;
+  --shadow: 0 4px 8px rgba(70, 50, 10, 0.06), 0 26px 50px -24px rgba(40, 70, 110, 0.35);
+  --spring: cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  block-size: 100%;
+}
+body {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: Rubik, sans-serif;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+body.idle {
+  cursor: none;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+h1,
+h2,
+h3,
+b {
+  font-family: Fredoka, Rubik, sans-serif;
+  font-weight: 700;
+}
+svg {
+  display: block;
+  overflow: visible;
+}
+
+/* ---- השמיים: העננים זזים קצת בכל מעבר שקף ---- */
+.sky {
+  position: fixed;
+  inset: 0;
+  transform: translateX(calc(var(--at, 0) * 1.4vw));
+  transition: transform 1.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.cloud {
+  fill: #fff;
+}
+.sky .cloud {
+  position: absolute;
+  opacity: 0.8;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.sky .c1 {
+  left: 3%;
+  top: 8%;
+  width: 15vw;
+}
+.sky .c2 {
+  left: 72%;
+  top: 4%;
+  width: 11vw;
+  animation-duration: 34s;
+}
+.sky .c3 {
+  left: 38%;
+  top: 34%;
+  width: 9vw;
+  animation-duration: 40s;
+}
+.sky .c4 {
+  left: 82%;
+  top: 58%;
+  width: 16vw;
+  animation-duration: 30s;
+}
+.sky .c5 {
+  left: -6%;
+  top: 66%;
+  width: 18vw;
+  animation-duration: 36s;
+}
+.sky .c6 {
+  left: 48%;
+  top: 84%;
+  width: 13vw;
+  animation-duration: 32s;
+}
+@keyframes drift {
+  to {
+    transform: translateX(3vw);
+  }
+}
+
+/* ---- הבמה: תמיד 1920 על 1080, מוקטנת או מוגדלת למסך ---- */
+#stage {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: 70px 90px 110px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(70px) scale(0.98);
+  transition:
+    opacity 0.35s,
+    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s 0.35s;
+}
+.slide.gone {
+  transform: translateY(-70px) scale(0.98);
+}
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.12s, 0.12s, 0s;
+}
+.slide > * {
+  position: absolute;
+}
+.slide h2 {
+  inset-inline: 90px;
+  top: 66px;
+  font-size: 84px;
+  line-height: 1.1;
+}
+.active .rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 110ms + 150ms);
+}
+.active .pop {
+  animation: pop 0.6s var(--spring) both;
+  animation-delay: calc(var(--i) * 110ms + 150ms);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-8deg);
+  }
+}
+
+.punch {
+  font:
+    700 50px/1.2 Fredoka,
+    sans-serif;
+  color: var(--honey-ink);
+  background: var(--honey);
+  border-radius: 99px;
+  padding: 20px 52px 24px;
+  box-shadow: 0 7px 0 var(--honey-deep);
+  inline-size: max-content;
+}
+.tagline {
+  font-size: 58px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.ticks {
+  display: grid;
+  gap: 26px;
+  font-size: 42px;
+  font-weight: 500;
+}
+.ticks li {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.ticks li::before {
+  content: '';
+  flex: none;
+  inline-size: 36px;
+  block-size: 40px;
+  background: var(--rich);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.shot {
+  overflow: hidden;
+  border: 10px solid #fff;
+  border-radius: 40px;
+  box-shadow: var(--shadow);
+  background: #fff;
+}
+.shot img {
+  display: block;
+  inline-size: 100%;
+}
+
+/* ---- תאי דבש ---- */
+.hex {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: var(--honey);
+  stroke: var(--honey-deep);
+  stroke-width: 5;
+  transition: fill 0.4s;
+}
+.icon {
+  fill: rgba(255, 255, 255, 0.45);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  inline-size: 72px;
+}
+.cell {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  inline-size: 230px;
+  block-size: 260px;
+  text-align: center;
+}
+.cell > :not(.hex) {
+  position: relative;
+}
+.cell b {
+  font-size: 40px;
+  line-height: 1.1;
+}
+.cell.fed .hex {
+  fill: var(--rich);
+}
+
+/* ---- QueenB (frontend/src/queenb/queenb.css) ---- */
+.qb {
+  inline-size: 100%;
+}
+.qb.live .qb-all {
+  animation: float 2.6s ease-in-out infinite;
+}
+.qb.live .qb-wl {
+  animation: wing-l 0.28s ease-in-out infinite alternate;
+  transform-origin: 72px 96px;
+}
+.qb.live .qb-wr {
+  animation: wing-r 0.28s ease-in-out infinite alternate;
+  transform-origin: 128px 96px;
+}
+.qb .qb-eyes {
+  transform-origin: 100px 112px;
+}
+.qb.live .qb-eyes {
+  animation: blink 4.2s infinite;
+}
+.qb.asleep .qb-eyes {
+  transform: scaleY(0.12);
+}
+.qb.hop {
+  animation: bee-hop 0.7s;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes wing-l {
+  to {
+    transform: rotate(-14deg);
+  }
+}
+@keyframes wing-r {
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes bee-hop {
+  40% {
+    transform: translateY(-18%) rotate(10deg);
+  }
+  70% {
+    transform: translateY(3%) rotate(-4deg);
+  }
+}
+
+/* ---- טיפת הדבש ---- */
+.mover {
+  left: 0;
+  top: 0;
+  inline-size: 0;
+  block-size: 0;
+  opacity: 0;
+  z-index: 5;
+}
+.drop {
+  position: absolute;
+  left: -32px;
+  top: -46px;
+  inline-size: 64px;
+  filter: drop-shadow(0 6px 6px rgba(120, 85, 10, 0.35));
+}
+.drop-body {
+  fill: var(--rich);
+  stroke: #b87a0e;
+  stroke-width: 2.5;
+}
+.drop-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.drop circle {
+  fill: var(--ink);
+}
+.drop-smile {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.mover.bad .drop-body {
+  fill: #ff9d86;
+  stroke: var(--no);
+}
+.mover.bad .drop-smile {
+  transform: translateY(75px) scaleY(-1);
+}
+
+/* ---- הכוורת ---- */
+.hive {
+  inline-size: 100%;
+}
+.hive-ground {
+  fill: rgba(120, 85, 10, 0.24);
+}
+.hive-rings rect {
+  fill: var(--honey);
+  stroke: var(--honey-deep);
+  stroke-width: 2;
+}
+.hive-rings rect:nth-child(even) {
+  fill: var(--straw);
+}
+.hive-honey {
+  fill: var(--rich);
+  stroke: var(--honey-deep);
+  stroke-width: 1.5;
+}
+.hive-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.hive-frame {
+  fill: var(--wood-dark);
+}
+.hive-inside {
+  fill: #5a3d0a;
+}
+.hive-lamp {
+  fill: var(--honey);
+  opacity: 0.55;
+}
+.hive-wood {
+  fill: var(--wood);
+  stroke: var(--wood-dark);
+  stroke-width: 1.5;
+}
+.hive-grain {
+  stroke: var(--wood-dark);
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+.hive-knob {
+  fill: var(--honey);
+}
+.drip-honey {
+  fill: var(--honey);
+  stroke: var(--honey-deep);
+  stroke-width: 1.5;
+}
+.drip-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* ---- 1 פתיחה ---- */
+.open-hive {
+  left: 110px;
+  top: 215px;
+  inline-size: 660px;
+}
+.open-hive .hive {
+  position: relative;
+  z-index: 1;
+}
+.open-cloud {
+  position: absolute;
+  left: -90px;
+  right: -90px;
+  top: 470px;
+}
+.active .hive-door {
+  animation: door 0.9s 1.2s cubic-bezier(0.3, 0, 0.2, 1) both;
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+}
+@keyframes door {
+  to {
+    transform: scaleX(0.16);
+  }
+}
+.open-bee {
+  left: 600px;
+  top: 150px;
+  inline-size: 270px;
+}
+.active .open-bee {
+  animation: bee-out 1.8s 1.7s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+@keyframes bee-out {
+  from {
+    opacity: 0;
+    transform: translate(-300px, 480px) scale(0.2);
+  }
+  30% {
+    opacity: 1;
+  }
+  65% {
+    transform: translate(60px, 60px) scale(0.9) rotate(12deg);
+  }
+}
+.open-text {
+  inset-inline-start: 90px;
+  top: 165px;
+  inline-size: 930px;
+}
+.event {
+  font-size: 38px;
+  font-weight: 500;
+  color: var(--sky-strong);
+}
+.open-text h1 {
+  font-size: 210px;
+  line-height: 1.05;
+  text-align: right;
+}
+[dir='ltr'] .open-text h1 {
+  text-align: left;
+}
+.team {
+  display: flex;
+  gap: 14px;
+  margin-block-start: 84px;
+}
+.team li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 172px;
+  block-size: 194px;
+}
+.team li:nth-child(even) {
+  margin-block-start: 50px;
+}
+.team span {
+  position: relative;
+  font:
+    700 46px Fredoka,
+    sans-serif;
+}
+
+/* ---- 2 הבעיה ---- */
+.col-main {
+  inset-inline-start: 90px;
+  top: 66px;
+  inline-size: 1130px;
+}
+.col-main h2 {
+  position: static;
+}
+.phone {
+  left: 110px;
+  top: 90px;
+  inline-size: 500px;
+  block-size: 890px;
+  border: 16px solid #1d1b24;
+  border-radius: 74px;
+  background: #f6f3ff;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.phone-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 34px 32px 22px;
+  background: #fff;
+  font-size: 34px;
+}
+.phone-top i {
+  display: grid;
+  place-items: center;
+  inline-size: 62px;
+  block-size: 62px;
+  border-radius: 50%;
+  background: var(--honey);
+  font: 700 34px Fredoka;
+}
+.phone-chat {
+  display: grid;
+  gap: 26px;
+  padding: 40px 28px;
+  justify-items: start;
+}
+.msg {
+  max-inline-size: 390px;
+  padding: 20px 28px;
+  border-radius: 32px 8px 32px 32px;
+  background: #fff;
+  font-size: 37px;
+  font-weight: 500;
+  line-height: 1.25;
+  box-shadow: 0 3px 8px rgba(45, 37, 69, 0.08);
+}
+.active .msg {
+  animation: pop 0.5s var(--spring) both;
+  animation-delay: calc(var(--i) * 110ms + 150ms);
+  transform-origin: 100% 0;
+}
+.msg.flag {
+  background: var(--no-bg);
+  outline: 4px solid var(--no);
+}
+.active .msg.flag {
+  animation:
+    pop 0.5s var(--spring) both,
+    buzz 0.5s both;
+  animation-delay: calc(var(--i) * 110ms + 150ms), calc(var(--i) * 110ms + 700ms);
+}
+@keyframes buzz {
+  20%,
+  60% {
+    translate: 9px 0;
+  }
+  40%,
+  80% {
+    translate: -9px 0;
+  }
+}
+.phone figcaption {
+  position: absolute;
+  inset-inline: 20px;
+  bottom: 34px;
+  text-align: center;
+  font-size: 26px;
+  color: var(--soft);
+}
+
+/* ---- 3 הפתרון ---- */
+.trail {
+  position: relative;
+  display: flex;
+  gap: 22px;
+  margin-block: 130px 80px;
+}
+.trail .cell:nth-child(even) {
+  margin-block-start: 60px;
+}
+.trail-bee {
+  position: absolute;
+  left: 88%;
+  top: 0;
+  inline-size: 120px;
+  transform: translate(-50%, -88%);
+  transition:
+    left 0.7s ease-in-out,
+    top 0.7s ease-in-out;
+}
+.map-shot {
+  left: 120px;
+  top: 70px;
+  inline-size: 520px;
+  block-size: auto;
+  rotate: -2deg;
+}
+
+/* ---- 4 המשחקים ---- */
+.games {
+  inset-inline: 90px;
+  top: 235px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+}
+.game {
+  position: relative;
+  text-align: center;
+  background: var(--cream);
+  border: 3px solid var(--honey-line);
+  border-radius: 40px;
+  box-shadow: var(--shadow);
+  padding-block-end: 40px;
+}
+.game img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 37px 37px 0 0;
+}
+.game-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 120px;
+  block-size: 136px;
+  margin: -72px auto 14px;
+}
+.game-icon .icon {
+  position: relative;
+  inline-size: 58px;
+}
+.active .game-icon .icon {
+  animation: wiggle 3.6s 2.5s infinite;
+}
+.game:nth-child(2) .icon {
+  animation-delay: 3.4s !important;
+}
+.game:nth-child(3) .icon {
+  animation-delay: 4.3s !important;
+}
+.game:nth-child(4) .icon {
+  animation-delay: 5.2s !important;
+}
+@keyframes wiggle {
+  0%,
+  20%,
+  100% {
+    transform: none;
+  }
+  5% {
+    transform: rotate(-12deg) scale(1.12);
+  }
+  12% {
+    transform: rotate(10deg) scale(1.12);
+  }
+}
+.game h3 {
+  font-size: 50px;
+}
+.game p {
+  font-size: 38px;
+  margin-block: 8px 26px;
+  color: var(--soft);
+}
+.tech,
+.techs span {
+  display: inline-block;
+  padding: 8px 28px 10px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font:
+    600 34px Fredoka,
+    sans-serif;
+}
+
+/* ---- 8 אבטחה ---- */
+.vault {
+  inset-inline: 90px;
+  top: 225px;
+  block-size: 560px;
+}
+.vault > * {
+  position: absolute;
+}
+.vault-core {
+  left: 50%;
+  top: 40px;
+  inline-size: 400px;
+  block-size: 450px;
+  margin-left: -200px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  text-align: center;
+}
+.vault-core > :not(.hex) {
+  position: relative;
+}
+.vault-core b {
+  font-size: 50px;
+  line-height: 1.15;
+  inline-size: 300px;
+}
+.vault-core .icon {
+  inline-size: 110px;
+}
+.active .vault-core .hex {
+  animation: glow 2.8s ease-in-out infinite;
+}
+@keyframes glow {
+  50% {
+    filter: drop-shadow(0 0 34px rgba(255, 196, 46, 0.9));
+  }
+}
+.guard {
+  inline-size: 630px;
+  block-size: 220px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding-inline: 34px;
+  border-radius: 40px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.guard-0,
+.guard-1 {
+  right: 0;
+}
+.guard-2,
+.guard-3 {
+  left: 0;
+}
+.guard-0,
+.guard-2 {
+  top: 20px;
+}
+.guard-1,
+.guard-3 {
+  top: 290px;
+}
+.guard-icon {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 118px;
+  block-size: 134px;
+}
+.guard-icon .icon {
+  position: relative;
+  inline-size: 62px;
+}
+.guard b {
+  display: block;
+  font-size: 44px;
+  line-height: 1.15;
+}
+.guard span {
+  font-size: 36px;
+  color: var(--soft);
+}
+.sleep {
+  left: 50%;
+  bottom: 128px;
+  translate: -50% 0;
+  inline-size: max-content;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 20px 56px 20px 60px;
+  border-radius: 99px;
+  background: #efeaff;
+  color: var(--ink);
+  font:
+    600 44px Fredoka,
+    sans-serif;
+}
+.sleep-bee {
+  inline-size: 92px;
+  margin-block: -30px -14px;
+}
+
+/* ---- 10 צעדים להמשך ---- */
+.ahead {
+  inset-inline: 90px;
+  top: 290px;
+  block-size: 620px;
+  direction: ltr;
+}
+.ahead > * {
+  position: absolute;
+}
+.ahead > svg:first-child {
+  inset: 0;
+  inline-size: 100%;
+}
+.ahead > svg path {
+  fill: none;
+  stroke: var(--honey-deep);
+  stroke-width: 8;
+  stroke-dasharray: 4 26;
+  stroke-linecap: round;
+  animation: march 1.6s linear infinite;
+}
+@keyframes march {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+.ahead .cell {
+  inline-size: 330px;
+  block-size: 372px;
+  gap: 8px;
+  direction: rtl;
+}
+.ahead .cell b {
+  font-size: 46px;
+  inline-size: 270px;
+}
+.ahead .cell span {
+  font-size: 32px;
+  inline-size: 250px;
+  line-height: 1.15;
+}
+.ahead-0 {
+  left: 1410px;
+  top: 215px;
+}
+.ahead-1 {
+  left: 1060px;
+  top: 60px;
+}
+.ahead-2 {
+  left: 710px;
+  top: 215px;
+}
+.ahead-3 {
+  left: 360px;
+  top: 60px;
+}
+.ahead-4 {
+  left: 10px;
+  top: 215px;
+}
+.ahead-1 .hex,
+.ahead-3 .hex {
+  fill: var(--straw);
+}
+.ahead-4 .hex {
+  fill: var(--rich);
+}
+.ahead-bee {
+  left: 40px;
+  top: -40px;
+  inline-size: 210px;
+}
+
+/* ---- 11 הסרטון ---- */
+.s-video h2 {
+  top: 40px;
+  font-size: 60px;
+  text-align: center;
+}
+.screen {
+  left: 50%;
+  top: 130px;
+  inline-size: 1456px;
+  block-size: 834px;
+  margin-left: -728px;
+  border: 8px solid var(--wood);
+  outline: 6px solid var(--wood-dark);
+  border-radius: 44px;
+  overflow: hidden;
+  background: #2a2148;
+  box-shadow: var(--shadow);
+}
+.screen video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+.screen-empty {
+  block-size: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  color: var(--ink);
+  font-size: 34px;
+  background: linear-gradient(var(--sky-fill), var(--sky-bottom));
+}
+.screen-empty b {
+  font-size: 68px;
+}
+.screen-empty span {
+  opacity: 0.7;
+}
+.screen-bee {
+  inline-size: 280px;
+}
+
+/* ---- התקדמות ---- */
+#progress {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  translate: -50% 0;
+  display: flex;
+  gap: 8px;
+  transition: opacity 0.4s;
+}
+#progress.hidden {
+  opacity: 0;
+}
+#progress .hex {
+  position: static;
+  inline-size: 26px;
+  block-size: 29px;
+  fill: #fff;
+  stroke: var(--sky-line);
+  stroke-width: 16;
+}
+#progress .hex.full {
+  fill: var(--honey);
+  stroke: var(--honey-deep);
+}
+.progress-bee {
+  position: absolute;
+  bottom: 17px;
+  inline-size: 40px;
+  margin-left: -7px;
+  transition: left 0.6s ease-in-out;
+}
+
+/* ---- מסך דוברת ---- */
+#speaker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+.speaker-page {
+  background: var(--ink);
+}
+.speaker {
+  block-size: 100vh;
+  padding: 26px 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: auto;
+  background: var(--ink);
+  color: #fff;
+  font-family: Rubik, sans-serif;
+}
+.speaker header,
+.speaker footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  font-size: 24px;
+}
+.speaker footer {
+  margin-block-start: auto;
+  justify-content: space-between;
+}
+.speaker small {
+  font-size: 17px;
+  opacity: 0.75;
+}
+.speaker .clock {
+  font: 700 62px/1 Fredoka;
+  color: var(--honey);
+  font-variant-numeric: tabular-nums;
+}
+.slide-clock {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-inline-end: auto;
+}
+.slide-clock b {
+  font-size: 30px;
+}
+.slide-clock .late {
+  color: #ff9d86;
+}
+.speaker button {
+  padding: 8px 22px 11px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--honey);
+  color: var(--ink);
+  font: 600 21px Fredoka;
+}
+.speaker h1 {
+  font-size: 30px;
+  color: var(--sky-fill);
+}
+.speaker .speech {
+  font-size: clamp(24px, 3.1vw, 38px);
+  line-height: 1.5;
+}
+.speaker .blocked {
+  font-size: 18px;
+  color: var(--honey);
+}
+
+/* פחות תנועה: כל שקף מוצג גמור */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.combs .cell b {
+  inline-size: 200px;
+}
+
+/* ---- למה דווקא זה: חובה והנאה ---- */
+.sides {
+  inset-inline: 90px;
+  top: 300px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+}
+.side {
+  position: relative;
+  padding: 88px 60px 50px;
+  border-radius: 44px;
+  background: #fff;
+  border: 4px solid var(--sky-line);
+  box-shadow: var(--shadow);
+}
+.side-1 {
+  background: var(--honey-soft);
+  border-color: var(--honey-deep);
+}
+.side-icon {
+  position: absolute;
+  inset-inline-end: 50px;
+  top: -62px;
+  display: grid;
+  place-items: center;
+  inline-size: 150px;
+  block-size: 170px;
+}
+.side-0 .side-icon .hex {
+  fill: #fff;
+  stroke: var(--sky-strong);
+}
+.side-icon .icon {
+  position: relative;
+}
+.side h3 {
+  margin-block: -30px 34px;
+  font-size: 58px;
+}
+.side-bee {
+  left: 50%;
+  top: 170px;
+  inline-size: 150px;
+  translate: -50% 0;
+  transition: left 1s ease-in-out;
+}
+.s-why .punch,
+.s-added .punch {
+  bottom: 112px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* ---- המנוע קבוע, הסיפור מתחלף ---- */
+.topics {
+  inset-inline: 90px;
+  top: 212px;
+  display: flex;
+  justify-content: space-between;
+}
+.topics li {
+  padding: 14px 40px 18px;
+  border-radius: 99px;
+  border: 4px solid var(--honey-line);
+  background: #fff;
+  font:
+    600 40px Fredoka,
+    sans-serif;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.topics li.on {
+  background: var(--honey);
+  border-color: var(--honey-deep);
+}
+.engines {
+  inset-inline: 90px;
+  top: 395px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+}
+.engine {
+  display: flex;
+  flex-direction: column;
+  block-size: 540px;
+  text-align: center;
+  background: var(--cream);
+  border: 3px solid var(--honey-line);
+  border-radius: 40px;
+  box-shadow: var(--shadow);
+}
+.engine-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 120px;
+  block-size: 136px;
+  margin: -62px auto 6px;
+}
+.engine-icon .icon {
+  position: relative;
+  inline-size: 58px;
+}
+.engine h3 {
+  font-size: 46px;
+}
+.engine small {
+  display: block;
+  font:
+    500 28px Fredoka,
+    sans-serif;
+  color: var(--soft);
+}
+.fixed {
+  padding: 16px 20px 24px;
+}
+.fixed b {
+  font:
+    500 37px/1.2 Rubik,
+    sans-serif;
+}
+.story {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  margin: 0 18px 18px;
+  padding: 14px 22px;
+  border-radius: 28px;
+  background: var(--honey);
+}
+.story small {
+  color: var(--honey-ink);
+}
+.story p {
+  font:
+    600 40px/1.18 Fredoka,
+    sans-serif;
+}
+
+/* ---- תג הקהל ---- */
+.aud {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 30px 12px;
+  border-radius: 99px;
+  background: var(--honey);
+  color: var(--honey-ink);
+  font:
+    600 32px Fredoka,
+    sans-serif;
+}
+.aud::before {
+  content: '';
+  inline-size: 20px;
+  block-size: 22px;
+  background: currentcolor;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.aud-teachers {
+  background: #e4dbff;
+  color: #4b3696;
+}
+.slide > .aud-slide {
+  inset-inline-end: 90px;
+  top: 26px;
+}
+.mentor {
+  margin-block-start: 34px;
+  font-size: 36px;
+  color: var(--soft);
+}
+.mentor small {
+  font-size: 32px;
+}
+.mentor b {
+  color: var(--ink);
+}
+
+/* ---- תלמידים: עוד שיעור ---- */
+.class {
+  inset-inline-end: 90px;
+  top: 150px;
+  inline-size: 560px;
+}
+.board {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  block-size: 440px;
+  padding: 40px 44px;
+  border: 16px solid var(--wood);
+  border-radius: 26px;
+  background: #3d5a50;
+  color: #f1f5ee;
+  box-shadow: var(--shadow);
+}
+.board b {
+  font-size: 50px;
+}
+.board span {
+  font-size: 32px;
+  opacity: 0.8;
+}
+.board i {
+  block-size: 12px;
+  border-radius: 9px;
+  background: #fff;
+  opacity: 0.22;
+}
+.board i:nth-of-type(even) {
+  inline-size: 78%;
+}
+.desks {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 30px;
+}
+.desk {
+  position: relative;
+  inline-size: 164px;
+  border-block-end: 18px solid var(--wood);
+  border-radius: 0 0 8px 8px;
+}
+.desk .qb {
+  display: block;
+  margin-block-end: -26px;
+  rotate: -7deg;
+}
+.desk:nth-child(2) .qb {
+  rotate: 6deg;
+}
+.desk em {
+  position: absolute;
+  inset-inline-start: 74%;
+  top: -4px;
+  font: 700 38px Fredoka;
+  color: var(--lavender);
+  opacity: 0;
+}
+.active .desk em {
+  animation: snore 3s infinite;
+}
+.desk em:nth-of-type(2) {
+  animation-delay: 1s !important;
+}
+.desk em:nth-of-type(3) {
+  animation-delay: 2s !important;
+}
+@keyframes snore {
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(12px, -70px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* ---- מורים: שלושה מחסומים ---- */
+.hurdles {
+  inset-inline: 90px;
+  top: 340px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+}
+.hurdles article {
+  padding: 0 36px 54px;
+  border-radius: 44px;
+  background: #fff;
+  border: 4px solid #d9ccff;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.hurdle-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 190px;
+  block-size: 214px;
+  margin: -96px auto 26px;
+}
+.hurdle-icon .hex {
+  fill: #e4dbff;
+  stroke: var(--lavender);
+}
+.hurdle-icon .icon {
+  position: relative;
+  inline-size: 92px;
+}
+.hurdles h3 {
+  font-size: 50px;
+}
+.hurdles p {
+  margin-block-start: 14px;
+  font-size: 40px;
+  line-height: 1.25;
+  color: var(--soft);
+}
+.slide:is(.s-teacher, .s-product) .punch {
+  bottom: 112px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* ---- המוצר ---- */
+.side > .aud {
+  position: absolute;
+  inset-inline-start: 50px;
+  top: -30px;
+  font-size: 38px;
+}
+.s-product .side {
+  padding: 64px 54px 40px;
+}
+.s-product .side-1 {
+  background: #f6f2ff;
+  border-color: #c9b8ff;
+}
+.side dl {
+  display: grid;
+  gap: 26px;
+}
+.side dt {
+  font-size: 36px;
+  color: var(--soft);
+}
+.side dd {
+  margin: 0;
+  font:
+    700 50px/1.15 Fredoka,
+    sans-serif;
+}
+.s-product .side-bee {
+  top: 180px;
+}
+
+/* ---- המשחקים, בלחיצה ---- */
+button.game {
+  padding: 0 0 46px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    box-shadow 0.35s,
+    border-color 0.35s,
+    background 0.35s;
+}
+.game strong {
+  display: block;
+  font:
+    700 50px Fredoka,
+    sans-serif;
+}
+.game em {
+  display: block;
+  margin-block-start: 10px;
+  font-size: 38px;
+  font-style: normal;
+  color: var(--soft);
+}
+.game .game-icon .icon {
+  animation: none;
+}
+.game.on {
+  background: var(--honey-soft);
+  border-color: var(--honey-deep);
+  box-shadow:
+    0 0 0 8px var(--honey),
+    0 0 70px 14px rgba(255, 196, 46, 0.75);
+}
+.game.on .game-icon .hex {
+  fill: var(--rich);
+}
+.game.on .game-icon .icon {
+  animation: wiggle 1.5s infinite !important;
+}
+
+/* ---- QueenB העוזרת ---- */
+.helper {
+  inset-inline: 90px;
+  top: 215px;
+  block-size: 470px;
+}
+.helper > * {
+  position: absolute;
+}
+.helper .guard {
+  inline-size: 610px;
+  block-size: 215px;
+}
+.helper :is(.guard-0, .guard-2) {
+  top: 0;
+}
+.helper :is(.guard-1, .guard-3) {
+  top: 245px;
+}
+.helper-bee {
+  left: 50%;
+  top: -40px;
+  inline-size: 460px;
+  margin-left: -230px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.helper-body {
+  inline-size: 262px;
+}
+.helper-body .qb path {
+  transition: fill 0.4s;
+}
+.helper-name {
+  margin-block-start: -4px;
+  padding: 6px 44px 12px;
+  border: 4px solid var(--honey-deep);
+  border-radius: 99px;
+  background: var(--honey);
+  color: var(--ink);
+  font:
+    700 44px Fredoka,
+    sans-serif;
+  cursor: pointer;
+}
+.skins {
+  display: flex;
+  gap: 14px;
+  margin-block: 18px 6px;
+}
+.skins button {
+  position: relative;
+  inline-size: 74px;
+  block-size: 84px;
+  padding: 0;
+  border: 0;
+  background: var(--skin);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  cursor: pointer;
+  transition: scale 0.3s var(--spring);
+}
+.skins button.on {
+  scale: 1.18;
+}
+.skins small {
+  font: 700 19px Fredoka;
+  color: var(--ink);
+}
+.helper-bee p {
+  font-size: 28px;
+  color: var(--soft);
+}
+.class-view {
+  inset-inline: 90px;
+  top: 745px;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 26px 44px;
+  border-radius: 40px;
+  border: 4px dashed #c9b8ff;
+  background: #f6f2ff;
+}
+.class-view > div {
+  flex: 1;
+}
+.class-view b {
+  display: block;
+  font-size: 44px;
+}
+.class-view div span {
+  font-size: 34px;
+  color: var(--soft);
+}
+.class-view mark {
+  padding: 8px 28px 12px;
+  border-radius: 99px;
+  background: var(--lavender);
+  color: #fff;
+  font:
+    600 32px Fredoka,
+    sans-serif;
+}
+
+/* ---- המחולל: שלושה צעדים, ולומדות בלחיצה ---- */
+.topics button {
+  padding: 14px 40px 18px;
+  border-radius: 99px;
+  border: 4px solid var(--honey-line);
+  background: #fff;
+  color: var(--ink);
+  font:
+    600 40px Fredoka,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.topics button:hover {
+  border-color: var(--honey-deep);
+}
+.topics button.on {
+  background: var(--honey);
+  border-color: var(--honey-deep);
+}
+.s-generic .topics {
+  top: 305px;
+}
+.s-generic .engines {
+  top: 480px;
+}
+.s-generic .engine {
+  block-size: 470px;
+}
+:is(.game, .topics button, .helper-name):focus-visible {
+  outline: 5px solid var(--sky-strong);
+  outline-offset: 4px;
+}
+
+/* ---- האלגוריתמים ---- */
+.flows {
+  inset-inline: 90px;
+  top: 200px;
+  display: grid;
+  gap: 30px;
+}
+.flow {
+  padding: 26px 44px 28px;
+  border-radius: 44px;
+  background: #fff;
+  border: 4px solid var(--honey-line);
+  box-shadow: var(--shadow);
+}
+.flow:nth-child(2) {
+  border-color: #c9b8ff;
+}
+.flow h3 {
+  font-size: 46px;
+}
+.flow ol {
+  display: flex;
+  gap: 40px;
+  margin-block: 18px;
+}
+.flow li {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  block-size: 92px;
+  border-radius: 26px;
+  background: var(--honey-soft);
+  font:
+    600 34px/1.05 Fredoka,
+    sans-serif;
+  text-align: center;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.flow li + li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -29px;
+  inline-size: 18px;
+  block-size: 24px;
+  background: var(--honey-deep);
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+html[dir='ltr'] .flow li + li::before {
+  transform: scaleX(-1);
+}
+.flow li.ai {
+  background: var(--lavender);
+  color: #fff;
+}
+.flow li.lit {
+  background: var(--rich);
+  color: var(--ink);
+  box-shadow: 0 0 0 8px rgba(255, 196, 46, 0.4);
+}
+.flow p {
+  font-size: 34px;
+  color: var(--soft);
+}
+.tools {
+  inset-inline: 90px;
+  top: 832px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px;
+}
+.tools p {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  font-size: 34px;
+  font-weight: 500;
+}
+
+/* ---- הייחודיות ---- */
+
+/* ---- הפיצ'רים: כוורת ---- */
+.honeycomb {
+  inset-inline: 90px;
+  top: 190px;
+  block-size: 790px;
+}
+.honeycomb .cell {
+  position: absolute;
+}
+.honeycomb .big {
+  inline-size: 320px;
+  block-size: 362px;
+}
+.honeycomb .big b {
+  font-size: 46px;
+  inline-size: 250px;
+}
+.honeycomb .big .icon {
+  inline-size: 96px;
+}
+.honeycomb .small {
+  inline-size: 150px;
+  block-size: 170px;
+}
+.honeycomb .small .hex {
+  fill: var(--straw);
+}
+.honeycomb .small .icon {
+  inline-size: 68px;
+}
+
+/* ---- סיום ---- */
+.bye {
+  inset-inline-start: 90px;
+  top: 130px;
+  inline-size: 660px;
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+  text-align: center;
+}
+.bye-bee {
+  inline-size: 270px;
+}
+.bye h1 {
+  font-size: 150px;
+  line-height: 1.05;
+}
+html[dir='ltr'] .bye h1 {
+  font-size: 124px;
+}
+.bye .tagline {
+  font-size: 42px;
+}
+.visit {
+  inset-inline-end: 90px;
+  top: 110px;
+  inline-size: 980px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+}
+.qr {
+  grid-column: 1 / 3;
+  justify-self: center;
+  margin: 0;
+  padding: 14px 14px 20px;
+  border-radius: 40px;
+  background: #fff;
+  border: 4px solid var(--honey-line);
+  box-shadow: var(--shadow);
+  text-align: center;
+  font:
+    600 38px Fredoka,
+    sans-serif;
+}
+.qr img {
+  display: block;
+  inline-size: 440px;
+  margin-inline: auto;
+}
+.login {
+  padding: 26px 30px 30px;
+  border-radius: 36px;
+  background: var(--honey-soft);
+  border: 4px solid var(--honey-deep);
+}
+.login-teacher {
+  background: #f3efff;
+  border-color: #c9b8ff;
+}
+.login h3 {
+  font-size: 42px;
+}
+.login dl {
+  margin: 8px 0 0;
+}
+.login dt {
+  font-size: 28px;
+  color: var(--soft);
+}
+.login dd {
+  margin: 0;
+  font:
+    700 33px/1.3 Consolas,
+    Menlo,
+    'DejaVu Sans Mono',
+    monospace;
+  text-align: start;
+}
+html[dir='rtl'] .login dd {
+  text-align: right;
+}
+
+/* ---- שלושת הצעדים הבאים ---- */
+.ahead .cell {
+  inline-size: 400px;
+  block-size: 450px;
+}
+.ahead .cell b {
+  font-size: 54px;
+  inline-size: 320px;
+}
+.ahead .cell span {
+  font-size: 38px;
+  inline-size: 300px;
+}
+.ahead-0 {
+  left: 1230px;
+  top: 180px;
+}
+.ahead-1 {
+  left: 700px;
+  top: 100px;
+}
+.ahead-2 {
+  left: 170px;
+  top: 10px;
+}
+.ahead-bee {
+  left: -40px;
+  top: -90px;
+}
+html[dir='ltr'] .ahead-0 {
+  left: 110px;
+}
+html[dir='ltr'] .ahead-1 {
+  left: 640px;
+}
+html[dir='ltr'] .ahead-2 {
+  left: 1170px;
+}
+html[dir='ltr'] .ahead-bee {
+  left: 1570px;
+}
+
+/* ---- התאמות ---- */
+html[dir='rtl'] .event {
+  text-align: right;
+}
+.view ol {
+  font-size: 33px;
+  line-height: 1.27;
+}
+
+/* ---- הגרסה באנגלית: אותו עיצוב, במראה ---- */
+html[dir='ltr'] .open-hive {
+  left: auto;
+  right: 110px;
+}
+html[dir='ltr'] .open-bee {
+  left: auto;
+  right: 600px;
+}
+html[dir='ltr'] .active .open-bee {
+  animation-name: bee-out-ltr;
+}
+@keyframes bee-out-ltr {
+  from {
+    opacity: 0;
+    transform: translate(300px, 480px) scale(0.2);
+  }
+  30% {
+    opacity: 1;
+  }
+  65% {
+    transform: translate(-60px, 60px) scale(0.9) rotate(-12deg);
+  }
+}
+html[dir='ltr'] .map-shot {
+  left: auto;
+  right: 120px;
+  rotate: 2deg;
+}
+html[dir='ltr'] :is(.guard-0, .guard-1) {
+  right: auto;
+  left: 0;
+}
+html[dir='ltr'] :is(.guard-2, .guard-3) {
+  left: auto;
+  right: 0;
+}
+html[dir='ltr'] .guard b {
+  font-size: 40px;
+}
+html[dir='ltr'] .guard span {
+  font-size: 33px;
+}
+html[dir='ltr'] .ahead > svg:first-child {
+  transform: scaleX(-1);
+}
+html[dir='ltr'] .ahead .cell {
+  direction: ltr;
+}
+html[dir='ltr'] .honeycomb .big b {
+  font-size: 41px;
+}
+html[dir='ltr'] .bye .tagline {
+  font-size: 38px;
+}
+
+/* פחות מלל: מקום גדול יותר למה שנשאר */
+.s-teacher .hurdles {
+  top: 420px;
+}
+.s-teacher .hurdles article {
+  block-size: 370px;
+}
+.s-teacher .hurdles h3 {
+  margin-block-start: 34px;
+  font-size: 56px;
+  line-height: 1.2;
+}
+.s-product .sides {
+  top: 390px;
+}
+.s-product .side {
+  padding-block: 84px 60px;
+}
+.s-product .side dl {
+  gap: 40px;
+}
+.s-product .side-bee {
+  top: 270px;
+}
+.s-generic .fixed {
+  padding-block: 10px 24px;
+}
+html[dir='ltr'] .game em {
+  font-size: 34px;
+}
+html[dir='ltr'] .flow li {
+  font-size: 31px;
+}
+
+.hurdles h3 {
+  text-wrap: balance;
+}
+
+/* ---- עוד פחות מלל ---- */
+.s-product .side .ticks {
+  display: grid;
+  gap: 44px;
+  font:
+    600 48px/1.15 Fredoka,
+    sans-serif;
+}
+.helper .guard b {
+  flex: 1;
+  font-size: 46px;
+  line-height: 1.15;
+}
+.class-view > b {
+  flex: 1;
+}
+.s-generic .story {
+  flex: 1;
+  margin-block-start: 26px;
+}
+.s-generic .story p {
+  font-size: 42px;
+}
+.s-stack .flows {
+  top: 215px;
+  gap: 44px;
+}
+.s-stack .flow {
+  padding: 34px 44px 24px;
+}
+.s-stack .flow h3 {
+  font-size: 50px;
+}
+.s-stack .flow li {
+  block-size: 124px;
+}
+.s-stack .tools {
+  top: 868px;
+  justify-items: center;
+}
+
+.s-generic .topics {
+  top: 225px;
+}
+.s-generic .engines {
+  top: 430px;
+}
+.s-generic .engine {
+  block-size: 510px;
+}
+
+/* ---- הלוח והדבורים משמאל, הנקודות מימין, בשתי השפות ---- */
+.s-problem .class {
+  inset-inline: auto;
+  left: 190px;
+  top: 205px;
+  inline-size: 720px;
+}
+.s-problem .board {
+  block-size: 500px;
+}
+.s-problem .desk {
+  inline-size: 208px;
+}
+.s-problem .moans {
+  left: 1090px;
+  top: 340px;
+  display: grid;
+  gap: 74px;
+  inline-size: 740px;
+  font:
+    700 72px/1.1 Fredoka,
+    sans-serif;
+}
+
+.logo {
+  left: 50%;
+  top: 190px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.logo svg {
+  inline-size: 170px;
+}
+.logo b {
+  font:
+    700 104px Fredoka,
+    sans-serif;
+}
+.s-product .sides {
+  top: 450px;
+}
+.s-games .games {
+  margin-block-start: 50px;
+}
+.s-buddy .helper {
+  margin-block-start: 40px;
+}
+.s-buddy .class-view {
+  top: 820px;
+}
+.s-stack .tools {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.s-stack .flow:first-child li {
+  font-size: 42px;
+}
+.s-games .game strong {
+  font-size: 46px;
+}
