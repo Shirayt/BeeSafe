@@ -450,14 +450,15 @@ How to add a page, an endpoint, a repository or a game is in the [development gu
 
 ## 👥 Team
 
-| Name  | Area                                                                                           |
-| ----- | ---------------------------------------------------------------------------------------------- |
-| Shira | Client architecture, the database tables, the AI files and prompt, backup for the time machine |
-| Adi   | Server, Supabase and deployment, backup for the bee game                                       |
-| Malka | Design, performance checks of libraries                                                        |
-| Deema | Game 1, the phone investigation; Arabic translation later                                      |
-| Doha  | Game 2, Mario (3D)                                                                             |
-| Sara  | Game 3, the time machine; unit content                                                         |
+| Name      | What she built                                                                                                                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Adi**   | The first site and its rewrite as a full-stack TypeScript app · login, sessions, and assigning units to classes · the unit template (v5) and units on Postgres · the AI unit generator · the certificate page · the bee swarm's opening and honey |
+| **Dima**  | The phone investigation: design, apps and content · the Arabic translation · QueenB's AI chat and its safety dictionary · the student's home page, welcome and phone layout · the teacher's unit review screen                                    |
+| **Doaa**  | Class topic alerts: the teacher sees which topics the class raises with QueenB, with no names ([in review](https://github.com/Shirayt/BeeSafe/pull/54))                                                                                           |
+| **Malka** | The teacher's side: class home, students and units pages · a class that belongs to one teacher · class insights with weekly snapshots · lesson plans, adapted with AI                                                                             |
+| **Shira** | The time machine: the PixiJS game and its hive design · the Supabase tables, Postgres repositories and photo storage · the Render setup · "how to play" in every game · the decision log, the presentation and this README                        |
+
+Our mentor: **Sapir**.
 
 ## 📄 License
 
