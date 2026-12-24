@@ -26,11 +26,11 @@ window.DECK_TEXTS.en = {
       name: 'BeeSafe',
       tagline: 'Online safety through play',
       event: 'BeSafe Hackathon by QueenB · AppsFlyer',
-      team: ['Adi', 'Dima', 'Doaa', 'Malka', 'Shira'],
+      team: ['Adi', 'Deema', 'Doaa', 'Malka', 'Shira'],
       mentorLabel: 'Our mentor',
       mentor: 'Sapir',
       speech:
-        "Hi, we're Adi, Dima, Doaa, Malka and Shira, with our mentor, Sapir. We built BeeSafe, a game that teaches children to stay safe online.",
+        "Hi, we're Adi, Deema, Doaa, Malka and Shira, with our mentor, Sapir. We built BeeSafe, a game that teaches children to stay safe online.",
     },
     problem: {
       seconds: 13,
